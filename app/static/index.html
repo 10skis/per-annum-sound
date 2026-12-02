@@ -2530,7 +2530,10 @@ $("lumBar").insertAdjacentHTML("afterbegin", "<i></i>".repeat(20));
 $("hueBar").insertAdjacentHTML("afterbegin", Array.from({ length: 40 }, (_, k) => `<i style="background:${DISPLAY.accentAt(k / 39)}"></i>`).join(""));
 function setDisplay(next) {
   const st = DISPLAY.set(next);
-  if (stationTheme) document.documentElement.dataset.theme = "lunar";  // a station theme is drawn on the dark mode
+  if (stationTheme) {  // a station theme is drawn on the dark mode, and the status bar keeps its colour
+    document.documentElement.dataset.theme = "lunar";
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = cssVar("--bg");
+  }
   $("modeBtn").textContent = DISPLAY.MODES[st.mode];
   document.querySelectorAll("#dpanel [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === st.mode));
   drawTintStrip(st.mode);
@@ -4724,9 +4727,10 @@ function weatherAt(id, st) {
   if (now - weatherWait.at < 1500) return w ? w.cur || null : null;
   if (!w || (now - w.at > 15 * 60e3 && !w.loading)) {
     weatherCache[id] = { ...(w || {}), at: now, loading: true };
-    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${st.geo[0]}&longitude=${st.geo[1]}&current=temperature_2m,weather_code,is_day,wind_speed_10m`)
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${st.geo[0]}&longitude=${st.geo[1]}&current=temperature_2m,weather_code,is_day,wind_speed_10m`,
+          { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined })  // a hung request can't block refreshes
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { weatherCache[id] = { at: Date.now(), cur: d.current || null }; })
-      .catch(() => { weatherCache[id] = { at: Date.now() - 13 * 60e3, cur: null }; });  // try again in 2 minutes
+      .catch(() => { weatherCache[id] = { at: Date.now() - 13 * 60e3, cur: (w && w.cur) || null }; });  // keep the last reading; try again in 2 minutes
   }
   return weatherCache[id].cur || null;
 }
@@ -4742,6 +4746,7 @@ function skyOf(code) {
 const SKY_WORDS = { clear: "CLEAR", cloud: "CLOUDY", fog: "FOG", drizzle: "DRIZZLE", rain: "RAIN", snow: "SNOW", storm: "STORM" };
 function drawWeather(e, st, cur, place) {
   const sky = skyOf(cur.weather_code), day = !!cur.is_day;
+  if (!sky || !Number.isFinite(cur.temperature_2m)) return;  // a partial reading: nothing rather than "NaN°C"
   (st.w || (st.w = {})).wind = cur.wind_speed_10m;
   if (sky === "snow") FX.snow(e, st.s || (st.s = {}), Math.round(Math.min(200, e.W * e.H / 10000)));
   else if (sky === "rain" || sky === "storm" || sky === "drizzle") FX.rain(e, st.w, sky !== "drizzle");
