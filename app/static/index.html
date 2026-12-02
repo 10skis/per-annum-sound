@@ -3558,7 +3558,12 @@ function drawWaterfall(g, w, h) {
     }
   }
 }
+let scopeSm = null, scopeT = 0;
 function drawScope(g, w, h, t) {
+  // Eased levels, timed by the frame: the raw levels jump every frame (twice as often at 120 Hz), which shook the trace
+  const dt = Math.max(0, Math.min(.1, (t - (scopeT || t)) / 1000));
+  scopeT = t;
+  scopeSm = scopeSm ? scopeSm.map((v, i) => v + (visLevels[i] - v) * (1 - Math.exp(-dt * 8))) : visLevels.slice();
   const pitch = 4, cols = Math.floor(w / pitch), mid = h / 2, amp = h * .44;
   g.fillStyle = "#241907";
   for (let x = 0; x < w; x += 8) g.fillRect(x, Math.round(mid), 2, 1);
@@ -3566,7 +3571,7 @@ function drawScope(g, w, h, t) {
   for (let i = 0; i < cols; i++) {
     const x = i / cols;
     let y = 0;
-    for (let k = 0; k < 6; k++) y += (visLevels[k * 5] || 0) * Math.sin(2 * Math.PI * (k + 1) * 1.5 * x + t / (260 + k * 70)) / 2.4;
+    for (let k = 0; k < 6; k++) y += (scopeSm[k * 5] || 0) * Math.sin(2 * Math.PI * (k + 1) * 1.5 * x + t / (260 + k * 70)) / 2.4;
     const yy = Math.round((mid - Math.max(-1, Math.min(1, y)) * amp) / 2) * 2;
     if (prev !== null) {  // join steep steps with dimmer dots so the trace reads as one line
       g.fillStyle = "#7a5419";
