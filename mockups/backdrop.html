@@ -123,8 +123,8 @@
         const sinceTune = s.tuned ? now - s.tuned : 99;
         const m = unit.l;  // each margin's width
         if (m < 120) continue;  // phones: no room either side
-        // The globe's rim sits two fifths into each margin; the instruments go in the space between rim and console
-        const R = cx - m * .4, lane = m * .72;
+        // The globe's rim sits a little past halfway into each margin; the instruments stand outside it, toward the screen's edges
+        const R = cx - m * .56, lane = m * .25;
         // 1. Graticule: dense and faint, fading out toward the screen's edges
         const edgeFade = (x, y) => Math.min(1, Math.min(x, W - x) / (m * .5)) * Math.min(1, (Math.min(y - sy, sy + vh - y) + 40) / 160);
         const step = 24;
