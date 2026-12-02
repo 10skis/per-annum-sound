@@ -3942,33 +3942,70 @@ function drawScope(g, w, h, t) {
     prev = yy;
   }
 }
-function drawVU(g, w, h) {
+/* VU (v0.108): two meter faces side by side, each arc as wide as its half allows, the pivot just
+   below the panel's edge like a real meter window (or lower in the panel when it's tall, as on a
+   phone). The scale is a real VU's: 0 dB about seven tenths along, brighter from 0 to +3, and a
+   peak lamp per channel that lights on an over and holds for half a second. */
+const VU_MARKS = [["-20", -20], ["-10", -10], ["-7", -7], ["-5", -5], ["-3", -3], ["0", 0], ["+3", 3]];
+const vuAt = db => 10 ** (db / 20) / 10 ** (3 / 20);  // where a dB value sits along the arc, 0 to 1
+let vuPeakAt = [0, 0];
+function drawVU(g, w, h, t = performance.now()) {
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-  const target = [avg(visLevels.slice(0, 12)), avg(visLevels.slice(12))];
+  const target = [avg(visLevels.slice(0, 12)), avg(visLevels.slice(12))], SWEEP = 50 * Math.PI / 180, zero = vuAt(0);
+  const hw = w / 2, R = Math.max(20, Math.min(hw * .43 / Math.sin(SWEEP), (h - 30) / .76)), cy = Math.min(h + R * .24, h / 2 + R * .62);  // 30 px above for the numbers
+  g.font = "12px VT323, monospace"; g.textBaseline = "middle"; g.textAlign = "center";
   [0, 1].forEach(k => {
     vu[k] += (target[k] - vu[k]) * .18;  // needle ballistics
-    const cx = w * (k * 2 + 1) / 4, R = Math.min(w / 4 - 10, h * .82), cy = h / 2 + R * .52;
-    for (let i = 0; i <= 24; i++) {
-      const f = i / 24, a = -Math.PI / 2 + (f - .5) * Math.PI * .66;
-      g.fillStyle = f <= vu[k] ? (f > .8 ? "#ffd27a" : "#ffb02e") : "#3d2a0c";
-      const big = i % 6 === 0 ? 3 : 2;
-      g.fillRect(cx + Math.cos(a) * R - 1, cy + Math.sin(a) * R - 1, big, big);
+    if (vu[k] > zero) vuPeakAt[k] = t;
+    const cx = hw * k + hw / 2, ang = f => -Math.PI / 2 + (f * 2 - 1) * SWEEP, at = (f, r) => [cx + Math.cos(ang(f)) * r, cy + Math.sin(ang(f)) * r];
+    // The arc: lit up to the level, the stretch past 0 dB brighter and heavier
+    const steps = Math.round(R * SWEEP * 2 / 5);
+    for (let i = 0; i <= steps; i++) {
+      const f = i / steps, over = f > zero, [x, y] = at(f, R), size = over ? 3 : 2;
+      g.fillStyle = f <= vu[k] ? (over ? "#ffd27a" : "#ffb02e") : over ? "#5c3e10" : "#3d2a0c";
+      g.fillRect(x - size / 2, y - size / 2, size, size);
     }
-    const a = -Math.PI / 2 + (Math.min(1, vu[k]) - .5) * Math.PI * .66;
+    // The scale: a tick and a number at each mark, outside the arc; on a small face, numbers that
+    // would touch the one before are left out (the ticks stay)
+    let lastX = -Infinity;
+    VU_MARKS.forEach(([label, db]) => {
+      const f = vuAt(db), over = db > 0;
+      g.fillStyle = over ? "#ffd27a" : "#9c6c22";
+      for (let r = R + 4; r <= R + 9; r += 2) { const [x, y] = at(f, r); g.fillRect(x - 1, y - 1, 2, 2); }
+      const [x, y] = at(f, R + 16);
+      if (x - lastX >= g.measureText(label).width + 6 || db === 3) { g.fillText(label, x, Math.max(7, y)); lastX = x; }
+    });
+    // The needle, from inside the window up to the arc
+    const a = ang(Math.min(1, vu[k]));
     g.fillStyle = "#ffb02e";
-    for (let r = R * .2; r < R * .92; r += 3) g.fillRect(cx + Math.cos(a) * r - 1, cy + Math.sin(a) * r - 1, 2, 2);
-    g.font = "15px VT323, monospace"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillStyle = "#9c6c22"; g.fillText(k ? "R" : "L", cx, cy - R * .35);
+    for (let r = R * .3; r < R * .96; r += 3) { const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; if (y < h - 2) g.fillRect(x - 1, y - 1, 2, 2); }
+    // Channel and peak lamp, low in the face
+    const ly = Math.min(h - 10, cy - R * .42);
+    g.fillStyle = "#9c6c22"; g.fillText(k ? "R" : "L", cx, ly);
+    const lit = t - vuPeakAt[k] < 500, px = cx + R * .5 * Math.sin(SWEEP) + 4;
+    g.fillStyle = lit ? "#ffd27a" : "#3d2a0c";
+    if (lit) { g.shadowColor = "#ffd27a"; g.shadowBlur = 8; }
+    g.fillRect(px - 3, ly - 3, 6, 6); g.shadowBlur = 0;
+    g.fillStyle = "#9c6c22"; g.textAlign = "left"; g.fillText("PEAK", px + 7, ly); g.textAlign = "center";
   });
 }
+/* Polar (v0.108): the radial plot stretched to the panel, an ellipse as wide as the screen, so the
+   spokes fan out across the whole of a wide panel; square panels keep a circle. A wide one gets more
+   spokes, levels blended between bands, so the sides don't thin out. */
 function drawPolar(g, w, h, t) {
-  const cx = w / 2, cy = h / 2, base = Math.min(w, h) * .16, len = Math.min(w, h) * .32, spokes = BANDS * 2, rot = t / 5000;
+  const cx = w / 2, cy = h / 2, ry = h / 2 * .92, rx = Math.min(w / 2 * .95, ry * 3.2), rot = t / 5000;  // no flatter than about 3:1
+  const mult = Math.max(1, Math.round(rx / ry / 1.4)), spokes = BANDS * 2 * mult;
+  const lvAt = s => {  // band level at a spoke, mirrored round the circle and blended between bands
+    const p = (s / mult) % (BANDS * 2), i = p < BANDS ? p : BANDS * 2 - 1 - p, i0 = Math.floor(i), f = i - i0;
+    return (visLevels[Math.min(BANDS - 1, i0)] || 0) * (1 - f) + (visLevels[Math.min(BANDS - 1, i0 + 1)] || 0) * f;
+  };
   for (let s2 = 0; s2 < spokes; s2++) {
-    const lv = visLevels[s2 < BANDS ? s2 : spokes - 1 - s2], a = rot + s2 / spokes * Math.PI * 2;
-    for (let r = 0; r < len; r += 4) {
-      const lit = r / len < lv;
-      g.fillStyle = lit ? tier(.4 + r / len * .6) : "#1c1407";
-      g.fillRect(cx + Math.cos(a) * (base + r) - 1, cy + Math.sin(a) * (base + r) - 1, 2, 2);
+    const lv = lvAt(s2), a = rot + s2 / spokes * Math.PI * 2, ux = Math.cos(a), uy = Math.sin(a);
+    const px = Math.hypot(ux * rx, uy * ry), n = Math.max(6, Math.floor(px * .67 / 4));  // dots every 4 px along the spoke
+    for (let j = 0; j < n; j++) {
+      const f = j / n, r = .33 + f * .67;
+      g.fillStyle = f < lv ? tier(.4 + f * .6) : "#1c1407";
+      g.fillRect(cx + ux * r * rx - 1, cy + uy * r * ry - 1, 2, 2);
     }
   }
 }
