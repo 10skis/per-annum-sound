@@ -7,13 +7,14 @@
 **Goal:** A DIY Raspberry Pi radio for NTS and other internet radio on the Edifier speakers, with physical controls and an iPhone/Mac web app as a second remote. Personal project.
 
 ## Current version
-v0.106: Per Annum Sound web app with 79 stations, favorites and sort/filter, console styling, nav map, halftone art, schedule, spectrum and on-device playback, plus a no-server build for a free static host so it works away from home before the Pi, live at https://10skis.github.io/per-annum-sound/. Radio output still on a mock player until MPD is installed. Hardware not ordered
+v0.107: Per Annum Sound web app with 79 stations, favorites and sort/filter, console styling, nav map, halftone art, schedule, spectrum and on-device playback, plus a no-server build for a free static host so it works away from home before the Pi, live at https://10skis.github.io/per-annum-sound/. Radio output still on a mock player until MPD is installed. Hardware not ordered
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.107 | 2026-12-03 | Backdrop around the console on wide screens; search, filter and heart as one key | [link](updates/2026-12-03-backdrop.md) |
 | v0.106 | 2026-12-02 | Shuffle within favorites, Time sort, favorites sync link, quick heart toggle, The Lot's new stream; combined backdrop mockup | [link](updates/2026-12-02-shuffle-time-sync.md) |
 | v0.105 | 2026-12-02 | Favorites, sort and filter on the station list; display settings per mode; backdrop mockup | [link](updates/2026-12-02-favorites-filter.md) |
 | v0.104 | 2026-12-02 | Scope eases its levels, so the trace no longer jitters | [link](updates/2026-12-02-scope-jitter.md) |

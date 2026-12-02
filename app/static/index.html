@@ -200,7 +200,8 @@ const DISPLAY = (() => {
     filter: brightness(var(--lum)) invert(1) hue-rotate(180deg) sepia(.25) saturate(1.4) contrast(1.15) hue-rotate(var(--hue-rot)); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }  /* class display rules would otherwise override it */
-  html, body { margin: 0; background: var(--bg); color: var(--amber-mid); font-family: var(--mono); }
+  html, body { margin: 0; color: var(--amber-mid); font-family: var(--mono); }
+  html { background: var(--bg); }  /* body stays clear (its dots aside) so the backdrop canvas can sit under the page: see .backdrop */
   body {
     min-height: 100vh;
     padding: max(20px, calc(env(safe-area-inset-top) + 14px)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -540,6 +541,9 @@ const DISPLAY = (() => {
 
   /* Station board */
   .list { width: 100%; max-width: 420px; position: relative; isolation: isolate; }
+  .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }  /* over the page's colour, under everything on it */
+  .dpanel .seg.d-bd { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 959px) { .d-bd { display: none !important; } }  /* no room for a backdrop on a phone */
   @media (max-width: 959px) { .list::before { display: none; } }  /* the station list's dots (v0.94) are desktop only, like its frame and fill */
   .list-head {
     display: none; justify-content: space-between; font-family: var(--dot); font-size: 18px;
@@ -621,7 +625,17 @@ const DISPLAY = (() => {
      type: every word must match a station's name, city, code, genre, group or what's on. Groups with
      a match open for the search without changing their saved state; the rest step aside */
   .ticker { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .st-tools { position: relative; display: grid; grid-template-columns: 240px auto auto; gap: 6px; }
+  .st-tools { position: relative; display: grid; grid-template-columns: 240px auto auto; gap: 0; }
+  /* Search, filter and heart read as one long key (v0.107): the search keeps the top-left cut, the
+     heart the bottom-right one, and the filter is a square between them; they share their borders */
+  .st-tools .st-search.cham { clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
+    background-image: linear-gradient(135deg, transparent 50%, var(--edge) 50%, var(--edge) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+    background-position: top left; }
+  .st-tools #filterBtn.cham { clip-path: none; background-image: none; margin-left: -1px; }
+  .st-tools #filterBtn.set, .st-tools #favBtn[aria-pressed="true"] { position: relative; z-index: 1; }  /* a lit key's edge over its neighbour's */
+  .st-tools #favBtn.cham { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+    background-image: linear-gradient(315deg, transparent 50%, var(--edge) 50%, var(--edge) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+    background-position: bottom right; margin-left: -1px; }
   .st-search { position: relative; height: 30px; --cut: 7px; --edge: var(--amber-dim); border: 1px solid var(--amber-dim); }
   .st-search:focus-within { --edge: var(--amber); border-color: var(--amber); box-shadow: 0 0 8px var(--glow-soft); }
   .st-search input { width: 100%; height: 100%; border: 0; background: none; outline: none; padding: 0 30px 0 10px;
@@ -1079,6 +1093,8 @@ const DISPLAY = (() => {
     </div>
     <div class="d-row"><span class="label">Brightness</span><output id="lumOut"></output></div>
     <div class="bar" id="lumBar"><input type="range" id="lumIn" min="40" max="140" step="5" aria-label="Brightness"></div>
+    <span class="label d-bd">Backdrop</span>
+    <div class="seg d-bd" role="group" aria-label="Backdrop around the console"><button data-bd="1">ON</button><button data-bd="0">OFF</button></div>
   </div>
 </main>
 
@@ -4100,8 +4116,200 @@ async function visLoop(t) {
   drawSigil(t);
   drawArtDots(t);
   drawMap(t);
+  drawBackdrop(t);
   requestAnimationFrame(visLoop);
 }
+
+/* Backdrop (v0.107): on a wide screen, the space either side of the console. A dense, faint
+   graticule; a globe centred behind the console and mirrored so both margins match, its meridians
+   drifting outward and the station's latitude glowing across it; faint rings rippling out from its
+   rim, quicker with the music. Right, a ruler for the dial (01 to the last station); left, a 24-hour
+   scale on the station's local time, daylight brighter. Each tune flashes the rim and sends five
+   bright rings out, lighting the grid's crosshairs as they pass. Everything fades out near the
+   console and list, and around each ruler, so nothing crosses the panels or the scales.
+   Drawn in the display's own colours; dimmer while stopped; still for reduced motion; off from the
+   Display panel. Costs: the grid is cached until the window or colours change, the globe redraws ten
+   times a second, the rest at about 30 fps, and rings are drawn only where they cross the margins */
+const bd = { on: store.get("piRadioBackdrop", true), c: null, grid: null, globe: null, key: "", globeAt: 0, last: 0,
+             power: 0, bass: 0, bassSm: 0, idx: null, tuned: 0, needle: null, tneedle: null, sun: null, phase: 0, colors: null, colorsAt: 0 };
+function backdropCanvas(cls) { const c = document.createElement("canvas"); if (cls) c.className = cls; return c; }
+function drawBackdrop(t) {
+  if (!bd.c) { bd.c = backdropCanvas("backdrop"); document.body.prepend(bd.c); bd.grid = backdropCanvas(); bd.globe = backdropCanvas(); }
+  const c = bd.c, unitEl = document.querySelector(".unit");
+  const W = innerWidth, H = innerHeight, u = unitEl.getBoundingClientRect(), m = u.left;
+  const show = bd.on && !phoneLayout.matches && m >= 120;
+  c.hidden = !show;
+  if (!show) {  // off, a phone, or no room: give the three canvases' memory back
+    if (c.width) { [c, bd.grid, bd.globe].forEach(x => { x.width = 0; x.height = 0; }); bd.key = ""; }
+    return;
+  }
+  if (t - bd.last < 30) return;
+  bd.last = t;
+  const dpr = window.devicePixelRatio || 1;
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  const g = c.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  if (t - bd.colorsAt > 500 || !bd.colors) { bd.colorsAt = t; bd.colors = { ink: cssVar("--amber-dim"), hot: cssVar("--amber") }; }
+  const { ink, hot } = bd.colors, now = t / 1000, still = reduceMotion;
+  // The music and the power
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const bass = Math.min(1, avg(visLevels.slice(0, 6)) * 1.2), level = Math.min(1, avg(visLevels));
+  bd.bassSm += (bass - bd.bassSm) * .15;
+  const kick = Math.min(1, Math.max(0, bass - bd.bassSm) * 4);
+  bd.power += ((S && S.playing ? 1 : .5) - bd.power) * .05;
+  // The station
+  const id = selectedId(), idx = Math.max(0, order.indexOf(id)), n = order.length, st = STATION[id] && STATION[id].st;
+  if (id && bd.idx !== idx) { if (bd.idx != null && !still) bd.tuned = now; bd.idx = idx; bd.sun = null; }  // the first station known isn't a tune
+  const sinceTune = bd.tuned ? now - bd.tuned : 99;
+  // Where things go: the console's box, the list's, and the rulers' lanes
+  const boxes = [u, document.querySelector(".list").getBoundingClientRect()].map(r => ({ l: r.left, r: r.right, t: r.top, b: r.bottom }));
+  const cx = (u.left + u.right) / 2, gy = H / 2, R = cx - m * .56, lane = m * .25, hu = cx - m;
+  const bands = [[lane - 58, lane + 14], [W - lane - 14, W - lane + 58]];
+  const clearance = (x, y) => {
+    let d = Infinity;
+    for (const b of boxes) d = Math.min(d, Math.hypot(Math.max(b.l - x, 0, x - b.r), Math.max(b.t - y, 0, y - b.b)));
+    return Math.max(0, Math.min(1, (d - 18) / 90));
+  };
+  const shield = x => { let f = 1; for (const [a0, a1] of bands) { const d = Math.max(a0 - x, x - a1, 0) / 40; f = Math.min(f, d >= 1 ? 1 : d * d * (3 - 2 * d)); } return f; };
+  const put = (ctx, x, y, a, size = 1.2, col = ink, shielded = true) => {
+    const k = clearance(x, y) * a * (shielded ? shield(x) : 1);
+    if (k < .01) return;
+    ctx.globalAlpha = Math.min(1, k); ctx.fillStyle = col; ctx.fillRect(x - size / 2, y - size / 2, size, size);
+  };
+  const sizeTo = cv => { if (cv.width !== c.width || cv.height !== c.height) { cv.width = c.width; cv.height = c.height; } const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return x; };
+  const edgeFade = (x, y) => Math.min(1, Math.min(x, W - x) / (m * .5)) * Math.min(1, (Math.min(y, H - y) + 40) / 160);
+  // 1. The grid, cached until the window, the console or the colours change
+  // The grid and globe layers leave the console and list to the live mask below, so scrolling
+  // doesn't rebuild them; the grid only changes with the window, the console's width and the colours
+  const free = (ctx, x, y, a, size = 1.2, col = ink) => {
+    const k = a * shield(x); if (k < .01) return;
+    ctx.globalAlpha = Math.min(1, k); ctx.fillStyle = col; ctx.fillRect(x - size / 2, y - size / 2, size, size);
+  };
+  const key = [W, H, dpr, Math.round(u.left), ink].join();
+  if (key !== bd.key) {
+    bd.key = key;
+    const x2 = sizeTo(bd.grid); x2.clearRect(0, 0, W, H);
+    for (let x = 12; x < W; x += 24) for (let y = 0; y < H; y += 4) free(x2, x, y, .05 * edgeFade(x, y), 1);
+    for (let y = 12; y < H; y += 24) for (let x = 0; x < W; x += 4) free(x2, x, y, .05 * edgeFade(x, y), 1);
+    bd.globeAt = 0;
+  }
+  // 2. The globe, ten times a second: mirrored, meridians drifting outward, the station's latitude lit
+  if (t - bd.globeAt > 100) {
+    bd.globeAt = t;
+    const x2 = sizeTo(bd.globe); x2.clearRect(0, 0, W, H);
+    const tilt = 12 * Math.PI / 180, drift = still ? 7.5 : (now * 1.5) % 15;
+    const proj = (la, lo) => {
+      la *= Math.PI / 180; lo *= Math.PI / 180;
+      const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
+      return [cx - Math.abs(x) * R, gy - (y * Math.cos(tilt) - z * Math.sin(tilt)) * R, y * Math.sin(tilt) + z * Math.cos(tilt)];
+    };
+    const both = (x, y, a, size, col) => { free(x2, x, y, a, size, col); free(x2, 2 * cx - x, y, a, size, col); };
+    for (let lo = drift; lo < 90; lo += 15) for (let la = -88; la <= 88; la += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
+    for (let la = -75; la <= 75; la += 15) for (let lo = 0; lo < 90; lo += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
+    if (st && st.geo) for (let lo = 0; lo < 90; lo += .8) { const [x, y, z] = proj(st.geo[0], lo); if (z > 0) both(x, y, .55, 1.6, hot); }
+  }
+  g.globalAlpha = bd.power; g.drawImage(bd.grid, 0, 0, W, H);
+  g.globalAlpha = bd.power * (.85 + bass * .15); g.drawImage(bd.globe, 0, 0, W, H);
+  // The live mask: clear the console and list with a soft edge, wherever they are on screen now
+  g.globalCompositeOperation = "destination-out"; g.fillStyle = "#000";
+  for (const b of boxes) {
+    if (b.b < -110 || b.t > H + 110) continue;
+    g.globalAlpha = 1; g.fillRect(b.l - 18, b.t - 18, b.r - b.l + 36, b.b - b.t + 36);
+    g.globalAlpha = .16;
+    for (let d = 8; d <= 88; d += 8) g.fillRect(b.l - 18 - d, b.t - 18 - d, b.r - b.l + 36 + 2 * d, b.b - b.t + 36 + 2 * d);
+  }
+  g.globalCompositeOperation = "source-over";
+  const dot = (x, y, a, size, col, shielded) => put(g, x, y, a * bd.power, size, col, shielded);
+  // A ring, drawn only where it crosses the margins
+  const ring = (r, a, step, size, col) => {
+    if (r <= hu) return;
+    const span = Math.acos(Math.min(1, hu / r)), k = Math.max(4, Math.ceil(span * r / step));
+    for (let i = -k; i <= k; i++) {
+      const th = span * i / k, y = gy + Math.sin(th) * r;
+      if (y < -10 || y > H + 10) continue;
+      const dx = Math.cos(th) * r;
+      dot(cx + dx, y, a, size, col); dot(cx - dx, y, a, size, col);
+    }
+  };
+  // 3. A tune: five rings out from the rim, fast and easing, shimmering; the rim flashes
+  const BURST = 2.8, waves = [];
+  if (sinceTune < BURST + .8) for (let k = 0; k < 5; k++) {
+    const p = (sinceTune - k * .16) / BURST;
+    if (p > 0 && p < 1) waves.push({ r: R + (m * .56 + 70) * (1 - (1 - p) ** 2.2), a: .5 * (1 - p) ** 1.6 * (1 - k * .14), k });
+  }
+  // 4. Crosshairs on every fourth grid line, swelling with the bass and lighting as a wave passes
+  for (let x = 12; x < W; x += 96) for (let y = 12; y < H; y += 96) {
+    const d = Math.hypot(x - cx, y - gy);
+    let flare = 0; for (const wv of waves) flare = Math.max(flare, wv.a * 1.6 * Math.max(0, 1 - Math.abs(d - wv.r) / 26));
+    const a = (.1 + bass * .06) * edgeFade(x, y) + flare, arm = 3 + Math.round(flare * 4), col = flare > .15 ? hot : ink;
+    for (let k = -arm; k <= arm; k++) { dot(x + k, y, a, 1, col); dot(x, y + k, a, 1, col); }
+  }
+  // 5. Ripples from the rim, a little quicker with the music
+  if (!still) bd.phase += (8 + level * 16) / 30;
+  const reach = Math.hypot(W, H) / 2;
+  for (let r = R + bd.phase % 34; r < reach; r += 34) ring(r, .22 * (1 - (r - R) / (reach - R)), 8, 1.2, ink);
+  for (const wv of waves) {
+    const shimmer = .78 + .22 * Math.sin(sinceTune * 12 - wv.k * 1.3);
+    ring(wv.r, wv.a * 2 * shimmer, 5, 1.6, hot);
+    ring(wv.r - 5, wv.a * .5 * shimmer, 5, 1.2, hot);
+  }
+  // The rim, flashing on a tune
+  const flash = sinceTune < 3 ? .6 * Math.exp(-sinceTune * 2.5) : 0;
+  for (let i = 0; i <= 180; i++) {
+    const th = (i / 180 - .5) * Math.PI, x = cx - Math.cos(th) * R, y = gy + Math.sin(th) * R;
+    dot(x, y, .4 + flash, flash > .1 ? 1.6 : 1.2, flash > .1 ? hot : ink); dot(2 * cx - x, y, .4 + flash, flash > .1 ? 1.6 : 1.2, flash > .1 ? hot : ink);
+  }
+  // 6. The rulers, as tall as the console on screen
+  const top = Math.max(u.top, 0) + 30, bot = Math.min(u.bottom, H) - 30;
+  if (bot - top < 120) { g.globalAlpha = 1; return; }
+  const ease = (cur, to) => cur == null || still ? to : cur + (to - cur) * .15;
+  const label = (txt, x, y, a, align) => {
+    const k = clearance(x, y) * a * bd.power; if (k < .02) return;
+    g.globalAlpha = Math.min(1, k); g.fillStyle = ink; g.font = "14px VT323, monospace"; g.textAlign = align; g.fillText(txt, x, y + 4);
+  };
+  const needle = (x, y, w0) => {
+    const k = clearance(x, y) * bd.power; if (k < .02) return;
+    g.globalAlpha = Math.min(1, k); g.fillStyle = hot; g.shadowColor = hot; g.shadowBlur = 4 + kick * 10;
+    g.fillRect(x, y - 1, w0, 2); g.shadowBlur = 0;
+  };
+  // Right: the dial
+  const xr = W - lane;
+  bd.needle = ease(bd.needle, top + (bot - top) * idx / Math.max(1, n - 1));
+  for (let i = 0; i < n; i++) {
+    const y = top + (bot - top) * i / Math.max(1, n - 1), maj = i % 5 === 0 || i === n - 1, near = Math.max(0, 1 - Math.abs(y - bd.needle) / 50);
+    for (let q = 0; q < (maj ? 14 : 6) + near * 8; q += 2) dot(xr + q, y, (maj ? .45 : .28) + near * .45, 1.2, near > .5 ? hot : ink, false);
+    if (maj) label(pad(i + 1), xr + 26, y, .45 + near * .5, "left");
+  }
+  for (let y = top; y <= bot; y += 3) dot(xr, y, .22, 1.2, ink, false);
+  needle(xr - 10, bd.needle, 40 + bass * 8);
+  // Left: the station's day, sunrise to sunset brighter
+  if (!bd.sun && st) {
+    const d = new Date(), su = st.geo ? sunTimes(st.geo[0], st.geo[1], d) : {};
+    bd.sun = { now: localHours(d, st), rise: su.rise ? localHours(su.rise, st) : null, set: su.set ? localHours(su.set, st) : null, polar: su.polar || null, at: now };
+  }
+  if (bd.sun && now - bd.sun.at > 60) bd.sun = null;  // the clock moves on
+  const sun = bd.sun || { now: 12 }, xl = lane;
+  const lit = h => sun.polar ? sun.polar === "day" : sun.rise == null ? h > 6 && h < 18 : sun.rise < sun.set ? h >= sun.rise && h < sun.set : h >= sun.rise || h < sun.set;
+  const hy = h => top + (bot - top) * h / 24;
+  for (let q = 0; q <= 96; q++) {
+    const h = q / 4, y = hy(h), day = lit(h), maj = q % 24 === 0, mid = q % 4 === 0;
+    for (let k = 0; k < (maj ? 14 : mid ? 8 : 3); k += 2) dot(xl - k, y, (maj ? .45 : mid ? .32 : .2) + (day ? .18 : 0), 1.2, day && mid ? hot : ink, false);
+    if (maj) label(pad(h) + ":00", xl - 24, y, .5, "right");
+  }
+  for (let y = top; y <= bot; y += 3) dot(xl, y, .22, 1.2, ink, false);
+  if (bd.sun) {  // no needle until the station's time is known
+    bd.tneedle = ease(bd.tneedle, hy(sun.now));
+    needle(xl - 30 - bass * 8, bd.tneedle, 40 + bass * 8);
+  }
+  g.globalAlpha = 1;
+}
+function setBackdrop(on) {
+  bd.on = on; store.set("piRadioBackdrop", on);
+  document.querySelectorAll("#dpanel [data-bd]").forEach(b => b.classList.toggle("on", !!+b.dataset.bd === on));
+}
+document.querySelectorAll("#dpanel [data-bd]").forEach(b => b.addEventListener("click", () => setBackdrop(!!+b.dataset.bd)));
+setBackdrop(bd.on);
 
 /* Poll so the app follows the physical controls and show changes. */
 async function poll() {
