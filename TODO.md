@@ -3,8 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Decide on Snoopy and Woodstock for the Christmas theme: leave out, or an original winter dog and bird. Added 2026-12-03
-- [ ] Pick which station themes to build next from the scope (genre and place). Added 2026-12-03
+- [ ] Live with the station themes for a few days and say which ones to tune or drop (Display → Station themes has SPECIAL, WEATHER and GENRE keys). Added 2026-12-03
 - [ ] On the Mac, watch the backdrop with music playing for a few minutes: smoothness, and whether it ever feels busy (Display → Backdrop OFF if so). Added 2026-12-03
 - [ ] On the phone, check the scope no longer jitters, and try the hearts and the FILTER key. Then COPY LINK on the Mac and PASTE LINK in the installed iPhone app to carry the favorites over. Added 2026-12-02
 - [ ] On the iPhone, open https://10skis.github.io/per-annum-sound/ and add it to the Home Screen (replaces the Netlify icon). Check Solar in direct sun, that the status bar reads over the dark strip, the tuner and volume haptics, that the top clears the notch, and how the 03/05 swipe feels. Added 2026-11-22
@@ -15,5 +14,7 @@ Open items first. When an item is done, check it off and move it to Done with th
 - [ ] Confirm the Mausberry toggle-switch board suits the Pi Zero 2 W, then order the parts list in `SCOPE.md`. Added 2026-11-02. On hold 2026-11-03.
 
 ## Done
+- [x] Snoopy and Woodstock: included in the Christmas theme. Done 2026-12-03
+- [x] Station themes A (special), B (weather), C (genre): built in v0.110. Done 2026-12-03
 - [x] Pick a backdrop: Combined, built into the app in v0.107. Done 2026-12-03
 - [x] Re-drag `app/web` to Netlify. v0.45 is live at https://perannum.netlify.app (renamed from spiffy-elf-9ebf5d). Done 2026-11-03.

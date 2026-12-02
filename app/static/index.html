@@ -187,17 +187,63 @@ const DISPLAY = (() => {
   [data-theme="lunar"] .screen canvas:not(.sigil) { filter: brightness(calc(1.6 * var(--lum))) contrast(1.15) hue-rotate(var(--hue-rot)); }
   [data-theme="lunar"] .art img, [data-theme="lunar"] .sigil { filter: brightness(calc(1.3 * var(--lum))) contrast(1.1) hue-rotate(var(--hue-rot)) drop-shadow(0 0 3px var(--glow-soft)); }
   [data-theme="lunar"] body::before, [data-theme="lunar"] body::after { opacity: 0; }
-  /* Station themes (v0.109): a station can dress the console while it's tuned (Display → Station
-     themes turns them off). The colours here win over the display mode's inline ones only while
-     the theme is on, so the mode's own settings are never changed. The canvases take the colour
-     setting's green turn; the chassis goes red */
-  :root[data-station-theme="christmas"] {
-    --bg: #3a0b0f !important; --screen: #1e0507 !important; --fill: #1e0507 !important; --scrim: #3a0b0feb !important;
-    --amber: #74f08a !important; --amber-mid: #4fd36a !important; --amber-dim: #3a9c54 !important;
-    --amber-ghost: #52161b !important; --ghost-chassis: #52161b !important; --ghost-glass: #2c0a0d !important;
-    --line: #9c7a2c !important; --glow: #74f08acc !important; --glow-soft: #74f08a88 !important; --texture: #ff6a6a12 !important;
-    --plate-dot: #3a9c5433 !important; --grid: #3a9c5414 !important; --strip-dot: #3a9c541f !important; --hue-rot: 70deg !important;
-  }
+  /* Station themes (v0.110): a station can dress the console while it's tuned (Display → Station
+     themes switches each kind off). The colours here win over the display mode's inline ones only while
+     the theme is on, so the mode's own settings are never changed. Each palette is a chassis, its
+     glass, three strengths of lettering, the unlit ghosts and the lines; the canvases, drawn in amber,
+     are turned round the colour wheel to the palette's lights (--hue-rot) */
+  :root[data-station-theme="christmas"] { --bg: #3a0b0f !important; --screen: #1e0507 !important; --fill: #1e0507 !important; --scrim: #3a0b0feb !important;
+    --amber: #74f08a !important; --amber-mid: #4fd36a !important; --amber-dim: #3a9c54 !important; --amber-ghost: #52161b !important; --ghost-chassis: #52161b !important;
+    --ghost-glass: #2c0a0d !important; --line: #9c7a2c !important; --glow: #74f08acc !important; --glow-soft: #74f08a88 !important; --texture: #74f08a10 !important;
+    --plate-dot: #3a9c5433 !important; --grid: #3a9c5414 !important; --strip-dot: #3a9c541f !important; --hue-rot: 70deg !important; }
+  :root[data-station-theme="nightride"] { --bg: #120720 !important; --screen: #0a0314 !important; --fill: #0a0314 !important; --scrim: #120720eb !important;
+    --amber: #ff5fd2 !important; --amber-mid: #e04cb8 !important; --amber-dim: #9a3a86 !important; --amber-ghost: #2a1238 !important; --ghost-chassis: #2a1238 !important;
+    --ghost-glass: #1a0a26 !important; --line: #3ad6ff !important; --glow: #ff5fd2cc !important; --glow-soft: #ff5fd288 !important; --texture: #ff5fd210 !important;
+    --plate-dot: #9a3a8633 !important; --grid: #9a3a8614 !important; --strip-dot: #9a3a861f !important; --hue-rot: 280deg !important; }
+  :root[data-station-theme="sleeping"] { --bg: #070b18 !important; --screen: #03060f !important; --fill: #03060f !important; --scrim: #070b18eb !important;
+    --amber: #b9b4ff !important; --amber-mid: #9590d8 !important; --amber-dim: #5f5a96 !important; --amber-ghost: #161b34 !important; --ghost-chassis: #161b34 !important;
+    --ghost-glass: #0d1124 !important; --line: #3a3f6e !important; --glow: #b9b4ffcc !important; --glow-soft: #b9b4ff88 !important; --texture: #b9b4ff10 !important;
+    --plate-dot: #5f5a9633 !important; --grid: #5f5a9614 !important; --strip-dot: #5f5a961f !important; --hue-rot: 207deg !important; }
+  :root[data-station-theme="yumi"] { --bg: #2a0f2a !important; --screen: #170818 !important; --fill: #170818 !important; --scrim: #2a0f2aeb !important;
+    --amber: #ff9a6c !important; --amber-mid: #e07a5a !important; --amber-dim: #9a5448 !important; --amber-ghost: #3c1838 !important; --ghost-chassis: #3c1838 !important;
+    --ghost-glass: #230d22 !important; --line: #3fc1c9 !important; --glow: #ff9a6ccc !important; --glow-soft: #ff9a6c88 !important; --texture: #ff9a6c10 !important;
+    --plate-dot: #9a544833 !important; --grid: #9a544814 !important; --strip-dot: #9a54481f !important; --hue-rot: 341deg !important; }
+  :root[data-station-theme="irie"] { --bg: #0c1a10 !important; --screen: #061008 !important; --fill: #061008 !important; --scrim: #0c1a10eb !important;
+    --amber: #f4c542 !important; --amber-mid: #d9a830 !important; --amber-dim: #8f7a2a !important; --amber-ghost: #1c2c1a !important; --ghost-chassis: #1c2c1a !important;
+    --ghost-glass: #122014 !important; --line: #2f9e4b !important; --glow: #f4c542cc !important; --glow-soft: #f4c54288 !important; --texture: #f4c54210 !important;
+    --plate-dot: #8f7a2a33 !important; --grid: #8f7a2a14 !important; --strip-dot: #8f7a2a1f !important; --hue-rot: 7deg !important; }
+  :root[data-station-theme="electronic"] { --bg: #0b0716 !important; --screen: #06030e !important; --fill: #06030e !important; --scrim: #0b0716eb !important;
+    --amber: #d36bff !important; --amber-mid: #a854d6 !important; --amber-dim: #6e3a8e !important; --amber-ghost: #1f1432 !important; --ghost-chassis: #1f1432 !important;
+    --ghost-glass: #140c22 !important; --line: #4a2f70 !important; --glow: #d36bffcc !important; --glow-soft: #d36bff88 !important; --texture: #d36bff10 !important;
+    --plate-dot: #6e3a8e33 !important; --grid: #6e3a8e14 !important; --strip-dot: #6e3a8e1f !important; --hue-rot: 245deg !important; }
+  :root[data-station-theme="hiphop"] { --bg: #121212 !important; --screen: #080808 !important; --fill: #080808 !important; --scrim: #121212eb !important;
+    --amber: #ffd24a !important; --amber-mid: #d9ad3a !important; --amber-dim: #8a7230 !important; --amber-ghost: #262116 !important; --ghost-chassis: #262116 !important;
+    --ghost-glass: #18150e !important; --line: #4a4030 !important; --glow: #ffd24acc !important; --glow-soft: #ffd24a88 !important; --texture: #ffd24a10 !important;
+    --plate-dot: #8a723033 !important; --grid: #8a723014 !important; --strip-dot: #8a72301f !important; --hue-rot: 8deg !important; }
+  :root[data-station-theme="jazz"] { --bg: #0b1424 !important; --screen: #050b16 !important; --fill: #050b16 !important; --scrim: #0b1424eb !important;
+    --amber: #8fc4ff !important; --amber-mid: #6f9fd6 !important; --amber-dim: #46689a !important; --amber-ghost: #172338 !important; --ghost-chassis: #172338 !important;
+    --ghost-glass: #0e1726 !important; --line: #2c4466 !important; --glow: #8fc4ffcc !important; --glow-soft: #8fc4ff88 !important; --texture: #8fc4ff10 !important;
+    --plate-dot: #46689a33 !important; --grid: #46689a14 !important; --strip-dot: #46689a1f !important; --hue-rot: 174deg !important; }
+  :root[data-station-theme="indie"] { --bg: #16130c !important; --screen: #0c0a06 !important; --fill: #0c0a06 !important; --scrim: #16130ceb !important;
+    --amber: #f2dfa8 !important; --amber-mid: #cdbb8a !important; --amber-dim: #8a7c58 !important; --amber-ghost: #2a2518 !important; --ghost-chassis: #2a2518 !important;
+    --ghost-glass: #1a170f !important; --line: #4a4230 !important; --glow: #f2dfa8cc !important; --glow-soft: #f2dfa888 !important; --texture: #f2dfa810 !important;
+    --plate-dot: #8a7c5833 !important; --grid: #8a7c5814 !important; --strip-dot: #8a7c581f !important; --hue-rot: 7deg !important; }
+  :root[data-station-theme="pop"] { --bg: #08201f !important; --screen: #031211 !important; --fill: #031211 !important; --scrim: #08201feb !important;
+    --amber: #ff8fb8 !important; --amber-mid: #d8749a !important; --amber-dim: #8a4c66 !important; --amber-ghost: #143230 !important; --ghost-chassis: #143230 !important;
+    --ghost-glass: #0c2221 !important; --line: #2a5a56 !important; --glow: #ff8fb8cc !important; --glow-soft: #ff8fb888 !important; --texture: #ff8fb810 !important;
+    --plate-dot: #8a4c6633 !important; --grid: #8a4c6614 !important; --strip-dot: #8a4c661f !important; --hue-rot: 301deg !important; }
+  :root[data-station-theme="classical"] { --bg: #1e0c08 !important; --screen: #120604 !important; --fill: #120604 !important; --scrim: #1e0c08eb !important;
+    --amber: #e8c27a !important; --amber-mid: #c49e5e !important; --amber-dim: #84683c !important; --amber-ghost: #33180f !important; --ghost-chassis: #33180f !important;
+    --ghost-glass: #220f09 !important; --line: #5a3a22 !important; --glow: #e8c27acc !important; --glow-soft: #e8c27a88 !important; --texture: #e8c27a10 !important;
+    --plate-dot: #84683c33 !important; --grid: #84683c14 !important; --strip-dot: #84683c1f !important; --hue-rot: 2deg !important; }
+  :root[data-station-theme="ambient"] { --bg: #041416 !important; --screen: #020b0c !important; --fill: #020b0c !important; --scrim: #041416eb !important;
+    --amber: #6ff0e0 !important; --amber-mid: #55c8ba !important; --amber-dim: #36857c !important; --amber-ghost: #0f2a2a !important; --ghost-chassis: #0f2a2a !important;
+    --ghost-glass: #08191a !important; --line: #1f4a48 !important; --glow: #6ff0e0cc !important; --glow-soft: #6ff0e088 !important; --texture: #6ff0e010 !important;
+    --plate-dot: #36857c33 !important; --grid: #36857c14 !important; --strip-dot: #36857c1f !important; --hue-rot: 135deg !important; }
+  :root[data-station-theme="talk"] { --bg: #10141a !important; --screen: #080b10 !important; --fill: #080b10 !important; --scrim: #10141aeb !important;
+    --amber: #e8eef5 !important; --amber-mid: #b9c3cf !important; --amber-dim: #75808c !important; --amber-ghost: #1e252e !important; --ghost-chassis: #1e252e !important;
+    --ghost-glass: #131820 !important; --line: #3a4552 !important; --glow: #e8eef5cc !important; --glow-soft: #e8eef588 !important; --texture: #e8eef510 !important;
+    --plate-dot: #75808c33 !important; --grid: #75808c14 !important; --strip-dot: #75808c1f !important; --hue-rot: 175deg !important; }
   .theme-fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8; }  /* over the console, under the scanlines */
   [data-theme="eclipse"] .screen canvas:not(.sigil) { filter: brightness(calc(1.2 * var(--lum))) hue-rotate(var(--hue-rot)); }
   [data-theme="eclipse"] .art img, [data-theme="eclipse"] .sigil { filter: brightness(var(--lum)) hue-rotate(var(--hue-rot)) drop-shadow(0 0 2px var(--glow-soft)); }
@@ -554,7 +600,8 @@ const DISPLAY = (() => {
   /* Station board */
   .list { width: 100%; max-width: 420px; position: relative; isolation: isolate; }
   .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }  /* over the page's colour, under everything on it */
-  .dpanel .seg.d-bd, .dpanel .seg.d-th { grid-template-columns: 1fr 1fr; }
+  .dpanel .seg.d-bd { grid-template-columns: 1fr 1fr; }
+  .dpanel [data-thk] { font-size: 16px; }
   .d-note { margin: 0; font: 16px/1.25 var(--dot); color: var(--amber); letter-spacing: .04em; }
   @media (max-width: 959px) { .d-bd { display: none !important; } }  /* no room for a backdrop on a phone */
   @media (max-width: 959px) { .list::before { display: none; } }  /* the station list's dots (v0.94) are desktop only, like its frame and fill */
@@ -1106,9 +1153,9 @@ const DISPLAY = (() => {
     </div>
     <div class="d-row"><span class="label">Brightness</span><output id="lumOut"></output></div>
     <div class="bar" id="lumBar"><input type="range" id="lumIn" min="40" max="140" step="5" aria-label="Brightness"></div>
-    <p class="d-note" id="themeNote" hidden>This station has a theme on. Your mode and colours come back when you tune away, or turn themes off.</p>
+    <p class="d-note" id="themeNote" hidden>This station has a theme on. Your mode and colours come back when you tune away, or turn its kind of theme off below.</p>
     <span class="label">Station themes</span>
-    <div class="seg d-th" role="group" aria-label="Station themes"><button data-th="1">ON</button><button data-th="0">OFF</button></div>
+    <div class="seg" role="group" aria-label="Station themes: special stations, live weather, genre"><button data-thk="special" aria-pressed="true">SPECIAL</button><button data-thk="weather" aria-pressed="true">WEATHER</button><button data-thk="genre" aria-pressed="true">GENRE</button></div>
     <span class="label d-bd">Backdrop</span>
     <div class="seg d-bd" role="group" aria-label="Backdrop around the console"><button data-bd="1">ON</button><button data-bd="0">OFF</button></div>
   </div>
@@ -4369,129 +4416,391 @@ function setBackdrop(on) {
 document.querySelectorAll("#dpanel [data-bd]").forEach(b => b.addEventListener("click", () => setBackdrop(!!+b.dataset.bd)));
 setBackdrop(bd.on);
 
-/* Station themes (v0.109): a station can dress the whole console while it's tuned. Each theme has
-   its palette in the CSS ([data-station-theme]) and draws on its own overlay canvas (and, if it
-   likes, on the map). Display → Station themes OFF, or tuning away, puts the normal look back.
-   Christmas Vinyl HD is the first: snow, a red chassis with green lights, a garland with twinkling
-   bulbs along the console's top, trees and a snowman in the margins, and Santa's sleigh with
-   Rudolph flying over the map */
-const SPRITES = {  // pixel art: one character per pixel, colours below
-  tree: ["....y....", "...GGG...", "..GGrGG..", "...GGG...", "..GGGbG..", ".GgGGGGG.", "..GGGGG..", ".GGyGGGr.", "GGGGGgGGG", "...ttt...", "...ttt..."],
-  snowman: ["..kkkk..", "..kkkk..", ".kkkkkk.", "..wwww..", ".wewwew.", ".wwoowww", "..wwww..", "rrrrrrr.", ".wwkwww.", "wwwwwwww", "wwwkwwww", ".wwwwww."],
-  sleigh: ["......ss.", "S....sRs.", "SrrrrrRr.", ".rrrrrrr.", "y.y...y.y", "yyyyyyyyy"],
-  deer: ["t.t..", ".tt..", "ttN..", ".tttt", ".tttt", ".t..t"],
-};
-const SPRITE_COLOURS = { G: "#2f9e4b", g: "#1f6e33", y: "#f4c542", r: "#e2333b", b: "#5aa9ff", t: "#8a5a2b", k: "#1a1a1a", w: "#f4f4ee",
-                         e: "#1a1a1a", o: "#f28c28", s: "#f4f4ee", S: "#e2333b", R: "#e2333b", N: "#ff3030" };
-function sprite(g, name, x, y, px, opts = {}) {
-  const rows = SPRITES[name];
-  rows.forEach((row, j) => [...row].forEach((ch, i) => {
-    if (ch === ".") return;
-    let col = SPRITE_COLOURS[ch];
-    if (opts.blink && "rby".includes(ch) && (i * 7 + j * 3 + opts.blink) % 5 < 2) col = "#3a1a1a";  // ornaments twinkle
-    if (ch === "N" && opts.nose === false) col = "#7a1a1a";
-    g.fillStyle = col;
-    g.fillRect(Math.round(x + (opts.flip ? rows[0].length - 1 - i : i) * px), Math.round(y + j * px), px, px);
-  }));
+/* Station themes (v0.110): a station can dress the whole console while it's tuned. Three kinds,
+   each switched on its own in Display (all three off is the normal look):
+   SPECIAL, a station's own scene (Christmas Vinyl HD, Nightride FM, Ambient Sleeping Pill, Yumi Co.
+   Radio, Irie FM); WEATHER, the live weather where the station is (Open-Meteo, every 15 minutes);
+   GENRE, a palette and sometimes a small effect for the genre family (Freeform and community and the
+   NTS mixtapes keep the normal look). A palette lives in the CSS ([data-station-theme]); scenes and
+   effects draw on one overlay canvas over the page, in dots like the rest of the console, and stay
+   off the console and list where they'd cover them. Still for reduced motion */
+const DOT_COLOURS = { G: "#74f08a", g: "#3a9c54", y: "#f4c542", R: "#e2333b", r: "#a8222a", w: "#f4f4ee", k: "#8a7676", o: "#f28c28",
+                      t: "#9a6a3a", p: "#f2c9a0", N: "#ff3030", c: "#3fc1c9", P: "#ff5fd2", m: "#c9a227", b: "#5aa9ff" };
+const GLOW = "GyRNPcob";
+// A sprite as lit dots on a pitch, like the console's displays: one character per dot, "." for none
+function dots(g, rows, x, y, p, opts = {}) {
+  const size = Math.max(1.4, p * .66);
+  rows.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) {
+      const ch = row[i];
+      if (ch === ".") continue;
+      let col = DOT_COLOURS[ch], glow = GLOW.includes(ch);
+      if (opts.blink != null && "Ry".includes(ch) && (i * 7 + j * 3 + opts.blink) % 5 < 2) { col = "#5a1f22"; glow = false; }  // twinkle
+      if (ch === "N" && opts.nose === false) { col = "#6a1a1a"; glow = false; }
+      g.fillStyle = col;
+      if (glow) { g.shadowColor = col; g.shadowBlur = p * 1.4; }
+      const cx = x + ((opts.flip ? row.length - 1 - i : i) + .5) * p, cy = y + (j + .5) * p;
+      g.fillRect(cx - size / 2, cy - size / 2, size, size);
+      if (glow) g.shadowBlur = 0;
+    }
+  });
 }
-const STATION_THEMES = {
+const SPRITES = {
+  tree: ["......y......", ".....yyy.....", "......G......", ".....GGG.....", "....GGRGG....", "...GGGGGGG...", ".....GgG.....", "....GGGGGy...",
+         "...GGyGGGGG..", "..GGGGGGGRGG.", "....GGGGG....", "...GGRGGGGG..", "..GGGGGGyGGG.", ".GGGGGGGGGGGG", "GGGgGGGGGGRGG", "......t......", ".....ttt....."],
+  snowman: ["...kkkkk...", "...kkkkk...", "..kkkkkkk..", "...wwwww...", "..wwkwkww..", "..wwwoooo..", "...wwwww...", "..RRRRRRR..", ".wwwwRwwww.",
+            "wwwwwkwwwww", "wwwwwwwwwww", "wwwwwkwwwww", ".wwwwwwwww.", "wwwwwwwwwww", "wwwwwwwwwww", ".wwwwwwwww."],
+  snoopy: ["....RR..............", "...RRRw.............", "..wwww..............", ".wwwwwww............", "kwwwwwwwwwwwwww.w...", ".wkkwwwwwwwwwwwww...",
+           "..kk...w.w.....w....", ".........RR.........", "........RRRR........", ".......RRRRRR.......", "......RRRRRRRR......", ".....RRRRRRRRRR.....",
+           "....RRRRRRRRRRRR....", "...RRRRRRRRRRRRRR...", "....rrrrrrrrrrrr....", "....rrr......rrr....", "....rrr......rrr....", "....rrr......rrr....", "....rrrrrrrrrrrr...."],
+  woodstock: ["..yy..", ".yyyy.", "yyyyyo", ".yyyy.", "..y.y."],
+  sleigh: ["...ww.......", "..RRR.......", "..wpp.......", "..wwR...m...", "R.RRRRRRRRm.", ".RRRRRRRRR..", "m..m...m..m.", "mmmmmmmmmmm."],
+  deer: ["..t.t....", "...tt....", "....tttN.", "...tttt..", "tttttt...", "t.tt.t...", "t..t..t.."],
+  palm: ["..GG...GGG...", "GGGGG.GGGGGG.", "G...GGGG...GG", "......t......", "......t......", ".....t.......", ".....t.......", "....tt.......",
+         "....t........", "....t........", "...tt........", "...t.........", "..ttt........"],
+};
+// Twinkling points that stay out of the console and list
+function scatter(n, W, H, top, bottom) { return Array.from({ length: n }, () => ({ x: Math.random() * W, y: top + Math.random() * (bottom - top), p: Math.random() * 6, s: .6 + Math.random() }));
+}
+const FX = {  // effects, shared by the themes and the weather; each keeps its own state in `st`
+  snow(e, st, n) {
+    if (!st.flakes || st.W !== e.W) { st.W = e.W; st.flakes = Array.from({ length: n }, () => ({ x: Math.random() * e.W, y: Math.random() * e.H, r: .8 + Math.random() * 1.8, v: 14 + Math.random() * 26, p: Math.random() * 6 })); }
+    for (const f of st.flakes) {
+      if (!e.still) { f.y += f.v * e.dt; f.x += Math.sin(e.now * .8 + f.p) * 10 * e.dt; if (f.y > e.H + 4) { f.y = -4; f.x = Math.random() * e.W; } }
+      e.g.globalAlpha = .3 + f.r * .18; e.g.fillStyle = "#ffffff"; e.g.fillRect(f.x, f.y, f.r, f.r);
+    }
+    e.g.globalAlpha = 1;
+  },
+  rain(e, st, heavy) {
+    const n = Math.round((heavy ? 170 : 70) * (e.desktop ? 1 : .5)), lean = (st.wind || 0) / 60;
+    if (!st.drops || st.n !== n) { st.n = n; st.drops = Array.from({ length: n }, () => ({ x: Math.random() * e.W, y: Math.random() * e.H, v: 420 + Math.random() * 260 })); }
+    e.g.fillStyle = "#cfe6ff";
+    for (const d of st.drops) {
+      if (!e.still) { d.y += d.v * e.dt; d.x += d.v * lean * e.dt; if (d.y > e.H) { d.y = -10; d.x = Math.random() * e.W; } }
+      for (let k = 0; k < 3; k++) { e.g.globalAlpha = .28 - k * .07; e.g.fillRect(d.x - k * 3 * lean, d.y - k * 4, 1.3, 1.3); }
+    }
+    e.g.globalAlpha = 1;
+  },
+  stars(e, st, n, colour = "#ffffff") {
+    if (!st.stars || st.W !== e.W) { st.W = e.W; st.stars = scatter(n, e.W, e.H, 0, e.H * .7); }
+    for (const s2 of st.stars) {
+      if (!e.outside(s2.x, s2.y)) continue;
+      e.g.globalAlpha = (.25 + .35 * (e.still ? .5 : .5 + .5 * Math.sin(e.now * s2.s + s2.p))) ; e.g.fillStyle = colour; e.g.fillRect(s2.x, s2.y, 1.4, 1.4);
+    }
+    e.g.globalAlpha = 1;
+  },
+  shooting(e, st) {  // now and then, a star streaks across the top
+    if (e.still) return;
+    if (!st.next) st.next = e.now + 6 + Math.random() * 10;
+    if (e.now > st.next) { st.at = e.now; st.x0 = Math.random() * e.W * .6; st.y0 = Math.random() * e.H * .3; st.next = e.now + 10 + Math.random() * 14; }
+    const a = e.now - (st.at || -9);
+    if (a > 1.1) return;
+    for (let k = 0; k < 18; k++) {
+      const x = st.x0 + (a * 520) - k * 6, y = st.y0 + (a * 200) - k * 2.3;
+      if (!e.outside(x, y)) continue;
+      e.g.globalAlpha = (1 - k / 18) * (1 - a / 1.1); e.g.fillStyle = "#ffffff"; e.g.fillRect(x, y, 1.6, 1.6);
+    }
+    e.g.globalAlpha = 1;
+  },
+  clouds(e, st) {  // slow bands of faint dots across the top
+    const off = e.still ? 0 : e.now * 6;
+    for (let y = 18; y < e.H * .32; y += 6) for (let x = 0; x < e.W; x += 6) {
+      const v = Math.sin((x + off) * .006 + y * .02) * Math.sin((x + off * .6) * .013 - y * .05);
+      if (v < .35 || !e.outside(x, y)) continue;
+      e.g.globalAlpha = (v - .35) * .22; e.g.fillStyle = "#e8eef5"; e.g.fillRect(x, y, 2, 2);
+    }
+    e.g.globalAlpha = 1;
+  },
+  fog(e) {
+    const off = e.still ? 0 : e.now * 9;
+    for (let y = 0; y < e.H; y += 7) for (let x = 0; x < e.W; x += 7) {
+      const v = Math.sin((x + off) * .004 + y * .012) * .5 + .5;
+      if (v < .55 || !e.outside(x, y)) continue;
+      e.g.globalAlpha = (v - .55) * .2; e.g.fillStyle = "#dfe6ea"; e.g.fillRect(x, y, 2.4, 2.4);
+    }
+    e.g.globalAlpha = 1;
+  },
+  flash(e, st) {  // a storm: the window lights now and then
+    if (e.still) return;
+    if (!st.next) st.next = e.now + 4 + Math.random() * 8;
+    if (e.now > st.next) { st.at = e.now; st.next = e.now + 5 + Math.random() * 10; }
+    const a = e.now - (st.at || -9);
+    if (a < .35) { e.g.globalAlpha = .16 * (1 - a / .35) * (a < .08 || a > .14 ? 1 : .3); e.g.fillStyle = "#ffffff"; e.g.fillRect(0, 0, e.W, e.H); e.g.globalAlpha = 1; }
+  },
+  motes(e, st, n, colour) {  // slow floating specks: sunlight, a lamp's beam, fireflies
+    if (!st.m || st.W !== e.W) { st.W = e.W; st.m = scatter(n, e.W, e.H, e.H * .1, e.H * .95); }
+    for (const m of st.m) {
+      if (!e.still) { m.x += Math.sin(e.now * .3 + m.p) * 8 * e.dt; m.y += Math.cos(e.now * .23 + m.p * 1.7) * 6 * e.dt; }
+      if (!e.outside(m.x, m.y)) continue;
+      const lit = e.still ? .6 : .5 + .5 * Math.sin(e.now * m.s * 1.3 + m.p);
+      e.g.globalAlpha = .15 + lit * .45; e.g.fillStyle = colour;
+      if (lit > .8) { e.g.shadowColor = colour; e.g.shadowBlur = 6; }
+      e.g.fillRect(m.x, m.y, 2, 2); e.g.shadowBlur = 0;
+    }
+    e.g.globalAlpha = 1;
+  },
+  smoke(e, st) {  // wisps rising slowly up the margins
+    if (!st.w || st.W !== e.W) { st.W = e.W; st.w = Array.from({ length: 22 }, (_, i) => ({ x: Math.random() * e.W, y: e.H * Math.random(), p: Math.random() * 6 })); }
+    for (const w0 of st.w) {
+      if (!e.still) { w0.y -= 12 * e.dt; w0.x += Math.sin(e.now * .5 + w0.p) * 6 * e.dt; if (w0.y < -40) { w0.y = e.H + 20; w0.x = Math.random() * e.W; } }
+      const r = 10 + (1 - w0.y / e.H) * 22, a = .05 + .04 * Math.sin(w0.p + (e.still ? 0 : e.now * .4));
+      for (let k = 0; k < 9; k++) {
+        const x = w0.x + Math.cos(k * 2.4 + w0.p) * r * .6, y = w0.y + Math.sin(k * 1.7 + w0.p) * r * .4;
+        if (!e.outside(x, y)) continue;
+        e.g.globalAlpha = a; e.g.fillStyle = e.ink; e.g.fillRect(x, y, 3, 3);
+      }
+    }
+    e.g.globalAlpha = 1;
+  },
+  aurora(e) {  // curtains of light swaying in the upper margins
+    const tt = e.still ? 0 : e.now;
+    for (let x = 0; x < e.W; x += 5) {
+      const base = e.H * .08 + Math.sin(x * .004 + tt * .25) * e.H * .05, len = e.H * (.12 + .08 * Math.sin(x * .011 + tt * .4));
+      for (let y = base; y < base + len; y += 5) {
+        if (!e.outside(x, y)) continue;
+        e.g.globalAlpha = .18 * (1 - (y - base) / len) * (.6 + .4 * Math.sin(x * .02 + tt)); e.g.fillStyle = (x / 5) % 3 ? e.hot : "#b9b4ff"; e.g.fillRect(x, y, 2, 2);
+      }
+    }
+    e.g.globalAlpha = 1;
+  },
+  pulse(e) {  // light bars either side of the console, on the beat
+    if (!e.desktop) return;
+    const a = e.still ? .12 : .08 + e.kick * .5 + e.bass * .12;  // reduced motion: lit, not flashing
+    [e.u.left - 14, e.u.right + 10].forEach(x => { for (let y = e.u.top + 20; y < e.u.bottom - 20; y += 5) { e.g.globalAlpha = a * (.6 + .4 * Math.sin(y * .05)); e.g.fillStyle = e.hot; e.g.fillRect(x, y, 3, 3); } });
+    e.g.globalAlpha = 1;
+  },
+};
+// A strip of ground under the margin scenes, in dots
+function ground(e, colour, alpha) {
+  if (!e.desktop) return;
+  const y = e.H - 16;
+  e.g.fillStyle = colour;
+  for (let x = 2; x < e.W; x += 4) { if (!e.outside(x, y)) continue; for (let k = 0; k < 3; k++) { e.g.globalAlpha = alpha * (1 - k * .3); e.g.fillRect(x, y + k * 4, 2, 2); } }
+  e.g.globalAlpha = 1;
+}
+const SPECIAL_THEMES = {
   "christmas-vinyl": {
-    name: "christmas",
-    flakes: null,
-    overlay(g, W, H, t, still) {
-      const u = document.querySelector(".unit").getBoundingClientRect(), now = t / 1000;
-      // Snow: soft flakes drifting down and sideways, more on a big screen
-      if (!this.flakes || this.flakes.W !== W) {
-        const n = Math.round(Math.min(220, W * H / 9000));
-        this.flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 1.8, v: 14 + Math.random() * 26, p: Math.random() * 6 }));
-        this.flakes.W = W;
-      }
-      const dt = Math.min(.1, Math.max(0, now - (this.lastNow || now))); this.lastNow = now;  // by time, so 120 Hz screens snow at the same pace
-      for (const f of this.flakes) {
-        if (!still) { f.y += f.v * dt; f.x += Math.sin(now * .8 + f.p) * 10 * dt; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } }
-        g.globalAlpha = .35 + f.r * .2; g.fillStyle = "#ffffff";
-        g.fillRect(f.x, f.y, f.r, f.r);
-      }
-      g.globalAlpha = 1;
-      // Garland along the console's top: swags of dark green with bulbs that twinkle in turn
-      if (u.bottom > 0 && u.top < H) {
-        // Hung from hooks just above the frame, so the swags clear the header's lettering
-        const span = Math.max(90, Math.min(160, (u.right - u.left) / 8)), n = Math.round((u.right - u.left) / span), sw = (u.right - u.left) / n, sag = Math.min(12, sw * .1), hook = u.top - 15;
+    name: "christmas", sky: true,
+    draw(e, st) {
+      FX.snow(e, st, Math.round(Math.min(220, e.W * e.H / 9000)));
+      // Garland hung just above the console, bulbs twinkling in turn
+      const u = e.u;
+      if (u.bottom > 0 && u.top < e.H) {
+        const span = Math.max(90, Math.min(160, (u.right - u.left) / 8)), n = Math.round((u.right - u.left) / span), sw = (u.right - u.left) / n;
+        const sag = Math.min(12, sw * .1), hook = u.top - 15;
         for (let k = 0; k < n; k++) {
           const x0 = u.left + k * sw;
-          for (let i = 0; i <= sw; i += 2) {
-            const f = i / sw, y = hook + Math.sin(f * Math.PI) * sag;
-            g.fillStyle = (i / 2) % 3 ? "#1f6e33" : "#2f9e4b"; g.fillRect(x0 + i - 1.5, y - 1.5, 3, 3);
-          }
+          for (let i = 0; i <= sw; i += 3) { const y = hook + Math.sin(i / sw * Math.PI) * sag; e.g.fillStyle = (i / 3) % 2 ? "#2a7a3e" : "#3a9c54"; e.g.fillRect(x0 + i - 1.2, y - 1.2, 2.4, 2.4); }
           [.2, .5, .8].forEach((f, j) => {
-            const x = x0 + f * sw, y = hook + Math.sin(f * Math.PI) * sag + 4;
-            const on = still || Math.floor(now * 2 + k + j * 1.7) % 3 !== 0, col = ["#e2333b", "#f4c542", "#74f08a"][(k + j) % 3];
-            g.fillStyle = on ? col : "#4a1a1a";
-            if (on) { g.shadowColor = col; g.shadowBlur = 8; }
-            g.fillRect(x - 2.5, y - 2, 5, 6); g.shadowBlur = 0;
+            const x = x0 + f * sw, y = hook + Math.sin(f * Math.PI) * sag + 5, on = e.still || Math.floor(e.now * 2 + k + j * 1.7) % 3 !== 0;
+            const col = ["#e2333b", "#f4c542", "#74f08a"][(k + j) % 3];
+            e.g.fillStyle = on ? col : "#4a1a1a"; if (on) { e.g.shadowColor = col; e.g.shadowBlur = 8; }
+            e.g.fillRect(x - 2, y - 2, 4, 4); e.g.shadowBlur = 0;
           });
-          g.fillStyle = "#e2333b"; g.fillRect(x0 - 3, hook - 3, 6, 6);  // a bow where the swags meet
+          e.g.fillStyle = "#e2333b"; e.g.fillRect(x0 - 2, hook - 2, 4, 4);
         }
       }
-      this.santa(g, t);
-      // Trees and a snowman in the margins, standing on the floor of the window
+      // The margins: a tree and a snowman on the left; Snoopy on his doghouse with Woodstock, and a tree, on the right
       const m = u.left;
-      if (m >= 110 && !phoneLayout.matches) {
-        const px = Math.max(3, Math.min(8, Math.floor(m / 28))), blink = still ? 0 : Math.floor(now * 2);
-        const floor = H - 18;
-        g.fillStyle = "#ffffff22"; g.fillRect(0, floor, m - 12, 18); g.fillRect(u.right + 12, floor, W - u.right - 12, 18);  // a strip of snow
-        sprite(g, "tree", m * .18, floor - 11 * px, px, { blink });
-        sprite(g, "snowman", m * .55, floor - 12 * px, px);
-        sprite(g, "tree", W - m * .18 - 9 * px, floor - 11 * px, px, { blink: blink + 2 });
-        sprite(g, "tree", W - m * .55 - 9 * px * .7, floor - 11 * px * .7, Math.max(2, Math.round(px * .7)), { blink: blink + 1 });
+      if (e.desktop && m >= 110) {
+        ground(e, "#ffffff", .45);
+        const p = Math.max(3, Math.min(7, Math.floor(m / 30))), floor = e.H - 18, blink = e.still ? 0 : Math.floor(e.now * 2);
+        dots(e.g, SPRITES.tree, m * .1, floor - 17 * p, p, { blink });
+        dots(e.g, SPRITES.snowman, m * .1 + 14 * p, floor - 16 * p, p * .85);
+        const sx = e.W - m * .1 - 20 * p * .85;
+        dots(e.g, SPRITES.snoopy, sx, floor - 19 * p * .85, p * .85);
+        const pp = p * .85, pw = p * .7;
+        dots(e.g, SPRITES.woodstock, sx + 15 * pp, floor - 19 * pp + 12 * pp - 5 * pw, pw);  // perched on the roof's right slope
+        dots(e.g, SPRITES.tree, sx - 12 * p * .75, floor - 17 * p * .75, p * .75, { blink: blink + 2 });
       }
+      this.santa(e);
     },
-    // Santa and Rudolph fly east across the map every half a minute, dipping and rising as they go.
-    // Drawn on this overlay at the map's position, not on the map, so the map's green turn doesn't
-    // turn his suit and Rudolph's nose green
-    santa(g, t) {
+    // Santa and Rudolph fly east across the map every half a minute, dipping and rising, drawn over the map in their own colours
+    santa(e) {
       const c = $("navMap");
       if (!mapLast || mapRange === "galaxy" || !c || !c.clientWidth) return;
       const { r, w, h, zx, zy } = mapLast, box = c.getBoundingClientRect(), k = box.width / w;
-      const loop = 30, f = reduceMotion ? .35 : ((t / 1000) % loop) / loop, lon = -180 + f * 360, lat = 42 + (reduceMotion ? 0 : Math.sin(f * Math.PI * 4) * 10);
+      const loop = 30, f = e.still ? .35 : (e.now % loop) / loop, lon = -180 + f * 360, lat = 42 + (e.still ? 0 : Math.sin(f * Math.PI * 4) * 10);
       let [x, y] = project(r, lat, lon, w, h);
       x = box.left + zx(x) * k; y = box.top + zy(y) * k;
-      const px = Math.max(2, Math.round(3 * k)), nose = reduceMotion || Math.floor(t / 400) % 2 === 0;
-      g.save(); g.beginPath(); g.rect(box.left, box.top, box.width, box.height); g.clip();
-      sprite(g, "sleigh", x - 9 * px, y - 3 * px, px);
-      g.fillStyle = "#c9a227"; g.fillRect(x, y - px, 4 * px, 1);  // the reins
-      sprite(g, "deer", x + 4 * px, y - 4 * px, px, { flip: true, nose });
-      if (nose) { g.fillStyle = "#ff303066"; g.fillRect(x + 4 * px - 2, y - 2 * px - 2, 2 * px + 4, px + 4); }  // the nose's glow
-      g.restore();
+      const p = Math.max(2, 2.4 * k);
+      e.g.save(); e.g.beginPath(); e.g.rect(box.left, box.top, box.width, box.height); e.g.clip();
+      dots(e.g, SPRITES.sleigh, x - 12 * p, y - 6 * p, p);
+      e.g.fillStyle = "#c9a227"; for (let i = 0; i < 4; i++) e.g.fillRect(x + i * p, y - 2 * p, 1.4, 1.4);  // the reins
+      dots(e.g, SPRITES.deer, x + 4 * p, y - 6 * p, p, { nose: e.still || Math.floor(e.now * 2.5) % 2 === 0 });
+      e.g.restore();
+    },
+  },
+  nightride: {
+    name: "nightride", sky: true,
+    draw(e, st) {
+      FX.stars(e, st.s || (st.s = {}), 70, "#ffd6f5");
+      // A neon grid floor running toward the horizon, under the console
+      const hz = e.H * .7, cx = (e.u.left + e.u.right) / 2, run = e.still ? 0 : (e.now * .35) % 1;
+      for (let k = 0; k < 14; k++) {
+        const z = ((k + run) / 14) ** 2.2, y = hz + (e.H - hz) * z;
+        for (let x = 0; x < e.W; x += 5) { if (!e.outside(x, y)) continue; e.g.globalAlpha = .12 + z * .45; e.g.fillStyle = "#ff5fd2"; e.g.fillRect(x, y, 2, 2); }
+      }
+      for (let i = -16; i <= 16; i++) {
+        const xb = cx + i * e.W / 14;
+        for (let s2 = 0; s2 <= 1; s2 += .02) {
+          const x = cx + (xb - cx) * s2, y = hz + (e.H - hz) * s2;
+          if (!e.outside(x, y)) continue;
+          e.g.globalAlpha = .1 + s2 * .4; e.g.fillStyle = "#3ad6ff"; e.g.fillRect(x, y, 2, 2);
+        }
+      }
+      e.g.globalAlpha = 1;
+    },
+  },
+  "sleeping-pill": {
+    name: "sleeping", sky: true,
+    draw(e, st) { FX.stars(e, st.s || (st.s = {}), 140, "#d8d6ff"); FX.shooting(e, st.sh || (st.sh = {})); },
+  },
+  "yumi-co": {
+    name: "yumi", sky: true,
+    draw(e, st) {
+      FX.stars(e, st.s || (st.s = {}), 40, "#ffd9c4");
+      if (!e.desktop) return;
+      // A low sun in halftone bands, and a city skyline with windows lighting up along the bottom
+      const cx = (e.u.left + e.u.right) / 2, cy = e.H * .78, R = e.W * .42;
+      for (let y = cy - R; y < cy; y += 5) {
+        if ((Math.floor((cy - y) / 5) % 4) === 3) continue;  // the sun's stripes
+        const half = Math.sqrt(Math.max(0, R * R - (cy - y) ** 2));
+        for (let x = cx - half; x < cx + half; x += 5) { if (!e.outside(x, y)) continue; e.g.globalAlpha = .1 + (1 - (cy - y) / R) * .25; e.g.fillStyle = (cy - y) / R > .5 ? "#ffb36c" : "#ff6c8a"; e.g.fillRect(x, y, 2.4, 2.4); }
+      }
+      if (!st.city || st.W !== e.W) {
+        st.W = e.W; st.city = [];
+        for (let x = 0; x < e.W;) { const bw = 20 + Math.random() * 46; st.city.push({ x, w: bw, h: 40 + Math.random() * 130, seed: Math.random() * 99 }); x += bw + 4; }
+      }
+      for (const b of st.city) for (let x = b.x; x < b.x + b.w; x += 6) for (let y = e.H - b.h; y < e.H; y += 6) {
+        if (!e.outside(x, y)) continue;
+        const win = ((x * 13 + y * 7 + b.seed) % 11) < 2, on = win && (e.still || Math.sin(e.now * .3 + x * .1 + y) > -.2);
+        e.g.globalAlpha = on ? .75 : .32; e.g.fillStyle = on ? (b.seed > 50 ? "#3fc1c9" : "#ffb36c") : "#230d22"; e.g.fillRect(x, y, 3.4, 3.4);
+      }
+      e.g.globalAlpha = 1;
+    },
+  },
+  irie: {
+    name: "irie",
+    draw(e, st) {
+      if (!e.desktop) return;
+      // Sun rays from the top corners, palms in the margins
+      for (const [ox, dir] of [[0, 1], [e.W, -1]]) for (let a = 0; a < 6; a++) {
+        const ang = (a / 6) * Math.PI / 2.4 + .15;
+        for (let r = 20; r < e.H * .45; r += 7) {
+          const x = ox + dir * Math.cos(ang) * r, y = Math.sin(ang) * r;
+          if (!e.outside(x, y)) continue;
+          e.g.globalAlpha = .16 * (1 - r / (e.H * .45)) * (e.still ? 1 : .7 + .3 * Math.sin(e.now + a)); e.g.fillStyle = "#f4c542"; e.g.fillRect(x, y, 2, 2);
+        }
+      }
+      e.g.globalAlpha = 1;
+      const m = e.u.left;
+      if (m >= 110) {
+        ground(e, "#f4c542", .35);
+        const p = Math.max(3, Math.min(7, Math.floor(m / 26))), floor = e.H - 18;
+        dots(e.g, SPRITES.palm, m * .15, floor - 13 * p, p);
+        dots(e.g, SPRITES.palm, e.W - m * .15 - 13 * p, floor - 13 * p, p, { flip: true });
+      }
     },
   },
 };
-var stationTheme = null, themesOn = store.get("piRadioStationThemes", true), themeFx = null;  // var: setDisplay reads it from the start
+const GENRE_THEMES = {  // families from the Genre sort; Freeform and community and the NTS mixtapes keep the normal look
+  "Electronic and club": { name: "electronic", draw: (e) => FX.pulse(e) },
+  "Hip-hop and grime": { name: "hiphop" },
+  "Jazz, soul and global": { name: "jazz", draw: (e, st) => FX.smoke(e, st) },
+  "Indie and folk": { name: "indie", draw: (e, st) => FX.motes(e, st, 16, "#f4e08a") },  // fireflies
+  "Pop and oldies": { name: "pop" },
+  "Classical": { name: "classical", draw: (e, st) => FX.motes(e, st, 26, "#e8c27a") },  // dust in the light
+  "Ambient and experimental": { name: "ambient", draw: (e) => FX.aurora(e) },
+  "Talk and news": { name: "talk" },
+};
+// Live weather where the station is: fetched once a station has stayed tuned for a moment (turning
+// the dial past twenty stations doesn't ask twenty times), kept 15 minutes, retried after 2 on a failure
+const weatherCache = {}, weatherWait = { id: null, at: 0 };
+function weatherAt(id, st) {
+  if (!st || !st.geo || !st.tz || st.tz === "UTC") return null;  // made-up places have no weather
+  const w = weatherCache[id], now = Date.now();
+  if (weatherWait.id !== id) { weatherWait.id = id; weatherWait.at = now; }
+  if (now - weatherWait.at < 1500) return w ? w.cur || null : null;
+  if (!w || (now - w.at > 15 * 60e3 && !w.loading)) {
+    weatherCache[id] = { ...(w || {}), at: now, loading: true };
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${st.geo[0]}&longitude=${st.geo[1]}&current=temperature_2m,weather_code,is_day,wind_speed_10m`)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { weatherCache[id] = { at: Date.now(), cur: d.current || null }; })
+      .catch(() => { weatherCache[id] = { at: Date.now() - 13 * 60e3, cur: null }; });  // try again in 2 minutes
+  }
+  return weatherCache[id].cur || null;
+}
+function skyOf(code) {
+  if (code == null) return null;
+  if (code >= 95) return "storm";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+  if (code >= 51 && code <= 57) return "drizzle";
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+  if (code === 45 || code === 48) return "fog";
+  return code >= 2 ? "cloud" : "clear";
+}
+const SKY_WORDS = { clear: "CLEAR", cloud: "CLOUDY", fog: "FOG", drizzle: "DRIZZLE", rain: "RAIN", snow: "SNOW", storm: "STORM" };
+function drawWeather(e, st, cur, place) {
+  const sky = skyOf(cur.weather_code), day = !!cur.is_day;
+  (st.w || (st.w = {})).wind = cur.wind_speed_10m;
+  if (sky === "snow") FX.snow(e, st.s || (st.s = {}), Math.round(Math.min(200, e.W * e.H / 10000)));
+  else if (sky === "rain" || sky === "storm" || sky === "drizzle") FX.rain(e, st.w, sky !== "drizzle");
+  if (sky === "storm") FX.flash(e, st.f || (st.f = {}));
+  if (sky === "fog") FX.fog(e);
+  if (sky === "cloud") FX.clouds(e, st);
+  if (sky === "clear") day ? FX.motes(e, st.m || (st.m = {}), 14, "#fff2c4") : FX.stars(e, st.n || (st.n = {}), 70);
+  // A small readout in the corner of the left margin
+  if (e.desktop && e.u.left >= 150) {
+    e.g.font = "14px VT323, monospace"; e.g.textAlign = "left"; e.g.textBaseline = "top"; e.g.fillStyle = e.ink; e.g.globalAlpha = .9;
+    e.g.fillText(`${place} · ${SKY_WORDS[sky] || ""} · ${Math.round(cur.temperature_2m)}°C`, 14, 12); e.g.globalAlpha = 1;
+  }
+}
+var stationTheme = null, themeFx = null, themeState = {}, themeLast = 0, themeNowLast = 0;  // var: setDisplay reads stationTheme from the start
+const themeKinds = Object.assign({ special: true, weather: true, genre: true },
+  store.get("piRadioStationThemes", true) === false ? { special: false, weather: false, genre: false } : {}, store.get("piRadioThemeKinds", {}));
+function themeOf(id) {
+  const st = STATION[id] && STATION[id].st;
+  if (!st) return null;
+  if (themeKinds.special && SPECIAL_THEMES[id]) return SPECIAL_THEMES[id];
+  if (themeKinds.genre) return GENRE_THEMES[family(st)] || null;
+  return null;
+}
 function drawStationTheme(t) {
-  const want = themesOn ? STATION_THEMES[selectedId()] || null : null, root = document.documentElement;
+  const id = selectedId(), st = STATION[id] && STATION[id].st, want = themeOf(id), root = document.documentElement;
+  const cur = themeKinds.weather && !(want && want.sky) ? weatherAt(id, st) : null;
   if (want !== stationTheme) {
-    stationTheme = want;
+    stationTheme = want; themeState = {};
     if (want) {
       root.dataset.stationTheme = want.name; root.dataset.theme = "lunar";
       const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = cssVar("--bg");  // the status bar matches
     } else { delete root.dataset.stationTheme; setDisplay({}); }  // the display mode's own look (and status bar), as it was
-    if (themeFx) { themeFx.hidden = !want; if (!want) { themeFx.width = themeFx.height = 0; } }  // and its memory back
     $("themeNote").hidden = !want;
   }
-  if (!stationTheme || !stationTheme.overlay) return;
+  const show = !!((want && want.draw) || cur);
+  if (themeFx) { themeFx.hidden = !show; if (!show && themeFx.width) { themeFx.width = themeFx.height = 0; } }  // hidden, and its memory back
+  if (!show || t - themeLast < 30) return;
+  const now = t / 1000, dt = Math.min(.1, Math.max(0, now - (themeNowLast || now)));
+  themeLast = t; themeNowLast = now;
   if (!themeFx) { themeFx = document.createElement("canvas"); themeFx.className = "theme-fx"; document.body.appendChild(themeFx); }
   const W = innerWidth, H = innerHeight, dpr = window.devicePixelRatio || 1;
   if (themeFx.width !== Math.round(W * dpr) || themeFx.height !== Math.round(H * dpr)) { themeFx.width = Math.round(W * dpr); themeFx.height = Math.round(H * dpr); }
   const g = themeFx.getContext("2d");
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  stationTheme.overlay(g, W, H, t, reduceMotion);
+  const u = document.querySelector(".unit").getBoundingClientRect(), l = document.querySelector(".list").getBoundingClientRect();
+  const boxes = [u, l].map(r => ({ l: r.left - 6, r: r.right + 6, t: r.top - 6, b: r.bottom + 6 }));
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length, bass = Math.min(1, avg(visLevels.slice(0, 6)) * 1.2);
+  themeState.bassSm = (themeState.bassSm || 0) + (bass - (themeState.bassSm || 0)) * .15;
+  const e = { g, W, H, now, dt, still: reduceMotion, u, desktop: !phoneLayout.matches, bass, kick: Math.min(1, Math.max(0, bass - themeState.bassSm) * 4),
+              ink: cssVar("--amber-dim"), hot: cssVar("--amber"), outside: (x, y) => !boxes.some(b => x > b.l && x < b.r && y > b.t && y < b.b) };
+  if (want && want.draw) want.draw(e, themeState.own || (themeState.own = {}));
+  if (cur) drawWeather(e, themeState.sky || (themeState.sky = {}), cur, (st.city || st.place || "").toUpperCase());
 }
-function setStationThemes(on) {
-  themesOn = on; store.set("piRadioStationThemes", on);
-  document.querySelectorAll("#dpanel [data-th]").forEach(b => b.classList.toggle("on", !!+b.dataset.th === on));
+function setThemeKind(kind, on) {
+  themeKinds[kind] = on; store.set("piRadioThemeKinds", themeKinds);
+  document.querySelectorAll("#dpanel [data-thk]").forEach(b => { const v = !!themeKinds[b.dataset.thk]; b.classList.toggle("on", v); b.setAttribute("aria-pressed", v); });
 }
-document.querySelectorAll("#dpanel [data-th]").forEach(b => b.addEventListener("click", () => setStationThemes(!!+b.dataset.th)));
-setStationThemes(themesOn);
+document.querySelectorAll("#dpanel [data-thk]").forEach(b => b.addEventListener("click", () => setThemeKind(b.dataset.thk, !themeKinds[b.dataset.thk])));
+setThemeKind("special", themeKinds.special);
 
 /* Poll so the app follows the physical controls and show changes. */
 async function poll() {
