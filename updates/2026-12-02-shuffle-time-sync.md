@@ -11,7 +11,7 @@
 
 - **Quick heart, filter mark.** A heart key beside the filter key flips the list between all stations and favorites without opening the panel (lit and filled when on). The filter key is now the three-line filter mark, lit while a sort other than Group is set.
 - **The Lot Radio fixed.** Its old stream host (livepeercdn.studio) no longer resolves, so it was off air in the app. It now uses the audio-only rendition of the stream its own site plays (live-test.thelotradio.com/live/vaudio), so no video is downloaded at all. `dev/check_streams.py`: all 79 stations answer.
-- **Combined backdrop, tune burst.** Five staggered rings that ease out as they cross the margin, points of light with short tails running round them, the globe's rim flashing, and grid crosshairs lighting as the wave passes; softer overall. The rulers now stand outside the globe's rim. Around each ruler the backdrop (grid, globe, ripples and burst) dims and then disappears over about 40 px, so the ticks and numbers read cleanly.
+- **Combined backdrop, tune burst.** Five staggered rings that ease out as they cross the margin, the globe's rim flashing, and grid crosshairs lighting as the wave passes; softer overall. Points of light running round the rings in opposite directions were tried and dropped: Robert preferred each ring as one solid bright wave, which now shimmers gently with a faint echo inside it. The rulers now stand outside the globe's rim. Around each ruler the backdrop (grid, globe, ripples and burst) dims and then disappears over about 40 px, so the ticks and numbers read cleanly.
 
 ## Why
 - Robert asked for all three suggested additions, and for the backdrop options combined and made reactive.

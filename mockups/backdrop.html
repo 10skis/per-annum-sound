@@ -49,7 +49,7 @@
 <script>
   const WHY = {
     none: "As it is now: the faint dot texture only.",
-    combined: "Combined: a dense, faint graticule fading into the edges. The globe behind the console shows the same on both sides, its meridians drifting outward and the station's latitude glowing across it. Right of the console, the dial's ruler with a needle on the station; left, a 24-hour scale with the station's local time, daylight brighter. Faint rings ripple out from the globe, quicker with the music. Each tune flashes the globe's rim and sends five rings out, with pulses of light running round them and the grid's crosshairs lighting as they pass. Press NEXT to tune. (Levels are simulated here.)",
+    combined: "Combined: a dense, faint graticule fading into the edges. The globe behind the console shows the same on both sides, its meridians drifting outward and the station's latitude glowing across it. Right of the console, the dial's ruler with a needle on the station; left, a 24-hour scale with the station's local time, daylight brighter. Faint rings ripple out from the globe, quicker with the music. Each tune flashes the globe's rim and sends five bright rings out, shimmering as they spread, with the grid's crosshairs lighting as they pass. Press NEXT to tune. (Levels are simulated here.)",
     graticule: "Graticule: a plotter's grid in dotted lines, with crosshairs where they meet and coordinates along the top edge. Static and calm.",
     signal: "Signal: rings spreading slowly out from the console, like a transmitter's range. The only one that moves all the time, at walking pace.",
     globe: "Globe: a giant dotted globe behind the console, turning once every ten minutes. The station that's playing is marked on it, so the backdrop knows where you're tuned.",
@@ -159,17 +159,13 @@
         }
         const onScreen = y => y > sy - 10 && y < sy + vh + 10;
         for (const wv of waves) {
-          const n = Math.floor(2 * Math.PI * wv.r / 5);
-          for (let i = 0; i < n; i++) { const th = i / n * 2 * Math.PI, y = gy + Math.sin(th) * wv.r; if (onScreen(y)) bg(cx + Math.cos(th) * wv.r, y, wv.a * .7, 1.4, hot); }
-          // Pulses of light running round the ring, each with a short fading tail; alternate rings turn opposite ways
-          const heads = 8, spin = (wv.k % 2 ? -1 : 1) * (sinceTune * .9 + wv.k * .4);
-          for (let h = 0; h < heads; h++) for (let tl = 0; tl < 14; tl++) {
-            const th = h / heads * 2 * Math.PI + spin - (wv.k % 2 ? -1 : 1) * tl * .012, x = cx + Math.cos(th) * wv.r, y = gy + Math.sin(th) * wv.r;
-            if (!onScreen(y)) continue;
-            const a = Math.min(1, wv.a * 2.2) * (1 - tl / 14), k = clearance(boxes, x, y) * a * amt * shield(x);
-            if (k < .02) continue;
-            g.globalAlpha = Math.min(1, k); g.fillStyle = hot;
-            if (!tl) { g.shadowColor = hot; g.shadowBlur = 10; g.fillRect(x - 1.5, y - 1.5, 3, 3); g.shadowBlur = 0; } else g.fillRect(x - .8, y - .8, 1.6, 1.6);
+          // Each ring is one solid bright wave, as in the first version, shimmering gently as it goes
+          // and trailed by a fainter echo just inside it
+          const n = Math.floor(2 * Math.PI * wv.r / 5), shimmer = .78 + .22 * Math.sin(sinceTune * 12 - wv.k * 1.3);
+          for (let i = 0; i < n; i++) {
+            const th = i / n * 2 * Math.PI, y = gy + Math.sin(th) * wv.r, ye = gy + Math.sin(th) * (wv.r - 5);
+            if (onScreen(y)) bg(cx + Math.cos(th) * wv.r, y, wv.a * 2 * shimmer, 1.6, hot);
+            if (onScreen(ye)) bg(cx + Math.cos(th) * (wv.r - 5), ye, wv.a * .5 * shimmer, 1.2, hot);
           }
         }
         // 3. Globe, mirrored so both sides match: meridians drift out from the middle toward each rim,
