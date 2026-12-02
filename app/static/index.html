@@ -6,7 +6,7 @@
 <title>Per Annum Sound</title>
 <meta name="theme-color" content="#000000">
 <script>
-/* Display: mode (LUNAR, ECLIPSE, SOLAR), each mode's tint and one brightness setting, applied here
+/* Display: mode (LUNAR, ECLIPSE, SOLAR), each with its own tint, brightness and colour, applied here
    before first paint so nothing flashes. Every mode's colours live in this script and are set
    inline on <html>; the CSS keeps only each mode's filters and overlays.
    Each mode has a tint strip of notches, blended in OKLab and snapping to a notch within 0.1.
@@ -109,7 +109,10 @@ const DISPLAY = (() => {
   // One tint per mode (v0.83); v0.79-0.82 kept a single Eclipse tint as piRadioTint
   const tints = Object.assign({}, DEFAULT_TINT, { eclipse: +read("piRadioTint", 2) }, read("piRadioTints", {}));
   if (tints.v !== 2) { tints.lunar = 0; tints.v = 2; }  // v0.83's Lunar strip was cool/neutral/warm; it starts again at black
-  const state = { mode: read("piRadioTheme", "lunar"), tint: 0, lum: +read("piRadioLum", 100), hue: +read("piRadioHue", 0) };
+  // Brightness and colour are per mode too (v0.105); before, one of each was shared, so that value seeds all three
+  const one = (k, d) => Object.fromEntries(Object.keys(MODES).map(m => [m, +read(k, d)]));
+  const lums = Object.assign(one("piRadioLum", 100), read("piRadioLums", {})), hues = Object.assign(one("piRadioHue", 0), read("piRadioHues", {}));
+  const state = { mode: read("piRadioTheme", "lunar"), tint: 0, lum: 100, hue: 0 };
   function set(next) {
     if (next.mode) state.mode = next.mode;
     if (!MODES[state.mode]) state.mode = "lunar";  // night, dusk and bright (v0.57-0.78) land on Lunar
@@ -117,10 +120,10 @@ const DISPLAY = (() => {
     let t = next.tint !== undefined ? +next.tint : +tints[m];
     t = Math.abs(t - Math.round(t)) < .1 ? Math.round(t) : t;
     tints[m] = state.tint = Math.min(last(m), Math.max(0, t)) || 0;
-    if (next.lum !== undefined) state.lum = next.lum;
-    state.lum = Math.min(140, Math.max(40, Math.round(state.lum / 5) * 5)) || 100;
-    if (next.hue !== undefined) state.hue = +next.hue;
-    state.hue = Math.min(1, Math.max(0, state.hue < .1 ? 0 : state.hue > .9 ? 1 : state.hue)) || 0;
+    const lum = next.lum !== undefined ? next.lum : lums[m];
+    lums[m] = state.lum = Math.min(140, Math.max(40, Math.round(lum / 5) * 5)) || 100;
+    const hue = next.hue !== undefined ? +next.hue : hues[m];
+    hues[m] = state.hue = Math.min(1, Math.max(0, hue < .1 ? 0 : hue > .9 ? 1 : hue)) || 0;
     const pal = palette(m, state.tint), deg = state.hue * HUE_ROT[m];
     if (state.hue) ACCENT.forEach(k => { if (pal[k]) pal[k] = turn(pal[k], state.hue); });
     const r = document.documentElement, f = state.lum / 100, peak = m === "solar" ? "#000000" : "#ffffff";
@@ -135,7 +138,7 @@ const DISPLAY = (() => {
     r.style.setProperty("--hue-rot", deg + "deg");
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = pal.bg;
-    save("piRadioTheme", m); save("piRadioTints", tints); save("piRadioLum", state.lum); save("piRadioHue", state.hue);
+    save("piRadioTheme", m); save("piRadioTints", tints); save("piRadioLums", lums); save("piRadioHues", hues);
     return state;
   }
   const notches = mode => TINTS[mode].map(([n]) => n);
@@ -617,7 +620,8 @@ const DISPLAY = (() => {
   /* Station search, at the end of the ticker row (its own row on phones). Filters the board as you
      type: every word must match a station's name, city, code, genre, group or what's on. Groups with
      a match open for the search without changing their saved state; the rest step aside */
-  .ticker { grid-template-columns: auto minmax(0, 1fr) 240px; }
+  .ticker { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .st-tools { position: relative; display: grid; grid-template-columns: 240px auto; gap: 6px; }
   .st-search { position: relative; height: 30px; --cut: 7px; --edge: var(--amber-dim); border: 1px solid var(--amber-dim); }
   .st-search:focus-within { --edge: var(--amber); border-color: var(--amber); box-shadow: 0 0 8px var(--glow-soft); }
   .st-search input { width: 100%; height: 100%; border: 0; background: none; outline: none; padding: 0 30px 0 10px;
@@ -631,11 +635,38 @@ const DISPLAY = (() => {
   .list.searching .group .g-inner { opacity: 1; transform: none; }
   .list.searching .group .chev { transform: rotate(90deg); }
   .st-none { display: none; padding: 10px 4px; font: 19px var(--dot); color: var(--amber-dim); letter-spacing: .06em; }
-  .list.searching.empty .st-none { display: block; }
+  .list.narrowed.empty .st-none { display: block; }
+  .list.narrowed .group.miss { display: none; }  /* favorites only, no search: groups keep their open state */
+  /* Filter (v0.105): a key beside search opens a panel like Display's. Sort regroups the board
+     (the rows move, so what's on and the playing marker follow them); Show narrows it to favorites */
+  .st-filter { height: 30px; padding: 0 10px; --cut: 7px; --edge: var(--amber-dim); border: 1px solid var(--amber-dim);
+               font: 19px/1 var(--dot); letter-spacing: .06em; color: var(--amber-dim); background-color: var(--fill); white-space: nowrap; }
+  .st-filter:hover, .st-filter[aria-expanded="true"] { color: var(--amber); }
+  .st-filter.set { color: var(--amber); --edge: var(--amber); border-color: var(--amber); }
+  .st-filter svg { width: 12px; height: 10px; margin-left: 6px; vertical-align: 0; }
+  .dpanel.fpanel { top: calc(100% + 6px); right: 0; gap: 8px; }
+  .fpanel .label + .seg { margin-bottom: 4px; }
+  .dpanel.fpanel .seg.sort { grid-template-columns: repeat(5, 1fr); }
+  .fpanel .seg.sort button { font-size: 16px; padding: 0; }
+  .dpanel.fpanel .seg { grid-template-columns: 1fr 1fr; }
   @media (max-width: 959px) {
     .ticker { grid-template-columns: auto minmax(0, 1fr); }
-    .st-search { grid-column: 1 / -1; height: 36px; }
+    .st-tools { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; }
+    .st-search, .st-filter { height: 36px; }
+    .dpanel.fpanel { left: 0; right: 0; width: auto; }
   }
+
+  /* Favorites (v0.105): a pixel heart at the end of each row; presets start hearted */
+  .rw { position: relative; }
+  .rw .row { padding-right: 36px; }
+  .fav { position: absolute; right: 0; top: 0; width: 34px; height: 36px; display: grid; place-items: center; color: var(--line); }
+  .fav svg { width: 14px; height: 12px; shape-rendering: crispEdges; }
+  .fav .fill { display: none; }
+  .fav:hover, .fav:focus-visible { color: var(--amber-mid); }
+  .fav.on { color: var(--amber); filter: drop-shadow(0 0 4px var(--glow-soft)); }
+  .fav.on .fill { display: inline; }
+  .fav.on .edge { display: none; }
+  .list.narrowed .rw.miss { display: none; }
 
   /* Schedule and recently played: time column + text */
   .log { width: 100%; display: grid; grid-template-columns: 5ch minmax(0, 1fr); gap: 10px; align-items: baseline;
@@ -897,7 +928,7 @@ const DISPLAY = (() => {
     .list-head { display: flex; }
     .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "a b" "a c"; grid-template-rows: auto 1fr;
             column-gap: 32px; row-gap: 20px; align-items: start; }
-    #colA { grid-area: a; } #colB { grid-area: b; } #colC { grid-area: c; }  /* two columns: the third goes under the second */
+    .cols > :nth-child(1) { grid-area: a; } .cols > :nth-child(2) { grid-area: b; } .cols > :nth-child(3) { grid-area: c; }  /* two columns: the third goes under the second */
   }
   @media (min-width: 1280px) {
     .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "a b c"; grid-template-rows: auto; }
@@ -1045,17 +1076,31 @@ const DISPLAY = (() => {
   <div class="ticker" aria-label="Recently played">
     <span class="label">Recently played</span>
     <div class="ticker-win"><div class="ticker-run" id="recent"></div></div>
-    <div class="st-search cham" role="search">
-      <input type="search" id="stSearch" placeholder="SEARCH" aria-label="Search stations by name, city or genre" autocomplete="off" spellcheck="false">
-      <button id="stClear" hidden aria-label="Clear search">×</button>
+    <div class="st-tools">
+      <div class="st-search cham" role="search">
+        <input type="search" id="stSearch" placeholder="SEARCH" aria-label="Search stations by name, city or genre" autocomplete="off" spellcheck="false">
+        <button id="stClear" hidden aria-label="Clear search">×</button>
+      </div>
+      <button class="st-filter cham" id="filterBtn" aria-haspopup="true" aria-expanded="false" aria-controls="fpanel">FILTER</button>
+      <div class="dpanel fpanel screen cham" id="fpanel" hidden role="group" aria-label="Sort and filter stations">
+        <span class="label">Sort</span>
+        <div class="seg sort" role="group" aria-label="Sort stations by">
+          <button data-view="group">GROUP</button><button data-view="genre">GENRE</button><button data-view="place">PLACE</button><button data-view="az">A–Z</button><button data-view="recent">RECENT</button>
+        </div>
+        <span class="label">Show</span>
+        <div class="seg" role="group" aria-label="Show">
+          <button data-fav="0">ALL</button><button data-fav="1">FAVORITES</button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="st-none">NO STATIONS MATCH</div>
-  <div class="cols">
+  <div class="cols" id="colsMain">
     <div id="colA"></div>
     <div id="colB"></div>
     <div id="colC"></div>
   </div>
+  <div class="cols" id="colsAlt" hidden><div></div><div></div><div></div></div>
 </nav>
 
 <div class="help" id="about" hidden role="dialog" aria-modal="true" aria-label="About this station">
@@ -1725,6 +1770,8 @@ function render(s) {
 const setPower = on => document.querySelector(".unit").classList.toggle("idle", !on);
 
 /* Station board: collapsible groups (open state kept on this device), rows numbered in dial order. */
+const STATION = {};  // id -> { st, group, el (its row with the heart) }
+let SCHED = null;  // the NTS schedule section, which moves with NTS 1 between views
 const GROUP_COL = { "NTS Live": "colA", "Infinite Mixtapes": "colA", "Terrascan FM": "colB", "Genre Radio": "colB" };  // the rest: colC
 const openGroups = store.get("piRadioOpen", { "NTS Live": true, "Terrascan FM": true });
 function stationGroup(g, startN) {
@@ -1750,7 +1797,11 @@ function stationGroup(g, startN) {
     b.innerHTML = `<span class="cur">&gt;</span><span class="n ghost" data-ghost="88">${pad(startN + i)}</span>` +
       `<span>${esc(st.name.toUpperCase())}<span class="sub" data-sub="${st.id}">${esc(st.sub)}</span></span>`;
     b.onclick = () => act.play(st.id);
-    inner.appendChild(b);
+    const w = document.createElement("div");
+    w.className = "rw"; w.dataset.id = st.id; w._home = inner;
+    w.append(b, favButton(st.id));
+    STATION[st.id] = { st, group: g.name, el: w };
+    inner.appendChild(w);
   });
   return sec;
 }
@@ -1759,29 +1810,31 @@ function stationGroup(g, startN) {
 const fold = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function searchStations() {
   const q = fold($("stSearch").value).trim(), words = q.split(/\s+/).filter(Boolean), list = document.querySelector(".list");
+  const narrowed = words.length || favOnly;
   $("stClear").hidden = !q;
-  list.classList.toggle("searching", !!words.length);
+  list.classList.toggle("searching", !!words.length);  // a search opens every group and sets the schedule aside
+  list.classList.toggle("narrowed", !!narrowed);
   let hits = 0;
   document.querySelectorAll(".list .group").forEach(sec => {
     let n = 0;
-    sec.querySelectorAll(".row").forEach(r => {
-      const hay = r.dataset.q + " " + fold(r.querySelector(".sub").textContent);  // what's on now counts too
-      const hit = words.every(w => hay.includes(w));
-      r.classList.toggle("miss", !hit); if (hit) n++;
+    sec.querySelectorAll(".rw").forEach(w => {
+      const r = w.querySelector(".row"), hay = r.dataset.q + " " + fold(r.querySelector(".sub").textContent);  // what's on now counts too
+      const hit = words.every(x => hay.includes(x)) && (!favOnly || favs.has(w.dataset.id));
+      w.classList.toggle("miss", !hit); if (hit) n++;
     });
     sec.classList.toggle("miss", !n);
     const c = sec.querySelector(".g-count");
-    c.textContent = pad(words.length ? n : sec.querySelectorAll(".row").length);
+    c.textContent = pad(narrowed ? n : sec.querySelectorAll(".rw").length);
     hits += n;
   });
   list.classList.toggle("empty", !hits);
-  $("listCount").textContent = words.length ? pad(hits) + "/" + pad(order.length) : pad(order.length);
+  $("listCount").textContent = narrowed ? pad(hits) + "/" + pad(order.length) : pad(order.length);
 }
 function clearSearch() { $("stSearch").value = ""; searchStations(); }
 $("stSearch").addEventListener("input", searchStations);
 $("stSearch").addEventListener("keydown", e => {
   if (e.key === "Escape") { clearSearch(); $("stSearch").blur(); }
-  else if (e.key === "Enter") { const r = document.querySelector(".list.searching .row:not(.miss)"); if (r) r.click(); }  // play the first match
+  else if (e.key === "Enter") { const r = document.querySelector(".list.narrowed .cols:not([hidden]) .rw:not(.miss) .row"); if (r) r.click(); }  // play the first match
 });
 $("stClear").addEventListener("click", () => { clearSearch(); $("stSearch").focus(); });
 
@@ -1796,7 +1849,9 @@ async function build() {
   const sch = document.createElement("section");
   sch.className = "sub-sched";
   sch.innerHTML = `<h2>NTS SCHEDULE</h2><div id="sched"></div>`;
-  (document.querySelector('[data-group="NTS Live"] .g-inner') || $("colA")).appendChild(sch);
+  sch._home = document.querySelector('[data-group="NTS Live"] .g-inner') || $("colA");
+  sch._home.appendChild(sch);
+  SCHED = sch;
 
   $("dialOf").textContent = $("tuneOf").textContent = "/" + pad(order.length);
   $("listCount").textContent = pad(order.length);
@@ -1824,7 +1879,7 @@ async function loadSchedule() {
         `<span class="x">${esc(s.title.toUpperCase())}</span></button>` +
         (i && s.start ? `<button class="cal" data-cal="${esc(ch)}|${i}" aria-label="Add ${esc(s.title)} to your calendar">+CAL</button>` : "") + `</div>`;
     });
-    const sub = document.querySelector(`[data-sub="${ids[ch]}"]`);
+    const sub = document.querySelector(`[data-sub="${ids[ch]}"]`);  // one per station: the other views move the row, not copy it
     if (sub && shows[0]) sub.textContent = shows[0].title.toUpperCase();
   }
   if (document.querySelector(".list.searching")) searchStations();  // what's on now is searchable
@@ -1845,6 +1900,7 @@ async function loadRecent() {
   const key = JSON.stringify(d.slice(0, 16));
   if (key === recentKey) return;  // rewriting it would restart the scroll
   recentKey = key;
+  if (view === "recent") setView("recent", false);  // the Recent sort follows what's been played
   const sep = `<span class="sep" aria-hidden="true">◆</span>`;
   const items = d.slice(0, 16).map(h =>
     `<button class="rp" data-name="${esc(h.station)}"><span class="t">${hhmm(h.at)}</span>${esc(h.station.toUpperCase())}` +
@@ -2080,6 +2136,7 @@ function savePreset(i) {
   if (!id) return;
   presets[i] = id;
   store.set("piRadioPresets", presets);
+  setFav(id, true);  // a saved station is a favorite
   showPresetPage(i);
   if (navigator.vibrate) navigator.vibrate(20);
   const b = $("presets").children[i];
@@ -2087,6 +2144,163 @@ function savePreset(i) {
   b.querySelector("small").textContent = "SAVED";
   setTimeout(() => { b.classList.remove("saved"); drawPresets(selectedId(), S && S.playing); }, 1000);
 }
+
+/* Favorites (v0.105): a heart on each row. The first time, the presets are hearted; after that a
+   preset saved is hearted too, and any heart can be taken off. Kept on this device */
+var favs = new Set(store.get("piRadioFavs", null) || presets.filter(Boolean));
+const HEART = '<svg viewBox="0 0 7 6" aria-hidden="true"><path class="edge" fill="currentColor" d="M1 0h2v1H1zM4 0h2v1H4zM0 1h1v2H0zM3 1h1v1H3zM6 1h1v2H6zM1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3z"/>' +
+  '<path class="fill" fill="currentColor" d="M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z"/></svg>';
+function favButton(id) {
+  const b = document.createElement("button");
+  b.className = "fav"; b.dataset.fav = id; b.innerHTML = HEART;
+  b.onclick = () => setFav(id, !favs.has(id));
+  drawFav(b, id);
+  return b;
+}
+function drawFav(b, id) {
+  const on = favs.has(id);
+  b.classList.toggle("on", on);
+  b.setAttribute("aria-pressed", on);
+  b.setAttribute("aria-label", `${on ? "Remove" : "Add"} ${NAMES[id] || id} ${on ? "from" : "to"} favorites`);
+}
+function setFav(id, on) {
+  on ? favs.add(id) : favs.delete(id);
+  store.set("piRadioFavs", [...favs]);
+  document.querySelectorAll(`.fav[data-fav="${id}"]`).forEach(b => drawFav(b, id));
+  if (favOnly) searchStations();
+}
+
+/* Sort: regroups the board by genre family, place, name or when last played. The rows move into
+   the other columns and back, so there's one of each. Groups is the board as built */
+var view = store.get("piRadioView", "group"), favOnly = store.get("piRadioFavOnly", false);
+const VIEW_NAMES = { group: "GROUP", genre: "GENRE", place: "PLACE", az: "A–Z", recent: "RECENT" };
+// Genre is free text, one or two stations each, so it's folded into families; first match wins
+const FAMILIES = [
+  ["Talk and news", /talk|news|affairs|ideas/],
+  ["Classical", /classical/],
+  ["Electronic and club", /club|dance|garage|jungle|drum|bass|electronic|techno|house|synthwave/],
+  ["Hip-hop and grime", /hip-hop|rap|grime/],
+  ["Ambient and experimental", /ambient|experimental|sleep/],
+  ["Indie and folk", /indie|alternative|bedroom|folk|americana/],
+  ["Jazz, soul and global", /jazz|soul|brazil|reggae|cosmic|global|roots/],
+  ["Pop and oldies", /pop|oldies|chanson|christmas/],
+  ["Freeform and community", /./],
+];
+const FAMILY_ORDER = ["Electronic and club", "Hip-hop and grime", "Jazz, soul and global", "Indie and folk", "Pop and oldies", "Classical",
+                      "Ambient and experimental", "Freeform and community", "NTS mixtapes", "Talk and news"];
+function family(st) {
+  if (st.kind === "nts_mixtape") return "NTS mixtapes";
+  const g = fold(st.genre || "");
+  return g ? FAMILIES.find(([, re]) => re.test(g))[0] : "Freeform and community";  // NTS 1 and 2
+}
+// Place: London has a third of the board, so it stands alone; the rest by region, from the time zone
+const REGION_ORDER = ["London", "Europe", "North America", "South America", "Africa", "Asia", "Oceania", "Off the map"];
+function region(st) {
+  const tz = st.tz || "";
+  if (st.city === "London") return "London";
+  if (!tz || tz === "UTC") return "Off the map";  // North Pole, Point Nemo and the like
+  if (/^America\/(Argentina|Sao_Paulo|Santiago|Bogota|Lima)/.test(tz)) return "South America";
+  return { Europe: "Europe", America: "North America", Africa: "Africa", Asia: "Asia", Australia: "Oceania", Pacific: "Oceania" }[tz.split("/")[0]] || "Off the map";
+}
+const byName = (a, b) => fold(NAMES[a]).localeCompare(fold(NAMES[b]));
+async function viewBuckets(v) {
+  const ids = order.slice(), bucket = (key, names) => {
+    const m = new Map(names.map(n => [n, []]));
+    ids.forEach(id => { const k = key(STATION[id].st); if (!m.has(k)) m.set(k, []); m.get(k).push(id); });
+    return [...m].filter(([, list]) => list.length);
+  };
+  if (v === "genre") return bucket(family, FAMILY_ORDER).map(([n, l]) => [n, l.sort(byName)]);
+  if (v === "place") return bucket(region, REGION_ORDER).map(([n, l]) => [n, l.sort((a, b) => fold(STATION[a].st.city || "").localeCompare(fold(STATION[b].st.city || "")) || byName(a, b))]);
+  if (v === "az") return letterRuns(ids.sort(byName), 3);
+  // Recent: most recently played first (from Recently played), then the rest in runs of letters
+  const hist = (await DATA.history()) || [], byStation = {};
+  ids.forEach(id => byStation[NAMES[id]] = id);
+  const played = [...new Set(hist.map(h => byStation[h.station]).filter(Boolean))];
+  const rest = ids.filter(id => !played.includes(id)).sort(byName);
+  return [["Played recently", played], ...letterRuns(rest, played.length > 26 ? 1 : 2, "Not played ")].filter(([, l]) => l.length);
+}
+// Split names sorted A–Z into n runs of about the same length, cut only where the letter changes,
+// labelled by first and last letter (# for a digit)
+function letterRuns(ids, n, prefix = "") {
+  const letter = id => { const c = fold(NAMES[id])[0].toUpperCase(); return /[A-Z]/.test(c) ? c : "#"; }, out = [];
+  let start = 0;
+  for (let k = 1; k <= n && start < ids.length; k++) {
+    const target = k === n ? ids.length : Math.round(ids.length * k / n);
+    let fwd = target, back = target;  // the nearest place the letter changes, either way
+    while (fwd < ids.length && letter(ids[fwd]) === letter(ids[fwd - 1])) fwd++;
+    while (back > start + 1 && back < ids.length && letter(ids[back]) === letter(ids[back - 1])) back--;
+    const end = k === n ? ids.length : (target - back <= fwd - target && back > start ? back : fwd);
+    const run = ids.slice(start, end);
+    if (run.length) out.push([`${prefix}${letter(run[0])}–${letter(run[run.length - 1])}`, run]);
+    start = end;
+  }
+  return out;
+}
+// Cut the sections, in order, into three columns as even as they can be (fewest rows in the longest)
+function splitColumns(weights) {
+  const sum = (a, b) => weights.slice(a, b).reduce((n, w) => n + w, 0), n = weights.length;
+  let best = [n, n], worst = Infinity;
+  for (let i = 0; i <= n; i++) for (let j = i; j <= n; j++) {
+    const m = Math.max(sum(0, i), sum(i, j), sum(j, n));
+    if (m < worst) { worst = m; best = [i, j]; }
+  }
+  return weights.map((_, k) => k < best[0] ? 0 : k < best[1] ? 1 : 2);
+}
+let viewCall = 0;
+async function setView(v, save = true) {
+  const call = ++viewCall;
+  view = VIEW_NAMES[v] ? v : "group";
+  if (save) store.set("piRadioView", view);
+  const main = $("colsMain"), alt = $("colsAlt");
+  if (SCHED) SCHED._home.appendChild(SCHED);  // home first, so clearing the other columns can't take it with them
+  if (view === "group") {
+    order.forEach(id => STATION[id].el._home.appendChild(STATION[id].el));  // back where they were built
+    if (SCHED) SCHED._home.appendChild(SCHED);  // after NTS Live's rows
+    [...alt.children].forEach(c => c.replaceChildren());
+    main.hidden = false; alt.hidden = true;
+  } else {
+    const buckets = await viewBuckets(view), cols = [...alt.children];
+    if (call !== viewCall) return;  // another view was picked while this one waited
+    cols.forEach(c => c.replaceChildren());
+    const colOf = splitColumns(buckets.map(([, l]) => l.length + 2));  // a heading weighs about two rows
+    buckets.forEach((b, k) => {
+      const sec = document.createElement("section");
+      sec.className = "group open";
+      sec.innerHTML = `<button class="g-head" aria-expanded="true"><span>${esc(b[0].toUpperCase())}</span>` +
+        `<span class="g-count">${pad(b[1].length)}</span><span class="chev" aria-hidden="true">▸</span></button>` +
+        `<div class="g-body"><div class="g-inner"></div></div>`;
+      const head = sec.querySelector(".g-head");
+      head.onclick = () => head.setAttribute("aria-expanded", sec.classList.toggle("open"));
+      b[1].forEach(id => sec.querySelector(".g-inner").appendChild(STATION[id].el));
+      cols[colOf[k]].appendChild(sec);
+    });
+    // The NTS schedule goes under whichever section NTS 1 landed in
+    const nts = STATION.nts1 && STATION.nts1.el.closest(".group");
+    if (SCHED && nts) nts.after(SCHED);
+    main.hidden = true; alt.hidden = false;
+  }
+  drawFilter();
+  searchStations();
+}
+function drawFilter() {
+  document.querySelectorAll("#fpanel [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+  document.querySelectorAll("#fpanel [data-fav]").forEach(b => b.classList.toggle("on", !!+b.dataset.fav === favOnly));
+  const set = view !== "group" || favOnly, btn = $("filterBtn");
+  btn.innerHTML = (view !== "group" ? VIEW_NAMES[view] : "FILTER") + (favOnly ? HEART : "");
+  btn.classList.toggle("set", set);
+  btn.setAttribute("aria-label", `Sort and filter: ${VIEW_NAMES[view].toLowerCase()}${favOnly ? ", favorites only" : ""}`);
+}
+function toggleFilter(open = $("fpanel").hidden) {
+  $("fpanel").hidden = !open;
+  $("filterBtn").setAttribute("aria-expanded", open);
+}
+$("filterBtn").addEventListener("click", () => toggleFilter());
+document.querySelectorAll("#fpanel [data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+document.querySelectorAll("#fpanel [data-fav]").forEach(b => b.addEventListener("click", () => {
+  favOnly = !!+b.dataset.fav; store.set("piRadioFavOnly", favOnly); drawFilter(); searchStations();
+}));
+document.addEventListener("pointerdown", e => { if (!$("fpanel").hidden && !e.target.closest(".st-tools")) toggleFilter(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("fpanel").hidden) toggleFilter(false); });
 
 /* Sleep timer: tap ZZ (or press S) while playing to cycle 15, 30, 60, 90 min, off.
    The countdown shows in the header; the last 10 s fade out where the device allows volume. */
@@ -2245,8 +2459,11 @@ function buildTapes() {
       const maj = (i + 1) % 5 === 0 || i === 0;
       return `<div class="t${maj ? " maj" : ""}" style="left:${i * TAPE_STEP}px"><span class="gl">${glyphFor(i)}</span>` +
         `<span class="tk"></span>${maj ? `<span class="n">${pad(i + 1)}</span>` : ""}</div>`;
-    }).join("") + tapeSegs.map(g =>
-      `<div class="seg" style="left:${g.from * TAPE_STEP - 6}px;width:${(g.to - g.from) * TAPE_STEP - 4}px">${esc(g.name)}</div>`).join("");
+    }).join("") + tapeSegs.map(g => {
+      // A short group (NTS Live has two stations) can't fit its name: use the first word rather than cut it off
+      const w = (g.to - g.from) * TAPE_STEP - 4, name = w < g.name.length * 7.6 + 4 ? g.name.split(" ")[0] : g.name;
+      return `<div class="seg" style="left:${g.from * TAPE_STEP - 6}px;width:${w}px" title="${esc(g.name)}">${esc(name)}</div>`;
+    }).join("");
   });
 }
 var tapeDrag = null;  // var: render() checks it
@@ -3766,6 +3983,7 @@ async function poll() {
 }
 build().then(async () => {
   buildPresets();
+  setView(view, false);
   buildTapes();
   LAND = decodeLand();
   buildCities();

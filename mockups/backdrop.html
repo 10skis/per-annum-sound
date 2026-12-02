@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backdrop Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Saira+Condensed:wght@500;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+  /* The real app (../app/web) in a desktop and a phone frame, with a backdrop drawn on a canvas
+     behind it. Everything is amber dots or glyphs like the rest of the console, and fades in with
+     distance from the console and the station list, so the panels keep clean edges.
+     Serve from the repo root: python3 -m http.server 8091, then /mockups/backdrop.html
+     (build app/web first with app/build_static.py). */
+  :root { --bg: #0b0906; --amber: #ffb02e; --amber-mid: #d08c26; --amber-dim: #9c6c22; --line: #4a3616; }
+  body { margin: 0; background: var(--bg); color: var(--amber-mid); font-family: "Saira Condensed", sans-serif; padding: 24px 16px; }
+  h1 { font: 400 16px "Michroma", sans-serif; letter-spacing: .2em; color: var(--amber); margin: 0 0 6px; }
+  p.lead { color: var(--amber-dim); margin: 0 0 18px; font-size: 17px; max-width: 900px; }
+  .picks { display: flex; flex-wrap: wrap; gap: 28px; margin-bottom: 8px; align-items: center; }
+  .picks div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .picks span { font-weight: 600; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber-dim); margin-right: 4px; }
+  button { font: 20px "VT323", monospace; color: var(--amber-mid); background: none; border: 1px solid var(--amber-dim); padding: 3px 10px; cursor: pointer; }
+  button.on { background: var(--amber); color: var(--bg); border-color: var(--amber); }
+  input[type=range] { width: 160px; accent-color: var(--amber); }
+  output { font: 20px "VT323", monospace; color: var(--amber); width: 4ch; }
+  .why { min-height: 2.6em; font-size: 17px; color: var(--amber); margin: 10px 0 16px; max-width: 900px; }
+  .frames { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .desk { width: 1056px; height: 550px; overflow: hidden; border: 1px solid var(--line); }
+  .desk iframe { width: 1920px; height: 1000px; transform: scale(.55); transform-origin: 0 0; border: 0; }
+  .phone { width: 375px; height: 812px; border: 1px solid var(--line); }
+  .phone iframe { width: 375px; height: 812px; border: 0; }
+  @media (max-width: 1100px) { .desk { width: 100%; height: 47.9vw; } .desk iframe { transform: scale(calc(1 / 1920 * 100vw * .92)); } }
+</style>
+</head>
+<body>
+<h1>BACKDROP</h1>
+<p class="lead">Something in the empty space around the console on a wide screen. Each option is drawn in the console's own amber dots and glyphs, stays out of the panels, and follows the display mode. On a phone there's almost no space around the console, so the backdrop barely shows there.</p>
+<div class="picks">
+  <div><span>Backdrop</span>
+    <button data-b="none">NONE</button><button data-b="graticule">GRATICULE</button><button data-b="signal">SIGNAL</button><button data-b="globe">GLOBE</button><button data-b="rulers">RULERS</button><button data-b="glyphs">GLYPHS</button>
+  </div>
+  <div><span>Strength</span><input type="range" id="amt" min="40" max="200" value="100"><output id="amtOut">100</output></div>
+  <div><span>Station</span><button id="next">NEXT ▸</button></div>
+</div>
+<div class="why" id="why"></div>
+<div class="frames">
+  <div class="desk"><iframe id="fd" src="../app/web/index.html"></iframe></div>
+  <div class="phone"><iframe id="fp" src="../app/web/index.html"></iframe></div>
+</div>
+<script>
+  const WHY = {
+    none: "As it is now: the faint dot texture only.",
+    graticule: "Graticule: a plotter's grid in dotted lines, with crosshairs where they meet and coordinates along the top edge. Static and calm.",
+    signal: "Signal: rings spreading slowly out from the console, like a transmitter's range. The only one that moves all the time, at walking pace.",
+    globe: "Globe: a giant dotted globe behind the console, turning once every ten minutes. The station that's playing is marked on it, so the backdrop knows where you're tuned.",
+    rulers: "Rulers: a tuning scale down each side, numbered 01 to 79 like the dial, with a needle on the current station that glides when you tune.",
+    glyphs: "Glyphs: the dial's katakana and symbols spread thinly across the margins, a few lighting up and fading at a time.",
+  };
+  const GLYPHS = [..."ｦｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ⌬⍜⏃⏄⏅⌖⍟⎔⎈⏁⏂⏆⏇⏈⏀⌗⌕⍝⍢⍣⍤⍥⎊⎋"];
+  let mode = "globe", amt = 1;
+  const frames = [document.getElementById("fd"), document.getElementById("fp")];
+  const state = new Map();  // per frame: canvas, boxes, size, needle
+
+  function setup(f) {
+    const w = f.contentWindow, d = f.contentDocument;
+    if (!d || !d.body || state.has(f)) return;
+    const c = d.createElement("canvas");
+    // Absolute over the whole page, under the console: it scrolls with the page, and the console
+    // and list (both positioned, later in the page) paint over it
+    c.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:0";
+    d.body.prepend(c);
+    state.set(f, { w, d, c, needle: null });
+    // Mockup only: show the console lit, as if playing
+    const st = d.createElement("style");
+    st.textContent = ".unit.idle :is(.map canvas, .map-foot, .lvl canvas, .vis canvas, .presets, #btnRandom, .dial-wrap, .vol > *, .tuner, .tuner-hint, .tuner-tape) { opacity: 1 !important; } .unit, .list { position: relative; z-index: 1; }";
+    d.head.appendChild(st);
+  }
+  // The frames can finish loading before this script runs, so look for them until both are set up
+  const waiting = setInterval(() => {
+    frames.forEach(f => { try { if (f.contentWindow.eval("order.length")) setup(f); } catch (_) {} });
+    if (state.size === frames.length) clearInterval(waiting);
+  }, 300);
+
+  // How far a point is from the console or the list, as 0 (on it) to 1 (well clear of it)
+  function clearance(boxes, x, y) {
+    let d = Infinity;
+    for (const b of boxes) d = Math.min(d, Math.hypot(Math.max(b.l - x, 0, x - b.r), Math.max(b.t - y, 0, y - b.b)));
+    return Math.max(0, Math.min(1, (d - 18) / 90));
+  }
+
+  function draw(t) {
+    for (const [f, s] of state) {
+      const { w, d, c } = s, de = d.documentElement, dpr = w.devicePixelRatio || 1;
+      const W = de.scrollWidth, H = Math.max(de.scrollHeight, w.innerHeight);
+      if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px"; }
+      const g = c.getContext("2d");
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      if (mode === "none") continue;
+      const sy = w.scrollY, sx = w.scrollX;
+      const boxes = [...d.querySelectorAll(".unit, .list")].map(e => { const r = e.getBoundingClientRect(); return { l: r.left + sx, r: r.right + sx, t: r.top + sy, b: r.bottom + sy }; });
+      const unit = boxes[0];
+      const css = n => w.getComputedStyle(de).getPropertyValue(n).trim();
+      const ink = css("--amber-dim") || "#9c6c22", hot = css("--amber") || "#ffb02e";
+      const dot = (x, y, a, size = 1.2, col = ink) => {
+        const k = clearance(boxes, x, y) * a * amt;
+        if (k < .01) return;
+        g.globalAlpha = Math.min(1, k); g.fillStyle = col; g.fillRect(x - size / 2, y - size / 2, size, size);
+      };
+      const cx = (unit.l + unit.r) / 2, cy = (unit.t + unit.b) / 2;
+      // The station the app is on, for the globe and rulers
+      let idx = 0, geo = null, n = 79;
+      try { const id = w.eval("selectedId()"); const order = w.eval("order"); n = order.length; idx = order.indexOf(id); geo = w.eval("STN")[id].geo; } catch (_) {}
+
+      if (mode === "graticule") {
+        const step = 64;
+        for (let x = step / 2; x < W; x += step) for (let y = 0; y < H; y += 5) dot(x, y, .22);
+        for (let y = step / 2; y < H; y += step) for (let x = 0; x < W; x += 5) dot(x, y, .22);
+        for (let x = step / 2; x < W; x += step) for (let y = step / 2; y < H; y += step) {
+          if (Math.round((x + y) / step) % 2) continue;
+          for (let k = -4; k <= 4; k++) { dot(x + k, y, .55); dot(x, y + k, .55); }
+        }
+        g.font = "13px VT323, monospace"; g.textAlign = "center";
+        for (let x = step / 2, i = 0; x < W; x += step * 2, i++) {
+          const k = clearance(boxes, x, 10) * .5 * amt; if (k < .02) continue;
+          g.globalAlpha = Math.min(1, k); g.fillStyle = ink; g.fillText(String(i * 2).padStart(3, "0"), x, 12);
+        }
+      } else if (mode === "signal") {
+        const gap = 56, drift = (t / 1000 * 10) % gap, maxR = Math.hypot(W, H);
+        for (let r = drift; r < maxR; r += gap) {
+          const a = .7 * Math.max(0, 1 - r / (maxR * .7)) * Math.min(1, (r - drift) / gap + drift / gap);
+          const steps = Math.max(24, Math.floor(2 * Math.PI * r / 6));
+          for (let i = 0; i < steps; i++) { const th = i / steps * 2 * Math.PI; dot(cx + Math.cos(th) * r, cy + Math.sin(th) * r, a); }
+        }
+      } else if (mode === "globe") {
+        // Orthographic: tipped toward the viewer a little, turning once every ten minutes
+        // Sized so its rim curves through the side margins, where there's room to see it
+        const R = Math.max((unit.r - unit.l) / 2 + Math.min(unit.l, 400) * .5, w.innerHeight * .55), lon0 = t / 1000 * .6, tilt = 18 * Math.PI / 180, gy = w.innerHeight / 2 + sy;
+        const proj = (lat, lon) => {
+          const la = lat * Math.PI / 180, lo = (lon + lon0) * Math.PI / 180;
+          let x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
+          const y2 = y * Math.cos(tilt) - z * Math.sin(tilt), z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
+          return [cx + x * R, gy - y2 * R, z2];
+        };
+        for (let lon = -180; lon < 180; lon += 15) for (let lat = -88; lat <= 88; lat += 1.2) { const [x, y, z] = proj(lat, lon); if (z > 0) dot(x, y, .3 + z * .4); }
+        for (let lat = -75; lat <= 75; lat += 15) for (let lon = -180; lon < 180; lon += 1.2) { const [x, y, z] = proj(lat, lon); if (z > 0) dot(x, y, .3 + z * .4); }
+        // The rim
+        for (let i = 0; i < 720; i++) { const th = i / 720 * 2 * Math.PI; dot(cx + Math.cos(th) * R, gy + Math.sin(th) * R, .45); }
+        if (geo) {
+          const [x, y, z] = proj(geo[0], geo[1]);
+          if (z > 0) {
+            const k = clearance(boxes, x, y) * amt;
+            if (k > .05) {
+              g.globalAlpha = Math.min(1, k); g.fillStyle = hot; g.shadowColor = hot; g.shadowBlur = 8; g.fillRect(x - 2, y - 2, 4, 4); g.shadowBlur = 0;
+              const ring = (t / 1000 % 3) / 3;
+              for (let i = 0; i < 40; i++) { const th = i / 40 * 2 * Math.PI; dot(x + Math.cos(th) * (6 + ring * 30), y + Math.sin(th) * (6 + ring * 30), (1 - ring) * .9, 1.4, hot); }
+            }
+          }
+        }
+      } else if (mode === "rulers") {
+        // One scale in each margin, as tall as the console; the needle glides to the station
+        const top = unit.t + 24, bot = unit.b - 24, margin = unit.l;
+        if (margin > 90) {
+          const target = top + (bot - top) * (idx / Math.max(1, n - 1));
+          s.needle = s.needle == null ? target : s.needle + (target - s.needle) * .08;
+          [margin / 2, W - margin / 2].forEach((x0, side) => {
+            for (let i = 0; i < n; i++) {
+              const y = top + (bot - top) * i / (n - 1), maj = i % 5 === 0 || i === n - 1, len = maj ? 18 : 8;
+              for (let k = 0; k < len; k += 2) dot(side ? x0 - k : x0 + k, y, maj ? .6 : .35);
+              if (maj) {
+                const a = clearance(boxes, x0, y) * .55 * amt;
+                g.globalAlpha = Math.min(1, a); g.fillStyle = ink; g.font = "14px VT323, monospace";
+                g.textAlign = side ? "right" : "left"; g.fillText(String(i + 1).padStart(2, "0"), side ? x0 - 24 : x0 + 24, y + 4);
+              }
+            }
+            for (let y = top; y <= bot; y += 3) dot(x0, y, .3);
+            g.globalAlpha = Math.min(1, clearance(boxes, x0, s.needle) * amt); g.fillStyle = hot; g.shadowColor = hot; g.shadowBlur = 6;
+            g.fillRect(side ? x0 - 30 : x0 - 6, s.needle - 1, 36, 2); g.shadowBlur = 0;
+          });
+        }
+      } else if (mode === "glyphs") {
+        const step = 30;
+        g.font = "15px 'Hiragino Sans', 'MS Gothic', 'Apple Symbols', monospace"; g.textAlign = "center";
+        for (let x = step / 2, i = 0; x < W; x += step, i++) for (let y = step / 2, j = 0; y < H; y += step, j++) {
+          const h = Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1;  // stable per cell
+          if (h > .45) continue;
+          const glyph = GLYPHS[Math.floor(h * 1000) % GLYPHS.length];
+          const phase = (t / 1000 / 7 + h * 13) % 1, lit = h < .02 ? Math.max(0, Math.sin(phase * Math.PI)) : 0;
+          const a = clearance(boxes, x, y) * (.12 + lit * .7) * amt;
+          if (a < .02) continue;
+          g.globalAlpha = Math.min(1, a); g.fillStyle = lit > .3 ? hot : ink; g.fillText(glyph, x, y + 5);
+        }
+      }
+      g.globalAlpha = 1;
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  function pick(b) {
+    mode = b;
+    document.querySelectorAll("[data-b]").forEach(x => x.classList.toggle("on", x.dataset.b === b));
+    document.getElementById("why").textContent = WHY[b];
+  }
+  document.querySelectorAll("[data-b]").forEach(x => x.addEventListener("click", () => pick(x.dataset.b)));
+  document.getElementById("amt").addEventListener("input", e => { amt = e.target.value / 100; document.getElementById("amtOut").textContent = e.target.value; });
+  document.getElementById("next").addEventListener("click", () => frames.forEach(f => { try { f.contentWindow.eval("tune(1)"); } catch (_) {} }));
+  pick(mode);
+</script>
+</body>
+</html>
