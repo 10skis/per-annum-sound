@@ -125,6 +125,11 @@
         if (m < 120) continue;  // phones: no room either side
         // The globe's rim sits a little past halfway into each margin; the instruments stand outside it, toward the screen's edges
         const R = cx - m * .56, lane = m * .25;
+        // Around each ruler the backdrop dims, then disappears behind the ticks and numbers, over about 40 px,
+        // so the rulers read cleanly through the grid, the globe and the ripples
+        const bands = [[lane - 58, lane + 14], [W - lane - 14, W - lane + 58]];
+        const shield = x => { let f = 1; for (const [a0, a1] of bands) { const d = Math.max(a0 - x, x - a1, 0) / 40; f = Math.min(f, d >= 1 ? 1 : d * d * (3 - 2 * d)); } return f; };
+        const bg = (x, y, a, size, col) => { const f = shield(x); if (f > .01) dot(x, y, a * f, size, col); };
         // A tune sends out five rings, a beat apart, fast at first and easing as they spread and fade;
         // they travel just past the screen's edge, so the whole of it plays out in the margin
         const BURST = 2.8, waves = [];
@@ -136,32 +141,32 @@
         // 1. Graticule: dense and faint, fading out toward the screen's edges
         const edgeFade = (x, y) => Math.min(1, Math.min(x, W - x) / (m * .5)) * Math.min(1, (Math.min(y - sy, sy + vh - y) + 40) / 160);
         const step = 24;
-        for (let x = step / 2; x < W; x += step) for (let y = sy; y < sy + vh; y += 4) dot(x, y, .05 * edgeFade(x, y), 1);
-        for (let y = sy + step / 2; y < sy + vh; y += step) for (let x = 0; x < W; x += 4) dot(x, y, .05 * edgeFade(x, y), 1);
+        for (let x = step / 2; x < W; x += step) for (let y = sy; y < sy + vh; y += 4) bg(x, y, .05 * edgeFade(x, y), 1);
+        for (let y = sy + step / 2; y < sy + vh; y += step) for (let x = 0; x < W; x += 4) bg(x, y, .05 * edgeFade(x, y), 1);
         for (let x = step / 2; x < W; x += step * 4) for (let y = sy + step / 2; y < sy + vh; y += step * 4)
           {
             const d = Math.hypot(x - cx, y - gy);
             let flare = 0; for (const wv of waves) flare = Math.max(flare, wv.a * 1.6 * Math.max(0, 1 - Math.abs(d - wv.r) / 26));
             const a = (.1 + lv.bass * .06) * edgeFade(x, y) + flare, arm = 3 + Math.round(flare * 4);
-            for (let k = -arm; k <= arm; k++) { dot(x + k, y, a, 1, flare > .15 ? hot : ink); dot(x, y + k, a, 1, flare > .15 ? hot : ink); }
+            for (let k = -arm; k <= arm; k++) { bg(x + k, y, a, 1, flare > .15 ? hot : ink); bg(x, y + k, a, 1, flare > .15 ? hot : ink); }
           }
         // 2. Signal: faint rings spreading out from the globe's rim, a little quicker with the music; a tune sends a brighter wave
         s.phase = (s.phase || 0) + (8 + lv.level * 16) / 60;
         const gap = 34, reach = Math.hypot(W, vh) / 2;
         for (let r = R + s.phase % gap; r < reach; r += gap) {
           const a = .22 * (1 - (r - R) / (reach - R)), n = Math.floor(2 * Math.PI * r / 8);
-          for (let i = 0; i < n; i++) { const th = i / n * 2 * Math.PI, y = gy + Math.sin(th) * r; if (y > sy - 10 && y < sy + vh + 10) dot(cx + Math.cos(th) * r, y, a); }
+          for (let i = 0; i < n; i++) { const th = i / n * 2 * Math.PI, y = gy + Math.sin(th) * r; if (y > sy - 10 && y < sy + vh + 10) bg(cx + Math.cos(th) * r, y, a); }
         }
         const onScreen = y => y > sy - 10 && y < sy + vh + 10;
         for (const wv of waves) {
           const n = Math.floor(2 * Math.PI * wv.r / 5);
-          for (let i = 0; i < n; i++) { const th = i / n * 2 * Math.PI, y = gy + Math.sin(th) * wv.r; if (onScreen(y)) dot(cx + Math.cos(th) * wv.r, y, wv.a * .7, 1.4, hot); }
+          for (let i = 0; i < n; i++) { const th = i / n * 2 * Math.PI, y = gy + Math.sin(th) * wv.r; if (onScreen(y)) bg(cx + Math.cos(th) * wv.r, y, wv.a * .7, 1.4, hot); }
           // Pulses of light running round the ring, each with a short fading tail; alternate rings turn opposite ways
           const heads = 8, spin = (wv.k % 2 ? -1 : 1) * (sinceTune * .9 + wv.k * .4);
           for (let h = 0; h < heads; h++) for (let tl = 0; tl < 14; tl++) {
             const th = h / heads * 2 * Math.PI + spin - (wv.k % 2 ? -1 : 1) * tl * .012, x = cx + Math.cos(th) * wv.r, y = gy + Math.sin(th) * wv.r;
             if (!onScreen(y)) continue;
-            const a = Math.min(1, wv.a * 2.2) * (1 - tl / 14), k = clearance(boxes, x, y) * a * amt;
+            const a = Math.min(1, wv.a * 2.2) * (1 - tl / 14), k = clearance(boxes, x, y) * a * amt * shield(x);
             if (k < .02) continue;
             g.globalAlpha = Math.min(1, k); g.fillStyle = hot;
             if (!tl) { g.shadowColor = hot; g.shadowBlur = 10; g.fillRect(x - 1.5, y - 1.5, 3, 3); g.shadowBlur = 0; } else g.fillRect(x - .8, y - .8, 1.6, 1.6);
@@ -175,7 +180,7 @@
           const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
           return [cx - Math.abs(x) * R, gy - (y * Math.cos(tilt) - z * Math.sin(tilt)) * R, y * Math.sin(tilt) + z * Math.cos(tilt)];
         };
-        const both = (x, y, a, size, col) => { dot(x, y, a, size, col); dot(2 * cx - x, y, a, size, col); };
+        const both = (x, y, a, size, col) => { bg(x, y, a, size, col); bg(2 * cx - x, y, a, size, col); };
         for (let lo = drift; lo < 90; lo += 15) for (let la = -88; la <= 88; la += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
         for (let la = -75; la <= 75; la += 15) for (let lo = 0; lo < 90; lo += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
         const rimFlash = sinceTune < 3 ? .6 * Math.exp(-sinceTune * 2.5) : 0;
