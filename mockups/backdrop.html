@@ -49,7 +49,7 @@
 <script>
   const WHY = {
     none: "As it is now: the faint dot texture only.",
-    combined: "Combined: a dense, faint graticule fading into the edges. The globe behind the console shows the same on both sides, its meridians drifting outward and the station's latitude glowing across it. Right of the console, the dial's ruler with a needle on the station; left, a 24-hour scale with the station's local time, daylight brighter. Faint rings ripple out from the globe, quicker with the music, with a wave each time you tune. Press NEXT to tune. (Levels are simulated here.)",
+    combined: "Combined: a dense, faint graticule fading into the edges. The globe behind the console shows the same on both sides, its meridians drifting outward and the station's latitude glowing across it. Right of the console, the dial's ruler with a needle on the station; left, a 24-hour scale with the station's local time, daylight brighter. Faint rings ripple out from the globe, quicker with the music. Each tune flashes the globe's rim and sends five rings out, with pulses of light running round them and the grid's crosshairs lighting as they pass. Press NEXT to tune. (Levels are simulated here.)",
     graticule: "Graticule: a plotter's grid in dotted lines, with crosshairs where they meet and coordinates along the top edge. Static and calm.",
     signal: "Signal: rings spreading slowly out from the console, like a transmitter's range. The only one that moves all the time, at walking pace.",
     globe: "Globe: a giant dotted globe behind the console, turning once every ten minutes. The station that's playing is marked on it, so the backdrop knows where you're tuned.",
@@ -125,13 +125,26 @@
         if (m < 120) continue;  // phones: no room either side
         // The globe's rim sits a little past halfway into each margin; the instruments stand outside it, toward the screen's edges
         const R = cx - m * .56, lane = m * .25;
+        // A tune sends out five rings, a beat apart, fast at first and easing as they spread and fade;
+        // they travel just past the screen's edge, so the whole of it plays out in the margin
+        const BURST = 2.8, waves = [];
+        if (sinceTune < BURST + .8) for (let k = 0; k < 5; k++) {
+          const p = (sinceTune - k * .16) / BURST;
+          if (p <= 0 || p >= 1) continue;
+          waves.push({ r: R + (m * .56 + 70) * (1 - (1 - p) ** 2.2), a: .5 * (1 - p) ** 1.6 * (1 - k * .14), k, p });
+        }
         // 1. Graticule: dense and faint, fading out toward the screen's edges
         const edgeFade = (x, y) => Math.min(1, Math.min(x, W - x) / (m * .5)) * Math.min(1, (Math.min(y - sy, sy + vh - y) + 40) / 160);
         const step = 24;
         for (let x = step / 2; x < W; x += step) for (let y = sy; y < sy + vh; y += 4) dot(x, y, .05 * edgeFade(x, y), 1);
         for (let y = sy + step / 2; y < sy + vh; y += step) for (let x = 0; x < W; x += 4) dot(x, y, .05 * edgeFade(x, y), 1);
         for (let x = step / 2; x < W; x += step * 4) for (let y = sy + step / 2; y < sy + vh; y += step * 4)
-          for (let k = -3; k <= 3; k++) { const a = (.1 + lv.bass * .06) * edgeFade(x, y); dot(x + k, y, a, 1); dot(x, y + k, a, 1); }
+          {
+            const d = Math.hypot(x - cx, y - gy);
+            let flare = 0; for (const wv of waves) flare = Math.max(flare, wv.a * 1.6 * Math.max(0, 1 - Math.abs(d - wv.r) / 26));
+            const a = (.1 + lv.bass * .06) * edgeFade(x, y) + flare, arm = 3 + Math.round(flare * 4);
+            for (let k = -arm; k <= arm; k++) { dot(x + k, y, a, 1, flare > .15 ? hot : ink); dot(x, y + k, a, 1, flare > .15 ? hot : ink); }
+          }
         // 2. Signal: faint rings spreading out from the globe's rim, a little quicker with the music; a tune sends a brighter wave
         s.phase = (s.phase || 0) + (8 + lv.level * 16) / 60;
         const gap = 34, reach = Math.hypot(W, vh) / 2;
@@ -139,9 +152,20 @@
           const a = .22 * (1 - (r - R) / (reach - R)), n = Math.floor(2 * Math.PI * r / 8);
           for (let i = 0; i < n; i++) { const th = i / n * 2 * Math.PI, y = gy + Math.sin(th) * r; if (y > sy - 10 && y < sy + vh + 10) dot(cx + Math.cos(th) * r, y, a); }
         }
-        if (sinceTune < 2.2) {
-          const r = R + sinceTune * 260, a = .8 * (1 - sinceTune / 2.2), n = Math.floor(2 * Math.PI * r / 5);
-          for (let i = 0; i < n; i++) { const th = i / n * 2 * Math.PI, y = gy + Math.sin(th) * r; if (y > sy - 10 && y < sy + vh + 10) dot(cx + Math.cos(th) * r, y, a, 1.5, hot); }
+        const onScreen = y => y > sy - 10 && y < sy + vh + 10;
+        for (const wv of waves) {
+          const n = Math.floor(2 * Math.PI * wv.r / 5);
+          for (let i = 0; i < n; i++) { const th = i / n * 2 * Math.PI, y = gy + Math.sin(th) * wv.r; if (onScreen(y)) dot(cx + Math.cos(th) * wv.r, y, wv.a * .7, 1.4, hot); }
+          // Pulses of light running round the ring, each with a short fading tail; alternate rings turn opposite ways
+          const heads = 8, spin = (wv.k % 2 ? -1 : 1) * (sinceTune * .9 + wv.k * .4);
+          for (let h = 0; h < heads; h++) for (let tl = 0; tl < 14; tl++) {
+            const th = h / heads * 2 * Math.PI + spin - (wv.k % 2 ? -1 : 1) * tl * .012, x = cx + Math.cos(th) * wv.r, y = gy + Math.sin(th) * wv.r;
+            if (!onScreen(y)) continue;
+            const a = Math.min(1, wv.a * 2.2) * (1 - tl / 14), k = clearance(boxes, x, y) * a * amt;
+            if (k < .02) continue;
+            g.globalAlpha = Math.min(1, k); g.fillStyle = hot;
+            if (!tl) { g.shadowColor = hot; g.shadowBlur = 10; g.fillRect(x - 1.5, y - 1.5, 3, 3); g.shadowBlur = 0; } else g.fillRect(x - .8, y - .8, 1.6, 1.6);
+          }
         }
         // 3. Globe, mirrored so both sides match: meridians drift out from the middle toward each rim,
         //    and the station's latitude glows as a parallel on both sides
@@ -154,7 +178,8 @@
         const both = (x, y, a, size, col) => { dot(x, y, a, size, col); dot(2 * cx - x, y, a, size, col); };
         for (let lo = drift; lo < 90; lo += 15) for (let la = -88; la <= 88; la += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
         for (let la = -75; la <= 75; la += 15) for (let lo = 0; lo < 90; lo += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
-        for (let i = 0; i < 360; i++) { const th = (i / 360 - .5) * Math.PI; both(cx - Math.cos(th) * R, gy + Math.sin(th) * R, .4); }  // the rim
+        const rimFlash = sinceTune < 3 ? .6 * Math.exp(-sinceTune * 2.5) : 0;
+        for (let i = 0; i < 360; i++) { const th = (i / 360 - .5) * Math.PI; both(cx - Math.cos(th) * R, gy + Math.sin(th) * R, .4 + rimFlash, rimFlash > .1 ? 1.6 : 1.2, rimFlash > .1 ? hot : ink); }  // the rim, flashing on a tune
         if (geo) for (let lo = 0; lo < 90; lo += .8) { const [x, y, z] = proj(geo[0], lo); if (z > 0) both(x, y, .55 + lv.bass * .35, 1.6, hot); }
         // 4. Right: the dial ruler, 01 to the last station, its needle on the one playing and glowing with the beat
         const top = Math.max(unit.t, sy) + 30, bot = Math.min(unit.b, sy + vh) - 30, xr = W - lane;

@@ -14,7 +14,7 @@ Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
-| v0.106 | 2026-12-02 | Shuffle within favorites, Time sort, favorites sync link; combined backdrop mockup | [link](updates/2026-12-02-shuffle-time-sync.md) |
+| v0.106 | 2026-12-02 | Shuffle within favorites, Time sort, favorites sync link, quick heart toggle, The Lot's new stream; combined backdrop mockup | [link](updates/2026-12-02-shuffle-time-sync.md) |
 | v0.105 | 2026-12-02 | Favorites, sort and filter on the station list; display settings per mode; backdrop mockup | [link](updates/2026-12-02-favorites-filter.md) |
 | v0.104 | 2026-12-02 | Scope eases its levels, so the trace no longer jitters | [link](updates/2026-12-02-scope-jitter.md) |
 | v0.103 | 2026-11-22 | Own public repo on 10skis; GitHub Pages replaces Netlify | [link](updates/2026-11-22-own-repo-pages.md) |

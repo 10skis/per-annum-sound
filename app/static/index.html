@@ -621,7 +621,7 @@ const DISPLAY = (() => {
      type: every word must match a station's name, city, code, genre, group or what's on. Groups with
      a match open for the search without changing their saved state; the rest step aside */
   .ticker { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .st-tools { position: relative; display: grid; grid-template-columns: 240px auto; gap: 6px; }
+  .st-tools { position: relative; display: grid; grid-template-columns: 240px auto auto; gap: 6px; }
   .st-search { position: relative; height: 30px; --cut: 7px; --edge: var(--amber-dim); border: 1px solid var(--amber-dim); }
   .st-search:focus-within { --edge: var(--amber); border-color: var(--amber); box-shadow: 0 0 8px var(--glow-soft); }
   .st-search input { width: 100%; height: 100%; border: 0; background: none; outline: none; padding: 0 30px 0 10px;
@@ -639,11 +639,14 @@ const DISPLAY = (() => {
   .list.narrowed .group.miss { display: none; }  /* favorites only, no search: groups keep their open state */
   /* Filter (v0.105): a key beside search opens a panel like Display's. Sort regroups the board
      (the rows move, so what's on and the playing marker follow them); Show narrows it to favorites */
-  .st-filter { height: 30px; padding: 0 10px; --cut: 7px; --edge: var(--amber-dim); border: 1px solid var(--amber-dim);
+  .st-filter { height: 30px; width: 34px; padding: 0; display: grid; place-items: center; --cut: 7px; --edge: var(--amber-dim); border: 1px solid var(--amber-dim);
                font: 19px/1 var(--dot); letter-spacing: .06em; color: var(--amber-dim); background-color: var(--fill); white-space: nowrap; }
   .st-filter:hover, .st-filter[aria-expanded="true"] { color: var(--amber); }
   .st-filter.set { color: var(--amber); --edge: var(--amber); border-color: var(--amber); }
-  .st-filter svg { width: 12px; height: 10px; margin-left: 6px; vertical-align: 0; }
+  .st-filter svg { width: 14px; height: 12px; shape-rendering: crispEdges; }
+  .st-filter.set svg, #favBtn[aria-pressed="true"] svg { filter: drop-shadow(0 0 4px var(--glow-soft)); }
+  #favBtn .fill { display: none; } #favBtn[aria-pressed="true"] .fill { display: inline; } #favBtn[aria-pressed="true"] .edge { display: none; }
+  #favBtn[aria-pressed="true"] { color: var(--amber); --edge: var(--amber); border-color: var(--amber); }
   .dpanel.fpanel { top: calc(100% + 6px); right: 0; gap: 8px; }
   .fpanel .label + .seg { margin-bottom: 4px; }
   .dpanel.fpanel .seg.sort { grid-template-columns: repeat(3, 1fr); }
@@ -658,8 +661,9 @@ const DISPLAY = (() => {
   .dpanel.fpanel .seg { grid-template-columns: 1fr 1fr; }
   @media (max-width: 959px) {
     .ticker { grid-template-columns: auto minmax(0, 1fr); }
-    .st-tools { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; }
+    .st-tools { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto auto; }
     .st-search, .st-filter { height: 36px; }
+    .st-filter { width: 40px; }
     .dpanel.fpanel { left: 0; right: 0; width: auto; }
   }
 
@@ -1088,7 +1092,8 @@ const DISPLAY = (() => {
         <input type="search" id="stSearch" placeholder="SEARCH" aria-label="Search stations by name, city or genre" autocomplete="off" spellcheck="false">
         <button id="stClear" hidden aria-label="Clear search">×</button>
       </div>
-      <button class="st-filter cham" id="filterBtn" aria-haspopup="true" aria-expanded="false" aria-controls="fpanel">FILTER</button>
+      <button class="st-filter cham" id="filterBtn" aria-haspopup="true" aria-expanded="false" aria-controls="fpanel" title="Sort and filter"></button>
+      <button class="st-filter cham" id="favBtn" aria-pressed="false" title="Favorites only"></button>
       <div class="dpanel fpanel screen cham" id="fpanel" hidden role="group" aria-label="Sort and filter stations">
         <span class="label">Sort</span>
         <div class="seg sort" role="group" aria-label="Sort stations by">
@@ -2398,20 +2403,27 @@ const timeSlots = () => { const now = new Date(); return order.map(id => Math.fl
 function drawFilter() {
   document.querySelectorAll("#fpanel [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view));
   document.querySelectorAll("#fpanel [data-fav]").forEach(b => b.classList.toggle("on", !!+b.dataset.fav === favOnly));
-  const set = view !== "group" || favOnly, btn = $("filterBtn");
-  btn.innerHTML = (view !== "group" ? VIEW_NAMES[view] : "FILTER") + (favOnly ? HEART : "");
-  btn.classList.toggle("set", set);
-  btn.setAttribute("aria-label", `Sort and filter: ${VIEW_NAMES[view].toLowerCase()}${favOnly ? ", favorites only" : ""}`);
+  const btn = $("filterBtn");
+  if (!btn.firstChild) btn.innerHTML = FILTER_MARK;
+  btn.classList.toggle("set", view !== "group");
+  btn.setAttribute("aria-label", `Sort and filter: sorted by ${VIEW_NAMES[view].toLowerCase()}`);
+  btn.title = view !== "group" ? `Sorted by ${VIEW_NAMES[view].toLowerCase()}` : "Sort and filter";
+  const fb = $("favBtn");
+  if (!fb.firstChild) fb.innerHTML = HEART;
+  fb.setAttribute("aria-pressed", favOnly);
+  fb.setAttribute("aria-label", "Favorites only");  // a toggle: aria-pressed says whether it's on
 }
+// Three lines, each shorter than the last: the filter mark, drawn in pixels like the heart
+const FILTER_MARK = '<svg viewBox="0 0 7 6" aria-hidden="true"><path fill="currentColor" d="M0 0h7v1H0zM1 2.5h5v1H1zM2.5 5h2v1h-2z"/></svg>';
+function setFavOnly(on) { favOnly = on; store.set("piRadioFavOnly", favOnly); drawFilter(); searchStations(); }
+$("favBtn").addEventListener("click", () => setFavOnly(!favOnly));
 function toggleFilter(open = $("fpanel").hidden) {
   $("fpanel").hidden = !open;
   $("filterBtn").setAttribute("aria-expanded", open);
 }
 $("filterBtn").addEventListener("click", () => toggleFilter());
 document.querySelectorAll("#fpanel [data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
-document.querySelectorAll("#fpanel [data-fav]").forEach(b => b.addEventListener("click", () => {
-  favOnly = !!+b.dataset.fav; store.set("piRadioFavOnly", favOnly); drawFilter(); searchStations();
-}));
+document.querySelectorAll("#fpanel [data-fav]").forEach(b => b.addEventListener("click", () => setFavOnly(!!+b.dataset.fav)));
 document.addEventListener("pointerdown", e => { if (!$("fpanel").hidden && !e.target.closest(".st-tools")) toggleFilter(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("fpanel").hidden) toggleFilter(false); });
 
