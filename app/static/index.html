@@ -187,6 +187,18 @@ const DISPLAY = (() => {
   [data-theme="lunar"] .screen canvas:not(.sigil) { filter: brightness(calc(1.6 * var(--lum))) contrast(1.15) hue-rotate(var(--hue-rot)); }
   [data-theme="lunar"] .art img, [data-theme="lunar"] .sigil { filter: brightness(calc(1.3 * var(--lum))) contrast(1.1) hue-rotate(var(--hue-rot)) drop-shadow(0 0 3px var(--glow-soft)); }
   [data-theme="lunar"] body::before, [data-theme="lunar"] body::after { opacity: 0; }
+  /* Station themes (v0.109): a station can dress the console while it's tuned (Display → Station
+     themes turns them off). The colours here win over the display mode's inline ones only while
+     the theme is on, so the mode's own settings are never changed. The canvases take the colour
+     setting's green turn; the chassis goes red */
+  :root[data-station-theme="christmas"] {
+    --bg: #3a0b0f !important; --screen: #1e0507 !important; --fill: #1e0507 !important; --scrim: #3a0b0feb !important;
+    --amber: #74f08a !important; --amber-mid: #4fd36a !important; --amber-dim: #3a9c54 !important;
+    --amber-ghost: #52161b !important; --ghost-chassis: #52161b !important; --ghost-glass: #2c0a0d !important;
+    --line: #9c7a2c !important; --glow: #74f08acc !important; --glow-soft: #74f08a88 !important; --texture: #ff6a6a12 !important;
+    --plate-dot: #3a9c5433 !important; --grid: #3a9c5414 !important; --strip-dot: #3a9c541f !important; --hue-rot: 70deg !important;
+  }
+  .theme-fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8; }  /* over the console, under the scanlines */
   [data-theme="eclipse"] .screen canvas:not(.sigil) { filter: brightness(calc(1.2 * var(--lum))) hue-rotate(var(--hue-rot)); }
   [data-theme="eclipse"] .art img, [data-theme="eclipse"] .sigil { filter: brightness(var(--lum)) hue-rotate(var(--hue-rot)) drop-shadow(0 0 2px var(--glow-soft)); }
   /* Solar: pale glass, and the amber-on-dark displays turned to dark ink by inverting them with the
@@ -542,7 +554,8 @@ const DISPLAY = (() => {
   /* Station board */
   .list { width: 100%; max-width: 420px; position: relative; isolation: isolate; }
   .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }  /* over the page's colour, under everything on it */
-  .dpanel .seg.d-bd { grid-template-columns: 1fr 1fr; }
+  .dpanel .seg.d-bd, .dpanel .seg.d-th { grid-template-columns: 1fr 1fr; }
+  .d-note { margin: 0; font: 16px/1.25 var(--dot); color: var(--amber); letter-spacing: .04em; }
   @media (max-width: 959px) { .d-bd { display: none !important; } }  /* no room for a backdrop on a phone */
   @media (max-width: 959px) { .list::before { display: none; } }  /* the station list's dots (v0.94) are desktop only, like its frame and fill */
   .list-head {
@@ -1093,6 +1106,9 @@ const DISPLAY = (() => {
     </div>
     <div class="d-row"><span class="label">Brightness</span><output id="lumOut"></output></div>
     <div class="bar" id="lumBar"><input type="range" id="lumIn" min="40" max="140" step="5" aria-label="Brightness"></div>
+    <p class="d-note" id="themeNote" hidden>This station has a theme on. Your mode and colours come back when you tune away, or turn themes off.</p>
+    <span class="label">Station themes</span>
+    <div class="seg d-th" role="group" aria-label="Station themes"><button data-th="1">ON</button><button data-th="0">OFF</button></div>
     <span class="label d-bd">Backdrop</span>
     <div class="seg d-bd" role="group" aria-label="Backdrop around the console"><button data-bd="1">ON</button><button data-bd="0">OFF</button></div>
   </div>
@@ -2467,6 +2483,7 @@ $("lumBar").insertAdjacentHTML("afterbegin", "<i></i>".repeat(20));
 $("hueBar").insertAdjacentHTML("afterbegin", Array.from({ length: 40 }, (_, k) => `<i style="background:${DISPLAY.accentAt(k / 39)}"></i>`).join(""));
 function setDisplay(next) {
   const st = DISPLAY.set(next);
+  if (stationTheme) document.documentElement.dataset.theme = "lunar";  // a station theme is drawn on the dark mode
   $("modeBtn").textContent = DISPLAY.MODES[st.mode];
   document.querySelectorAll("#dpanel [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === st.mode));
   drawTintStrip(st.mode);
@@ -2911,7 +2928,9 @@ function drawMap(t) {
     else { g.clearRect(spot[0], spot[1], tw, 16); g.fillStyle = MARK; g.fillText(text, spot[0] + 3, spot[1] + 8); }
     g.restore();
   }
+  mapLast = { r, w, h, zx, zy };  // for a station theme drawing over the map in its own colours
 }
+var mapLast = null;
 function setMapRange(rng) {
   mapRange = rng;
   mapZ = { z: 1, target: 1, fx: 0, fy: 0, px: 0, py: 0 };
@@ -3948,14 +3967,15 @@ function drawScope(g, w, h, t) {
    peak lamp per channel that lights on an over and holds for half a second. */
 const VU_MARKS = [["-20", -20], ["-10", -10], ["-7", -7], ["-5", -5], ["-3", -3], ["0", 0], ["+3", 3]];
 const vuAt = db => 10 ** (db / 20) / 10 ** (3 / 20);  // where a dB value sits along the arc, 0 to 1
-let vuPeakAt = [0, 0];
+let vuPeakAt = [0, 0], vuT = -1;
 function drawVU(g, w, h, t = performance.now()) {
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
   const target = [avg(visLevels.slice(0, 12)), avg(visLevels.slice(12))], SWEEP = 50 * Math.PI / 180, zero = vuAt(0);
   const hw = w / 2, R = Math.max(20, Math.min(hw * .43 / Math.sin(SWEEP), (h - 30) / .76)), cy = Math.min(h + R * .24, h / 2 + R * .62);  // 30 px above for the numbers
   g.font = "12px VT323, monospace"; g.textBaseline = "middle"; g.textAlign = "center";
+  const step = t !== vuT; vuT = t;  // both screens on VU draw the same frame; the needles move once
   [0, 1].forEach(k => {
-    vu[k] += (target[k] - vu[k]) * .18;  // needle ballistics
+    if (step) vu[k] += (target[k] - vu[k]) * .18;  // needle ballistics
     if (vu[k] > zero) vuPeakAt[k] = t;
     const cx = hw * k + hw / 2, ang = f => -Math.PI / 2 + (f * 2 - 1) * SWEEP, at = (f, r) => [cx + Math.cos(ang(f)) * r, cy + Math.sin(ang(f)) * r];
     // The arc: lit up to the level, the stretch past 0 dB brighter and heavier
@@ -4154,6 +4174,7 @@ async function visLoop(t) {
   drawArtDots(t);
   drawMap(t);
   drawBackdrop(t);
+  drawStationTheme(t);
   requestAnimationFrame(visLoop);
 }
 
@@ -4347,6 +4368,130 @@ function setBackdrop(on) {
 }
 document.querySelectorAll("#dpanel [data-bd]").forEach(b => b.addEventListener("click", () => setBackdrop(!!+b.dataset.bd)));
 setBackdrop(bd.on);
+
+/* Station themes (v0.109): a station can dress the whole console while it's tuned. Each theme has
+   its palette in the CSS ([data-station-theme]) and draws on its own overlay canvas (and, if it
+   likes, on the map). Display → Station themes OFF, or tuning away, puts the normal look back.
+   Christmas Vinyl HD is the first: snow, a red chassis with green lights, a garland with twinkling
+   bulbs along the console's top, trees and a snowman in the margins, and Santa's sleigh with
+   Rudolph flying over the map */
+const SPRITES = {  // pixel art: one character per pixel, colours below
+  tree: ["....y....", "...GGG...", "..GGrGG..", "...GGG...", "..GGGbG..", ".GgGGGGG.", "..GGGGG..", ".GGyGGGr.", "GGGGGgGGG", "...ttt...", "...ttt..."],
+  snowman: ["..kkkk..", "..kkkk..", ".kkkkkk.", "..wwww..", ".wewwew.", ".wwoowww", "..wwww..", "rrrrrrr.", ".wwkwww.", "wwwwwwww", "wwwkwwww", ".wwwwww."],
+  sleigh: ["......ss.", "S....sRs.", "SrrrrrRr.", ".rrrrrrr.", "y.y...y.y", "yyyyyyyyy"],
+  deer: ["t.t..", ".tt..", "ttN..", ".tttt", ".tttt", ".t..t"],
+};
+const SPRITE_COLOURS = { G: "#2f9e4b", g: "#1f6e33", y: "#f4c542", r: "#e2333b", b: "#5aa9ff", t: "#8a5a2b", k: "#1a1a1a", w: "#f4f4ee",
+                         e: "#1a1a1a", o: "#f28c28", s: "#f4f4ee", S: "#e2333b", R: "#e2333b", N: "#ff3030" };
+function sprite(g, name, x, y, px, opts = {}) {
+  const rows = SPRITES[name];
+  rows.forEach((row, j) => [...row].forEach((ch, i) => {
+    if (ch === ".") return;
+    let col = SPRITE_COLOURS[ch];
+    if (opts.blink && "rby".includes(ch) && (i * 7 + j * 3 + opts.blink) % 5 < 2) col = "#3a1a1a";  // ornaments twinkle
+    if (ch === "N" && opts.nose === false) col = "#7a1a1a";
+    g.fillStyle = col;
+    g.fillRect(Math.round(x + (opts.flip ? rows[0].length - 1 - i : i) * px), Math.round(y + j * px), px, px);
+  }));
+}
+const STATION_THEMES = {
+  "christmas-vinyl": {
+    name: "christmas",
+    flakes: null,
+    overlay(g, W, H, t, still) {
+      const u = document.querySelector(".unit").getBoundingClientRect(), now = t / 1000;
+      // Snow: soft flakes drifting down and sideways, more on a big screen
+      if (!this.flakes || this.flakes.W !== W) {
+        const n = Math.round(Math.min(220, W * H / 9000));
+        this.flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 1.8, v: 14 + Math.random() * 26, p: Math.random() * 6 }));
+        this.flakes.W = W;
+      }
+      const dt = Math.min(.1, Math.max(0, now - (this.lastNow || now))); this.lastNow = now;  // by time, so 120 Hz screens snow at the same pace
+      for (const f of this.flakes) {
+        if (!still) { f.y += f.v * dt; f.x += Math.sin(now * .8 + f.p) * 10 * dt; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } }
+        g.globalAlpha = .35 + f.r * .2; g.fillStyle = "#ffffff";
+        g.fillRect(f.x, f.y, f.r, f.r);
+      }
+      g.globalAlpha = 1;
+      // Garland along the console's top: swags of dark green with bulbs that twinkle in turn
+      if (u.bottom > 0 && u.top < H) {
+        // Hung from hooks just above the frame, so the swags clear the header's lettering
+        const span = Math.max(90, Math.min(160, (u.right - u.left) / 8)), n = Math.round((u.right - u.left) / span), sw = (u.right - u.left) / n, sag = Math.min(12, sw * .1), hook = u.top - 15;
+        for (let k = 0; k < n; k++) {
+          const x0 = u.left + k * sw;
+          for (let i = 0; i <= sw; i += 2) {
+            const f = i / sw, y = hook + Math.sin(f * Math.PI) * sag;
+            g.fillStyle = (i / 2) % 3 ? "#1f6e33" : "#2f9e4b"; g.fillRect(x0 + i - 1.5, y - 1.5, 3, 3);
+          }
+          [.2, .5, .8].forEach((f, j) => {
+            const x = x0 + f * sw, y = hook + Math.sin(f * Math.PI) * sag + 4;
+            const on = still || Math.floor(now * 2 + k + j * 1.7) % 3 !== 0, col = ["#e2333b", "#f4c542", "#74f08a"][(k + j) % 3];
+            g.fillStyle = on ? col : "#4a1a1a";
+            if (on) { g.shadowColor = col; g.shadowBlur = 8; }
+            g.fillRect(x - 2.5, y - 2, 5, 6); g.shadowBlur = 0;
+          });
+          g.fillStyle = "#e2333b"; g.fillRect(x0 - 3, hook - 3, 6, 6);  // a bow where the swags meet
+        }
+      }
+      this.santa(g, t);
+      // Trees and a snowman in the margins, standing on the floor of the window
+      const m = u.left;
+      if (m >= 110 && !phoneLayout.matches) {
+        const px = Math.max(3, Math.min(8, Math.floor(m / 28))), blink = still ? 0 : Math.floor(now * 2);
+        const floor = H - 18;
+        g.fillStyle = "#ffffff22"; g.fillRect(0, floor, m - 12, 18); g.fillRect(u.right + 12, floor, W - u.right - 12, 18);  // a strip of snow
+        sprite(g, "tree", m * .18, floor - 11 * px, px, { blink });
+        sprite(g, "snowman", m * .55, floor - 12 * px, px);
+        sprite(g, "tree", W - m * .18 - 9 * px, floor - 11 * px, px, { blink: blink + 2 });
+        sprite(g, "tree", W - m * .55 - 9 * px * .7, floor - 11 * px * .7, Math.max(2, Math.round(px * .7)), { blink: blink + 1 });
+      }
+    },
+    // Santa and Rudolph fly east across the map every half a minute, dipping and rising as they go.
+    // Drawn on this overlay at the map's position, not on the map, so the map's green turn doesn't
+    // turn his suit and Rudolph's nose green
+    santa(g, t) {
+      const c = $("navMap");
+      if (!mapLast || mapRange === "galaxy" || !c || !c.clientWidth) return;
+      const { r, w, h, zx, zy } = mapLast, box = c.getBoundingClientRect(), k = box.width / w;
+      const loop = 30, f = reduceMotion ? .35 : ((t / 1000) % loop) / loop, lon = -180 + f * 360, lat = 42 + (reduceMotion ? 0 : Math.sin(f * Math.PI * 4) * 10);
+      let [x, y] = project(r, lat, lon, w, h);
+      x = box.left + zx(x) * k; y = box.top + zy(y) * k;
+      const px = Math.max(2, Math.round(3 * k)), nose = reduceMotion || Math.floor(t / 400) % 2 === 0;
+      g.save(); g.beginPath(); g.rect(box.left, box.top, box.width, box.height); g.clip();
+      sprite(g, "sleigh", x - 9 * px, y - 3 * px, px);
+      g.fillStyle = "#c9a227"; g.fillRect(x, y - px, 4 * px, 1);  // the reins
+      sprite(g, "deer", x + 4 * px, y - 4 * px, px, { flip: true, nose });
+      if (nose) { g.fillStyle = "#ff303066"; g.fillRect(x + 4 * px - 2, y - 2 * px - 2, 2 * px + 4, px + 4); }  // the nose's glow
+      g.restore();
+    },
+  },
+};
+var stationTheme = null, themesOn = store.get("piRadioStationThemes", true), themeFx = null;  // var: setDisplay reads it from the start
+function drawStationTheme(t) {
+  const want = themesOn ? STATION_THEMES[selectedId()] || null : null, root = document.documentElement;
+  if (want !== stationTheme) {
+    stationTheme = want;
+    if (want) {
+      root.dataset.stationTheme = want.name; root.dataset.theme = "lunar";
+      const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = cssVar("--bg");  // the status bar matches
+    } else { delete root.dataset.stationTheme; setDisplay({}); }  // the display mode's own look (and status bar), as it was
+    if (themeFx) { themeFx.hidden = !want; if (!want) { themeFx.width = themeFx.height = 0; } }  // and its memory back
+    $("themeNote").hidden = !want;
+  }
+  if (!stationTheme || !stationTheme.overlay) return;
+  if (!themeFx) { themeFx = document.createElement("canvas"); themeFx.className = "theme-fx"; document.body.appendChild(themeFx); }
+  const W = innerWidth, H = innerHeight, dpr = window.devicePixelRatio || 1;
+  if (themeFx.width !== Math.round(W * dpr) || themeFx.height !== Math.round(H * dpr)) { themeFx.width = Math.round(W * dpr); themeFx.height = Math.round(H * dpr); }
+  const g = themeFx.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  stationTheme.overlay(g, W, H, t, reduceMotion);
+}
+function setStationThemes(on) {
+  themesOn = on; store.set("piRadioStationThemes", on);
+  document.querySelectorAll("#dpanel [data-th]").forEach(b => b.classList.toggle("on", !!+b.dataset.th === on));
+}
+document.querySelectorAll("#dpanel [data-th]").forEach(b => b.addEventListener("click", () => setStationThemes(!!+b.dataset.th)));
+setStationThemes(themesOn);
 
 /* Poll so the app follows the physical controls and show changes. */
 async function poll() {
