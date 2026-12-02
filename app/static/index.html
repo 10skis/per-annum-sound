@@ -646,7 +646,14 @@ const DISPLAY = (() => {
   .st-filter svg { width: 12px; height: 10px; margin-left: 6px; vertical-align: 0; }
   .dpanel.fpanel { top: calc(100% + 6px); right: 0; gap: 8px; }
   .fpanel .label + .seg { margin-bottom: 4px; }
-  .dpanel.fpanel .seg.sort { grid-template-columns: repeat(5, 1fr); }
+  .dpanel.fpanel .seg.sort { grid-template-columns: repeat(3, 1fr); }
+  .fpanel .seg.sort button:nth-child(3n + 1) { border-left: 1px solid var(--amber-dim); }  /* two rows of three */
+  .fpanel .seg.sort button:nth-child(n + 4) { border-top: 0; }
+  .fpanel .seg.sort button.on { border-color: var(--amber); }
+  .fpanel #syncCopy, .fpanel #syncPaste { font-size: 16px; }
+  .sync-text { margin: 0; font: 19px/1.35 var(--dot); color: var(--amber-mid); letter-spacing: .04em; }
+  .sync-text b { color: var(--amber); font-weight: 400; }
+  .sync-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .fpanel .seg.sort button { font-size: 16px; padding: 0; }
   .dpanel.fpanel .seg { grid-template-columns: 1fr 1fr; }
   @media (max-width: 959px) {
@@ -1085,11 +1092,15 @@ const DISPLAY = (() => {
       <div class="dpanel fpanel screen cham" id="fpanel" hidden role="group" aria-label="Sort and filter stations">
         <span class="label">Sort</span>
         <div class="seg sort" role="group" aria-label="Sort stations by">
-          <button data-view="group">GROUP</button><button data-view="genre">GENRE</button><button data-view="place">PLACE</button><button data-view="az">A–Z</button><button data-view="recent">RECENT</button>
+          <button data-view="group">GROUP</button><button data-view="genre">GENRE</button><button data-view="place">PLACE</button><button data-view="az">A–Z</button><button data-view="recent">RECENT</button><button data-view="time">TIME</button>
         </div>
         <span class="label">Show</span>
         <div class="seg" role="group" aria-label="Show">
           <button data-fav="0">ALL</button><button data-fav="1">FAVORITES</button>
+        </div>
+        <span class="label">Favorites on another device</span>
+        <div class="seg" role="group" aria-label="Favorites on another device">
+          <button id="syncCopy">COPY LINK</button><button id="syncPaste">PASTE LINK</button>
         </div>
       </div>
     </div>
@@ -1107,6 +1118,13 @@ const DISPLAY = (() => {
   <div class="help-card about-card screen cham">
     <div id="aboutBody" style="display:grid;gap:14px"></div>
     <button class="key cham" id="aboutClose">CLOSE</button>
+  </div>
+</div>
+
+<div class="help" id="syncAsk" hidden role="dialog" aria-modal="true" aria-label="Load favorites from a link">
+  <div class="help-card screen cham">
+    <p class="sync-text" id="syncText"></p>
+    <div class="sync-keys"><button class="key cham" id="syncNo">CANCEL</button><button class="key cham on" id="syncYes">LOAD</button></div>
   </div>
 </div>
 
@@ -1930,6 +1948,7 @@ function elapsed() {
 function tick() {
   const d = new Date();
   if (listen && $("timer")) $("timer").textContent = elapsed();
+  if (d.getSeconds() === 0 && view === "time" && timeSlots() !== timeKey) setView("time", false);
   if (d.getSeconds() === 0) { const st = STN[selectedId()]; if (st && st.tz) document.querySelectorAll(".roTime").forEach(e => e.textContent = localTime(st.tz)); }
   if (d.getSeconds() % 15 === 0) drawNext();
   if (d.getSeconds() % 30 === 0) flushListen();
@@ -2047,10 +2066,11 @@ $("dial").addEventListener("wheel", e => {
 
 /* Tuner (phones): arrows and swipes step one station and play it straight away, inside the tap,
    which iPhones need before they'll start audio. */
-function randomPlay() {  // any station but the current one
+function randomPlay() {  // any station but the current one; only favorites while the list shows favorites
   haptic();
-  const i = currentIndex(), j = Math.floor(Math.random() * (order.length - 1));
-  act.play(order[i >= 0 && j >= i ? j + 1 : j]);
+  const cur = order[currentIndex()], fav = favOnly ? order.filter(id => favs.has(id)) : [];
+  const pool = (fav.length > 1 || (fav.length === 1 && fav[0] !== cur) ? fav : order).filter(id => id !== cur);
+  act.play(pool[Math.floor(Math.random() * pool.length)]);
 }
 $("btnRandom").addEventListener("click", randomPlay);
 function stepPlay(dir) {
@@ -2170,10 +2190,83 @@ function setFav(id, on) {
   if (favOnly) searchStations();
 }
 
+/* Favorites on another device (v0.106): a link holding the hearts and presets. COPY LINK shares or
+   copies it; opening it, or PASTE LINK in an installed app (which keeps its own storage, apart from
+   the browser's), asks before loading: hearts are added, and the link's filled preset slots replace those slots */
+const syncLink = () => location.origin + location.pathname + "#sync=" +
+  encodeURIComponent(`f=${[...favs].join(",")};p=${presets.map(x => x || "").join(",")}`);
+function readSync(text) {
+  const m = /#sync=([^\s]+)/.exec(text || "");
+  if (!m) return null;
+  let raw; try { raw = decodeURIComponent(m[1]); } catch (_) { return null; }
+  const part = k => ((raw.split(";").find(x => x.startsWith(k + "=")) || "").slice(2)).split(",");
+  const known = id => !!STATION[id];
+  return { favs: part("f").filter(known), presets: part("p").slice(0, PRESET_COUNT).map(id => known(id) ? id : null) };
+}
+let syncPending = null;
+function askSync(data) {
+  if (!data || (!data.favs.length && !data.presets.some(Boolean))) return false;
+  syncPending = data;
+  const add = data.favs.filter(id => !favs.has(id)).length, set = data.presets.filter(Boolean).length;
+  $("syncText").innerHTML = `LOAD FAVORITES FROM THIS LINK?<br><br><b>${add}</b> HEART${add === 1 ? "" : "S"} ADDED TO YOURS` +
+    `<br><b>${set}</b> PRESET${set === 1 ? "" : "S"} SET` + (set ? `, THE REST KEPT` : `: YOURS ARE KEPT`);
+  $("syncAsk").hidden = false;
+  $("syncYes").focus();
+  return true;
+}
+function closeSync() { $("syncAsk").hidden = true; syncPending = null; }
+$("syncNo").addEventListener("click", closeSync);
+$("syncAsk").addEventListener("click", e => { if (e.target === $("syncAsk")) closeSync(); });
+$("syncYes").addEventListener("click", () => {
+  const d = syncPending;
+  if (!d) return closeSync();
+  d.favs.forEach(id => favs.add(id));
+  store.set("piRadioFavs", [...favs]);
+  presets = presets.map((id, i) => d.presets[i] || id);  // the link's filled slots; its empty ones leave this device's alone
+  store.set("piRadioPresets", presets);
+  buildPresets();
+  document.querySelectorAll(".fav").forEach(b => drawFav(b, b.dataset.fav));
+  searchStations();
+  closeSync();
+});
+function flashKey(b, text) {
+  const was = b.dataset.label || (b.dataset.label = b.textContent);
+  b.textContent = text;
+  clearTimeout(b._flash); b._flash = setTimeout(() => b.textContent = was, 1400);
+}
+$("syncCopy").addEventListener("click", async () => {
+  const url = syncLink(), b = $("syncCopy");
+  // Phones and Macs get the share sheet (AirDrop, Messages); elsewhere it's copied
+  if (navigator.share && matchMedia("(pointer: coarse), (hover: none)").matches) {
+    try { await navigator.share({ title: "Per Annum Sound favorites", url }); return flashKey(b, "SHARED"); } catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(url); flashKey(b, "COPIED"); } catch (_) { prompt("Copy this link", url); }
+});
+$("syncPaste").addEventListener("click", async () => {
+  let text = "";
+  try { text = await navigator.clipboard.readText(); } catch (_) { text = prompt("Paste the favorites link") || ""; }
+  if (!askSync(readSync(text))) flashKey($("syncPaste"), "NO LINK");
+  else toggleFilter(false);
+});
+function syncFromAddress() {  // a link opened straight in the browser
+  if (!/^#sync=/.test(location.hash)) return;
+  const d = readSync(location.hash);
+  history.replaceState(null, "", location.pathname + location.search);  // so a reload doesn't ask again
+  askSync(d);
+}
+window.addEventListener("hashchange", syncFromAddress);  // a link opened while the app is already up
+
 /* Sort: regroups the board by genre family, place, name or when last played. The rows move into
    the other columns and back, so there's one of each. Groups is the board as built */
 var view = store.get("piRadioView", "group"), favOnly = store.get("piRadioFavOnly", false);
-const VIEW_NAMES = { group: "GROUP", genre: "GENRE", place: "PLACE", az: "A–Z", recent: "RECENT" };
+const VIEW_NAMES = { group: "GROUP", genre: "GENRE", place: "PLACE", az: "A–Z", recent: "RECENT", time: "TIME" };
+// Time: what time of day it is at each station now, so breakfast shows or late nights can be found
+// round the world. Earliest first within each part of the day; it regroups as the hours turn
+const DAYPARTS = [["Morning", 5, 12], ["Afternoon", 12, 17], ["Evening", 17, 22], ["Late night", 22, 29]];
+function daypart(st, now) {
+  const h = localHours(now, st), hh = h < 5 ? h + 24 : h;
+  return { name: DAYPARTS.find(([, a, b]) => hh >= a && hh < b)[0], at: hh };
+}
 // Genre is free text, one or two stations each, so it's folded into families; first match wins
 const FAMILIES = [
   ["Talk and news", /talk|news|affairs|ideas/],
@@ -2212,6 +2305,12 @@ async function viewBuckets(v) {
   if (v === "genre") return bucket(family, FAMILY_ORDER).map(([n, l]) => [n, l.sort(byName)]);
   if (v === "place") return bucket(region, REGION_ORDER).map(([n, l]) => [n, l.sort((a, b) => fold(STATION[a].st.city || "").localeCompare(fold(STATION[b].st.city || "")) || byName(a, b))]);
   if (v === "az") return letterRuns(ids.sort(byName), 3);
+  if (v === "time") {  // one section per local hour, morning first, named with its part of the day
+    const now = new Date(), at = {}, hourOf = {};
+    ids.forEach(id => { const d = daypart(STATION[id].st, now); at[id] = d.at; hourOf[id] = `${pad(Math.floor(d.at) % 24)}:00 · ${d.name}`; });
+    const names = [...new Set(ids.slice().sort((a, b) => at[a] - at[b]).map(id => hourOf[id]))];
+    return bucket(st => hourOf[st.id], names).map(([n, l]) => [n, l.sort((a, b) => at[a] - at[b] || byName(a, b))]);
+  }
   // Recent: most recently played first (from Recently played), then the rest in runs of letters
   const hist = (await DATA.history()) || [], byStation = {};
   ids.forEach(id => byStation[NAMES[id]] = id);
@@ -2247,6 +2346,7 @@ function splitColumns(weights) {
   return weights.map((_, k) => k < best[0] ? 0 : k < best[1] ? 1 : 2);
 }
 let viewCall = 0;
+const altClosed = new Set();  // "view:section" closed by hand in the other views, for this visit
 async function setView(v, save = true) {
   const call = ++viewCall;
   view = VIEW_NAMES[v] ? v : "group";
@@ -2261,27 +2361,40 @@ async function setView(v, save = true) {
   } else {
     const buckets = await viewBuckets(view), cols = [...alt.children];
     if (call !== viewCall) return;  // another view was picked while this one waited
+    // A regroup (the Time sort on the hour) keeps the scroll, the focus and any sections closed by hand
+    const y = scrollY, focused = document.activeElement && alt.contains(document.activeElement) ? document.activeElement : null;
     cols.forEach(c => c.replaceChildren());
     const colOf = splitColumns(buckets.map(([, l]) => l.length + 2));  // a heading weighs about two rows
     buckets.forEach((b, k) => {
       const sec = document.createElement("section");
-      sec.className = "group open";
-      sec.innerHTML = `<button class="g-head" aria-expanded="true"><span>${esc(b[0].toUpperCase())}</span>` +
+      const open = !altClosed.has(view + ":" + b[0]);
+      sec.className = "group" + (open ? " open" : "");
+      sec.innerHTML = `<button class="g-head" aria-expanded="${open}"><span>${esc(b[0].toUpperCase())}</span>` +
         `<span class="g-count">${pad(b[1].length)}</span><span class="chev" aria-hidden="true">▸</span></button>` +
         `<div class="g-body"><div class="g-inner"></div></div>`;
       const head = sec.querySelector(".g-head");
-      head.onclick = () => head.setAttribute("aria-expanded", sec.classList.toggle("open"));
+      head.onclick = () => {
+        const isOpen = sec.classList.toggle("open"), key = view + ":" + b[0];
+        head.setAttribute("aria-expanded", isOpen);
+        isOpen ? altClosed.delete(key) : altClosed.add(key);
+      };
       b[1].forEach(id => sec.querySelector(".g-inner").appendChild(STATION[id].el));
       cols[colOf[k]].appendChild(sec);
     });
     // The NTS schedule goes under whichever section NTS 1 landed in
     const nts = STATION.nts1 && STATION.nts1.el.closest(".group");
     if (SCHED && nts) nts.after(SCHED);
+    if (focused && focused.isConnected) focused.focus({ preventScroll: true });
+    scrollTo(scrollX, y);
     main.hidden = true; alt.hidden = false;
   }
   drawFilter();
   searchStations();
+  timeKey = view === "time" ? timeSlots() : "";
 }
+// The Time sort regroups on the minute, but only when a station's hour has turned
+let timeKey = "";
+const timeSlots = () => { const now = new Date(); return order.map(id => Math.floor(daypart(STATION[id].st, now).at)).join(); };
 function drawFilter() {
   document.querySelectorAll("#fpanel [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view));
   document.querySelectorAll("#fpanel [data-fav]").forEach(b => b.classList.toggle("on", !!+b.dataset.fav === favOnly));
@@ -2387,6 +2500,7 @@ $("sleepBtn").addEventListener("click", cycleSleep);
    1 to 12; shift saves), S sleep. */
 document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (!$("syncAsk").hidden && e.key !== "Escape") return;  // no playing stations behind the load dialog
   const t = e.target;
   if (t.matches && t.matches("input:not([type=range]), textarea, select")) return;
   if (t.matches && t.matches("input[type=range]") && /^(Arrow|Page|Home|End)/.test(e.key)) return;  // sliders (volume, tint, brightness) keep their arrows
@@ -2409,7 +2523,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "m" || e.key === "M") setMapRange(MAP_ORDER[(MAP_ORDER.indexOf(mapRange) + 1) % MAP_ORDER.length]);
   else if (e.key === "?") toggleHelp();
   else if (e.key === "/") { e.preventDefault(); $("stSearch").focus(); }
-  else if (e.key === "Escape") { toggleHelp(false); closeAbout(); toggleDisplay(false); }
+  else if (e.key === "Escape") { toggleHelp(false); closeAbout(); toggleDisplay(false); closeSync(); }
 });
 
 /* Tape tuner under the dial and the phone tuner: slides so the current station sits at the needle. */
@@ -3581,7 +3695,8 @@ function localHours(date, st) {
       return +p.find(x => x.type === "hour").value + +p.find(x => x.type === "minute").value / 60;
     } catch (_) {}
   }
-  return ((date.getUTCHours() + date.getUTCMinutes() / 60 + st.geo[1] / 15) % 24 + 24) % 24;  // no time zone: go by longitude
+  const lon = st.geo ? st.geo[1] : 0;  // no time zone: go by longitude; no position either: UTC
+  return ((date.getUTCHours() + date.getUTCMinutes() / 60 + lon / 15) % 24 + 24) % 24;
 }
 function dayNight(st) {
   const now = new Date(), [lat, lon] = st.geo, sun = sunTimes(lat, lon, now), h = localHours(now, st);
@@ -3984,6 +4099,7 @@ async function poll() {
 build().then(async () => {
   buildPresets();
   setView(view, false);
+  syncFromAddress();
   buildTapes();
   LAND = decodeLand();
   buildCities();

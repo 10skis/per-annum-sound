@@ -36,7 +36,7 @@
 <p class="lead">Something in the empty space around the console on a wide screen. Each option is drawn in the console's own amber dots and glyphs, stays out of the panels, and follows the display mode. On a phone there's almost no space around the console, so the backdrop barely shows there.</p>
 <div class="picks">
   <div><span>Backdrop</span>
-    <button data-b="none">NONE</button><button data-b="graticule">GRATICULE</button><button data-b="signal">SIGNAL</button><button data-b="globe">GLOBE</button><button data-b="rulers">RULERS</button><button data-b="glyphs">GLYPHS</button>
+    <button data-b="none">NONE</button><button data-b="combined">COMBINED</button><button data-b="graticule">GRATICULE</button><button data-b="signal">SIGNAL</button><button data-b="globe">GLOBE</button><button data-b="rulers">RULERS</button><button data-b="glyphs">GLYPHS</button>
   </div>
   <div><span>Strength</span><input type="range" id="amt" min="40" max="200" value="100"><output id="amtOut">100</output></div>
   <div><span>Station</span><button id="next">NEXT ▸</button></div>
@@ -49,6 +49,7 @@
 <script>
   const WHY = {
     none: "As it is now: the faint dot texture only.",
+    combined: "Combined: the graticule underneath, crosshairs pulsing on the bass. The globe swings to bring the station you tune to onto its right edge, and signal rings spread from it, faster when the music's louder, with a burst each time you tune. A ruler down the left follows the dial. Press NEXT to tune. (The levels here are simulated, since the console isn't playing.)",
     graticule: "Graticule: a plotter's grid in dotted lines, with crosshairs where they meet and coordinates along the top edge. Static and calm.",
     signal: "Signal: rings spreading slowly out from the console, like a transmitter's range. The only one that moves all the time, at walking pace.",
     globe: "Globe: a giant dotted globe behind the console, turning once every ten minutes. The station that's playing is marked on it, so the backdrop knows where you're tuned.",
@@ -56,7 +57,12 @@
     glyphs: "Glyphs: the dial's katakana and symbols spread thinly across the margins, a few lighting up and fading at a time.",
   };
   const GLYPHS = [..."ｦｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ⌬⍜⏃⏄⏅⌖⍟⎔⎈⏁⏂⏆⏇⏈⏀⌗⌕⍝⍢⍣⍤⍥⎊⎋"];
-  let mode = "globe", amt = 1;
+  let mode = "combined", amt = 1;
+  // Simulated levels for the mockup: a bass line with kicks, and the mids and highs moving under it
+  function simLevels(t) {
+    const s = t / 1000, kick = Math.max(0, Math.sin(s * Math.PI * 2 * 2.05)) ** 6;
+    return { bass: Math.min(1, .35 + .25 * Math.sin(s * 1.3) + kick * .5), level: Math.min(1, .45 + .2 * Math.sin(s * .7) + .15 * Math.sin(s * 3.1) + kick * .2), kick };
+  }
   const frames = [document.getElementById("fd"), document.getElementById("fp")];
   const state = new Map();  // per frame: canvas, boxes, size, needle
 
@@ -111,7 +117,69 @@
       let idx = 0, geo = null, n = 79;
       try { const id = w.eval("selectedId()"); const order = w.eval("order"); n = order.length; idx = order.indexOf(id); geo = w.eval("STN")[id].geo; } catch (_) {}
 
-      if (mode === "graticule") {
+      if (mode === "combined") {
+        const lv = simLevels(t), now = t / 1000;
+        // Tuning: remember when the station changed, to fire a burst and swing the globe
+        if (s.idx !== idx) { if (s.idx != null) s.tuned = now; s.idx = idx; }
+        const sinceTune = s.tuned ? now - s.tuned : 99;
+        // 1. Graticule, underneath: dotted lines, crosshairs that swell on the bass
+        const step = 64;
+        for (let x = step / 2; x < W; x += step) for (let y = 0; y < H; y += 6) dot(x, y, .12);
+        for (let y = step / 2; y < H; y += step) for (let x = 0; x < W; x += 6) dot(x, y, .12);
+        const arm = 3 + Math.round(lv.kick * 3);
+        for (let x = step / 2; x < W; x += step) for (let y = step / 2; y < H; y += step) {
+          if (Math.round((x + y) / step) % 2) continue;
+          for (let k = -arm; k <= arm; k++) { dot(x + k, y, .3 + lv.bass * .35); dot(x, y + k, .3 + lv.bass * .35); }
+        }
+        // 2. Globe: swings so the station sits on its right edge at mid height; drifts gently between tunes
+        const R = Math.max((unit.r - unit.l) / 2 + Math.min(unit.l, 400) * .55, w.innerHeight * .5) / .94, gy = w.innerHeight / 2 + sy;
+        const lat = geo ? geo[0] : 20, lon = geo ? geo[1] : 0;
+        const tLon = -lon + 70 + Math.sin(now / 40) * 4, tTilt = lat;
+        s.lon = s.lon == null ? tLon : s.lon + (((tLon - s.lon + 540) % 360) - 180) * .04;  // the short way round
+        s.tilt = s.tilt == null ? tTilt : s.tilt + (tTilt - s.tilt) * .04;
+        const tilt = s.tilt * Math.PI / 180;
+        const proj = (la, lo) => {
+          la *= Math.PI / 180; lo = (lo + s.lon) * Math.PI / 180;
+          const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
+          return [cx + x * R, gy - (y * Math.cos(tilt) - z * Math.sin(tilt)) * R, y * Math.sin(tilt) + z * Math.cos(tilt)];
+        };
+        for (let lo = -180; lo < 180; lo += 15) for (let la = -88; la <= 88; la += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) dot(x, y, .15 + z * .3); }
+        for (let la = -75; la <= 75; la += 15) for (let lo = -180; lo < 180; lo += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) dot(x, y, .15 + z * .3); }
+        for (let i = 0; i < 720; i++) { const th = i / 720 * 2 * Math.PI; dot(cx + Math.cos(th) * R, gy + Math.sin(th) * R, .35); }
+        // 3. Signal: rings from the station, quicker with the level; a tune sends out a bright burst
+        const [px, py, pz] = geo ? proj(lat, lon) : [cx + R * .94, gy, 1];
+        s.phase = (s.phase || 0) + (12 + lv.level * 40) / 60;
+        const gap = 48;
+        for (let r = s.phase % gap; r < 900; r += gap) {
+          const a = .55 * (1 - r / 900) * Math.min(1, r / 24);
+          const n = Math.max(16, Math.floor(2 * Math.PI * r / 7));
+          for (let i = 0; i < n; i++) { const th = i / n * 2 * Math.PI; dot(px + Math.cos(th) * r, py + Math.sin(th) * r, a); }
+        }
+        if (sinceTune < 2.4) for (let k = 0; k < 3; k++) {
+          const r = (sinceTune - k * .18) * 420; if (r < 4) continue;
+          const a = 1 - sinceTune / 2.4, n = Math.max(16, Math.floor(2 * Math.PI * r / 5));
+          for (let i = 0; i < n; i++) { const th = i / n * 2 * Math.PI; dot(px + Math.cos(th) * r, py + Math.sin(th) * r, a, 1.6, hot); }
+        }
+        if (pz > 0) {
+          const k = clearance(boxes, px, py) * amt;
+          if (k > .05) { g.globalAlpha = Math.min(1, k); g.fillStyle = hot; g.shadowColor = hot; g.shadowBlur = 6 + lv.kick * 10; g.fillRect(px - 2.5, py - 2.5, 5, 5); g.shadowBlur = 0; }
+        }
+        // 4. Ruler down the left: follows the dial, its needle glowing with the beat
+        const top = unit.t + 24, bot = unit.b - 24, x0 = unit.l / 2;
+        if (unit.l > 90) {
+          const target = top + (bot - top) * (idx / Math.max(1, n - 1));
+          s.needle = s.needle == null ? target : s.needle + (target - s.needle) * .08;
+          for (let i = 0; i < n; i++) {
+            const y = top + (bot - top) * i / (n - 1), maj = i % 5 === 0 || i === n - 1, near = Math.max(0, 1 - Math.abs(y - s.needle) / 60);
+            const len = (maj ? 16 : 7) + near * 10;
+            for (let q = 0; q < len; q += 2) dot(x0 + q, y, (maj ? .5 : .3) + near * .5, 1.2, near > .5 ? hot : ink);
+            if (maj) { g.globalAlpha = Math.min(1, clearance(boxes, x0, y) * (.45 + near * .5) * amt); g.fillStyle = ink; g.font = "14px VT323, monospace"; g.textAlign = "left"; g.fillText(String(i + 1).padStart(2, "0"), x0 + 30, y + 4); }
+          }
+          for (let y = top; y <= bot; y += 3) dot(x0, y, .25);
+          g.globalAlpha = Math.min(1, clearance(boxes, x0, s.needle) * amt); g.fillStyle = hot; g.shadowColor = hot; g.shadowBlur = 4 + lv.kick * 12;
+          g.fillRect(x0 - 8, s.needle - 1, 44 + lv.bass * 10, 2); g.shadowBlur = 0;
+        }
+      } else if (mode === "graticule") {
         const step = 64;
         for (let x = step / 2; x < W; x += step) for (let y = 0; y < H; y += 5) dot(x, y, .22);
         for (let y = step / 2; y < H; y += step) for (let x = 0; x < W; x += 5) dot(x, y, .22);
@@ -203,7 +271,8 @@
   }
   document.querySelectorAll("[data-b]").forEach(x => x.addEventListener("click", () => pick(x.dataset.b)));
   document.getElementById("amt").addEventListener("input", e => { amt = e.target.value / 100; document.getElementById("amtOut").textContent = e.target.value; });
-  document.getElementById("next").addEventListener("click", () => frames.forEach(f => { try { f.contentWindow.eval("tune(1)"); } catch (_) {} }));
+  // NEXT tunes both frames silently, the way the app picks its station on start
+  document.getElementById("next").addEventListener("click", () => frames.forEach(f => { try { f.contentWindow.eval("(async () => { local.id = order[(order.indexOf(local.id) + 1) % order.length]; local.desc = await DATA.now(local.id); phoneRender(); })()"); } catch (_) {} }));
   pick(mode);
 </script>
 </body>

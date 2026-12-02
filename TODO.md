@@ -3,8 +3,8 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Pick a backdrop (or none) from `mockups/backdrop.html`: Graticule, Signal, Globe, Rulers or Glyphs. Added 2026-12-02
-- [ ] On the phone, check the scope no longer jitters, and try the hearts and the FILTER key. Favorites live on each device. Added 2026-12-02
+- [ ] Pick a backdrop (or none) from `mockups/backdrop.html`: Combined, Graticule, Signal, Globe, Rulers or Glyphs. Added 2026-12-02
+- [ ] On the phone, check the scope no longer jitters, and try the hearts and the FILTER key. Then COPY LINK on the Mac and PASTE LINK in the installed iPhone app to carry the favorites over. Added 2026-12-02
 - [ ] On the iPhone, open https://10skis.github.io/per-annum-sound/ and add it to the Home Screen (replaces the Netlify icon). Check Solar in direct sun, that the status bar reads over the dark strip, the tuner and volume haptics, that the top clears the notch, and how the 03/05 swipe feels. Added 2026-11-22
 - [ ] Delete the old Netlify site (perannum.netlify.app, still on v0.47) once the GitHub Pages site is in use. Added 2026-11-22
 - [ ] When the Pi arrives, set up Tailscale on it (README "Listening away from home with the Pi"). Keep it off the work Mac. Added 2026-11-02. On hold 2026-11-03.
