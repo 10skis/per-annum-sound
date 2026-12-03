@@ -4,6 +4,7 @@ someone opens LOCAL for that city. Run once, and again when a city is added:
 
     .venv/bin/python dev/make_local.py            # every city missing a file
     .venv/bin/python dev/make_local.py Paris Lyon # just these (overwrites)
+    .venv/bin/python dev/make_local.py --span .06 "Hong Kong"  # a tighter area, for a dense city the servers time out on
 
 Only each city's bounding box is sent. Map data (c) OpenStreetMap contributors, ODbL; the page credits it.
 """
@@ -81,9 +82,9 @@ def rdp(pts, tol):
     return [pts[0], pts[-1]]
 
 
-def bake(city, lat, lon):
-    lon_span = LAT_SPAN * ASPECT / math.cos(math.radians(lat))
-    s, n, w, e = lat - LAT_SPAN / 2, lat + LAT_SPAN / 2, lon - lon_span / 2, lon + lon_span / 2
+def bake(city, lat, lon, span=LAT_SPAN):
+    lon_span = span * ASPECT / math.cos(math.radians(lat))
+    s, n, w, e = lat - span / 2, lat + span / 2, lon - lon_span / 2, lon + lon_span / 2
     data = fetch(QUERY.format(b=f"{s:.5f},{w:.5f},{n:.5f},{e:.5f}"))
     H = GRID / ASPECT
     proj = lambda p: (round((p["lon"] - w) / (e - w) * GRID, 1), round((n - p["lat"]) / (n - s) * H, 1))
@@ -122,7 +123,11 @@ def bake(city, lat, lon):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    wanted = sys.argv[1:]
+    args = sys.argv[1:]
+    span = LAT_SPAN
+    if "--span" in args:  # the app reads each map's area from its file, so a tighter one lines up on its own
+        i = args.index("--span"); span = float(args[i + 1]); del args[i:i + 2]
+    wanted = args
     for city, (lat, lon) in cities().items():
         path = OUT / f"{slug(city)}.json"
         if wanted and city not in wanted:
@@ -131,7 +136,7 @@ def main():
             continue
         print(f"{city}...", flush=True)
         try:
-            d = bake(city, lat, lon)
+            d = bake(city, lat, lon, span)
         except RuntimeError as err:  # one city the servers can't serve right now doesn't stop the rest; rerun later
             print(f"  skipped: {err}", flush=True)
             continue

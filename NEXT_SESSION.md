@@ -1,37 +1,28 @@
 # Per Annum Sound: restart brief
 
-Paste the block below into a new Claude Code chat (working directory `~/Documents/per-annum-sound`) **at or after 12:51 pm EST on 2026-12-03**. Nothing below should start before then: credits are low until that time.
+Paste the block below into a new Claude Code chat (working directory `~/Documents/per-annum-sound`).
 
 ```
-Picking up Per Annum Sound, my internet-radio web app, in ~/Documents/per-annum-sound. Read HANDOFF.md, the top of VERSION_CONTROL.md and NEXT_SESSION.md "Up next". Don't read every update file, and don't read all of app/static/index.html: grep for what you need (CITY_PLANS, SKY_SHAPES, CITY_LIFE, FX.city, buildCity).
+Picking up Per Annum Sound, my internet-radio web app, in ~/Documents/per-annum-sound. Read HANDOFF.md, the top of VERSION_CONTROL.md and NEXT_SESSION.md "Up next". Don't read every update file, and don't read all of app/static/index.html: grep for what you need (CITY_PLANS, SKY_SHAPES, CITY_LIFE, SHAPE_LIFE, MOTION, FX.city, buildCity).
 
-Where it stands: v0.135 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
+Where it stands: v0.136 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
 
 How I want to work: build straight into the app, check it in the browser, push and revise. Retro-analog, tactile, alive: things should move with real time, weather and the music, never feel like an overlay. Keep replies short and save credits: targeted greps, no full-file reads, one browser check per change.
 
-First: finish the LOCAL street maps (see "Up next" 1), then animate the city symbols ("Up next" 2).
+First: whatever I say; otherwise "Up next" in order.
 ```
 
 ## Up next
 
-1. **Street maps (LOCAL).** A bake of the new cities was running when the last session closed (`cd app && .venv/bin/python -u dev/make_local.py`, which skips cities already done). Check `app/static/local/` for which exist, rerun it for any still missing, then retry Hong Kong and Lima, which the overloaded Overpass servers skipped: first at normal size, then zoomed in with `.venv/bin/python dev/make_local.py --span .06 "Hong Kong" Lima`. Rebuild, run `selfTest.core()`, commit the new `app/static/local/*.json` and the `dev/make_local.py` `--span` change, push. Robert approved pushing the maps.
-2. **Animate the city symbols.** Approved by Robert 2026-12-03 ("Let's plan to animate these features"). The v0.135 shapes are static. Prefer life keyed by shape (every lighthouse, every streetcar) over one city at a time, in `CITY_LIFE` style, eased and on local time:
-   - Lighthouses (Accra, Havana, Dakar, Tangier, Lima, Kauaʻi, The Hague, Cape Town): a beam sweeping after local dusk.
-   - Streetcars (New Orleans, Lisbon Tram 28, Hong Kong): roll along the horizon and stop; trolley spark at night.
-   - Boats (steamboats, junks, sailboats, ferries, ships): bob, drift slowly; the steamboat's paddle turns.
-   - Austin: bats pour out from under the Congress Avenue Bridge at local dusk.
-   - Neon at night: Nashville's and Memphis' guitars, Beale Street.
-   - Oil derricks and flare stacks (Lafayette, Opelousas, Port Harcourt): flicker.
-   - Smoke from tipis and yurts; palms sway with the wind from the weather feed.
-   - Havana's classic car drives through.
-3. **Housekeeping** (in `TODO.md`): a feature guide and a code guide in the repo, with a review for patched-on and overly clever code.
-4. **Small checks** (in `TODO.md`): confirm La 2x4, Radio Laikorempetiko, KCAW and KKCR by ear; retry Radiónica; iPhone checks.
+1. **Watch the city life** (v0.136) on the Mac at dusk in a few cities (New Orleans, Havana, Nashville, Accra) and say what to tune. Austin's bats only fly March to October.
+2. **Housekeeping** (in `TODO.md`): a feature guide and a code guide in the repo, with a review for patched-on and overly clever code.
+3. **Small checks** (in `TODO.md`): confirm La 2x4, Radio Laikorempetiko, KCAW and KKCR by ear; retry Radiónica; iPhone checks.
 
 ## Where things are
 
 | Field | Value |
 |---|---|
-| Version | v0.135 (2026-12-03) |
+| Version | v0.136 (2026-12-03) |
 | Live site | https://10skis.github.io/per-annum-sound/, deployed on every push to `main` |
 | Rules and traps | `HANDOFF.md` |
 | History | `VERSION_CONTROL.md`, `updates/` |
