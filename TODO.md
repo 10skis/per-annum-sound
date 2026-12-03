@@ -2,10 +2,9 @@
 
 Open items first. When an item is done, check it off and move it to Done with the date.
 
-- [ ] Finish baking LOCAL map cities: `cd app && .venv/bin/python dev/make_local.py` (skips the done ones), then rebuild and push. Added 2026-12-03
-
 ## Open
-- [ ] Next themes work, from `HANDOFF.md` "Next up: themes": the six approved dot styles, Irie, the Christmas forest, Yumi. Added 2026-12-02
+- [ ] Finish baking LOCAL map cities: `cd app && .venv/bin/python dev/make_local.py` (skips the done ones), then rebuild and push. Added 2026-12-03
+- [ ] Next themes work, from `HANDOFF.md` "Next up: themes": the six approved dot styles, Irie, the Christmas forest. Added 2026-12-02
 - [ ] Live with the station themes for a few days and say which ones to tune or drop (Display → Station themes has SPECIAL, WEATHER and GENRE keys). Added 2026-12-03
 - [ ] On the Mac, watch the backdrop with music playing for a few minutes: smoothness, and whether it ever feels busy (Display → Backdrop OFF if so). Added 2026-12-03
 - [ ] On the phone, check the scope no longer jitters, and try the hearts and the FILTER key. Then COPY LINK on the Mac and PASTE LINK in the installed iPhone app to carry the favorites over. Added 2026-12-02
