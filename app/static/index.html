@@ -3002,9 +3002,10 @@ function mapBaseLayer(c, w, h, dpr) {
   off.width = w * dpr; off.height = h * dpr;
   const g = off.getContext("2d");
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (mapRange === "local") { drawLocalBase(g, w, h); mapBase = { key, canvas: off }; return off; }
+  if (mapRange === "local") { drawLocalBase(g, w, h); mapBase = { key, canvas: off, grid: { ox: LOCAL_PITCH / 2, oy: LOCAL_PITCH / 2, dx: LOCAL_PITCH, dy: LOCAL_PITCH, cols: Math.ceil(w / LOCAL_PITCH), rows: Math.ceil(h / LOCAL_PITCH), size: 2.2 } }; return off; }
   const cols = Math.round(w / MAP_PITCH), rows = Math.floor(h / MAP_PITCH), px = w / cols;
   const oy = (h - rows * MAP_PITCH) / 2 + MAP_PITCH / 2;
+  const grid = { ox: px / 2, oy, dx: px, dy: MAP_PITCH, cols, rows, size: 3 };  // where the dots sit, for the pin field
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const x = (i + .5) * px, y = oy + j * MAP_PITCH;
     const lon = r.lon0 + x / w * (r.lon1 - r.lon0), lat = r.lat0 - y / h * (r.lat0 - r.lat1);
@@ -3014,7 +3015,7 @@ function mapBaseLayer(c, w, h, dpr) {
     else if (onGrid) { g.fillStyle = "#3a2a10"; g.fillRect(x - .5, y - .5, 1.5, 1.5); }
   }
   if (mapRange !== "world" && window.GEO && w >= 460) drawGeo(g, r, w, h);  // phones: none, as plain as TERRA
-  mapBase = { key, canvas: off };
+  mapBase = { key, canvas: off, grid };
   return off;
 }
 /* Geography over the USA and EUROPE ranges, from static/geo.js (make_geo.py): lakes and rivers
@@ -3080,6 +3081,7 @@ function drawMap(t) {
     g.drawImage(base, off - w, 0, w, h);
   } else g.drawImage(base, 0, 0, w, h);
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  mapPins(g, w, h, z, tx, ty, dpr, t);  // the dots under the pointer and the beat, raised like pins (v0.131)
   // Corner coordinates, like a plotter's frame (they follow the drift)
   const fmt = (v, pos, neg) => Math.abs(Math.round(v)) + (v >= 0 ? pos : neg);
   const wrap = v => ((v + 540) % 360) - 180;
@@ -3225,16 +3227,14 @@ function setMapRange(rng) {
   for (const r of MAP_ORDER) $("rng" + r[0].toUpperCase() + r.slice(1)).classList.toggle("on", r === rng);
   galHover = null;
 }
-/* v0.123: a soft raised patch that follows the pointer over every map view, easing in and out (v0.126: raised in
-   place rather than magnified), and a blink on the dot you pick */
+/* The pin field (v0.131, after v0.123-0.126's lens read as a disc laid on top): the map's own dots are pins. Under
+   the pointer each one rises on its own spring, overshooting a touch and settling, lit from the top left with a
+   soft shadow falling away from it; when it leaves they sink back in turn, so the pointer leaves a wake. While a
+   station plays, its marker sends a slow ripple through the pins on the beat. Picking a dot blinks it */
 const mapLens = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, last: 0 }, mapBlink = { x: 0, y: 0, at: -9 };
 function mapLensStep(t) {
-  const c = $("navMap"); if (!c || !c.width || !mapLens.fresh) return;  // only on a frame the map drew afresh, so the bump never stacks
+  const c = $("navMap"); if (!c || !c.width || !mapLens.fresh) return;  // only on a frame the map drew afresh
   mapLens.fresh = false;
-  const dt = Math.min(.1, Math.max(0, (t - mapLens.last) / 1000)); mapLens.last = t;
-  const want = mapLens.on && !reduceMotion && !mapDrag ? 1 : 0;
-  mapLens.k += (want - mapLens.k) * (1 - Math.exp(-dt * 9));
-  const f = 1 - Math.exp(-dt * 22); mapLens.x += (mapLens.tx - mapLens.x) * f; mapLens.y += (mapLens.ty - mapLens.y) * f;
   const g = c.getContext("2d"), dpr = window.devicePixelRatio || 1;
   const age = (t / 1000) - mapBlink.at;
   if (age >= 0 && age < .8) {  // three quick blinks and a ring opening out from the dot
@@ -3244,24 +3244,6 @@ function mapLensStep(t) {
     if (on) { g.globalAlpha = 1; g.fillStyle = "#ffffff"; g.shadowColor = MARK_HOT; g.shadowBlur = 12; g.fillRect(x - 5, y - 5, 10, 10); g.shadowBlur = 0; }
     g.globalAlpha = 1;
   }
-  if (mapLens.k < .01) return;
-  // v0.126: the map raised in place, not magnified. Toward the centre each dot swells by up to a device pixel (a small
-  // max filter), brightens and lifts a little, so the patch reads as the map's own pixels pushed up from below
-  const R = Math.round(32 * dpr), cx = Math.round(mapLens.x * dpr), cy = Math.round(mapLens.y * dpr), K = EASE.inOut(mapLens.k);
-  const x0 = Math.max(0, cx - R), y0 = Math.max(0, cy - R - 4), x1 = Math.min(c.width, cx + R), y1 = Math.min(c.height, cy + R + 4), W = x1 - x0, H = y1 - y0;
-  if (W <= 2 || H <= 2) return;
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  const src = g.getImageData(x0, y0, W, H), dst = g.createImageData(W, H), a = src.data, b = dst.data;
-  const px = (x, y) => (Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))) * 4;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const dx = x + x0 - cx, dy = y + y0 - cy, d = Math.hypot(dx, dy) / R, o = (y * W + x) * 4;
-    if (d >= 1) { b[o] = a[o]; b[o + 1] = a[o + 1]; b[o + 2] = a[o + 2]; b[o + 3] = a[o + 3]; continue; }
-    const f = (1 - d * d) ** 2 * K, sy = y + Math.round(f * 2 * dpr), rr = Math.round(f * dpr), lift = 1 + f * .45;
-    const taps = rr ? [px(x, sy), px(x - rr, sy), px(x + rr, sy), px(x, sy - rr), px(x, sy + rr)] : [px(x, sy)];
-    for (let ch = 0; ch < 3; ch++) { let v = 0; for (const i of taps) v = Math.max(v, a[i + ch]); b[o + ch] = Math.min(255, v * lift); }
-    let al = 0; for (const i of taps) al = Math.max(al, a[i + 3]); b[o + 3] = al;
-  }
-  g.putImageData(dst, x0, y0);
 }
 $("navMap").addEventListener("pointermove", e => {
   if (e.pointerType !== "mouse") return;
@@ -3276,6 +3258,73 @@ $("navMap").addEventListener("pointerdown", e => {
   mapLens.x = mapLens.tx = (e.clientX - b.left) / k; mapLens.y = mapLens.ty = (e.clientY - b.top) / k; mapLens.on = true;
 });
 for (const ev of ["pointerup", "pointercancel"]) $("navMap").addEventListener(ev, e => { if (e.pointerType !== "mouse") mapLens.on = false; });
+const PIN_R = 34, pins = { m: new Map(), rip: [], last: 0, dt: 0, bass: 0, ripAt: 0 };
+function pinsTick(t, src) {  // once a frame: ease the pointer's pull in and out, age the ripples, maybe start one
+  const dt = pins.dt = Math.min(.05, Math.max(0, (t - pins.last) / 1000)); pins.last = t;
+  const want = mapLens.on && !reduceMotion && !mapDrag ? 1 : 0;
+  mapLens.k += (want - mapLens.k) * (1 - Math.exp(-dt * 7));
+  const f = 1 - Math.exp(-dt * 26); mapLens.x += (mapLens.tx - mapLens.x) * f; mapLens.y += (mapLens.ty - mapLens.y) * f;
+  pins.rip = pins.rip.filter(r => (r.age += dt) < 1.8); pins.rip.forEach(r => r.r += dt * 62);
+  const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2); pins.bass += (bass - pins.bass) * .12;
+  if (src && !reduceMotion && S && S.playing && bass - pins.bass > .16 && t - pins.ripAt > 700) { pins.ripAt = t; pins.rip.push({ x: src[0], y: src[1], r: 3, age: 0, a: .55 + Math.min(.4, (bass - pins.bass) * 1.5) }); }
+}
+function pinTarget(x, y) {
+  let L = 0;
+  if (mapLens.k > .005) { const d = Math.hypot(x - mapLens.x, y - mapLens.y) / PIN_R; if (d < 1) L += (1 - d * d) ** 2 * EASE.inOut(mapLens.k); }
+  for (const r of pins.rip) { const d = Math.hypot(x - r.x, y - r.y) - r.r; if (Math.abs(d) < 14) L += r.a * (1 - r.age / 1.8) ** 1.5 * Math.exp(-((d / 5) ** 2)); }
+  return L;
+}
+function pinH(key, x, y) {  // a damped spring per pin: k 170, c 12 (slightly under-damped, so it overshoots once)
+  const target = pinTarget(x, y); let p = pins.m.get(key);
+  if (!p) { if (target < .01) return 0; p = { h: 0, v: 0 }; pins.m.set(key, p); }
+  const dt = pins.dt; p.v += ((target - p.h) * 170 - p.v * 12) * dt; p.h += p.v * dt;
+  if (target < .01 && Math.abs(p.h) < .004 && Math.abs(p.v) < .02) { pins.m.delete(key); return 0; }
+  return p.h;
+}
+const pinsLive = () => mapLens.k > .005 || pins.rip.length > 0 || pins.m.size > 0;
+function mapPins(g, w, h, z, tx, ty, dpr, t) {
+  const live = (mapHits || []).find(k => k.live);
+  pinsTick(t, live ? [live.x, live.y] : null);
+  if (!pinsLive() || !mapBase || !mapBase.grid) return;
+  const G = mapBase.grid, B = mapBase.canvas;
+  if (!mapBase.px) mapBase.px = B.getContext("2d").getImageData(0, 0, B.width, B.height).data;
+  const D = mapBase.px, BW = B.width, BH = B.height;
+  const offs = mapRange === "world" ? (() => { const o = (((mapPan / 360) % 1) + 1) % 1 * w; return [o, o - w]; })() : [0];
+  // candidate cells: round the pointer, along each ripple's ring, and any pin still settling
+  const cells = new Set(), addBox = (x0, y0, x1, y1) => {
+    for (const o of offs) {
+      const i0 = Math.max(0, Math.floor(((x0 - tx) / z - o - G.ox) / G.dx)), i1 = Math.min(G.cols - 1, Math.ceil(((x1 - tx) / z - o - G.ox) / G.dx));
+      const j0 = Math.max(0, Math.floor(((y0 - ty) / z - G.oy) / G.dy)), j1 = Math.min(G.rows - 1, Math.ceil(((y1 - ty) / z - G.oy) / G.dy));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) cells.add(i + "," + j);
+    }
+  };
+  if (mapLens.k > .005) addBox(mapLens.x - PIN_R, mapLens.y - PIN_R, mapLens.x + PIN_R, mapLens.y + PIN_R);
+  for (const r of pins.rip) addBox(r.x - r.r - 14, r.y - r.r - 14, r.x + r.r + 14, r.y + r.r + 14);
+  for (const k of pins.m.keys()) cells.add(k);
+  const up = [];
+  for (const key of cells) {
+    const [i, j] = key.split(",").map(Number), mx = G.ox + i * G.dx, my = G.oy + j * G.dy;
+    const bi = (Math.min(BH - 1, Math.round(my * dpr)) * BW + Math.min(BW - 1, Math.round(mx * dpr))) * 4;
+    if (D[bi + 3] < 40) continue;  // bare glass: nothing to raise
+    for (const o of offs) {
+      const sx = (mx + o) * z + tx, sy = my * z + ty; if (sx < -8 || sx > w + 8 || sy < -8 || sy > h + 8) continue;
+      const hgt = pinH(key + "@" + o.toFixed(0), sx, sy);
+      if (hgt > .01) up.push([sx, sy, hgt, D[bi], D[bi + 1], D[bi + 2]]);
+    }
+  }
+  if (!up.length) return;
+  const s0 = G.size * z;
+  up.sort((a, b) => a[1] - b[1]);
+  for (const [sx, sy] of up) g.clearRect(sx - s0 / 2 - .5, sy - s0 / 2 - .5, s0 + 1, s0 + 1);  // the flat dot comes away...
+  for (const [sx, sy, hg] of up) { g.fillStyle = "#000"; g.globalAlpha = Math.min(.5, hg * .45); g.fillRect(sx - s0 / 2 + hg * 1.1, sy - s0 / 2 + hg * 1.5, s0, s0); }  // ...its shadow falls away...
+  for (const [sx, sy, hg, r, gg, b] of up) {  // ...and the pin stands up, larger and catching the light
+    const k = Math.min(1, hg) * .16, sz = s0 * (1 + .38 * hg), lx = sx - hg * 1.3, ly = sy - hg * 1.9;  // height shows in the shadow and the offset, barely in colour
+    g.globalAlpha = 1; g.fillStyle = `rgb(${r + (255 - r) * k | 0},${gg + (231 - gg) * k | 0},${b + (168 - b) * k | 0})`;
+    g.fillRect(lx - sz / 2, ly - sz / 2, sz, sz);
+    if (hg > .45) { g.globalAlpha = (hg - .45) * .3; g.fillStyle = "#fff4d6"; g.fillRect(lx - sz / 2, ly - sz / 2, sz, Math.max(.8, sz * .28)); }  // a lit top edge
+  }
+  g.globalAlpha = 1;
+}
 const blinkAt = (x, y) => { mapBlink.x = x; mapBlink.y = y; mapBlink.at = performance.now() / 1000; };
 function inRange(r, ci) { return ci.lon >= r.lon0 && ci.lon <= r.lon1 && ci.lat <= r.lat0 && ci.lat >= r.lat1; }
 $("navMap").addEventListener("click", e => {
@@ -3422,7 +3471,14 @@ function drawGalaxy(t) {
   // The disc: square dots in four tones, up to Terra's land; a dotted graticule outside it, like
   // the maps' grid (fixed to the frame, so it doesn't turn)
   const CELL = W < 400 ? 3.5 : 4, paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()], T = GAL.table;
-  const dot = (k, x, y, d) => paths[k].rect(x - d / 2, y - d / 2, d, d);
+  const shade = new Path2D(), lifted = [];
+  const lit0 = (galPts || []).find(p => p.id === selectedId());
+  pinsTick(t, lit0 ? [lit0.x, lit0.y] : null); const pinning = pinsLive();  // the same pin field as the maps (v0.131)
+  const dot = (k, x, y, d, key) => {
+    const hg = pinning ? pinH(key, x, y) : 0;
+    if (hg > .01) { shade.rect(x - d / 2 + hg * 1.1, y - d / 2 + hg * 1.5, d, d); lifted.push([k, x - hg * 1.2, y - hg * 1.6, d * (1 + .5 * hg), hg]); return; }
+    paths[k].rect(x - d / 2, y - d / 2, d, d);
+  };
   for (let y = CELL / 2, iy = 0; y < H; y += CELL, iy++) for (let x = CELL / 2, ix = 0; x < W; x += CELL, ix++) {
     const dx = (x - cx) / R, dy = (y - cy) / (R * tilt), r = Math.hypot(dx, dy);
     let L = 0;
@@ -3432,10 +3488,16 @@ function drawGalaxy(t) {
       L = T[ri * GAL_NA + a0] * (1 - f) + T[ri * GAL_NA + a1] * f;  // blended round the circle, so the turn is smooth
     }
     if (dy < 0) L *= .8;  // far side, a little dimmer
-    if (L < .1) { if (ix % 15 === 0 || iy % 15 === 0) dot(0, x, y, 1.5); continue; }
-    dot(L > 1.4 ? 3 : L > .5 ? 2 : 1, x, y, Math.min(3, 1.3 + Math.sqrt(L) * 1.6));  // up to Terra's 3 px land dots
+    if (L < .1) { if (ix % 15 === 0 || iy % 15 === 0) dot(0, x, y, 1.5, "g" + ix + "," + iy); continue; }
+    dot(L > 1.4 ? 3 : L > .5 ? 2 : 1, x, y, Math.min(3, 1.3 + Math.sqrt(L) * 1.6), "g" + ix + "," + iy);  // up to Terra's 3 px land dots
   }
-  ["#3a2a10", "#6e5019", "#86601f", "#a87426"].forEach((col, k) => { g.fillStyle = col; g.fill(paths[k]); });
+  const TONES = ["#3a2a10", "#6e5019", "#86601f", "#a87426"];
+  TONES.forEach((col, k) => { g.fillStyle = col; g.fill(paths[k]); });
+  if (lifted.length) {
+    g.fillStyle = "#000"; g.globalAlpha = .4; g.fill(shade); g.globalAlpha = 1;
+    lifted.sort((a, b) => a[2] - b[2]).forEach(([k, x, y, d, hg]) => { g.fillStyle = TONES[hg > .6 ? Math.min(3, k + 1) : k]; g.globalAlpha = 1; g.fillRect(x - d / 2, y - d / 2, d, d); });
+    g.globalAlpha = 1;
+  }
   // Each arm's stations joined by a dotted line, then the stars as the maps' city markers
   const cur = selectedId(), playing = S && S.playing, hov = galHover && STN[galHover];
   galPts = GAL.stars.map(s => { const [x, y] = at(s.r, s.a); return { ...s, x, y }; });
