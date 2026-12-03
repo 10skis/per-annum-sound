@@ -7,7 +7,7 @@ Start here (a paste-in restart prompt is in `NEXT_SESSION.md`). Written 2026-11-
 | Field | Value |
 |---|---|
 | Product | Per Annum Sound (renamed from Pi Radio; folder stays `pi-radio`) |
-| Version | v0.136 |
+| Version | v0.137 |
 | Owner | Robert |
 | Live site | https://10skis.github.io/per-annum-sound/, published by GitHub Actions on every push to `main` (moved from perannum.netlify.app on 2026-11-22) |
 | Repo | `~/Documents/per-annum-sound`, public at https://github.com/10skis/per-annum-sound (personal account; split out of the work workspace repo on 2026-11-22) |
@@ -101,7 +101,7 @@ Small screens (v0.116): under 110 px of margin, or on a phone, the city draws as
 City wings and colours (v0.118): with the band on, `drawCityWings` carries the outskirts into the margins on the band's horizon. A city's own colours go in `CITY_COLOURS` (city layer) and `CITY_PAL` in `DISPLAY` (chassis and lines, laid over any theme, since v0.129); Pittsburgh is black and gold. A special theme can define `band(e, st)` to fill the band itself (Christmas).
 Sigils (v0.119): `drawSigilOn(g, size, m, swell, style, t, kind, pal)`; `kind` is the theme name and shapes the rings, `pal` (themed stations) draws in palette colours with the canvas filter off. `sigilEmblem(city)` puts the tallest named landmark behind the code. Special stations: Christmas Vinyl HD, Yumi Co. Radio, Irie FM, Ambient Sleeping Pill, Nightride FM; each draws in the panel band on narrow windows.
 LOCAL map (v0.121): `localRange()`, `drawLocalBase()`, data in `static/local/<city>.json` from `dev/make_local.py` (rerun to fill cities still missing; it skips baked ones). OpenStreetMap data is ODbL: keep the on-map credit.
-City life (v0.136): moving shapes (streetcar, car, boats, palms) are sprites with an offset from `MOTION[shape]`, outside the skyline masks; lights, beams, smoke and neon for every landmark of a shape go in `SHAPE_LIFE[shape]`. One city's own life still goes in `CITY_LIFE` (Austin's bats). `s` carries `wind`, `windX` (east-west, from the weather feed) and `sinceSet` (hours from sunset).
+City life (v0.136): moving shapes (streetcar, car, boats, palms) are sprites with an offset from `MOTION[shape]`, outside the skyline masks; lights, beams, smoke and neon for every landmark of a shape go in `SHAPE_LIFE[shape]`. One city's own life still goes in `CITY_LIFE` (Austin's seasons). Seasonal life reads the station's local date from `localDay(st)`. `s` carries `wind`, `windX` (east-west, from the weather feed) and `sinceSet` (hours from sunset).
 Testing animation: the headless-Chrome harness freezes animation time, so stills from it can't show motion. Measure motion in the page by calling `drawStationTheme(t)` at chosen times.
 
 

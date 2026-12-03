@@ -5,7 +5,7 @@ Paste the block below into a new Claude Code chat (working directory `~/Document
 ```
 Picking up Per Annum Sound, my internet-radio web app, in ~/Documents/per-annum-sound. Read HANDOFF.md, the top of VERSION_CONTROL.md and NEXT_SESSION.md "Up next". Don't read every update file, and don't read all of app/static/index.html: grep for what you need (CITY_PLANS, SKY_SHAPES, CITY_LIFE, SHAPE_LIFE, MOTION, FX.city, buildCity).
 
-Where it stands: v0.136 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
+Where it stands: v0.137 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
 
 How I want to work: build straight into the app, check it in the browser, push and revise. Retro-analog, tactile, alive: things should move with real time, weather and the music, never feel like an overlay. Keep replies short and save credits: targeted greps, no full-file reads, one browser check per change.
 
@@ -14,7 +14,7 @@ First: whatever I say; otherwise "Up next" in order.
 
 ## Up next
 
-1. **Watch the city life** (v0.136) on the Mac at dusk in a few cities (New Orleans, Havana, Nashville, Accra) and say what to tune. Austin's bats only fly March to October.
+1. **Watch the city life** (v0.136) on the Mac at dusk in a few cities (New Orleans, Havana, Nashville, Accra) and say what to tune. Austin changes with the season: bats March to October, grackles at dusk November to February, the Zilker tree in December.
 2. **Housekeeping** (in `TODO.md`): a feature guide and a code guide in the repo, with a review for patched-on and overly clever code.
 3. **Small checks** (in `TODO.md`): confirm La 2x4, Radio Laikorempetiko, KCAW and KKCR by ear; retry Radiónica; iPhone checks.
 
@@ -22,7 +22,7 @@ First: whatever I say; otherwise "Up next" in order.
 
 | Field | Value |
 |---|---|
-| Version | v0.136 (2026-12-03) |
+| Version | v0.137 (2026-12-03) |
 | Live site | https://10skis.github.io/per-annum-sound/, deployed on every push to `main` |
 | Rules and traps | `HANDOFF.md` |
 | History | `VERSION_CONTROL.md`, `updates/` |

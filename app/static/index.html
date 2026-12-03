@@ -5348,6 +5348,9 @@ const SKY_SHAPES = {
   peacebridge: (g, x, w, f, h) => { g.moveTo(x, f); g.lineTo(x, f - h * .4); g.bezierCurveTo(x + w * .25, f - h * 1.1, x + w * .55, f - h * .1, x + w * .75, f - h * .75); g.quadraticCurveTo(x + w * .9, f - h, x + w, f - h * .5); g.lineTo(x + w, f); g.closePath(); },
   dome: (g, x, w, f, h) => { g.rect(x, f - h * .8, w, h * .8); g.moveTo(x + w, f - h * .8); g.arc(x + w * .5, f - h * .8, w * .5, 0, Math.PI, true); },
   spire: (g, x, w, f, h) => { g.rect(x, f - h * .6, w, h * .6); g.moveTo(x, f - h * .6); g.lineTo(x + w * .5, f - h); g.lineTo(x + w, f - h * .6); },
+  moontower: (g, x, w, f, h) => {  // Austin's 1890s moonlight towers: a slim tapering lattice, a crown of arc lamps on top (v0.137)
+    const t = Math.max(1.6, w * .06); g.moveTo(x + w * .5 - t * 2.2, f); g.lineTo(x + w * .5 - t * .6, f - h * .94); g.lineTo(x + w * .5 + t * .6, f - h * .94); g.lineTo(x + w * .5 + t * 2.2, f); g.closePath();
+    g.rect(x + w * .5 - t * 2.4, f - h, t * 4.8, h * .05); },
   mast: (g, x, w, f, h) => { g.rect(x, f - h * .8, w, h * .8); g.rect(x + w * .46, f - h, Math.max(1.5, w * .08), h * .2); },
   stepped: (g, x, w, f, h) => { g.rect(x, f - h * .55, w, h * .55); g.rect(x + w * .15, f - h * .8, w * .7, h * .25); g.rect(x + w * .3, f - h * .93, w * .4, h * .13); g.rect(x + w * .47, f - h, Math.max(1.5, w * .06), h * .07); },
   needle: (g, x, w, f, h) => { g.moveTo(x + w * .42, f); g.lineTo(x + w * .48, f - h * .78); g.lineTo(x + w * .52, f - h * .78); g.lineTo(x + w * .58, f); g.moveTo(x + w, f - h * .8); g.ellipse(x + w * .5, f - h * .8, w * .5, h * .045, 0, 0, Math.PI * 2); g.rect(x + w * .485, f - h, w * .03, h * .2); },
@@ -5641,7 +5644,7 @@ const CITY_PLANS = {
                 R: [["hill", .0, .6, .4, 0, ""], ["barn", .34, .26, .3, 0, ""], ["mast", .7, .05, .6, 0, "WMMT tower"]] },
   Anchorage: { L: [["peak", -.1, .6, .8, 0, "Chugach Mountains"], ["peak", .35, .5, .6, 0, ""], ["peak", .7, .35, .5, 0, "Denali"]],
                R: [["slab", .02, .14, .55, 1, "Hotel Captain Cook"], ["slab", .2, .14, .65, 1, "ConocoPhillips Building"], ["sailboat", .4, .14, .3, 0, "Floatplane harbour"], ["hill", .58, .4, .3, 0, ""]] },
-  Austin: { L: [["capitol", .02, .44, .65, 0, "Texas State Capitol"], ["clocktower", .52, .12, .6, 0, "UT Tower"]],
+  Austin: { L: [["capitol", .02, .44, .65, 0, "Texas State Capitol"], ["clocktower", .5, .12, .6, 0, "UT Tower"], ["moontower", .66, .12, .48, 0, "Moonlight tower"], ["tree", .8, .16, .26, 0, "Live oaks"]],
             R: [["crown", .02, .14, .85, 1, "Frost Bank Tower"], ["stepped", .2, .14, .9, 1, "The Independent"], ["slab", .38, .14, .75, 1, ""], ["archbridge", .56, .4, .25, 0, "Congress Avenue Bridge"]] },
   Berkeley: { L: [["hill", -.05, .8, .45, 0, "Berkeley Hills"], ["clocktower", .3, .08, .6, 0, "Sather Tower"]],
               R: [["suspension", .02, .6, .5, 0, "Golden Gate Bridge"], ["slab", .66, .14, .45, 1, "San Francisco"], ["tvtower", .82, .1, .6, 0, "Sutro Tower"]] },
@@ -5789,14 +5792,45 @@ const CITY_LIFE = {
     }
     runLights(e, C, P, s, "Three Sisters bridges");
   },
-  Austin(e, C, P, s) {  // the Congress Avenue Bridge colony pours out at dusk, March to October (they winter in Mexico)
-    const m = C.marks.find(k => k.name === "Congress Avenue Bridge"), mo = new Date().getUTCMonth(); if (!m || e.still || mo < 2 || mo > 9) return;
-    const env = clamp01((s.sinceSet + .15) / .25) * clamp01((1.1 - s.sinceSet) / .4); if (env <= 0) return;
-    const bx = m.x + m.w * .5, by = m.f - m.h * .3, dir = m.x > e.W / 2 ? 1 : -1, N = 110;
-    for (let i = 0; i < N; i++) {
-      if (hash1(i) > env) continue;
-      const u = (s.t * .045 + hash1(i + 500)) % 1, sw = Math.sin(s.t * .35 + u * 3) * 18 * u;  // the column snakes as it climbs
-      cityDot(e, bx + dir * u * e.W * .16 + sw + Math.sin(i * 3.1) * 8 * u, by - u * e.H * .6 + Math.sin(s.t * 11 + i) * 1.2, (Math.floor(s.t * 12 + i) & 1) ? 2 : 1.4, P.edge, .75 * Math.min(1, u * 8) * (1 - u * .5) * s.fade);
+  Austin(e, C, P, s) {
+    const day = localDay(e.st), mo = day.mo, mt = C.marks.find(k => k.name === "Moonlight tower");
+    // The moonlight tower: its crown of lamps glows after dark; in December it's the Zilker Holiday Tree (lit the first weekend of December)
+    if (mt) {
+      const tx = mt.x + mt.w * .5, ty = mt.top + 1, n = clamp01((s.night - .3) / .3) * s.fade;
+      if (mo === 12) {
+        const R = Math.min(mt.h * .5, mt.w * 2.4), S = 15;
+        for (let k = 0; k < S; k++) {  // strands from the crown to the ground in a cone; light chases up them in a spiral
+          const bx = tx + (k / (S - 1) * 2 - 1) * R, L = Math.hypot(bx - tx, mt.f - ty);
+          for (let r = 6; r < L; r += 4) {
+            const q = r / L, x = tx + (bx - tx) * q, y = ty + (mt.f - ty) * q, ch = e.still ? 1 : .5 + .5 * Math.sin((q * 3 - k / S - s.t * .35) * Math.PI * 2);
+            const col = (k + Math.round(r / 4)) % 3 === 0 ? "#ff5a4a" : (k + Math.round(r / 4)) % 3 === 1 ? P.lit : P.light;
+            cityDot(e, x, y, 2, s.night > .3 ? col : P.body, s.night > .3 ? (.35 + .6 * ch) * n : .3 * s.fade);
+          }
+        }
+        if (s.night > .3) { const tw = e.still ? 1 : .75 + .25 * Math.sin(s.t * 2.2); cityDot(e, tx, ty - 3, 4, P.light, tw * n); cityDot(e, tx, ty - 3, 9, P.lit, .2 * tw * n); }
+      } else if (s.night > .3) { cityDot(e, tx, ty, 3, P.light, .85 * n); cityDot(e, tx, ty + 2, 12, P.lit, .1 * n); }
+    }
+    if (e.still) return;
+    // Bats, March to October: the Congress Avenue Bridge colony pours out at dusk (they winter in Mexico)
+    const m = C.marks.find(k => k.name === "Congress Avenue Bridge"), env = clamp01((s.sinceSet + .15) / .25) * clamp01((1.1 - s.sinceSet) / .4);
+    if (m && mo >= 3 && mo <= 10 && env > 0) {
+      const bx = m.x + m.w * .5, by = m.f - m.h * .3, dir = m.x > e.W / 2 ? 1 : -1, N = 110;
+      for (let i = 0; i < N; i++) {
+        if (hash1(i) > env) continue;
+        const u = (s.t * .045 + hash1(i + 500)) % 1, sw = Math.sin(s.t * .35 + u * 3) * 18 * u;  // the column snakes as it climbs
+        cityDot(e, bx + dir * u * e.W * .16 + sw + Math.sin(i * 3.1) * 8 * u, by - u * e.H * .6 + Math.sin(s.t * 11 + i) * 1.2, (Math.floor(s.t * 12 + i) & 1) ? 2 : 1.4, P.edge, .75 * Math.min(1, u * 8) * (1 - u * .5) * s.fade);
+      }
+    }
+    // Grackles, November to February: at dusk the winter roost wheels over the city as one flock, then drops into the live oaks
+    const oak = C.marks.find(k => k.name === "Live oaks"), gk = clamp01((s.sinceSet + .5) / .3), land = clamp01((s.sinceSet - .2) / .5);
+    if (oak && (mo >= 11 || mo <= 2) && s.sinceSet > -.5 && land < 1) {
+      const rx = oak.x + oak.w * .5, ry = oak.f - oak.h * .65, k = EASE.inOut(land);
+      const rad0 = (1 - k) * Math.min(e.u.left * .22, 90) + 4, cx = Math.max(rad0 + 6, Math.min(e.u.left - rad0 - 10, rx + (1 - k) * Math.sin(s.t * .13) * e.u.left * .3)), cy = ry - (1 - k) * e.H * (.32 + .06 * Math.sin(s.t * .21)), rad = rad0;
+      for (let i = 0; i < 80; i++) {
+        if (hash1(i + 900) > gk) continue;
+        const a = hash1(i + 70) * Math.PI * 2 + s.t * (.5 + hash1(i + 30) * .4), rr = Math.sqrt(hash1(i + 11)) * rad, squash = .45 + .2 * Math.sin(s.t * .4 + hash1(i) * 2);
+        cityDot(e, cx + Math.cos(a) * rr + Math.sin(s.t * .9 + i) * 3, cy + Math.sin(a * 1.3) * rr * squash, (Math.floor(s.t * 14 + i) & 1) ? 2 : 1.4, P.edge, .8 * (1 - k * k) * gk * s.fade);
+      }
     }
   },
   Tokyo(e, C, P, s) { mastLights(e, C, P, s, "Tokyo Skytree", .45, 1); mastLights(e, C, P, s, "Tokyo Tower", .3, .95); },
@@ -5817,6 +5851,11 @@ function cableCar(e, C, P, s, name, a, b) {  // a dotted cable from a's corner o
   const ph = e.still ? .25 : (s.t / 40) % 1, tri = ph < .5 ? ph * 2 : (1 - ph) * 2, k = EASE.smoother(clamp01((tri - .12) / .76));
   const gx = Math.round(x0 + (x1 - x0) * k), gy = Math.round(y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * 6);
   if (e.outside(gx, gy)) { e.g.globalAlpha = .9 * s.fade; e.g.fillStyle = P.lit; e.g.fillRect(gx - 3, gy + 1, 6, 5); if (s.night > .3) { e.g.globalAlpha = .25 * s.fade; e.g.fillRect(gx - 5, gy - 1, 10, 9); } }
+}
+function localDay(st) {  // month and day where the station is, cached a minute
+  const k = st && st.tz || "UTC", c = localDay.c || (localDay.c = {});
+  if (!c[k] || Date.now() - c[k].at > 60e3) { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: k, month: "numeric", day: "numeric" }).formatToParts(new Date()).map(x => [x.type, x.value])); c[k] = { at: Date.now(), mo: +p.month, d: +p.day }; }
+  return c[k];
 }
 const hash1 = n => { const v = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 // Shapes that move (v0.136): each returns its offset this frame, whole pixels once drawn. `o.sway` bends the top
