@@ -3185,8 +3185,8 @@ function setMapRange(rng) {
   for (const r of MAP_ORDER) $("rng" + r[0].toUpperCase() + r.slice(1)).classList.toggle("on", r === rng);
   galHover = null;
 }
-/* v0.123: a soft bump of magnification that follows the pointer over every map view, easing in and out, and a
-   blink on the dot you pick. The bump is a per-pixel barrel lens over a small patch, sampled smoothly; it's strongest at the centre and blends to nothing at its edge */
+/* v0.123: a soft raised patch that follows the pointer over every map view, easing in and out (v0.126: raised in
+   place rather than magnified), and a blink on the dot you pick */
 const mapLens = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, last: 0 }, mapBlink = { x: 0, y: 0, at: -9 };
 function mapLensStep(t) {
   const c = $("navMap"); if (!c || !c.width || !mapLens.fresh) return;  // only on a frame the map drew afresh, so the bump never stacks
@@ -3205,17 +3205,21 @@ function mapLensStep(t) {
     g.globalAlpha = 1;
   }
   if (mapLens.k < .01) return;
-  const R = Math.round(46 * dpr), cx = Math.round(mapLens.x * dpr), cy = Math.round(mapLens.y * dpr), s0 = .3 * EASE.inOut(mapLens.k);
-  const x0 = Math.max(0, cx - R), y0 = Math.max(0, cy - R), x1 = Math.min(c.width, cx + R), y1 = Math.min(c.height, cy + R), W = x1 - x0, H = y1 - y0;
+  // v0.126: the map raised in place, not magnified. Toward the centre each dot swells by up to a device pixel (a small
+  // max filter), brightens and lifts a little, so the patch reads as the map's own pixels pushed up from below
+  const R = Math.round(32 * dpr), cx = Math.round(mapLens.x * dpr), cy = Math.round(mapLens.y * dpr), K = EASE.inOut(mapLens.k);
+  const x0 = Math.max(0, cx - R), y0 = Math.max(0, cy - R - 4), x1 = Math.min(c.width, cx + R), y1 = Math.min(c.height, cy + R + 4), W = x1 - x0, H = y1 - y0;
   if (W <= 2 || H <= 2) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   const src = g.getImageData(x0, y0, W, H), dst = g.createImageData(W, H), a = src.data, b = dst.data;
+  const px = (x, y) => (Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))) * 4;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const dx = x + x0 - cx, dy = y + y0 - cy, d = Math.hypot(dx, dy) / R, o = (y * W + x) * 4;
     if (d >= 1) { b[o] = a[o]; b[o + 1] = a[o + 1]; b[o + 2] = a[o + 2]; b[o + 3] = a[o + 3]; continue; }
-    const m = 1 - s0 * (1 - d * d) ** 2, fx = Math.min(W - 1.001, Math.max(0, cx + dx * m - x0)), fy = Math.min(H - 1.001, Math.max(0, cy + dy * m - y0));
-    const ix = fx | 0, iy = fy | 0, ux = fx - ix, uy = fy - iy, i00 = (iy * W + ix) * 4, i10 = i00 + 4, i01 = i00 + W * 4, i11 = i01 + 4;  // bilinear, so the dots swell smoothly
-    for (let ch = 0; ch < 4; ch++) b[o + ch] = (a[i00 + ch] * (1 - ux) + a[i10 + ch] * ux) * (1 - uy) + (a[i01 + ch] * (1 - ux) + a[i11 + ch] * ux) * uy;
+    const f = (1 - d * d) ** 2 * K, sy = y + Math.round(f * 2 * dpr), rr = Math.round(f * dpr), lift = 1 + f * .45;
+    const taps = rr ? [px(x, sy), px(x - rr, sy), px(x + rr, sy), px(x, sy - rr), px(x, sy + rr)] : [px(x, sy)];
+    for (let ch = 0; ch < 3; ch++) { let v = 0; for (const i of taps) v = Math.max(v, a[i + ch]); b[o + ch] = Math.min(255, v * lift); }
+    let al = 0; for (const i of taps) al = Math.max(al, a[i + 3]); b[o + 3] = al;
   }
   g.putImageData(dst, x0, y0);
 }
