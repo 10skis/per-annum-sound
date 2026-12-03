@@ -7,13 +7,14 @@
 **Goal:** A DIY Raspberry Pi radio for NTS and other internet radio on the Edifier speakers, with physical controls and an iPhone/Mac web app as a second remote. Personal project.
 
 ## Current version
-v0.118: Per Annum Sound web app with 79 stations, favorites and sort/filter, console styling, nav map, halftone art, schedule, spectrum and on-device playback, plus a no-server build for a free static host so it works away from home before the Pi, live at https://10skis.github.io/per-annum-sound/. Radio output still on a mock player until MPD is installed. Hardware not ordered
+v0.119: Per Annum Sound web app with 79 stations, favorites and sort/filter, console styling, nav map, halftone art, schedule, spectrum and on-device playback, plus a no-server build for a free static host so it works away from home before the Pi, live at https://10skis.github.io/per-annum-sound/. Radio output still on a mock player until MPD is installed. Hardware not ordered
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.119 | 2026-12-03 | Sigils by genre, special station and city; every special scene in the band on narrow windows | [link](updates/2026-12-03-sigils-special-bands.md) |
 | v0.118 | 2026-12-03 | City wings in narrow margins; band with water and depth; Pittsburgh in black and gold; Christmas friends in the band | [link](updates/2026-12-03-wings-pittsburgh-colours.md) |
 | v0.117 | 2026-12-03 | Yumi as 80s city pop Tokyo with an expressway and drifting coupe; Christmas characters move; Spectrum and Mirror 10% dimmer | [link](updates/2026-12-03-yumi-city-pop.md) |
 | v0.116 | 2026-12-03 | City band for 13-inch windows and phones; margin scenes from 60 px; Pittsburgh with the Three Sisters and the Incline; Christmas characters animated | [link](updates/2026-12-03-city-band.md) |
