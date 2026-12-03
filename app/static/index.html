@@ -5799,18 +5799,8 @@ const CITY_LIFE = {
     // The moonlight tower: its crown of lamps glows after dark; in December it's the Zilker Holiday Tree (lit the first weekend of December)
     if (mt) {
       const tx = mt.x + mt.w * .5, ty = mt.top + 1, n = clamp01((s.night - .3) / .3) * s.fade;
-      if (mo === 12) {
-        const R = Math.min(mt.h * .5, mt.w * 2.4), S = 15;
-        for (let k = 0; k < S; k++) {  // strands from the crown to the ground in a cone; light chases up them in a spiral
-          const bx = tx + (k / (S - 1) * 2 - 1) * R, L = Math.hypot(bx - tx, mt.f - ty);
-          for (let r = 6; r < L; r += 4) {
-            const q = r / L, x = tx + (bx - tx) * q, y = ty + (mt.f - ty) * q, ch = e.still ? 1 : .5 + .5 * Math.sin((q * 3 - k / S - s.t * .35) * Math.PI * 2);
-            const col = (k + Math.round(r / 4)) % 3 === 0 ? "#ff5a4a" : (k + Math.round(r / 4)) % 3 === 1 ? P.lit : P.light;
-            cityDot(e, x, y, 2, s.night > .3 ? col : P.body, s.night > .3 ? (.35 + .6 * ch) * n : .3 * s.fade);
-          }
-        }
-        if (s.night > .3) { const tw = e.still ? 1 : .75 + .25 * Math.sin(s.t * 2.2); cityDot(e, tx, ty - 3, 4, P.light, tw * n); cityDot(e, tx, ty - 3, 9, P.lit, .2 * tw * n); }
-      } else if (s.night > .3) { cityDot(e, tx, ty, 3, P.light, .85 * n); cityDot(e, tx, ty + 2, 12, P.lit, .1 * n); }
+      if (mo === 12) coneTree(e, P, s, tx, ty, mt.f, Math.min(mt.h * .5, mt.w * 2.4));
+      else if (s.night > .3) { cityDot(e, tx, ty, 3, P.light, .85 * n); cityDot(e, tx, ty + 2, 12, P.lit, .1 * n); }
     }
     if (e.still) return;
     // Bats, March to October: the Congress Avenue Bridge colony pours out at dusk (they winter in Mexico)
@@ -5856,7 +5846,7 @@ function cableCar(e, C, P, s, name, a, b) {  // a dotted cable from a's corner o
 }
 function localDay(st) {  // month and day where the station is, cached a minute
   const k = st && st.tz || "UTC", c = localDay.c || (localDay.c = {});
-  if (!c[k] || Date.now() - c[k].at > 60e3) { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: k, month: "numeric", day: "numeric" }).formatToParts(new Date()).map(x => [x.type, x.value])); c[k] = { at: Date.now(), mo: +p.month, d: +p.day }; }
+  if (!c[k] || Date.now() - c[k].at > 60e3) { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: k, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date()).map(x => [x.type, x.value])); c[k] = { at: Date.now(), y: +p.year, mo: +p.month, d: +p.day }; }
   return c[k];
 }
 const hash1 = n => { const v = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
@@ -5929,6 +5919,367 @@ const SHAPE_LIFE = {
   tipi(e, m, P, s) { smoke(e, m.x + m.w * .5, m.f - m.h - 1, P, s, m.h * .9); },
   yurt(e, m, P, s) { smoke(e, m.x + m.w * .5, m.f - m.h - 1, P, s, m.h * .9); },
 };
+// ---- Holidays (v0.139): each city's real holidays and seasons, from its own local date and time ----
+// A small holiday ink set, drawn unfiltered over the city layer. Blue is free here: warnings carry a yellow outline
+const HOL_INK = { red: "#ff4a3d", green: "#46d46b", orange: "#ff8c1a", gold: "#ffd24a", blue: "#5a8cff", purple: "#a15cff", pink: "#ffa8c8", white: "#ffffff" };
+const hink = c => HOL_INK[c] || c;
+// Dates that follow the moon, from published calendars: refresh this table before 2031
+const HOL_MOVING = {
+  lny:         { 2026: "02-17", 2027: "02-06", 2028: "01-26", 2029: "02-13", 2030: "02-03" },
+  diwali:      { 2026: "11-08", 2027: "10-29", 2028: "10-17", 2029: "11-05", 2030: "10-26" },
+  midautumn:   { 2026: "09-25", 2027: "09-15", 2028: "10-03", 2029: "09-22", 2030: "09-12" },
+  loykrathong: { 2026: "11-24", 2027: "11-13", 2028: "11-01", 2029: "11-20", 2030: "11-09" },
+  ramadan:     { 2026: "02-18", 2027: "02-08", 2028: "01-28", 2029: "01-16", 2030: "01-05" },
+  eid:         { 2026: "03-20", 2027: "03-09", 2028: "02-26", 2029: "02-14", 2030: "02-04" },
+  eidadha:     { 2026: "05-27", 2027: "05-16", 2028: "05-05", 2029: "04-24", 2030: "04-13" },
+  matariki:    { 2026: "07-10", 2027: "06-25", 2028: "07-14", 2029: "07-06", 2030: "06-21" },
+};
+const DAY_MS = 864e5, dayNum = (y, m, d) => Date.UTC(y, m - 1, d) / DAY_MS;
+function easterNum(y) {  // Western Easter (the anonymous Gregorian computus)
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  return dayNum(y, Math.floor((h + l - 7 * m + 114) / 31), (h + l - 7 * m + 114) % 31 + 1);
+}
+function orthodoxNum(y) { const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7; return dayNum(y, Math.floor((d + e + 114) / 31), (d + e + 114) % 31 + 1) + 13; }  // Julian, +13 days to 2099
+function nthNum(y, mo, wd, n) {  // the nth weekday of a month (0 = Sunday); n = -1 the last
+  if (n > 0) { const first = new Date(Date.UTC(y, mo - 1, 1)).getUTCDay(); return dayNum(y, mo, 1 + (wd - first + 7) % 7 + (n - 1) * 7); }
+  const last = new Date(Date.UTC(y, mo, 0)); return dayNum(y, mo, last.getUTCDate() - (last.getUTCDay() - wd + 7) % 7 + (n + 1) * 7);
+}
+function holBase(rule, y) {  // a moving rule's day for a year, or null
+  if (rule.table) { const v = HOL_MOVING[rule.table][y]; return v ? dayNum(y, +v.slice(0, 2), +v.slice(3)) : null; }
+  if (rule.easter != null) return easterNum(y) + rule.easter;
+  if (rule.orthodox != null) return orthodoxNum(y) + rule.orthodox;
+  if (rule.nth) return nthNum(y, ...rule.nth) + (rule.off || 0);
+  if (rule.before) { const [md, wd] = rule.before, n = dayNum(y, +md.slice(0, 2), +md.slice(3)), w = new Date(n * DAY_MS).getUTCDay(); return n - (w - wd + 7) % 7; }  // that weekday on or before a date
+  if (rule.oktoberfest) { let end = nthNum(y, 10, 0, 1); if (end < dayNum(y, 10, 3)) end = dayNum(y, 10, 3); return end - 15; }
+  return null;
+}
+function holOn(rule, y, mo, d) {  // is this local date inside the rule?
+  if (typeof rule === "string") {
+    const md = mo * 100 + d, [a, b = a] = rule.split("..").map(x => +x.slice(0, 2) * 100 + +x.slice(3));
+    return a <= b ? md >= a && md <= b : md >= a || md <= b;
+  }
+  const n = dayNum(y, mo, d), [s0, s1] = rule.span || (rule.oktoberfest ? [0, 15] : [0, 0]);
+  for (const yy of [y - 1, y, y + 1]) { const b = holBase(rule, yy); if (b != null && n >= b + s0 && n <= b + s1) return true; }
+  return false;
+}
+// When in the day each effect shows, unless an entry sets `at`: hours [from, to], "all", or "night" (after dusk to 1 am)
+const HOL_WHEN = { parade: [10, 17], kites: [8, 18], balloons: [9, 12], petals: "all", river: [9, 17], aurora: "dark", tree: "all", lanterns: "all" };
+function holActive(st, s) {  // today's holidays for a station's city, worked out once a minute
+  const city = cityName(st), list = HOLIDAYS[city]; if (!list) return [];
+  const c = holActive.c || (holActive.c = {}), key = city + Math.floor(Date.now() / 60e3);
+  if (c.key !== key) {
+    const t = localDay(st), y = t.y, prev = new Date((dayNum(y, t.mo, t.d) - 1) * DAY_MS);
+    c.key = key;
+    c.list = list.filter(([, rule]) => holOn(rule, y, t.mo, t.d) || holOn(rule, prev.getUTCFullYear(), prev.getUTCMonth() + 1, prev.getUTCDate()))
+      .map(([name, rule, fx, o = {}]) => ({ name, fx, o, today: holOn(rule, y, t.mo, t.d), yday: holOn(rule, prev.getUTCFullYear(), prev.getUTCMonth() + 1, prev.getUTCDate()) }));
+  }
+  const h = s.h;
+  return c.list.filter(({ fx, o, today, yday }) => {
+    if (o.midnight) return (today && h >= 23.8) || (yday && h < .6);  // the midnight that ends the holiday's day
+    if (!today) return false;
+    const when = o.at || HOL_WHEN[fx] || "night";
+    if (when === "all") return true;
+    if (when === "dark") return s.night > .3;
+    if (when === "night") return s.night > .3 && (h >= 12 || h < 1);
+    return h >= when[0] && h < when[1];
+  });
+}
+const holMarks = (C, names) => [].concat(names || []).map(n => C.marks.find(m => m.name === n)).filter(Boolean);
+const holCols = (o, d) => (o.colours || d).map(hink);
+const holSide = (e, r) => r < .5 ? r * 2 * e.u.left : e.u.right + (r - .5) * 2 * (e.W - e.u.right);  // a spot in either margin
+function swag(e, x0, x1, y, sag, step, draw) {  // a hanging line from x0 to x1, a point every `step`
+  const L = x1 - x0; if (L < 8) return;
+  for (let x = x0; x <= x1; x += step) { const q = (x - x0) / L; draw(x, y + sag * 4 * q * (1 - q), q); }
+}
+function swagRows(e, s, rows, f) {  // strings across each margin, from the city's lower storeys up
+  for (const [a, b] of [[4, e.u.left - 6], [e.u.right + 6, e.W - 4]]) for (let r = 0; r < rows; r++) {
+    const y = s.hz - 16 - r * Math.min(26, e.H * .07), seg = 36 + r * 8;
+    for (let x = a; x + seg <= b; x += seg + 6) f(x, x + seg, y, r);
+  }
+}
+function coneTree(e, P, s, x, top, base, R, o = {}) {  // a tree of light strands from a crown to the ground; the chase spirals up
+  const S = o.modest ? 7 : 15, n = clamp01((s.night - .3) / .3) * s.fade, on = s.night > .3;
+  for (let k = 0; k < S; k++) {
+    const bx = x + (k / (S - 1) * 2 - 1) * R, L = Math.hypot(bx - x, base - top);
+    for (let r = 6; r < L; r += 4) {
+      const q = r / L, ch = e.still ? 1 : .5 + .5 * Math.sin((q * 3 - k / S - s.t * .35) * Math.PI * 2), j = (k + Math.round(r / 4)) % 3;
+      const col = o.green ? (j ? HOL_INK.green : HOL_INK.gold) : j === 0 ? HOL_INK.red : j === 1 ? P.lit : P.light;
+      cityDot(e, x + (bx - x) * q, top + (base - top) * q, 2, on ? col : P.body, on ? (.35 + .6 * ch) * n : .3 * s.fade);
+    }
+  }
+  if (on) { const tw = e.still ? 1 : .75 + .25 * Math.sin(s.t * 2.2); cityDot(e, x, top - 3, 4, P.light, tw * n); cityDot(e, x, top - 3, 9, HOL_INK.gold, .22 * tw * n); }
+}
+function burst(e, s, x, y, R, col, age, life, k) {  // one shell: a flash, then sparks thrown out, falling and fading
+  const f = 1 - age / life, N = 18 + Math.round(k * 12);
+  if (age < .12) cityDot(e, x, y, 6, "#ffffff", (1 - age / .12) * .7 * s.fade);
+  for (let i = 0; i < N; i++) {
+    const a = i / N * Math.PI * 2 + x, r = R * (.8 + .4 * hash1(i + x)) * EASE.out(Math.min(1, age / (life * .55)));
+    cityDot(e, x + Math.cos(a) * r, y + Math.sin(a) * r + 12 * age * age, 2, i % 6 === 0 ? "#ffffff" : col, f * f * s.fade);
+  }
+}
+function flame(e, s, x, y, size, i) {  // a small flame: a gold core over orange, flickering
+  const fl = e.still ? 1 : .7 + .3 * Math.sin(s.t * 9 + i * 2.7) * Math.sin(s.t * 3.1 + i);
+  cityDot(e, x, y, 2 * size, HOL_INK.orange, .9 * fl * s.fade); cityDot(e, x, y - 2 * size, 1.6 * size, HOL_INK.gold, fl * s.fade);
+}
+// The effects. `k` is how big the holiday is in this city (Lunar New Year: 1 in Hong Kong and Hanoi, about .3 in New York)
+const HOL_FX = {
+  fireworks: { back: 1, draw(e, C, P, s, o, k) {
+    if (e.still) return;
+    const from = holMarks(C, o.from), cols = holCols(o, ["red", "gold", "green", "blue", "white", "orange", "purple"]);
+    const gap = (o.scattered ? .45 : 1.4) / Math.max(.2, k), life = 2.6, rise = .6, n0 = Math.floor(s.t / gap);
+    if (o.cannon) {  // Havana's 9 pm cannon: one flash from the fortress and a drifting puff
+      const m = from[0], a = s.t % 40; if (!m || a > 8) return;
+      cityDot(e, m.x + m.w * .8, m.top + 4, 8, "#ffffff", Math.max(0, 1 - a / .3) * s.fade);
+      for (let i = 0; i < 8; i++) cityDot(e, m.x + m.w * .8 + a * 3 + Math.sin(i) * 4, m.top - a * 2 + Math.cos(i) * 3, 3, P.edge, .5 * (1 - a / 8) * s.fade);
+      return;
+    }
+    for (let n = n0 - Math.ceil(life / gap) - 1; n <= n0; n++) {
+      const t0 = n * gap + hash1(n * 7.1) * gap * .6, age = s.t - t0; if (age < 0 || age > life + rise) continue;
+      const r1 = hash1(n * 3.3), m = from.length && r1 < .8 ? from[Math.floor(hash1(n * 5.7) * from.length)] : null;
+      const x = m ? m.x + m.w * (.2 + .6 * hash1(n * 2.9)) : holSide(e, hash1(n * 4.1));
+      const y = o.scattered ? s.hz - e.H * (.12 + .25 * hash1(n * 6.6)) : Math.max(e.H * .08, (m ? m.top : s.hz - e.H * .3) - e.H * (.08 + .22 * hash1(n * 8.2)));
+      if (age < rise) { const q = EASE.out(age / rise); for (let j = 0; j < 4; j++) cityDot(e, x, s.hz - (s.hz - y) * q + j * 4, 2, HOL_INK.gold, (1 - j / 4) * .8 * s.fade); continue; }
+      burst(e, s, x, y, (o.scattered ? 12 : 22 + 18 * hash1(n * 9.4)) * (e.band ? .55 : 1) * (.7 + .3 * k), cols[Math.floor(hash1(n * 1.7) * cols.length)], age - rise, life, k);
+    }
+  } },
+  lights: { draw(e, C, P, s, o, k) {  // holiday strands along the rooflines, twinkling; garlands or street strings where a city hangs them
+    if (s.night < .3 && !o.garlands) return;
+    const n = (s.night > .3 ? clamp01((s.night - .3) / .3) : .5) * s.fade, cols = holCols(o, o.garlands ? ["red", "gold", "green", "blue", "pink"] : ["red", "green", "gold", "white"]);
+    for (const d of C.cells) if (d.kind === "edge" && d.r < .3 + .35 * k) {
+      const tw = e.still ? 1 : .55 + .45 * Math.sin(s.t * (1.2 + d.r * 2) + d.r2 * 40);
+      cityDot(e, d.x, d.y, 2.2, cols[Math.floor(d.r2 * 97) % cols.length], tw * n * .95);
+    }
+    if (o.strands || o.garlands || o.big) swagRows(e, s, o.big ? 3 : 1, (a, b, y, r) => swag(e, a, b, y, 7, 4, (x, yy, q) => cityDot(e, x, yy, 2, cols[(Math.round(x / 4) + r) % cols.length], (e.still ? 1 : .6 + .4 * Math.sin(s.t * 2 + x)) * n)));
+  } },
+  tree: { draw(e, C, P, s, o, k) {
+    const m = holMarks(C, o.on)[0], H = o.modest ? e.H * .14 : e.H * (o.big ? .34 : .24), x = m ? m.x + m.w * .5 : holSide(e, .3), base = s.hz;
+    coneTree(e, P, s, x, base - H, base, H * .42, o);
+  } },
+  lanterns: { draw(e, C, P, s, o, k) {  // rows of red lanterns (paper ones for Obon, every colour for Mid-Autumn), swaying a little
+    const n = (s.night > .3 ? 1 : .55) * s.fade, rows = Math.max(1, Math.round(k * 3)), cols = holCols(o, o.paper ? ["white", "orange"] : o.mixed ? ["red", "gold", "orange", "pink"] : ["red"]);
+    let i = 0;
+    swagRows(e, s, rows, (a, b, y, r) => {
+      if (hash1(a + r * 31) > k + .15) return;  // a smaller showing: fewer strings
+      swag(e, a, b, y, 6, 2, (x, yy) => cityDot(e, x, yy, 1, P.edge, .35 * n));
+      swag(e, a, b, y, 6, 13, (x, yy) => { const sw = e.still ? 0 : Math.sin(s.t * 1.3 + x * .1) * 1.2, c = cols[i++ % cols.length];
+        cityDot(e, x + sw, yy + 4, 4, c, .95 * n); if (s.night > .3) cityDot(e, x + sw, yy + 4, 9, c, .15 * n); });
+    });
+    if (o.blossoms) HOL_FX.petals.draw(e, C, P, s, { colours: ["pink"] }, .4);
+  } },
+  lamps: { draw(e, C, P, s, o, k) {  // candles, diyas, warm windows, processions, bells, stars: small lights people set out
+    const night = s.night > .3, n = s.fade;
+    if (o.warm || o.windows) for (const d of C.cells) if (d.kind === "win" && night) cityDot(e, d.x, d.y, 2.2, o.windows ? HOL_INK.gold : P.lit, (o.windows ? .9 : .7) * n);
+    if (o.colour) { const c = hink(o.colour); swagRows(e, s, 2, (a, b, y) => swag(e, a, b, y, 6, 5, (x, yy, q) => cityDot(e, x, yy + (Math.round(x / 5) % 2 ? 2 : 0), 2.4, c, .9 * n))); for (const d of C.cells) if (d.kind === "edge" && d.r < .4) cityDot(e, d.x, d.y, 2.2, c, .8 * n); }
+    if (o.diyas || o.candles || o.marigold || o.torches || o.lanterns || (!o.warm && !o.windows && !o.colour && !o.bells && !o.stars && !o.procession && !o.water && !o.flowers)) {
+      let i = 0; for (const d of C.cells) if ((d.kind === "edge" || d.kind === "win") && d.r < .18 + .2 * k && night) flame(e, s, d.x, d.y, .9, i++);
+      for (let x = 6; x < e.W; x += o.diyas ? 7 : 11) if (e.outside(x, s.hz - 2)) { if (o.marigold) cityDot(e, x, s.hz - 1, 2.4, HOL_INK.orange, .9 * n); if (night) flame(e, s, x + 3, s.hz - 4, .8, x); }
+    }
+    if (o.procession && !e.still) { const L = e.W * .3, x0 = ((s.t * 6) % (e.W + L)) - L; for (let i = 0; i < 40; i++) flame(e, s, x0 + i * (L / 40), s.hz - 6 + (i % 3), .8, i); }
+    if (o.flowers) for (let x = 4; x < e.W; x += 5) cityDot(e, x, s.hz - 1 - (x % 3), 2.2, hink(["red", "gold", "pink", "orange", "white"][Math.round(x / 5) % 5]), .85 * n);
+    if (o.water && !e.still) for (let j = 0; j < 14; j++) { const ph = (s.t * .7 + j / 14) % 1, x = holSide(e, hash1(j)) , h = 20 * Math.sin(ph * Math.PI); cityDot(e, x + ph * 10, s.hz - 4 - h, 2, j % 2 ? HOL_INK.blue : "#ffffff", .8 * (1 - ph) * n); }
+    if (o.bells) {  // Joya no Kane: the temple bell's 108 strokes, a ring of sound spreading from the pagoda
+      const m = holMarks(C, o.from || "Sensō-ji pagoda")[0] || C.marks[0]; if (!m || e.still) return;
+      const a = s.t % 6, cx = m.x + m.w * .5, cy = m.f - m.h * .4, R = a * 18;
+      for (let i = 0; i < 28; i++) { const t = i / 28 * Math.PI * 2; cityDot(e, cx + Math.cos(t) * R, cy + Math.sin(t) * R * .5, 2, P.light, .6 * (1 - a / 6) * n); }
+      flame(e, s, cx, m.f - 3, 1, 1);
+    }
+    if (o.stars) {  // Matariki: the cluster rises in the east before dawn
+      const cx = e.u.right + (e.W - e.u.right) * .7, cy = e.H * .2;
+      [[0, 0], [6, -3], [11, 1], [4, 6], [-6, 4], [15, -6], [9, -10], [-3, -8], [18, 4]].forEach(([dx, dy], i) => cityDot(e, cx + dx * 1.4, cy + dy * 1.4, i ? 2 : 3, P.light, (e.still ? .9 : .6 + .4 * Math.sin(s.t * 2 + i)) * n));
+    }
+    if (o.fireworks) HOL_FX.fireworks.draw(e, C, P, s, { scattered: 1 }, k * .6);
+    if (o.projection) HOL_FX.projection.draw(e, C, P, s, { on: C.marks.slice().sort((a, b) => b.h - a.h).slice(0, 2).map(m => m.name) }, k);
+  } },
+  floating: { draw(e, C, P, s, o, k) {  // Loy Krathong: candle boats drifting on the river, sky lanterns rising
+    if (s.night < .3 || e.still) return;
+    for (let j = 0; j < 24; j++) { const x = ((hash1(j) * e.W + s.t * (3 + hash1(j + 9) * 4)) % e.W); flame(e, s, x, s.hz + 2 + (j % 3), .8, j); }
+    if (o.skylanterns) HOL_FX.skylanterns.draw(e, C, P, s, o, k);
+  } },
+  skylanterns: { back: 1, draw(e, C, P, s, o, k) {
+    if (s.night < .3 || e.still) return;
+    for (let j = 0; j < 22; j++) { const ph = (s.t * .02 + hash1(j)) % 1, x = holSide(e, hash1(j + 3)) + ph * s.windX * 60 + Math.sin(s.t * .5 + j) * 3, y = s.hz - ph * s.hz * .9;
+      cityDot(e, x, y, 3, HOL_INK.orange, .9 * (1 - ph * .6) * s.fade); cityDot(e, x, y + 2, 2, HOL_INK.gold, .9 * (1 - ph) * s.fade); }
+  } },
+  pumpkins: { draw(e, C, P, s, o, k) {  // jack-o'-lanterns on the steps and in a few windows
+    const n = s.fade; let i = 0;
+    for (const d of C.cells) if (d.kind === "win" && d.r < .12) flame(e, s, d.x, d.y, .8, i++);
+    for (let x = 9; x < e.W; x += 23) if (e.outside(x, s.hz - 3) && hash1(x) < .6) { cityDot(e, x, s.hz - 3, 5, HOL_INK.orange, .95 * n); cityDot(e, x - 1, s.hz - 4, 1, "#000000", .9 * n); cityDot(e, x + 1, s.hz - 4, 1, "#000000", .9 * n); cityDot(e, x, s.hz - 6, 2, HOL_INK.green, .8 * n); }
+  } },
+  bonfire: { draw(e, C, P, s, o, k) {  // fires on the ground, sparks going up; a row on the levee, one big pyre in Bologna
+    const spots = o.row ? Array.from({ length: Math.floor(e.W / 40) }, (_, i) => 20 + i * 40) : o.big ? [holSide(e, .35)] : [.15, .38, .62, .88].map(r => holSide(e, r));
+    spots.forEach((x, j) => {
+      if (!e.outside(x, s.hz - 4)) return; const sz = o.big ? 3 : 1.6;
+      for (let i = 0; i < (o.big ? 14 : 6); i++) flame(e, s, x + (i % 5 - 2) * 2 * sz, s.hz - 2 - Math.floor(i / 5) * 4 * sz, sz * .8, i + j * 9);
+      if (!e.still) for (let i = 0; i < 6; i++) { const ph = (s.t * .5 + i / 6 + j * .3) % 1; cityDot(e, x + Math.sin(i * 3 + s.t) * 6 * ph + s.windX * 20 * ph, s.hz - 8 * sz - ph * 40 * sz, 1.6, HOL_INK.gold, (1 - ph) * s.fade); }
+      if (s.night > .3) cityDot(e, x, s.hz - 6 * sz, 26 * sz, HOL_INK.orange, .08 * s.fade);
+    });
+  } },
+  parade: { draw(e, C, P, s, o, k) {  // floats (or riders, minstrels, a candlelit procession) along the street
+    if (e.still) return;
+    const cols = holCols(o, o.colour ? [o.colour, "gold"] : o.floats ? ["purple", "green", "gold"] : ["red", "gold", "green", "blue", "pink", "white"]);
+    const sp = o.procession ? 4 : 10, gapW = o.procession ? 6 : o.riders ? 14 : 46, L = e.W + 200, n = Math.ceil(L / gapW);
+    for (let i = 0; i < n; i++) {
+      const x = ((i * gapW + s.t * sp) % L) - 100, c = cols[i % cols.length], bob = Math.sin(s.t * 3 + i) * .8;
+      if (o.procession) { cityDot(e, x, s.hz - 5 + (i % 2) * 2, 2.4, c, .85 * s.fade); if (i % 25 === 0) for (let q = 0; q < 4; q++) cityDot(e, x + q * 3, s.hz - 12 - q % 2, 3, HOL_INK.gold, .9 * s.fade); continue; }
+      if (o.riders) { cityDot(e, x, s.hz - 4, 4, P.edge, .8 * s.fade); cityDot(e, x + 1, s.hz - 9 + bob, 3, c, s.fade); continue; }
+      const w = 20 + (i % 3) * 6, h = 8 + (i % 2) * 5;  // a float: a block of colour with a figure on top and throws in the air
+      for (let yy = 0; yy < h; yy += 3) for (let xx = 0; xx < w; xx += 3) cityDot(e, x + xx, s.hz - 3 - yy + bob, 2.2, (xx + yy) % 9 ? c : HOL_INK.gold, .9 * s.fade);
+      for (let q = 0; q < 4; q++) { const ph = (s.t * .8 + q / 4 + i * .2) % 1; cityDot(e, x + w * .5 + (q - 1.5) * 6 * ph, s.hz - 3 - h - 18 * Math.sin(ph * Math.PI), 1.6, cols[(i + q) % cols.length], (1 - ph) * s.fade); }
+    }
+    if (o.fireworks && s.night > .3) HOL_FX.fireworks.draw(e, C, P, s, {}, .5);
+  } },
+  balloons: { back: 1, draw(e, C, P, s, o, k) {  // parade balloons over the avenue, or Bristol's hot-air balloons rising at dawn
+    if (e.still) return;
+    const cols = holCols(o, ["red", "gold", "blue", "green", "orange", "purple"]);
+    for (let j = 0; j < (o.hot ? 9 : 5); j++) {
+      const c = cols[j % cols.length];
+      if (o.hot) { const ph = (s.t * .012 + hash1(j)) % 1, x = holSide(e, hash1(j + 1)) + ph * 40 * (s.windX || .3), y = s.hz - 10 - ph * e.H * .7, r = 9 * (e.band ? .5 : 1);
+        for (let a = 0; a < 18; a++) { const t = a / 18 * Math.PI * 2; cityDot(e, x + Math.cos(t) * r, y + Math.sin(t) * r * 1.15, 2, j % 2 && a % 3 === 0 ? "#ffffff" : c, .9 * s.fade); }
+        cityDot(e, x, y + r * 1.6, 3, P.edge, .9 * s.fade); if (Math.sin(s.t * 3 + j * 5) > .7) cityDot(e, x, y + r * 1.15, 4, HOL_INK.gold, .9 * s.fade); continue; }
+      const x = ((s.t * 7 + j * e.W / 5) % (e.W + 80)) - 40, y = s.hz - 34 - (j % 2) * 10 + Math.sin(s.t + j) * 2;
+      for (let yy = -6; yy <= 6; yy += 3) for (let xx = -10; xx <= 10; xx += 3) if ((xx / 11) ** 2 + (yy / 7) ** 2 <= 1) cityDot(e, x + xx, y + yy, 2.4, (xx + yy) % 9 ? c : "#ffffff", .9 * s.fade);  // a filled balloon
+      for (let q = 0; q < 26; q += 4) cityDot(e, x - 6 + q * .2, y + 7 + q, 1, P.edge, .5 * s.fade);
+    }
+  } },
+  kites: { back: 1, draw(e, C, P, s, o, k) {  // kites over the rooftops: Delhi on Independence Day, Santiago at Fiestas Patrias
+    const cols = holCols(o, ["red", "gold", "green", "orange", "pink", "blue", "purple"]);
+    for (let j = 0; j < 26; j++) {
+      const bx = holSide(e, hash1(j)), x = bx + (e.still ? 0 : Math.sin(s.t * .6 + j) * 6 + s.windX * 16), y = e.H * (.12 + .35 * hash1(j + 4)) + (e.still ? 0 : Math.sin(s.t * 1.1 + j * 2) * 3), c = cols[j % cols.length];
+      for (const [dx, dy] of [[0, -4], [-3, 0], [0, 0], [3, 0], [0, 4], [0, 2], [0, -2], [-1.5, -2], [1.5, -2], [-1.5, 2], [1.5, 2]]) cityDot(e, x + dx, y + dy, 1.8, c, .95 * s.fade);
+      for (let q = 6; q < 16; q += 3) cityDot(e, x + Math.sin(s.t * 2 + q) * 1.5, y + q, 1.2, c, .6 * s.fade);
+    }
+  } },
+  projection: { draw(e, C, P, s, o, k) {  // light shows: bands of colour sweep over a landmark's face after dark
+    if (s.night < .3) return;
+    const marks = holMarks(C, o.on), cols = holCols(o, ["blue", "purple", "pink", "gold", "green", "red"]), n = clamp01((s.night - .3) / .3) * s.fade;
+    for (const m of marks) for (const d of C.cells) {
+      if (d.x < m.x || d.x > m.x + m.w || d.y < m.top || d.y > m.f || d.kind === "shade") continue;
+      const band = Math.floor((d.y + d.x * .5 + (e.still ? 0 : s.t * 14)) / 14);
+      cityDot(e, d.x, d.y, 2.4, cols[((band % cols.length) + cols.length) % cols.length], .85 * n);
+    }
+  } },
+  petals: { draw(e, C, P, s, o, k) {  // cherry blossom: petals drifting on the wind, and the trees gone pink
+    const c = hink((o.colours || ["pink"])[0]), N = Math.round(70 * k);
+    for (const d of C.cells) if ((d.kind === "tree" || d.kind === "ridge") && d.r < .25) cityDot(e, d.x, d.y, 2.2, c, .8 * s.fade);
+    if (e.still) return;
+    for (let j = 0; j < N; j++) { const x = (hash1(j) * e.W + s.t * (10 + s.windX * 30) + Math.sin(s.t * .8 + j) * 8) % e.W, y = (hash1(j + 50) * s.hz + s.t * (6 + hash1(j) * 5)) % s.hz;
+      cityDot(e, (x + e.W) % e.W, y, (j % 3) ? 1.6 : 2.2, c, .85 * s.fade); }
+  } },
+  aurora: { back: 1, draw(e, C, P, s, o, k) {  // the northern lights: green curtains rippling slowly, pink at their lower hem
+    const n = clamp01((s.night - .3) / .3) * s.fade * k; if (n <= 0) return;
+    const t = e.still ? 0 : s.t;
+    for (let x = 2; x < e.W; x += 4) {
+      const v = .5 + .5 * Math.sin(x * .013 + t * .11) * Math.sin(x * .031 - t * .07), top = e.H * (.06 + .06 * Math.sin(x * .02 + t * .05)), L = e.H * (.12 + .22 * v);
+      for (let y = top; y < top + L; y += 4) { const q = (y - top) / L; cityDot(e, x, y, 2, q > .82 ? HOL_INK.pink : HOL_INK.green, .55 * v * (1 - q * .6) * n); }
+    }
+  } },
+  wheel: { draw(e, C, P, s, o, k) {  // Oktoberfest: a Ferris wheel and the fair's lights on the Theresienwiese
+    const r = Math.min(e.H * .16, e.u.left * .2), cx = holSide(e, .38), cy = s.hz - r - 4, a0 = e.still ? 0 : s.t * .08, night = s.night > .3;
+    for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; cityDot(e, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2, night ? HOL_INK.gold : P.edge, .85 * s.fade); }
+    for (let i = 0; i < 12; i++) { const a = a0 + i / 12 * Math.PI * 2; for (let q = .2; q < 1; q += .2) cityDot(e, cx + Math.cos(a) * r * q, cy + Math.sin(a) * r * q, 1.4, P.edge, .5 * s.fade);
+      cityDot(e, cx + Math.cos(a) * r, cy + Math.sin(a) * r + 3, 3, hink(["red", "blue", "gold", "green"][i % 4]), .9 * s.fade); }
+    for (let q = 0; q < r; q += 4) { cityDot(e, cx - q * .5, cy + q, 1.6, P.edge, .6 * s.fade); cityDot(e, cx + q * .5, cy + q, 1.6, P.edge, .6 * s.fade); }
+    if (night) swagRows(e, s, 1, (a, b, y) => swag(e, a, b, y, 5, 5, (x, yy) => cityDot(e, x, yy, 2, hink(["gold", "red", "white"][Math.round(x / 5) % 3]), .85 * s.fade)));
+  } },
+  mahya: { draw(e, C, P, s, o, k) {  // Ramadan in Turkey: strings of light hung between minarets
+    if (s.night < .3) return;
+    const ms = C.marks.filter(m => /mosque|minaret/.test(m.shape)), n = clamp01((s.night - .3) / .3) * s.fade;
+    for (const m of ms) swag(e, m.x + 2, m.x + m.w - 2, m.top + m.h * .12, m.h * .08, 4, (x, y) => cityDot(e, x, y, 2.2, P.light, (e.still ? 1 : .7 + .3 * Math.sin(s.t * 1.5 + x * .3)) * n));
+    if (!ms.length) swagRows(e, s, 1, (a, b, y) => swag(e, a, b, y, 6, 4, (x, yy) => cityDot(e, x, yy, 2.2, P.light, .8 * n)));
+  } },
+  river: { draw(e, C, P, s, o, k) {  // Chicago dyes its river green for St Patrick's
+    const c = hink(o.colour || "green");
+    for (let x = 2; x < e.W; x += 4) for (let j = 0; j < 2; j++) cityDot(e, x, s.hz + 2 + j * 3, 2.2, c, (.6 + .3 * Math.sin(s.t * 1.2 + x * .2 + j)) * s.fade);
+  } },
+};
+function holidayLife(e, C, P, s, back) {
+  const list = holActive(e.st, s); if (!list.length) return;
+  for (const h of list) { const fx = HOL_FX[h.fx]; if (fx && !!fx.back === back) fx.draw(e, C, P, s, h.o, h.o.k ?? 1); }
+}
+// Each city's holidays: [name, when, effect, options]. When: "MM-DD", "MM-DD..MM-DD" (local dates, can wrap the year),
+// or a rule: { nth: [month, weekday, n], off }, { table: key, span }, { easter: days }, { orthodox: days }, { before: [date, weekday] }.
+// Options: at (hours, or "all"), midnight, k (how big), from (where fireworks go up) and on (a landmark), colours, and the effect's own
+const NYE = (k = .7, o = {}) => ["New Year", "12-31", "fireworks", { midnight: 1, k, ...o }];
+const XMAS = (o = {}) => ["Christmas", "12-01..01-06", "lights", o];
+const LNY = (k, o = {}) => [["Lunar New Year", { table: "lny", span: [-1, 3] }, "lanterns", { k, ...o }], ...(k > .6 ? [["Lunar New Year", { table: "lny", span: [-1, -1] }, "fireworks", { midnight: 1, k }]] : [])];
+const US = [["July 4th", "07-04", "fireworks", { k: .8 }], ["Halloween", "10-31", "pumpkins", { at: [17, 23.5] }], ["Thanksgiving", { nth: [11, 4, 4] }, "lamps", { warm: 1 }], XMAS(), NYE(.6)];
+const HOLIDAYS = {
+  "New York": [...US, ["Thanksgiving parade", { nth: [11, 4, 4] }, "balloons", { at: [9, 12] }], ["Rockefeller tree", "12-03..01-06", "tree", { on: "Rockefeller Center", big: 1 }], NYE(.9, { from: "One World Trade Center" }), ...LNY(.3)],
+  Chicago: [...US, ["St Patrick's", { before: ["03-17", 6] }, "river", {}], ["Christkindlmarket", "11-20..12-24", "lamps", { torches: 1, k: .4 }]],
+  Detroit: [...US, ["Thanksgiving parade", { nth: [11, 4, 4] }, "parade", { at: [9, 12] }], ["Ford Fireworks", { nth: [6, 1, -1] }, "fireworks", { from: "Renaissance Center", k: .9 }]],
+  "New Orleans": [...US, ["Mardi Gras", { easter: -47, span: [-12, 0] }, "parade", { floats: 1, at: [11, 22] }], ["Bonfires on the levee", "12-24", "bonfire", { row: 1 }]],
+  Lafayette: [...US, ["Mardi Gras", { easter: -47, span: [-3, 0] }, "parade", { floats: 1, at: [11, 20] }]],
+  Opelousas: [...US, ["Courir de Mardi Gras", { easter: -47 }, "parade", { riders: 1, at: [8, 16] }]],
+  Nashville: [...US, NYE(.8, { from: "Music City" })],
+  Memphis: [...US, ["Elvis candlelight vigil", "08-15", "lamps", { procession: 1, at: [20, 24] }], NYE(.7, { from: "Beale Street" })],
+  Austin: [...US],  // the Zilker tree, grackles and bats live in CITY_LIFE (v0.137)
+  Seattle: [...US.slice(0, -1), NYE(.9, { from: "Space Needle" }), ...LNY(.25)],
+  "Los Angeles": [...US, ["Día de Muertos", "11-01..11-02", "lamps", { marigold: 1 }], ...LNY(.3)],
+  Berkeley: [...US, ...LNY(.3)],
+  "Los Altos": [...US],
+  Honolulu: [...US, ...LNY(.35), ["Lei Day", "05-01", "lamps", { flowers: 1, at: [9, 18] }]],
+  "Kauaʻi": [...US],
+  Anchorage: [...US, ["Fur Rondy", "02-27..03-08", "fireworks", { k: .4 }], ["Aurora", "09-01..04-15", "aurora", { k: .9 }]],
+  Sitka: [...US, ["Alaska Day", "10-18", "parade", { at: [10, 14] }], ["Aurora", "09-15..04-01", "aurora", { k: .45 }]],
+  Miami: [...US, ["Calle Ocho", { nth: [3, 0, 2] }, "parade", {}]],
+  Laredo: [...US, ["Washington's Birthday Celebration", "01-23..02-22", "parade", { fireworks: 1, at: [11, 22] }]],
+  Pittsburgh: [...US, ["Light Up Night", { nth: [11, 4, 4], off: -6 }, "fireworks", { from: "Point State Park fountain" }]],
+  "Pine Ridge": [...US], Ignacio: [...US], "Kent, Ohio": [...US], Whitesburg: [...US], Spindale: [...US], Murfreesboro: [...US],
+  Vancouver: [["Canada Day", "07-01", "fireworks", { from: "Canada Place" }], ["Celebration of Light", { nth: [7, 6, -1], span: [-7, 0] }, "fireworks", { k: .9 }], ...LNY(.5), XMAS(), NYE(.7, { from: "Harbour Centre" })],
+  Montreal: [["Fête nationale", "06-24", "fireworks", {}], ["Canada Day", "07-01", "fireworks", { k: .4 }], XMAS(), NYE(.7)],
+  London: [["Bonfire Night", "11-05", "fireworks", { scattered: 1 }], ["Bonfire Night", "11-05", "bonfire", {}], ["Notting Hill Carnival", { nth: [8, 1, -1], span: [-1, 0] }, "parade", { at: [11, 20] }], ...LNY(.35), XMAS({ strands: 1 }), NYE(.9, { from: "London Eye" })],
+  Bristol: [["Bonfire Night", "11-05", "fireworks", { scattered: 1 }], ["Balloon Fiesta", { nth: [8, 4, 2], span: [0, 3] }, "balloons", { hot: 1, at: [6, 9] }], XMAS(), NYE(.5)],
+  Dublin: [["St Patrick's", "03-17", "parade", { colour: "green", at: [11, 15] }], ["Samhain bonfires", "10-31", "bonfire", {}], XMAS(), NYE(.6)],
+  Paris: [["Bastille Day", "07-14", "fireworks", { from: "Eiffel Tower", k: 1 }], XMAS({ strands: 1 }), NYE(.7, { from: "Arc de Triomphe" })],
+  Lyon: [["Fête des Lumières", "12-05..12-08", "lamps", { windows: 1, projection: 1 }], XMAS(), NYE(.5)],
+  Brussels: [["Winter Wonders", "11-28..01-04", "projection", { on: "Hôtel de Ville" }], XMAS(), NYE(.7, { from: "Atomium" })],
+  "The Hague": [["King's Day", "04-27", "lamps", { colour: "orange", at: [9, 20] }], ["Sinterklaas", "12-05", "lights", { colours: ["red", "gold"] }], XMAS(), NYE(.9, { scattered: 1 })],
+  Rotterdam: [["King's Day", "04-27", "lamps", { colour: "orange", at: [9, 20] }], XMAS(), NYE(.9, { from: "Erasmus Bridge" })],
+  Berlin: [["Festival of Lights", "10-02..10-11", "projection", { on: ["Fernsehturm", "Brandenburg Gate", "Berliner Dom"] }], ["Christmas markets", "11-24..12-23", "lamps", { torches: 1, k: .4 }], XMAS(), NYE(.9, { from: "Brandenburg Gate" })],
+  Munich: [["Oktoberfest", { oktoberfest: 1 }, "wheel", { at: [10, 23] }], ["Christkindlmarkt", "11-24..12-24", "lamps", { torches: 1, k: .4 }], XMAS(), NYE(.7)],
+  Lisbon: [["Santo António", "06-12..06-13", "lights", { garlands: 1, at: [18, 24] }], XMAS(), NYE(.7, { from: "25 de Abril Bridge" })],
+  Milan: [XMAS({ strands: 1 }), NYE(.6)],
+  Bologna: [["Rogo del Vecchione", "12-31", "bonfire", { midnight: 1, big: 1 }], XMAS(), NYE(.5)],
+  Athens: [["Orthodox Easter", { orthodox: -1 }, "lamps", { candles: 1, midnight: 1, fireworks: 1 }], XMAS(), NYE(.7, { from: "Parthenon" })],
+  Warsaw: [XMAS(), NYE(.6, { from: "Palace of Culture and Science" })],
+  Prague: [XMAS({ strands: 1 }), ["Christmas tree", "11-29..01-06", "tree", { on: "Týn Church" }], NYE(.7)],
+  Budapest: [["St Stephen's Day", "08-20", "fireworks", { from: "Chain Bridge", k: 1 }], XMAS(), NYE(.6)],
+  Belgrade: [["Badnji dan", "01-06", "bonfire", {}], ["Christmas", "12-01..01-14", "lights", {}], NYE(.7)],
+  Kyiv: [["Christmas", "12-06..01-07", "tree", { modest: 1, on: "St Sophia" }]],  // wartime: fireworks are banned; a modest tree only
+  Tbilisi: [["Orthodox Christmas", "01-07", "lamps", { candles: 1 }], NYE(1, { scattered: 1 })],  // everyone's own fireworks fill the sky
+  Istanbul: [["Ramadan", { table: "ramadan", span: [0, 29] }, "mahya", {}], ["Republic Day", "10-29", "fireworks", { from: "Bosphorus Bridge" }], NYE(.6)],
+  Ankara: [["Ramadan", { table: "ramadan", span: [0, 29] }, "mahya", {}], ["Republic Day", "10-29", "fireworks", { from: "Atakule", k: .9 }], NYE(.5)],
+  Almaty: [["Nauryz", "03-21..03-23", "lamps", { k: .5 }], ["Independence Day", "12-16", "fireworks", {}], ["New Year tree", "12-20..01-07", "tree", {}], NYE(.8)],
+  Bishkek: [["Nauryz", "03-21..03-23", "lamps", { k: .5 }], ["Independence Day", "08-31", "fireworks", {}], ["New Year tree", "12-20..01-07", "tree", { on: "Ala-Too Square flagpole" }], NYE(.7)],
+  Bethlehem: [["Christmas", "12-20..01-07", "tree", { modest: 1, on: "Church of the Nativity" }]],  // scaled back since 2023: a modest tree and the star
+  Accra: [["Independence Day", "03-06", "fireworks", { from: "Independence Arch" }], ["Homowo", "08-08..08-31", "parade", { at: [10, 16] }], XMAS(), NYE(.8)],
+  Kumasi: [XMAS(), NYE(.5)],
+  Dakar: [["Independence Day", "04-04", "parade", { at: [9, 13] }], ["Ramadan", { table: "ramadan", span: [0, 29] }, "lamps", { k: .4 }], ["Tabaski", { table: "eidadha", span: [0, 1] }, "lamps", { k: .6 }], NYE(.5)],
+  Tangier: [["Ramadan", { table: "ramadan", span: [0, 29] }, "lamps", { lanterns: 1, k: .4 }], ["Eid", { table: "eid", span: [0, 2] }, "fireworks", { k: .4 }], NYE(.4)],
+  Kinshasa: [["Independence Day", "06-30", "fireworks", {}], XMAS(), NYE(.5)],
+  "Port Harcourt": [XMAS({ strands: 1 }), NYE(.7)],
+  Durban: [["Diwali", { table: "diwali", span: [-1, 1] }, "lamps", { diyas: 1, fireworks: 1, k: .7 }], XMAS(), NYE(.7, { from: "Moses Mabhida Stadium" })],
+  "Cape Town": [["Tweede Nuwe Jaar", "01-02", "parade", { at: [10, 18] }], XMAS({ strands: 1 }), NYE(.8, { from: "Cape Wheel" })],
+  Tokyo: [["Cherry blossom", "03-24..04-08", "petals", { k: 1 }], ["Sumida River fireworks", { nth: [7, 6, -1] }, "fireworks", { from: "Tokyo Skytree", k: .9 }], ["Obon", "07-13..07-16", "lanterns", { paper: 1, k: .5 }], ["Christmas illuminations", "11-15..12-25", "lights", { colours: ["white", "blue", "gold"], strands: 1 }], ["Joya no Kane", "12-31", "lamps", { bells: 1, at: [23, 24] }], ["Joya no Kane", "01-01", "lamps", { bells: 1, at: [0, .6] }]],
+  "Hong Kong": [...LNY(1, { mixed: 0 }), ["Lunar New Year fireworks", { table: "lny", span: [1, 1] }, "fireworks", { from: ["IFC", "ICC"], at: [20, 20.6], k: 1 }], ["Mid-Autumn", { table: "midautumn", span: [-1, 1] }, "lanterns", { k: .9, mixed: 1 }], ["Christmas", "12-01..01-01", "lights", { strands: 1, big: 1 }], NYE(.9, { from: ["IFC", "Bank of China Tower"] })],
+  Hanoi: [["Tết", { table: "lny", span: [-3, 3] }, "lanterns", { k: 1, blossoms: 1 }], ["Tết", { table: "lny", span: [-1, -1] }, "fireworks", { midnight: 1, k: 1 }], ["Mid-Autumn", { table: "midautumn", span: [-1, 1] }, "lanterns", { k: .8, mixed: 1 }], ["National Day", "09-02", "fireworks", {}], NYE(.4)],
+  Bangkok: [["Loy Krathong", { table: "loykrathong" }, "floating", { skylanterns: 1 }], ["Songkran", "04-13..04-15", "lamps", { water: 1, at: [10, 18] }], ...LNY(.7), NYE(.8, { from: "MahaNakhon" })],
+  Delhi: [["Diwali", { table: "diwali", span: [-2, 2] }, "lamps", { diyas: 1, fireworks: 1, k: 1 }], ["Republic Day", "01-26", "parade", { at: [9, 12] }], ["Independence Day", "08-15", "kites", {}]],
+  Banyuwangi: [["Lebaran", { table: "eid", span: [0, 1] }, "lamps", { torches: 1, k: .6 }], ["Independence Day", "08-17", "parade", {}]],
+  Sydney: [NYE(1, { from: ["Harbour Bridge", "Opera House"] }), ["Vivid Sydney", "05-22..06-13", "projection", { on: ["Opera House", "Harbour Bridge"] }], ...LNY(.55), XMAS()],
+  Melbourne: [NYE(.8, { from: "Eureka Tower" }), ["Moomba", { nth: [3, 1, 2], span: [-3, 0] }, "parade", {}], ...LNY(.5), XMAS()],
+  Auckland: [NYE(.8, { from: "Sky Tower" }), ["Matariki", { table: "matariki", span: [-2, 2] }, "lamps", { stars: 1, at: [4.5, 7] }], ["Diwali", { table: "diwali", span: [-1, 1] }, "lamps", { diyas: 1, k: .4 }], ...LNY(.4), XMAS()],
+  "Rio de Janeiro": [["Carnival", { easter: -47, span: [-4, 0] }, "parade", { at: [10, 24], k: 1 }], ["Réveillon", "12-31", "fireworks", { midnight: 1, k: 1, from: "Copacabana" }], ["Réveillon offerings", "12-31", "floating", { at: [21, 24] }], ["Lagoa tree", "11-29..01-06", "tree", { big: 1 }]],
+  "Buenos Aires": [["Independence Day", "07-09", "fireworks", { k: .4 }], XMAS(), NYE(.7, { from: "Obelisco" })],
+  Santiago: [["Fiestas Patrias", "09-17..09-19", "kites", {}], XMAS(), NYE(.9, { from: "Torre Entel" })],
+  Lima: [["Fiestas Patrias", "07-28..07-29", "fireworks", {}], ["Señor de los Milagros", "10-18..10-28", "parade", { procession: 1, colour: "purple", at: [10, 22] }], XMAS(), NYE(.7)],
+  "Bogotá": [["Día de las Velitas", "12-07", "lamps", { candles: 1, k: 1 }], XMAS({ strands: 1, big: 1 }), NYE(.6)],
+  "Mexico City": [["El Grito", "09-15", "fireworks", { from: "Metropolitan Cathedral", at: [23, 24], k: 1 }], ["Día de Muertos", "10-31..11-02", "lamps", { marigold: 1 }], ["Día de Muertos parade", "11-01", "parade", { colours: ["orange", "purple", "pink", "gold"] }], ["Las Posadas", "12-16..12-24", "lamps", { procession: 1 }], XMAS(), NYE(.6, { from: "Angel of Independence" })],
+  Havana: [["Cañonazo", "01-01..12-31", "fireworks", { cannon: 1, from: "Castillo del Morro", at: [21, 21.02] }], NYE(.4)],  // the 9 pm cannon, every night
+  "Ocho Rios": [["Independence Day", "08-06", "fireworks", {}], XMAS(), NYE(.6)],
+  "Pointe-à-Pitre": [["Carnival", { easter: -47, span: [-3, 0] }, "parade", { at: [11, 20] }], XMAS(), NYE(.6)],
+};
 function mastLights(e, C, P, s, name, from, to) {  // a pulse of light climbs a tower's centre line, with a soft tail
   const m = C.marks.find(k => k.name === name); if (!m || s.night < .3) return;
   const pos = e.still ? 2 : (s.t * .45) % 1.4 - .2;
@@ -5980,7 +6331,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   const wx = (weatherCache[selectedId()] || {}).cur || {}, ws = Number.isFinite(wx.wind_speed_10m) ? wx.wind_speed_10m : 8, wd = Number.isFinite(wx.wind_direction_10m) ? wx.wind_direction_10m : 270;
   const rise = EASE.out(clamp01((e.now - st.bornAt) / 1.2)), s = { t, h: sun.h, min: (sun.h % 1) * 60, night, lvl, fade: EASE.inOut(clamp01((e.now - st.bornAt - .5) / .8)),
     wind: clamp01(ws / 40), windX: Math.max(-1, Math.min(1, -Math.sin(wd * Math.PI / 180) * ws / 40)),  // km/h; the east-west part blows across the screen
-    sinceSet: sun.len == null ? 0 : sun.day ? -(1 - sun.prog) * sun.len : sun.prog * (24 - sun.len) };
+    sinceSet: sun.len == null ? 0 : sun.day ? -(1 - sun.prog) * sun.len : sun.prog * (24 - sun.len), hz };
   // A plane every 45 s, easing in altitude; after dark a double white strobe and a steady red light
   if (!e.still && !e.band) { const k = (t / 45) % 1, px = -40 + k * (e.W + 80), py = e.H * (.1 + .05 * EASE.inOut(k)), ph = t % 1.3, strobe = ph < .05 || (ph > .17 && ph < .22);
     if (night > .3) { cityDot(e, px, py, 2.2, "#ffffff", strobe ? .95 : 0); cityDot(e, px - 6, py + 1, 2, "#ff5a4a", .6); } else cityDot(e, px, py, 2.2, P.edge, .5); }
@@ -6010,6 +6361,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
       }
     }
   };
+  if (s.fade > 0) holidayLife(e, C, P, s, true);  // fireworks, aurora, kites: behind the skyline (v0.139)
   if (st.prev) { const k = clamp01((e.now - st.prevAt) / .5); if (k >= 1) st.prev = st.prevWb = null; else draw(st.prev, st.prevWb, 1 - EASE.inOut(k), -1); }
   // Windows ease toward their state: on slowly, off a little slower; a few switch with the music
   for (let i = 0; i < C.cells.length; i++) {
@@ -6022,6 +6374,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   if (night > .3) C.marks.forEach((m, j) => { if (m.h < e.H * scale * .7 && m.shape !== "mast") return; const ph = e.still ? 0 : ((t + j * .37) % 1.6) / 1.6, b = ph < .06 ? ph / .06 : Math.exp(-(ph - .06) * 8); cityDot(e, m.x + m.w * .5, m.top + 1, 2.6, "#ff5a4a", .95 * b * s.fade); });
   const life = CITY_LIFE[name]; if (life && s.fade > 0) life(e, C, P, s);
   if (s.fade > 0) for (const m of C.marks) { const f = SHAPE_LIFE[m.shape]; if (f) f(e, m, P, s); }  // every lighthouse, every tram (v0.136)
+  if (s.fade > 0) holidayLife(e, C, P, s, false);  // lights, lanterns, lamps, parades: over the city
   g.globalAlpha = .7 * s.fade; g.fillStyle = P.edge; g.font = "15px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "top";
   if (C.grown && !e.band) g.fillText(name.toUpperCase(), 12, hz + 3);
   // Point at a landmark for its name: the label wipes in on an ease, and fades when you move away
