@@ -1,5 +1,7 @@
 # Per Annum Sound app
 
+> **2026-12-03: the Raspberry Pi hardware is cancelled.** The web app (live at https://10skis.github.io/per-annum-sound/) is the product. The hardware, server and MPD sections below are kept for the record only.
+
 Control service and web app for Per Annum Sound (the Pi Radio project; renamed 2026-11-02). Before changing anything, read `../HANDOFF.md`: the design rules and the traps already hit. See `../SCOPE.md` for the full design.
 
 | File | What it does |

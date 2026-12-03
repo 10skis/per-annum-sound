@@ -4,16 +4,17 @@
 **Started:** 2026-11-02
 **Location:** This folder. Scope in [SCOPE.md](SCOPE.md), code in [app/](app/README.md).
 **Start here:** [HANDOFF.md](HANDOFF.md) has the design rules, traps and how to build and test.
-**Goal:** A DIY Raspberry Pi radio for NTS and other internet radio on the Edifier speakers, with physical controls and an iPhone/Mac web app as a second remote. Personal project.
+**Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.129: Per Annum Sound web app with 79 stations, favorites and sort/filter, console styling, nav map, halftone art, schedule, spectrum and on-device playback, plus a no-server build for a free static host so it works away from home before the Pi, live at https://10skis.github.io/per-annum-sound/. Radio output still on a mock player until MPD is installed. Hardware not ordered
+v0.130: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 79 stations with station themes, city scenes, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.130 | 2026-12-03 | Pi cancelled: everything syncs by link between devices; one key table; touch equivalents | [link](updates/2026-12-03-sync-keys-no-pi.md) |
 | v0.129 | 2026-12-03 | Station themes on any display mode; one colour source for canvases | [link](updates/2026-12-03-colour-system.md) |
 | v0.128 | 2026-12-03 | Review quick fixes: spectrum fetch off the frame, one listening record, hip-hop on the main city system | [link](updates/2026-12-03-quick-fixes.md) |
 | v0.127 | 2026-12-03 | Phone track line: tap to look up, heart to keep | [link](updates/2026-12-03-phone-track-line.md) |

@@ -1,5 +1,7 @@
 # Per Annum Sound: Scope
 
+> **2026-12-03: the Raspberry Pi hardware is cancelled.** The web app (live at https://10skis.github.io/per-annum-sound/) is the product. The hardware, server and MPD sections below are kept for the record only.
+
 Per Annum Sound is the product name (renamed from Pi Radio on 2026-11-02); the project folder stays `pi-radio`.
 
 A DIY take on the Atonemo NTS Radio Player ($179). It's a dedicated box on the Edifier speakers that plays NTS and other internet radio when you switch it on, with no phone required. AirPlay covers Apple Music and podcasts. An iPhone/Mac web app is a second remote for the same box.
@@ -7,7 +9,7 @@ A DIY take on the Atonemo NTS Radio Player ($179). It's a dedicated box on the E
 | Field | Value |
 |---|---|
 | Owner | Robert Witenski |
-| Status | Scoped, parts not ordered |
+| Status | Hardware cancelled 2026-12-03; the web app is the product |
 | Started | 2026-11-02 |
 | Design language | Retro-analog |
 | Target cost | ~$140–175 |

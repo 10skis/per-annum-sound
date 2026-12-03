@@ -11,14 +11,14 @@ Start here (a paste-in restart prompt is in `NEXT_SESSION.md`). Written 2026-11-
 | Owner | Robert |
 | Live site | https://10skis.github.io/per-annum-sound/, published by GitHub Actions on every push to `main` (moved from perannum.netlify.app on 2026-11-22) |
 | Repo | `~/Documents/per-annum-sound`, public at https://github.com/10skis/per-annum-sound (personal account; split out of the work workspace repo on 2026-11-22) |
-| Hardware | Raspberry Pi device scoped in `SCOPE.md`; not ordered |
+| Hardware | None. The Raspberry Pi device in `SCOPE.md` was cancelled 2026-12-03; the web app is the product |
 | Open to-dos | `TODO.md` |
 
 ## How it runs
 
 | Thing | How |
 |---|---|
-| Server version (the Pi later) | `app/run.sh`, port 8080. FastAPI plus MPD; falls back to a silent mock player when MPD isn't running |
+| Server version (kept, no longer a target since the Pi was cancelled) | `app/run.sh`, port 8080. FastAPI plus MPD; falls back to a silent mock player when MPD isn't running |
 | No-server version (GitHub Pages) | `.venv/bin/python build_static.py` writes `app/web/`. Serve locally with `python3 -m http.server 8090` from `app/web` |
 | One page, two modes | `app/static/index.html` serves both. The build injects `window.PI_RADIO_STATIC = true`; the `DATA` object switches between the server API and fetching NTS and stations.json directly |
 | Station data | `app/stations.yaml`: groups, `places` (lat/lon/label), `timezones`, per-station `about`, `info`, `genre`, `glyph`, `profile`, `founded`, `notable`, `site`, `map`, plus `codes` (airport-style city codes for the map and sigil; London is LDN by choice, not LON). Loaded by `catalog.py` for both server and build, which sorts each group by place A to Z, then name, with Online last; that is the list and dial order, so file order within a group doesn't matter |
@@ -122,4 +122,4 @@ Still to do, from `mockups/theme-refinements.html` (Robert's verdicts of 2026-12
 - 79 stations but 70 `DIAL_GLYPHS`, so the last nine stations reuse glyphs from the start of the list. Add nine more glyphs if Robert notices or wants each station unique.
 - Dial glyphs: Robert accepted the text glyphs as centred under the caret (the residue is optics at his window's 0.77 fit); the tree was genuinely off and was fixed in v0.77. Don't reopen without a fresh screenshot.
 - The galaxy is small on phones (map panel about 300 x 125); zoom (tap) helps. No ask to change it yet.
-- MPD install and the hardware build: see `TODO.md` and SCOPE.md. On hold as of 2026-11-03.
+- MPD install and the hardware build: cancelled 2026-12-03 with the Pi. Data that would have lived on the Pi moves between devices by the sync link (`#sync2=`, v0.130).

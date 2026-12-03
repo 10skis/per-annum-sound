@@ -3,6 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
+- [ ] On the Mac, COPY LINK (filter panel) and open it on the iPhone, or PASTE LINK there, to carry hearts, presets, crate and listening across. Added 2026-12-03
 - [ ] On the iPhone: open a station link (SHARE STATION in a station's About), keep a track with the ♡ under the station, and open the year card by tapping P·A·S. Added 2026-12-03
 - [x] Finish baking LOCAL map cities (all 36 in, 2026-12-03)
 - [ ] Next themes work, from `HANDOFF.md` "Next up: themes": the six approved dot styles, Irie, the Christmas forest. Added 2026-12-02
@@ -11,12 +12,12 @@ Open items first. When an item is done, check it off and move it to Done with th
 - [ ] On the phone, check the scope no longer jitters, and try the hearts and the FILTER key. Then COPY LINK on the Mac and PASTE LINK in the installed iPhone app to carry the favorites over. Added 2026-12-02
 - [ ] On the iPhone, open https://10skis.github.io/per-annum-sound/ and add it to the Home Screen (replaces the Netlify icon). Check Solar in direct sun, that the status bar reads over the dark strip, the tuner and volume haptics, that the top clears the notch, and how the 03/05 swipe feels. Added 2026-11-22
 - [ ] Delete the old Netlify site (perannum.netlify.app, still on v0.47) once the GitHub Pages site is in use. Added 2026-11-22
-- [ ] When the Pi arrives, set up Tailscale on it (README "Listening away from home with the Pi"). Keep it off the work Mac. Added 2026-11-02. On hold 2026-11-03.
-- [ ] Install Homebrew and MPD (`brew install mpd`), then start MPD and the app per `app/README.md` to hear it and try it from the iPhone home screen. Check The Lot Radio plays (it is a video stream; MPD should keep only the audio), and that the spectrum switches from SIM to LIVE. Added 2026-11-02. On hold 2026-11-03.
-- [ ] Pick the filament color for the enclosure, and check the library's 3D printer rules (booking length, materials, cost). Added 2026-11-02. On hold 2026-11-03.
-- [ ] Confirm the Mausberry toggle-switch board suits the Pi Zero 2 W, then order the parts list in `SCOPE.md`. Added 2026-11-02. On hold 2026-11-03.
 
 ## Done
+- [x] When the Pi arrives, set up Tailscale on it (README "Listening away from home with the Pi"). Keep it off the work Mac. Added 2026-11-02. On hold 2026-11-03. Cancelled 2026-12-03 with the Pi.
+- [x] Install Homebrew and MPD (`brew install mpd`), then start MPD and the app per `app/README.md` to hear it and try it from the iPhone home screen. Check The Lot Radio plays (it is a video stream; MPD should keep only the audio), and that the spectrum switches from SIM to LIVE. Added 2026-11-02. On hold 2026-11-03. Cancelled 2026-12-03 with the Pi.
+- [x] Pick the filament color for the enclosure, and check the library's 3D printer rules (booking length, materials, cost). Added 2026-11-02. On hold 2026-11-03. Cancelled 2026-12-03 with the Pi.
+- [x] Confirm the Mausberry toggle-switch board suits the Pi Zero 2 W, then order the parts list in `SCOPE.md`. Added 2026-11-02. On hold 2026-11-03. Cancelled 2026-12-03 with the Pi.
 - [x] Judge `mockups/theme-refinements.html`: both ideas declined. Done 2026-12-03
 - [x] Snoopy and Woodstock: included in the Christmas theme. Done 2026-12-03; replaced with an original terrier and robin in v0.113
 - [x] Electronic and Hip-hop themes reworked (v0.113). Done 2026-12-02
