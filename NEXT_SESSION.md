@@ -1,27 +1,44 @@
 # Per Annum Sound: restart brief
 
-Paste the block below into a new Claude Code chat (working directory `~/Documents/per-annum-sound`) to pick up where we left off.
+Paste the block below into a new Claude Code chat (working directory `~/Documents/per-annum-sound`) **at or after 12:51 pm EST on 2026-12-03**. Nothing below should start before then: credits are low until that time.
 
 ```
-Picking up Per Annum Sound, my internet-radio web app, in ~/Documents/per-annum-sound. Read HANDOFF.md first, especially "Next up: themes", then the top of VERSION_CONTROL.md. Don't read every update file, and don't read all of app/static/index.html: grep for GENRE_THEMES, FX, localSun and the :root[data-station-theme=...] blocks.
+Picking up Per Annum Sound, my internet-radio web app, in ~/Documents/per-annum-sound. Read HANDOFF.md, the top of VERSION_CONTROL.md and NEXT_SESSION.md "Up next". Don't read every update file, and don't read all of app/static/index.html: grep for what you need (CITY_PLANS, SKY_SHAPES, CITY_LIFE, FX.city, buildCity).
 
-Where it stands: v0.121 is live at https://10skis.github.io/per-annum-sound/. Every push to main publishes it, so only push what's ready. Station themes (special, weather, genre) cross-fade, rain and snow have depth, the console takes a weather tint, and Yumi, Irie and Nightride follow real local time and the beat.
+Where it stands: v0.135 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
 
-How I want to work: keep pushing in that direction (live, layered, reacting to real time, weather and the music), in the dot-matrix look. Build straight into the app, push and revise live; mock up only for a new direction. Keep replies short and save credits: targeted greps, no full-file reads, one browser check per change.
+How I want to work: build straight into the app, check it in the browser, push and revise. Retro-analog, tactile, alive: things should move with real time, weather and the music, never feel like an overlay. Keep replies short and save credits: targeted greps, no full-file reads, one browser check per change.
 
-First task: work through HANDOFF.md "Next up: themes": Irie's sea and palms, the Christmas forest cleanup, then the six approved genre dot styles.
+First: finish the LOCAL street maps (see "Up next" 1), then animate the city symbols ("Up next" 2).
 ```
+
+## Up next
+
+1. **Street maps (LOCAL).** A bake of the new cities was running when the last session closed (`cd app && .venv/bin/python -u dev/make_local.py`, which skips cities already done). Check `app/static/local/` for which exist, rerun it for any still missing, then retry Hong Kong and Lima, which the overloaded Overpass servers skipped: first at normal size, then zoomed in with `.venv/bin/python dev/make_local.py --span .06 "Hong Kong" Lima`. Rebuild, run `selfTest.core()`, commit the new `app/static/local/*.json` and the `dev/make_local.py` `--span` change, push. Robert approved pushing the maps.
+2. **Animate the city symbols.** Approved by Robert 2026-12-03 ("Let's plan to animate these features"). The v0.135 shapes are static. Prefer life keyed by shape (every lighthouse, every streetcar) over one city at a time, in `CITY_LIFE` style, eased and on local time:
+   - Lighthouses (Accra, Havana, Dakar, Tangier, Lima, Kauaʻi, The Hague, Cape Town): a beam sweeping after local dusk.
+   - Streetcars (New Orleans, Lisbon Tram 28, Hong Kong): roll along the horizon and stop; trolley spark at night.
+   - Boats (steamboats, junks, sailboats, ferries, ships): bob, drift slowly; the steamboat's paddle turns.
+   - Austin: bats pour out from under the Congress Avenue Bridge at local dusk.
+   - Neon at night: Nashville's and Memphis' guitars, Beale Street.
+   - Oil derricks and flare stacks (Lafayette, Opelousas, Port Harcourt): flicker.
+   - Smoke from tipis and yurts; palms sway with the wind from the weather feed.
+   - Havana's classic car drives through.
+3. **Housekeeping** (in `TODO.md`): a feature guide and a code guide in the repo, with a review for patched-on and overly clever code.
+4. **Small checks** (in `TODO.md`): confirm La 2x4, Radio Laikorempetiko, KCAW and KKCR by ear; retry Radiónica; iPhone checks.
 
 ## Where things are
 
 | Field | Value |
 |---|---|
-| Version | v0.121 (2026-12-03) |
+| Version | v0.135 (2026-12-03) |
 | Live site | https://10skis.github.io/per-annum-sound/, deployed on every push to `main` |
 | Rules and traps | `HANDOFF.md` |
 | History | `VERSION_CONTROL.md`, `updates/` |
 | Open to-dos | `TODO.md` |
-| Local preview | `cd app && .venv/bin/python build_static.py`, then `python3 -m http.server 8091 --directory web` |
+| Local preview | `cd app && .venv/bin/python build_static.py`, then `python3 -m http.server 8091 --directory web` (restart it after each build: the build replaces `web/`) |
+| Self-test | copy `app/dev/selftest.js` to `app/web/_selftest.js`, load it in the page, run `selfTest.core()`; delete the copy before committing |
+| City gallery | in the page: build each city with `buildCity({W, H, u: {left: W/2 - 4, right: W/2 + 4, top: 0}, outside: () => true}, name, H - 6, .85)` and draw `C.cells` side by side to review skylines |
 
 ## Last run (v0.68 to v0.101, 2026-11-04 to 06)
 

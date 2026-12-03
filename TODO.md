@@ -3,7 +3,8 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Listen to La 2x4, Radio Laikorempetiko, KCAW and KKCR to confirm they're the stations named (their streams don't say). Bake LOCAL maps for the new cities (`cd app && .venv/bin/python dev/make_local.py`). Retry Radiónica (Bogotá), which failed in the browser. Added 2026-12-03
+- [ ] Not before 12:51 pm EST 2026-12-03: finish the LOCAL street maps and push them, then animate the city symbols. Plan in `NEXT_SESSION.md` "Up next". Added 2026-12-03
+- [ ] Listen to La 2x4, Radio Laikorempetiko, KCAW and KKCR to confirm they're the stations named (their streams don't say). Retry Radiónica (Bogotá), which failed in the browser. Added 2026-12-03
 - [ ] Housekeeping: write two docs in the repo. (1) A feature guide explaining every feature. (2) A code guide, a detailed breakdown of how `app/static/index.html` and the build are put together. While writing the code guide, review the code for patched-on "Frankenstein" sections and overly clever, hard-to-read code, and list or fix what turns up. Added 2026-12-03
 - [ ] On the Mac, COPY LINK (filter panel) and open it on the iPhone, or PASTE LINK there, to carry hearts, presets, crate and listening across. Added 2026-12-03
 - [ ] On the iPhone: open a station link (SHARE STATION in a station's About), keep a track with the ♡ under the station, and open the year card by tapping P·A·S. Added 2026-12-03
