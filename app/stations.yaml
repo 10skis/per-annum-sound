@@ -747,6 +747,14 @@ groups:
         site: "https://www.wesa.fm"
         founded: 2011
         profile: "Formerly Duquesne University's WDUQ. Duquesne sold the station in 2011 to a subsidiary of Pittsburgh Community Broadcasting, which renamed it WESA and later merged it with sister station WYEP under one non-profit."
+      - id: the-fan
+        name: "93.7 The Fan"
+        kind: radio
+        genre: "Sports talk"
+        place: "Pittsburgh"
+        url: "https://live.amperwave.net/direct/audacy-kdkafmaac-imc"
+        about: "Pittsburgh's sports talk station on KDKA-FM. The Steelers, Penguins and Pirates, argued over all day by local hosts and callers."
+        site: "https://www.audacy.com/937thefan"
       - id: bbc-world-service
         name: "BBC World Service"
         kind: radio
