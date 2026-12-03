@@ -1492,8 +1492,20 @@ function sigilModel(name) {
   const city = st.city || st.place || "";
   return { rings, city, code: st.code || city.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() };
 }
-function drawSigilOn(g, size, m, swell) {  // swell(x, y) in 0-1 units: how much the dot there grows, during a ripple
+function drawSigilOn(g, size, m, swell, style = null, t = 0) {  // swell(x, y) in 0-1 units: how much the dot there grows, during a ripple
   const S = size / 440, cx = size / 2, cy = size / 2;
+  // A genre's dot style (most genre stations show a sigil, not art): ring dots become rave diamonds that
+  // the lasers cross, or flyer dots with a misprinted pass; the matrix behind takes the same shape
+  const run = style === "rave" ? laserRun(size, size, t, size / 195) : [], DS = style && DOT_STYLE[style];
+  const mark = (x, y, r, col, lit) => {
+    if (style === "rave") {
+      const gl = lit ? laserAt(run, x, y) : 0;
+      g.fillStyle = gl > .8 ? DS.cool : col; diamond(g, x, y, r * 1.25 * (1 + gl * .35));
+    } else {
+      if (style === "xerox" && lit) { g.fillStyle = DS.misprint; g.globalAlpha = .35; g.beginPath(); g.arc(x + 1.5 * S * 2, y + S * 2, r * 1.15, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
+      g.fillStyle = col; g.beginPath(); g.arc(x, y, style === "xerox" && lit ? r * 1.15 : r, 0, Math.PI * 2); g.fill();
+    }
+  };
   // A dot matrix behind the rings, like an unlit display that still glows faintly, fading toward
   // the corners: a soft round halo under each dot, then the dot
   const pitch = 11 * S;
@@ -1503,7 +1515,7 @@ function drawSigilOn(g, size, m, swell) {  // swell(x, y) in 0-1 units: how much
     g.fillStyle = `rgba(255,176,46,${(a * .14).toFixed(3)})`;
     g.beginPath(); g.arc(x, y, q * 2.6, 0, Math.PI * 2); g.fill();
     g.fillStyle = `rgba(190,130,42,${a.toFixed(3)})`;
-    g.fillRect(x - q, y - q, 2 * q, 2 * q);
+    if (style === "rave") diamond(g, x, y, q * 1.3); else if (style === "xerox") { g.beginPath(); g.arc(x, y, q * 1.1, 0, Math.PI * 2); g.fill(); } else g.fillRect(x - q, y - q, 2 * q, 2 * q);
   }
   for (const r of m.rings) {
     const rad = (60 + r.ring * 15) * S, dots = Math.floor(rad * Math.PI * 2 / (9 * S));
@@ -1511,8 +1523,8 @@ function drawSigilOn(g, size, m, swell) {  // swell(x, y) in 0-1 units: how much
       const a = r.rot + d / dots * Math.PI * 2, on = r.pattern[Math.floor(d / dots * r.segs)];
       const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
       const b = swell ? swell(x / size, y / size) : 0;
-      g.fillStyle = on ? (r.ring % 4 === 0 ? "#ffd27a" : "#ffb02e") : "#3a2a10";
-      g.beginPath(); g.arc(x, y, Math.max(.3, (on ? 3 : 2) * S * (1 + b)), 0, Math.PI * 2); g.fill();
+      const col = on ? (r.ring % 4 === 0 ? "#ffd27a" : "#ffb02e") : "#3a2a10", rr = Math.max(.3, (on ? 3 : 2) * S * (1 + b));
+      if (style) mark(x, y, rr, col, on); else { g.fillStyle = col; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); }
     }
   }
   g.textAlign = "center"; g.textBaseline = "middle";
@@ -1520,6 +1532,8 @@ function drawSigilOn(g, size, m, swell) {  // swell(x, y) in 0-1 units: how much
   g.fillText(m.code, cx, cy - 8 * S);
   g.fillStyle = "#9c6c22"; g.font = `${Math.round(17 * S)}px "VT323", monospace`;
   g.fillText(m.city.toUpperCase(), cx, cy + 26 * S);
+  for (const [L, pos, wd] of run) { g.fillStyle = DS.cool; g.globalAlpha = .12 + wd * .004; L.dir === "across" ? g.fillRect(pos, 0, .7, size) : g.fillRect(0, pos, size, .7); }
+  g.globalAlpha = 1;
 }
 function placeholderArt(name) {
   const c = document.createElement("canvas");
@@ -1545,7 +1559,7 @@ function drawSigil(t) {
   sigil.t = t;
   if (S && S.playing && !reduceMotion && !artHeld) for (const r of sigil.model.rings) r.rot += r.speed * dt;
   const R = dotRipple && dotRipple.sigil ? dotRipple : null;  // the art's breathing ripple, on the sigil's dots
-  drawSigilOn(g, w, sigil.model, R ? (x, y) => rippleSwell(R, x * ART_OUT, y * ART_OUT) : null);
+  drawSigilOn(g, w, sigil.model, R ? (x, y) => rippleSwell(R, x * ART_OUT, y * ART_OUT) : null, dotStyle(), t);
 }
 
 function setArt(img, s) {
@@ -3263,6 +3277,35 @@ shimmerSoon();
    sweep passes, a faint dot rising even in empty cells at the wavefront. The image is hidden
    only while it runs. */
 const dotModels = new Map();
+/* Genre dot styles (v0.113): a genre theme can redraw the halftone art and the Spectrum bars in its own dot.
+   Electronic: rave diamonds with a run of six lasers a bar, fired one after another at different widths
+   (most sweep down, one up, one across); the diamonds they cross swell a little and cool toward cyan, the
+   beam itself a faint hairline. Hip-hop: a Xerox flyer, coarse round dots with a misprinted orange pass.
+   Canvases draw in amber-family colours and the theme's hue-rotate filter turns them, so the "cool" and
+   "misprint" colours are chosen to land on cyan and sodium orange after the turn. Still for reduced motion */
+const LASERS = [
+  { at: 0, w: 1.2, dur: .32, dir: "down" }, { at: .08, w: 3.5, dur: .42, dir: "down" }, { at: .17, w: .8, dur: .26, dir: "down" },
+  { at: .5, w: 7, dur: .6, dir: "down" }, { at: .6, w: 1.6, dur: .34, dir: "up" }, { at: .74, w: 1, dur: .3, dir: "across" },
+];
+function laserRun(W, H, t, scale) {  // the beams live now: [laser, position, half-width]; a bar is 2 s
+  if (reduceMotion || !(S && S.playing)) return [];  // the lasers run with the music
+  const ph = (t / 2000) % 1, out = [];
+  for (const L of LASERS) {
+    const q = ((ph - L.at + 1) % 1) / L.dur; if (q > 1) continue;
+    const w = L.w * scale, span = L.dir === "across" ? W : H, pos = q * (span + w * 4) - w * 2;
+    out.push([L, L.dir === "up" ? span - pos : pos, w, 1 - q * .4]);
+  }
+  return out;
+}
+const laserAt = (run, x, y) => { let gl = 0; for (const [L, p, w, f] of run) gl = Math.max(gl, Math.exp(-((((L.dir === "across" ? x : y) - p) / w) ** 2)) * f); return gl; };
+function diamond(g, x, y, s) { g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x - s, y); g.fill(); }
+const DOT_STYLE = {
+  rave: { hot: "#ffb02e", cool: "#ff4fa0", dim: "#241907" },   // cool turns to cyan under Electronic's 245 deg
+  xerox: { hot: "#ffb02e", misprint: "#ff7a2e", dim: "#241907" },  // misprint turns to sodium orange under Hip-hop's 8 deg
+};
+const dotStyle = () => (stationTheme && stationTheme.dot) || null;
+const kickNow = () => { const b = visLevels.slice(0, 6).reduce((x, y) => x + y, 0) / 6; dsKick.sm += (b - dsKick.sm) * .15; return reduceMotion ? 0 : Math.min(1, Math.max(0, b - dsKick.sm) * 4); };
+const dsKick = { sm: 0 };
 let dotRipple = null;
 function isHalftoneArt() {
   const img = $("art"), st = STN[selectedId()] || {};
@@ -3323,20 +3366,56 @@ function rippleSwell(R, x, y) {
   return (Math.exp(-u * u) - .45 * Math.exp(-((u + 1.3) ** 2))) * amp;
 }
 const SWEEP_DX = Math.cos(110 * Math.PI / 180), SWEEP_DY = Math.sin(110 * Math.PI / 180);
+let artStyled = false, artStyledAt = 0;
 function drawArtDots(t) {
-  if (!dotRipple) return;
-  const R = dotRipple;
-  if ((t - R.t0) / R.dur >= 1 || (R.sigil ? !sigil : $("art").src !== R.src)) return endDotRipple();
-  if (R.sigil) return;
+  const style = dotStyle() && isHalftoneArt() ? dotStyle() : null;
+  if (dotRipple) {
+    const R = dotRipple;
+    if ((t - R.t0) / R.dur >= 1 || (R.sigil ? !sigil : $("art").src !== R.src)) { if (style) dotRipple = null; else return endDotRipple(); }
+    else if (R.sigil) return;
+  }
+  if (!style) {
+    if (artStyled) { artStyled = false; if (!dotRipple) endDotRipple(); }
+    if (!dotRipple) return;
+  } else if (!artStyled || $("artDots").hidden) { artStyled = true; $("artDots").hidden = false; $("artScreen").classList.add("rippling"); }
+  if (style && !dotRipple && t - artStyledAt < 33) return;  // about 30 fps between ripples
+  artStyledAt = t;
+  const R = dotRipple, m = R ? R.m : dotModel($("art"));
+  if (!m) return;
   const fit = fitCanvas($("artDots"));
   if (!fit) return;
-  const [g, w] = fit, k = w / ART_OUT;
-  g.fillStyle = "#ffb02e";
-  for (const [x, y, r] of R.m.dots) {
-    const b = rippleSwell(R, x, y), rr = Math.min(R.m.pitch * .55, r * (1 + b) + Math.max(0, b) * R.m.pitch * .06);
-    if (rr < .4) continue;
-    g.beginPath(); g.arc(x * k, y * k, rr * k, 0, Math.PI * 2); g.fill();
+  const [g, w] = fit, k = w / ART_OUT, pitch = m.pitch;
+  g.clearRect(0, 0, w, w);
+  const swell = (x, y) => (R ? rippleSwell(R, x, y) : 0);
+  if (style === "rave") {
+    const c = DOT_STYLE.rave, kick = kickNow(), run = laserRun(ART_OUT, ART_OUT, t, 2.6);
+    for (const [x, y, r] of m.dots) {
+      const v = r / (pitch * .55); if (v < .3) continue;  // the sky stays dark
+      const b = swell(x, y), gl = laserAt(run, x, y), s = Math.min(pitch * .62, r * (1 + b) * (1 + kick * .25 * v) + gl * pitch * .12);
+      g.fillStyle = gl > .8 ? c.cool : c.hot; g.globalAlpha = Math.min(1, .45 + v * .55);
+      diamond(g, x * k, y * k, s * k * 1.15);
+    }
+    g.globalAlpha = 1;
+    for (const [L, pos, wd] of run) { g.fillStyle = c.cool; g.globalAlpha = .12 + wd * .006; L.dir === "across" ? g.fillRect(pos * k, 0, .7, w) : g.fillRect(0, pos * k, w, .7); }
+  } else if (style === "xerox") {
+    const c = DOT_STYLE.xerox;
+    for (const [dx, dy, col, a] of [[3, 2, c.misprint, .35], [0, 0, c.hot, 1]]) {
+      g.fillStyle = col; g.globalAlpha = a;
+      for (const [x, y, r] of m.dots) {
+        if (r < pitch * .16) continue;  // drop the faint ones, as a photocopier does
+        const b = swell(x, y), rr = Math.min(pitch * .6, r * 1.1 * (1 + b));
+        g.beginPath(); g.arc((x + dx) * k, (y + dy) * k, rr * k, 0, Math.PI * 2); g.fill();
+      }
+    }
+  } else {
+    g.fillStyle = "#ffb02e";
+    for (const [x, y, r] of m.dots) {
+      const b = swell(x, y), rr = Math.min(pitch * .55, r * (1 + b) + Math.max(0, b) * pitch * .06);
+      if (rr < .4) continue;
+      g.beginPath(); g.arc(x * k, y * k, rr * k, 0, Math.PI * 2); g.fill();
+    }
   }
+  g.globalAlpha = 1;
 }
 
 /* Keys and gestures panel */
@@ -3956,8 +4035,33 @@ function drawIdle(g, w, h) {
   g.clearRect(w / 2 - tw / 2, h / 2 - 10, tw, 20);
   g.fillStyle = "#9c6c22"; g.fillText("NO CARRIER", w / 2, h / 2 + 1);
 }
-function drawBars(g, w, h) {
+function drawBars(g, w, h, t = performance.now()) {
   const gap = 3, cells = Math.max(6, Math.floor((h + 3) / 7)), bw = (w - gap * (BANDS - 1)) / BANDS, ch = (h - gap * (cells - 1)) / cells;
+  const style = dotStyle();
+  if (style) {  // the genre's dot, one per cell
+    const run = style === "rave" ? laserRun(w, h, t, 1) : [], c = DOT_STYLE[style], s = Math.min(bw, ch) / 2, n = Math.max(1, Math.floor(bw / (2 * s + 1)));
+    for (const pass of style === "xerox" ? [0, 1] : [1]) for (let i = 0; i < BANDS; i++) {
+      const lit = Math.round(visLevels[i] * cells);
+      for (let j = 0; j < cells; j++) {
+        const y = h - (j + 1) * ch - j * gap + ch / 2, on = j < lit;
+        for (let q = 0; q < n; q++) { const x = i * (bw + gap) + (q + .5) * bw / n;
+        if (style === "rave") {
+          const gl = on ? laserAt(run, x, y) : 0;
+          g.globalAlpha = 1; g.fillStyle = !on ? c.dim : gl > .8 ? c.cool : j >= cells - 2 ? "#ffd27a" : c.hot;
+          diamond(g, x, y, on ? s * (1.05 + gl * .35) : s * .55);
+        } else {
+          if (!pass && !on) continue;
+          g.globalAlpha = pass ? 1 : .35; g.fillStyle = !pass ? c.misprint : on ? (j >= cells - 2 ? "#ffd27a" : c.hot) : c.dim;
+          g.beginPath(); g.arc(x + (pass ? 0 : 1.5), y + (pass ? 0 : 1), on ? s * 1.05 : s * .5, 0, Math.PI * 2); g.fill();
+        }
+        }
+      }
+    }
+    g.globalAlpha = 1;
+    if (run.length) for (const [L, pos] of run) { g.fillStyle = c.cool; g.globalAlpha = .12; L.dir === "across" ? g.fillRect(pos, 0, .6, h) : g.fillRect(0, pos, w, .6); }
+    g.globalAlpha = 1;
+    return;
+  }
   for (let i = 0; i < BANDS; i++) {
     const lit = Math.round(visLevels[i] * cells);
     for (let j = 0; j < cells; j++) {
@@ -4439,7 +4543,7 @@ setBackdrop(bd.on);
    effects draw on one overlay canvas over the page, in dots like the rest of the console, and stay
    off the console and list where they'd cover them. Still for reduced motion */
 const DOT_COLOURS = { G: "#74f08a", g: "#3a9c54", y: "#f4c542", R: "#e2333b", r: "#a8222a", w: "#f4f4ee", k: "#8a7676", o: "#f28c28",
-                      t: "#9a6a3a", p: "#f2c9a0", N: "#ff3030", c: "#3fc1c9", P: "#ff5fd2", m: "#c9a227", b: "#5aa9ff" };
+                      t: "#9a6a3a", d: "#5e3c22", q: "#e0603a", p: "#f2c9a0", N: "#ff3030", c: "#3fc1c9", P: "#ff5fd2", m: "#c9a227", b: "#5aa9ff" };
 const GLOW = "GyRNPcob";
 // A sprite as lit dots on a pitch, like the console's displays: one character per dot, "." for none
 function dots(g, rows, x, y, p, opts = {}) {
@@ -4464,10 +4568,11 @@ const SPRITES = {
          "...GGyGGGGG..", "..GGGGGGGRGG.", "....GGGGG....", "...GGRGGGGG..", "..GGGGGGyGGG.", ".GGGGGGGGGGGG", "GGGgGGGGGGRGG", "......t......", ".....ttt....."],
   snowman: ["...kkkkk...", "...kkkkk...", "..kkkkkkk..", "...wwwww...", "..wwkwkww..", "..wwwoooo..", "...wwwww...", "..RRRRRRR..", ".wwwwRwwww.",
             "wwwwwkwwwww", "wwwwwwwwwww", "wwwwwkwwwww", ".wwwwwwwww.", "wwwwwwwwwww", "wwwwwwwwwww", ".wwwwwwwww."],
-  snoopy: ["....RR..............", "...RRRw.............", "..wwww..............", ".wwwwwww............", "kwwwwwwwwwwwwww.w...", ".wkkwwwwwwwwwwwww...",
-           "..kk...w.w.....w....", ".........RR.........", "........RRRR........", ".......RRRRRR.......", "......RRRRRRRR......", ".....RRRRRRRRRR.....",
-           "....RRRRRRRRRRRR....", "...RRRRRRRRRRRRRR...", "....rrrrrrrrrrrr....", "....rrr......rrr....", "....rrr......rrr....", "....rrr......rrr....", "....rrrrrrrrrrrr...."],
-  woodstock: ["..yy..", ".yyyy.", "yyyyyo", ".yyyy.", "..y.y."],
+  // An original terrier in a knitted scarf, a wrapped gift and a robin, in the console's dots
+  terrier: ["...dd...........", "..dttt..........", ".ttktt..........", "kttttt..........", ".ttttd..........", "..RGRGt.........",
+            "..ttttttttt.....", "..tttttttttt..d.", "..tttttttttt.d..", "..ttwttttttdd...", "..tt.tt..ttt....", "..tt.tt..tt.....", ".ktt.kt..kt....."],
+  gift: ["....R....", "..RR.RR..", "GGGGRGGGG", "GGGGRGGGG", "RRRRRRRRR", "GGGGRGGGG", "GGGGRGGGG"],
+  robin: [".tt....", "ytkt...", ".qqttt.", ".qqtttt", "..tt...", "..k.k.."],
   sleigh: ["...ww.......", "..RRR.......", "..wpp.......", "..wwR...m...", "R.RRRRRRRRm.", ".RRRRRRRRR..", "m..m...m..m.", "mmmmmmmmmmm."],
   deer: ["..t.t....", "...tt....", "....tttN.", "...tttt..", "tttttt...", "t.tt.t...", "t..t..t.."],
   palm: ["..GG...GGG...", "GGGGG.GGGGGG.", "G...GGGG...GG", "......t......", "......t......", ".....t.......", ".....t.......", "....tt.......",
@@ -4599,11 +4704,90 @@ const FX = {  // effects, shared by the themes and the weather; each keeps its o
     }
     e.g.globalAlpha = 1;
   },
-  pulse(e) {  // light bars either side of the console, on the beat
+  // Electronic (v0.113): light-rig columns either side of the console, each its own band of the music,
+  // peaking cyan; haze in three depths; and dotted beams sweeping from the top corners at the peak of
+  // the night. All of it follows the club night in the station's own time: quiet in the afternoon,
+  // building from 22:00, full from 01:00 to 04:00, gone by 07:00
+  club(e, st) {
     if (!e.desktop) return;
-    const a = e.still ? .12 : .08 + e.kick * .5 + e.bass * .12;  // reduced motion: lit, not flashing
-    [e.u.left - 14, e.u.right + 10].forEach(x => { for (let y = e.u.top + 20; y < e.u.bottom - 20; y += 5) { e.g.globalAlpha = a * (.6 + .4 * Math.sin(y * .05)); e.g.fillStyle = e.hot; e.g.fillRect(x, y, 3, 3); } });
-    e.g.globalAlpha = 1;
+    const h = e.st ? localHours(new Date(), e.st) : 23, hh = h < 12 ? h + 24 : h;
+    const I = hh < 22 ? .2 : hh < 25 ? .2 + (hh - 22) / 3 * .8 : hh < 28 ? 1 : hh < 31 ? 1 - (hh - 28) / 3 * .8 : .2, g = e.g, t = e.still ? 0 : e.now;
+    if (!st.haze || st.W !== e.W || st.H !== e.H) { st.W = e.W; st.H = e.H; st.haze = Array.from({ length: Math.round(e.W * e.H / 8000) }, () => ({ x: Math.random() * e.W, y: Math.random() * e.H, z: [0, .5, 1][Math.floor(Math.random() * 3)], p: Math.random() * 6 })); }
+    st.haze.forEach((p, i) => {
+      if (i / st.haze.length > .35 + I * .65) return;
+      const x = (p.x + t * (4 + p.z * 10)) % e.W, y = p.y + Math.sin(t * .4 + p.p) * 6;
+      if (!e.outside(x, y)) return;
+      g.fillStyle = "#6e3a8e"; g.globalAlpha = (.14 + p.z * .26) * (.6 + I * .4 + e.kick * .2); const s = 2 + p.z * 2.5; g.fillRect(x, y, s, s);
+    });
+    if (I > .7) for (const [ox, dir] of [[0, 1], [e.W, -1]]) for (let b = 0; b < 3; b++) {
+      const ang = Math.PI / 2 - (.35 + .25 * Math.sin(t * .5 + b * 2.1));
+      for (let r = 10; r < e.H * 1.2; r += 7) {
+        const y = Math.sin(ang) * r, x = ox + dir * Math.cos(ang) * r;
+        if (!e.outside(x, y)) continue;
+        g.fillStyle = b === 1 ? "#5fe0ff" : "#d36bff"; g.globalAlpha = (I - .7) / .3 * .7 * (1 - r / (e.H * 1.2)) * (.6 + e.kick * .4); g.fillRect(x, y, 2, 2);
+      }
+    }
+    const sides = [[e.u.left, -1], [e.W - e.u.right, 1]], base = e.H - 18;
+    for (const [m, dir] of sides) {
+      const cols = Math.floor((m - 24) / 26);
+      for (let i = 0; i < cols; i++) {
+        const band = i / Math.max(1, cols), x = dir < 0 ? e.u.left - 22 - i * 26 : e.u.right + 14 + i * 26;
+        const lv = visLevels[Math.min(BANDS - 1, Math.floor(band * BANDS * .8))] || 0;
+        const lvl = e.still ? .3 : Math.min(1, lv * (.55 + I * .6) + e.kick * (1 - band) * .35 * I);
+        const top = base - lvl * e.H * .8;
+        for (let y = base; y > e.H * .12; y -= 5) {
+          if (!e.outside(x, y)) continue;
+          const on = y >= top;
+          g.fillStyle = on ? (y < top + 6 ? "#5fe0ff" : "#d36bff") : "#6e3a8e"; g.globalAlpha = on ? .35 + .5 * I : .1;
+          g.fillRect(x, y, 3, 3); g.fillRect(x + 5, y, 3, 3);
+        }
+      }
+    }
+    g.globalAlpha = 1;
+  },
+  // Hip-hop (v0.113): the station's own city along the floor in round flyer dots, estates or Plattenbau with
+  // windows lit by local time in front, landmarks as solid silhouettes behind, a low far row for depth;
+  // sodium lamps on from dusk with orange pools; a speaker stack whose cones pump with the bass
+  street(e, st) {
+    if (!e.desktop || e.u.left < 110) return;
+    const g = e.g, sun = localSun(e.st, st), h = sun.h, floor = e.H - 14;
+    const lit = h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12;
+    const where = e.st ? e.st.city || e.st.place : "", city = SKYLINES[where] || SKYLINES.generic, key = where + e.W + "x" + e.H + ":" + Math.round(e.u.left) + ":" + Math.round(e.u.right) + ":" + Math.round(e.u.top);
+    if (st.key !== key) { st.key = key; st.cells = skylineCells(e, city, floor); }
+    for (const d of st.cells) {
+      const on = d.kind === "win" && d.r < lit / .7;
+      if (on) { g.fillStyle = "#ff9a3c"; g.globalAlpha = .35; g.beginPath(); g.arc(d.x + 1.2, d.y + 1, 1.9, 0, 7); g.fill(); }
+      g.fillStyle = on ? "#ffd24a" : "#8a7230";
+      g.globalAlpha = on ? .95 : d.kind === "edge" ? .65 : d.kind === "far" ? .14 : d.kind === "win" ? .16 : .38;
+      g.beginPath(); g.arc(d.x, d.y, on ? 1.9 : d.kind === "far" ? 1.1 : 1.5, 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
+    for (let x = 0; x < e.W; x += 4) if (e.outside(x, floor)) { g.fillStyle = "#3a3222"; g.fillRect(x, floor + 2, 2, 2); }
+    for (const lx of [e.u.left * .62, e.u.right + (e.W - e.u.right) * .38]) {
+      g.globalAlpha = 1; g.fillStyle = "#4a4030";
+      for (let y = floor - 70; y < floor; y += 4) if (e.outside(lx, y)) g.fillRect(lx, y, 2, 2);
+      if (!e.outside(lx, floor - 74)) continue;
+      g.fillStyle = sun.day ? "#4a4030" : "#ff9a3c"; g.fillRect(lx - 4, floor - 74, 10, 4);
+      if (!sun.day) for (let y = floor - 68; y < floor + 8; y += 4) {
+        const f = (y - (floor - 68)) / 76, half = 6 + f * 40;
+        for (let x = lx - half; x < lx + half; x += 4) {
+          if (!e.outside(x, y)) continue;
+          const dd = Math.abs(x - lx) / half, rr = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+          if (rr - Math.floor(rr) > (1 - dd) * .8) continue;
+          g.fillStyle = "#ff9a3c"; g.globalAlpha = .6 * (1 - dd) * (.4 + f * .6); g.fillRect(x, y, 2, 2);
+        }
+      }
+    }
+    const sx = e.u.left * .04, sw = Math.min(60, e.u.left * .22), k = e.still ? 0 : e.kick;
+    for (let n = 0; n < 2; n++) {
+      const y0 = floor - (n + 1) * (sw + 4), cx = sx + sw / 2, cy = y0 + sw / 2, R = sw * .36 * (1 + k * .14);
+      for (let y = y0; y < y0 + sw; y += 4) for (let x = sx; x < sx + sw; x += 4) {
+        if (!e.outside(x, y)) continue;
+        const d = Math.hypot(x - cx, y - cy), rim = Math.abs(d - R) < 2.5, dust = d < R * .3;
+        g.fillStyle = rim || dust ? "#ffd24a" : d < R ? "#2a2416" : "#1d1a14"; g.globalAlpha = rim ? .55 + k * .45 : dust ? .4 + k * .4 : 1; g.fillRect(x, y, 3, 3);
+      }
+    }
+    g.globalAlpha = 1;
   },
 };
 // Where the sun is in a station's day, refreshed each minute: the local hour, whether it's up, and
@@ -4623,6 +4807,54 @@ function ground(e, colour, alpha) {
   e.g.fillStyle = colour;
   for (let x = 2; x < e.W; x += 4) { if (!e.outside(x, y)) continue; for (let k = 0; k < 3; k++) { e.g.globalAlpha = alpha * (1 - k * .3); e.g.fillRect(x, y + k * 4, 2, 2); } }
   e.g.globalAlpha = 1;
+}
+// City skylines for the Hip-hop scene, keyed by a station's city. Each building is [shape, x, width, height,
+// windows]: x and width as fractions of its margin, height of the window's; earlier ones sit behind. Drawn
+// into masks once per size and read back as dots. A city with none gets plain blocks
+const SKY_SHAPES = {
+  rect: (g, x, w, f, h) => g.rect(x, f - h, w, h),
+  shard: (g, x, w, f, h) => { g.moveTo(x, f); g.lineTo(x + w * .44, f - h); g.lineTo(x + w * .5, f - h * .97); g.lineTo(x + w * .53, f - h * 1.02); g.lineTo(x + w, f); },
+  gherkin: (g, x, w, f, h) => { g.moveTo(x + w * .2, f); g.bezierCurveTo(x - w * .05, f - h * .55, x + w * .3, f - h * .95, x + w * .5, f - h); g.bezierCurveTo(x + w * .7, f - h * .95, x + w * 1.05, f - h * .55, x + w * .8, f); },
+  walkie: (g, x, w, f, h) => { g.moveTo(x + w * .15, f); g.lineTo(x, f - h * .9); g.quadraticCurveTo(x + w * .5, f - h * 1.05, x + w, f - h * .92); g.lineTo(x + w * .85, f); },
+  bttower: (g, x, w, f, h) => { g.rect(x + w * .3, f - h * .86, w * .4, h * .86); g.rect(x + w * .15, f - h * .84, w * .7, h * .07); g.rect(x + w * .2, f - h * .72, w * .6, h * .05); g.rect(x + w * .46, f - h, w * .08, h * .14); },
+  stpauls: (g, x, w, f, h) => { g.rect(x, f - h * .35, w, h * .35); g.rect(x + w * .25, f - h * .5, w * .5, h * .15); g.moveTo(x + w * .2, f - h * .5); g.arc(x + w * .5, f - h * .5, w * .3, Math.PI, 0); g.rect(x + w * .46, f - h, w * .08, h * .25);
+    g.rect(x + w * .02, f - h * .55, w * .1, h * .2); g.rect(x + w * .88, f - h * .55, w * .1, h * .2); },
+  tvtower: (g, x, w, f, h) => { g.moveTo(x + w * .38, f); g.lineTo(x + w * .45, f - h * .66); g.lineTo(x + w * .55, f - h * .66); g.lineTo(x + w * .62, f); g.moveTo(x + w * .82, f - h * .7); g.arc(x + w * .5, f - h * .7, w * .32, 0, Math.PI * 2);
+    g.rect(x + w * .44, f - h * .86, w * .12, h * .14); g.rect(x + w * .48, f - h, w * .04, h * .16); },
+  oberbaum: (g, x, w, f, h) => { g.rect(x, f - h * .3, w, h * .1); for (const t of [.28, .58]) { g.rect(x + w * t, f - h * .85, w * .12, h * .85); g.moveTo(x + w * t, f - h * .85); g.lineTo(x + w * (t + .06), f - h); g.lineTo(x + w * (t + .12), f - h * .85); } },
+  rathaus: (g, x, w, f, h) => { g.rect(x, f - h * .45, w, h * .45); g.rect(x + w * .4, f - h * .9, w * .2, h * .45); g.rect(x + w * .47, f - h, w * .06, h * .1); },
+  gate: (g, x, w, f, h) => { g.rect(x, f - h * .8, w, h * .2); for (let i = 0; i < 6; i++) g.rect(x + w * (i / 5.6), f - h * .6, w * .06, h * .6); g.rect(x + w * .4, f - h, w * .2, h * .2); },
+};
+const SKYLINES = {
+  London: {  // Reprezent, Brixton: estate towers in front, the City and the West End behind
+    L: [["rect", .02, .2, .3, 1], ["stpauls", .3, .3, .34], ["bttower", .64, .16, .64], ["rect", .84, .13, .46, 1]],
+    R: [["walkie", .04, .18, .4], ["gherkin", .27, .15, .46], ["shard", .45, .28, .86], ["rect", .8, .1, .48, 1], ["rect", .91, .08, .32, 1]] },
+  Berlin: {  // Chillhop Radio: Plattenbau in front, the TV tower over Alexanderplatz behind
+    L: [["rect", .02, .2, .26, 1], ["gate", .3, .34, .3], ["rathaus", .72, .24, .44]],
+    R: [["tvtower", .04, .2, .95], ["oberbaum", .3, .34, .36], ["rect", .7, .28, .4, 1]] },
+  generic: {
+    L: [["rect", .02, .2, .3, 1], ["rect", .3, .18, .45, 1], ["rect", .55, .16, .36, 1], ["rect", .78, .18, .5, 1]],
+    R: [["rect", .04, .18, .42, 1], ["rect", .3, .16, .55, 1], ["rect", .55, .2, .34, 1], ["rect", .82, .14, .46, 1]] },
+};
+function skylineCells(e, city, floor) {
+  const mk = () => { const c = document.createElement("canvas"); c.width = Math.ceil(e.W); c.height = Math.ceil(e.H); return c.getContext("2d", { willReadFrequently: true }); };
+  const body = mk(), win = mk(), far = mk(), m = e.u.left, mr = e.W - e.u.right, hr = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
+  for (let x = 0; x < e.W;) { const w = 14 + hr(x, 3) * 30, h = e.H * (.12 + hr(x, 7) * .14); far.fillRect(x, floor - h, w, h); x += w + 3; }
+  for (const side of ["L", "R"]) for (const [shape, px, pw, ph, hasWin] of city[side]) {
+    const x0 = side === "L" ? px * m : e.u.right + px * mr, w = pw * (side === "L" ? m : mr), h = Math.min(ph * e.H, floor - e.u.top * .2);
+    for (const g of hasWin ? [body, win] : [body]) { g.beginPath(); SKY_SHAPES[shape](g, x0, w, floor, h); g.fill(); }
+  }
+  const W = body.canvas.width, A = g => g.getImageData(0, 0, W, g.canvas.height).data, bd = A(body), wd = A(win), fd = A(far);
+  const at = (d, x, y) => x >= 0 && x < W && y >= 0 && y < floor && d[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 128;
+  const p = 5, cells = [];
+  for (let y = p / 2; y < floor; y += p) for (let x = p / 2; x < e.W; x += p) {
+    if (!e.outside(x, y)) continue;
+    if (at(bd, x, y)) {
+      const edge = !at(bd, x, y - p) || !at(bd, x - p, y) || !at(bd, x + p, y), cx = Math.round(x / p), cy = Math.round(y / p);
+      cells.push({ x, y, kind: edge ? "edge" : at(wd, x, y) && cx % 2 && cy % 2 ? "win" : "wall", r: hr(cx, cy) });
+    } else if (at(fd, x, y)) cells.push({ x, y, kind: "far", r: 0 });
+  }
+  return cells;
 }
 const SPECIAL_THEMES = {
   "christmas-vinyl": {
@@ -4646,17 +4878,17 @@ const SPECIAL_THEMES = {
           e.g.fillStyle = "#e2333b"; e.g.fillRect(x0 - 2, hook - 2, 4, 4);
         }
       }
-      // The margins: a tree and a snowman on the left; Snoopy on his doghouse with Woodstock, and a tree, on the right
+      // The margins: a tree and a snowman on the left; a terrier in a scarf by a gift with a robin on it, and a tree, on the right
       const m = u.left;
       if (e.desktop && m >= 110) {
         ground(e, "#ffffff", .45);
         const p = Math.max(3, Math.min(7, Math.floor(m / 30))), floor = e.H - 18, blink = e.still ? 0 : Math.floor(e.now * 2);
         dots(e.g, SPRITES.tree, m * .1, floor - 17 * p, p, { blink });
         dots(e.g, SPRITES.snowman, m * .1 + 14 * p, floor - 16 * p, p * .85);
-        const sx = e.W - m * .1 - 20 * p * .85;
-        dots(e.g, SPRITES.snoopy, sx, floor - 19 * p * .85, p * .85);
-        const pp = p * .85, pw = p * .7;
-        dots(e.g, SPRITES.woodstock, sx + 15 * pp, floor - 19 * pp + 12 * pp - 5 * pw, pw);  // perched on the roof's right slope
+        const pp = p * .85, pw = p * .7, sx = e.W - m * .1 - 26 * pp;
+        dots(e.g, SPRITES.terrier, sx, floor - 13 * pp, pp);
+        dots(e.g, SPRITES.gift, sx + 17 * pp, floor - 7 * pp, pp);
+        dots(e.g, SPRITES.robin, sx + 18 * pp, floor - 7 * pp - 6 * pw, pw);  // perched on the gift
         dots(e.g, SPRITES.tree, sx - 12 * p * .75, floor - 17 * p * .75, p * .75, { blink: blink + 2 });
       }
       this.santa(e);
@@ -4764,8 +4996,8 @@ const SPECIAL_THEMES = {
   },
 };
 const GENRE_THEMES = {  // families from the Genre sort; Freeform and community and the NTS mixtapes keep the normal look
-  "Electronic and club": { name: "electronic", draw: (e) => FX.pulse(e) },
-  "Hip-hop and grime": { name: "hiphop" },
+  "Electronic and club": { name: "electronic", dot: "rave", draw: (e, st) => FX.club(e, st) },
+  "Hip-hop and grime": { name: "hiphop", dot: "xerox", draw: (e, st) => FX.street(e, st) },
   "Jazz, soul and global": { name: "jazz", draw: (e, st) => FX.smoke(e, st) },
   "Indie and folk": { name: "indie", draw: (e, st) => FX.motes(e, st, 16, "#f4e08a") },  // fireflies
   "Pop and oldies": { name: "pop" },

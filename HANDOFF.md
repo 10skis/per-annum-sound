@@ -87,28 +87,19 @@ After any change: rebuild `web/`, check in the browser at 1371 or 1440 px and at
 | iPhone | Pages can't set volume; the bar becomes a "use the volume buttons" note |
 | Testing in the built-in browser | It won't register service workers; screenshots right after load can be stale or mid boot animation; a hidden pane pauses requestAnimationFrame. For visuals, freeze animations and look at the frame. "Animation running" is not "visible" |
 
-## Next up: genre themes
+## Next up: themes
 
-Robert's direction on 2026-12-03: he loved the cross-fades, layered weather, weather tint and live scenes (v0.111) and wants more in that direction. From `mockups/theme-refinements.html`:
+Built in v0.113: Electronic (rave diamonds with a laser run, light rig, club hours) and Hip-hop (Xerox flyer dots, city skylines). Christmas now has an original terrier, gift and robin. Genre dot styles hang off `dot:` in `GENRE_THEMES` and reach the sigil (`drawSigilOn`), halftone art (`drawArtDots`) and Spectrum (`drawBars`); canvases draw amber-family colours that the theme's `--hue-rot` turns, so a style's accent colours are picked to land right after the turn (`DOT_STYLE`). A new hip-hop city gets an entry in `SKYLINES` keyed by its city or place.
+
+Still to do, from `mockups/theme-refinements.html` (Robert's verdicts of 2026-12-03):
 
 | Idea | Verdict |
 |---|---|
-| Genre dot styles | Keep the styles for Jazz, Indie, Pop, Classical, Ambient and Talk. Electronic (hard pixels) and Hip-hop (blocks) didn't land: rework those two first |
-| Scenes own the margins: Irie | Great, build as mocked (sea and bigger palms) |
-| Scenes own the margins: Christmas | Keep, but clean up the forest (it reads cluttered: two rows of evenly spaced, repeated trees) |
-| Scenes own the margins: Nightride | Rejected, keep the current grid with no mountain range |
-| Scenes own the margins: Yumi | Approved with live windows (below) |
-
-Yumi, approved 2026-12-03: windows switch on and off with the music level (a few at a time, so the city breathes with the track), light up through the evening in Tokyo time and go dark late at night, and the far skyline drifts slowly for parallax. In the mockup today the windows are a fixed random pattern; replace that. Respect reduced motion (windows follow time only, no flicker).
-
-Focus next on the Electronic and Hip-hop genre themes before touching the rest. Both live in `GENRE_THEMES` (palette CSS in `:root[data-station-theme="electronic"|"hiphop"]`, effects in `FX`). Mock up in `mockups/` first (reuse `mockups/theme-refinements.html`), have Robert judge, then build.
-
-| Family | Today | Starting ideas (best guess, for the mockup) |
-|---|---|---|
-| Electronic and club | Purple palette, `FX.pulse` light bars either side of the console | Bars driven by the real level and beat rather than a timer; haze in depth layers like the rain; intensity follows the club night in the station's own time (quiet in the afternoon, peak around 1 to 4 am) |
-| Hip-hop and grime | Yellow-on-black palette, no scene at all | A dot-matrix block skyline along the floor with windows lit by local time (reuse Yumi's `localSun` logic); sodium streetlight glow; tower blocks for London grime stations; a speaker cone that pumps with the bass |
-
-Also: the Christmas theme draws Snoopy and Woodstock. They're copyrighted characters in a public repo, so swap them for an original dog and small bird in the same dot style before anything else ships.
+| Dot styles for Jazz, Indie, Pop, Classical, Ambient and Talk | Approved as mocked, not built. Add each as a `dot:` style |
+| Irie owns the margins | Build as mocked (sea and bigger palms) |
+| Christmas forest | Keep, but clean up (it read cluttered: two rows of evenly spaced, repeated trees) |
+| Nightride mountains | Rejected, keep the current grid |
+| Yumi | Windows switch with the music level (a few at a time), light through the Tokyo evening, dark late; the far skyline drifts for parallax. Reduced motion: windows follow time only |
 
 ## Open items
 

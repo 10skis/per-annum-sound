@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electronic and Hip-hop</title>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Saira+Condensed:wght@500;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+  /* Rework of the two genre themes that didn't land in theme-refinements.html: three dot styles each
+     (art panel and a display, moving with a stand-in beat) and a margin scene that follows the
+     station's local time and the music. Opens as a file; nothing here touches the app. */
+  :root { --bg: #0b0906; --amber: #ffb02e; --amber-mid: #d08c26; --amber-dim: #9c6c22; --line: #4a3616; }
+  body { margin: 0; background: var(--bg); color: var(--amber-mid); font-family: "Saira Condensed", sans-serif; padding: 24px 16px 48px; }
+  h1 { font: 400 16px "Michroma", sans-serif; letter-spacing: .2em; color: var(--amber); margin: 0 0 6px; }
+  h2 { font: 400 13px "Michroma", sans-serif; letter-spacing: .18em; color: var(--amber); margin: 38px 0 6px; }
+  p.lead { color: var(--amber-dim); margin: 0 0 16px; font-size: 17px; max-width: 920px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 22px; }
+  .opt .name { font-size: 17px; margin-bottom: 6px; }
+  .opt .name small { display: block; font-size: 14px; color: var(--amber-dim); }
+  .pair { display: flex; gap: 8px; }
+  .pair canvas { width: 330px; height: 195px; display: block; border: 1px solid var(--line); }
+  .scene { max-width: 1200px; }
+  .scene canvas { width: 100%; aspect-ratio: 2.4 / 1; display: block; border: 1px solid var(--line); }
+  .ctl { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 10px 0 0; font: 20px "VT323", monospace; }
+  .ctl label { display: flex; gap: 8px; align-items: center; }
+  .ctl input[type=range] { width: 260px; accent-color: var(--amber); }
+  button { font: 20px "VT323", monospace; color: var(--amber-mid); background: none; border: 1px solid var(--amber-dim); padding: 3px 10px; cursor: pointer; }
+  button.on { background: var(--amber); color: var(--bg); border-color: var(--amber); }
+</style>
+</head>
+<body>
+<h1>ELECTRONIC AND HIP-HOP</h1>
+<p class="lead">Third pass: the styles you picked, refined, and a hip-hop scene drawn from each station's own city. Everything moves with a stand-in beat (124 BPM and 90 BPM); the real build reads the station's level.</p>
+
+<h2>ELECTRONIC DOT STYLE</h2>
+<p class="lead">Rave diamonds, with a run of lasers each bar: six beams of different widths fire one after another, most sweeping down, one across. Kept subtle: the diamonds they cross swell and cool toward cyan, and the beam itself is a faint hairline.</p>
+<div class="opts" id="eOpts"></div>
+
+<h2>ELECTRONIC SCENE</h2>
+<p class="lead">Light rig columns either side, each driven by its own band of the music. Haze drifts in three depths. All of it follows the club night in the station's own time: quiet in the afternoon, building after 10 pm, peak from 1 to 4 am, when dotted beams start sweeping from the top corners.</p>
+<div class="scene"><canvas id="eScene"></canvas></div>
+<div class="ctl"><label>LOCAL TIME <input type="range" id="eHour" min="0" max="24" step=".25" value="2"> <span id="eHourV"></span></label><span id="eInt"></span></div>
+
+<h2>HIP-HOP DOT STYLE</h2>
+<p class="lead">Xerox flyer.</p>
+<div class="opts" id="hOpts"></div>
+
+<h2>HIP-HOP SCENE</h2>
+<p class="lead">Only two stations sit in this family: Reprezent in London and Chillhop Radio in Berlin. Each margin carries that city's real skyline in the Xerox flyer dots, an estate or Plattenbau in front and the landmarks behind, with a low far row for depth. Windows light by local time, sodium lamps come on at dusk, and the speaker stack pumps with the bass. A station in another city would fall back to plain blocks until it gets its own skyline.</p>
+<div class="scene"><canvas id="hScene"></canvas></div>
+<div class="ctl"><label>LOCAL TIME <input type="range" id="hHour" min="0" max="24" step=".25" value="21"> <span id="hHourV"></span></label>
+  <button data-city="london" class="on">LONDON · REPREZENT</button><button data-city="berlin">BERLIN · CHILLHOP</button></div>
+
+<script>
+/* ---------- stand-ins for the app's level ---------- */
+const beat = (bpm, t) => { const p = (t * bpm / 60) % 1; return Math.exp(-p * 7); };  // kick envelope
+const rnd = (i, j) => { const s = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return s - Math.floor(s); };
+const pic = (x, y) => {  // the sample picture from theme-refinements: a low sun over hills
+  const sun = Math.max(0, 1 - Math.hypot(x - .62, y - .42) / .2), hill = y > .62 + .08 * Math.sin(x * 9) ? .25 + .4 * (1 - y) : 0;
+  return Math.min(1, Math.max(sun * .95, hill, (1 - y) * .22));
+};
+const bars = (x, t, k) => { const i = Math.floor(x * 20); return Math.max(.05, (.92 - i * .037) * (.7 + .3 * Math.sin(t * 3 + i * 1.7)) * (.75 + k * .35)); };
+const value = (kind, x, y, t, k) => kind === "art" ? pic(x, y) : (1 - y) < bars(x, t, k) ? .25 + (1 - y) * .75 : 0;
+
+/* ---------- dot styles ---------- */
+const PAL = { e: { bg: "#0b0716", hot: "#d36bff", dim: "#6e3a8e", alt: "#5fe0ff" }, h: { bg: "#121212", hot: "#ffd24a", dim: "#8a7230", alt: "#ff9a3c" } };
+// Lasers per bar: when each fires (fraction of the bar), its half-width in px, how long it takes to cross,
+// and which way it goes. Staggered so they read as a sequence, not a strobe
+const LASERS = [
+  { at: 0, w: 1.2, dur: .32, dir: "down" }, { at: .08, w: 3.5, dur: .42, dir: "down" }, { at: .17, w: .8, dur: .26, dir: "down" },
+  { at: .5, w: 7, dur: .6, dir: "down" }, { at: .6, w: 1.6, dur: .34, dir: "up" }, { at: .74, w: 1, dur: .3, dir: "across" },
+];
+function laserGlow(x, y, W, H, t) {
+  const ph = (t * 124 / 60 / 4) % 1; let gl = 0; const lines = [];
+  for (const L of LASERS) {
+    const q = (ph - L.at + 1) % 1 / L.dur; if (q > 1) continue;
+    const span = L.dir === "across" ? W : H, pos = q * (span + L.w * 4) - L.w * 2, at = L.dir === "up" ? span - pos : pos;
+    const d = (L.dir === "across" ? x : y) - at; gl = Math.max(gl, Math.exp(-((d / L.w) ** 2)) * (1 - q * .4));
+    lines.push([L, at]);
+  }
+  return [gl, lines];
+}
+const STYLES = {
+  e: [
+    ["Rave diamonds, laser run", "", (g, W, H, at, t, k, c) => {
+      for (let y = 3, r = 0; y < H; y += 5, r++) for (let x = 3 + (r % 2) * 2.5; x < W; x += 5) {
+        const v = at(x, y); if (v < .23) continue;
+        const [gl] = laserGlow(x, y, W, H, t), s = .8 + v * 1.8 + k * v * .9 + gl * .7;
+        g.fillStyle = gl > .8 ? c.alt : c.hot; g.globalAlpha = Math.min(1, .35 + v * .6 + gl * .2);
+        g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x - s, y); g.fill();
+      }
+      for (const [L, p] of laserGlow(0, 0, W, H, t)[1]) {  // the beam itself: a faint hairline
+        g.fillStyle = c.alt; g.globalAlpha = .12 + L.w * .015;
+        L.dir === "across" ? g.fillRect(p, 0, .6, H) : g.fillRect(0, p, W, .6);
+      }
+    }],
+  ],
+  h: [
+    ["Xerox flyer", "", (g, W, H, at, t, k, c) => {
+      for (const [dx, dy, col, a] of [[1.4, 1, c.alt, .35], [0, 0, c.hot, .95]]) {
+        for (let y = 4; y < H; y += 7) for (let x = 4; x < W; x += 7) {
+          const v = at(x, y); if (v < .23) continue;
+          g.fillStyle = col; g.globalAlpha = a; g.beginPath(); g.arc(x + dx, y + dy, Math.min(3.8, .6 + v * 3.4), 0, 7); g.fill();
+        }
+      }
+    }],
+  ],
+};
+const minis = [];
+function buildOpts(fam, el) {
+  for (const [name, note, fn] of STYLES[fam]) {
+    const d = document.createElement("div"); d.className = "opt";
+    d.innerHTML = `<div class="pair"><canvas></canvas><canvas></canvas></div>`;
+    el.appendChild(d);
+    d.querySelectorAll("canvas").forEach((cv, i) => { cv.width = 660; cv.height = 390; minis.push({ cv, g: cv.getContext("2d"), kind: i ? "bars" : "art", fam, fn }); });
+  }
+}
+buildOpts("e", document.getElementById("eOpts")); buildOpts("h", document.getElementById("hOpts"));
+function drawMinis(t) {
+  for (const m of minis) {
+    const c = PAL[m.fam], k = beat(m.fam === "e" ? 124 : 90, t), g = m.g, W = 330, H = 195;
+    g.setTransform(2, 0, 0, 2, 0, 0); g.globalAlpha = 1; g.shadowBlur = 0; g.fillStyle = c.bg; g.fillRect(0, 0, W, H);
+    m.fn(g, W, H, (x, y) => value(m.kind, x / W, y / H, t, k), t, k, c);
+    g.globalAlpha = 1; g.shadowBlur = 0;
+  }
+}
+
+/* ---------- scenes: a console block in the middle, the scene in the margins ---------- */
+function sceneCtx(cv) {
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
+  const g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
+  const W = r.width, H = r.height, u = { left: W * .26, right: W * .74, top: H * .08, bottom: H };
+  return { g, W, H, u, outside: (x, y) => x < u.left - 4 || x > u.right + 4 || y < u.top - 4 };
+}
+function console_(e, bg, line) {  // a stand-in for the console
+  e.g.globalAlpha = 1; e.g.fillStyle = bg; e.g.fillRect(e.u.left, e.u.top, e.u.right - e.u.left, e.H);
+  e.g.strokeStyle = line; e.g.strokeRect(e.u.left + .5, e.u.top + .5, e.u.right - e.u.left - 1, e.H);
+  e.g.fillStyle = line; e.g.font = "18px VT323, monospace"; e.g.textAlign = "center"; e.g.fillText("CONSOLE", (e.u.left + e.u.right) / 2, e.H * .55);
+}
+const fmt = h => `${String(Math.floor(h) % 24).padStart(2, "0")}:${String(Math.round(h % 1 * 60)).padStart(2, "0")}`;
+
+// Club night: .2 in the afternoon, builds from 22:00, 1.0 from 01:00 to 04:00, gone by 07:00
+const clubNight = h => { const hh = h < 12 ? h + 24 : h; return hh < 22 ? .2 : hh < 25 ? .2 + (hh - 22) / 3 * .8 : hh < 28 ? 1 : hh < 31 ? 1 - (hh - 28) / 3 * .8 : .2; };
+const eSt = { haze: null };
+function electronic(t) {
+  const cv = document.getElementById("eScene"), e = sceneCtx(cv), g = e.g, c = PAL.e, h = +document.getElementById("eHour").value, I = clubNight(h), k = beat(124, t);
+  document.getElementById("eHourV").textContent = fmt(h); document.getElementById("eInt").textContent = `NIGHT ${Math.round(I * 100)}%`;
+  g.globalAlpha = 1; g.fillStyle = c.bg; g.fillRect(0, 0, e.W, e.H);
+  // Haze: three depths, far ones small, slow and faint; more of it as the night builds
+  if (!eSt.haze || eSt.W !== e.W) { eSt.W = e.W; eSt.haze = Array.from({ length: 260 }, () => ({ x: Math.random() * e.W, y: Math.random() * e.H, z: [0, .5, 1][Math.floor(Math.random() * 3)], p: Math.random() * 6 })); }
+  eSt.haze.forEach((p, i) => {
+    if (i / eSt.haze.length > .35 + I * .65) return;
+    const x = (p.x + t * (4 + p.z * 10)) % e.W, y = p.y + Math.sin(t * .4 + p.p) * 6;
+    if (!e.outside(x, y)) return;
+    g.fillStyle = c.dim; g.globalAlpha = (.14 + p.z * .26) * (.6 + I * .4 + k * .2); const s = 2 + p.z * 2.5; g.fillRect(x, y, s, s);
+  });
+  // Beams from the top corners at peak, sweeping slowly, dotted
+  if (I > .7) for (const [ox, dir] of [[0, 1], [e.W, -1]]) for (let b = 0; b < 3; b++) {
+    const ang = Math.PI / 2 - dir * (.35 + .25 * Math.sin(t * .5 + b * 2.1));
+    for (let r = 10; r < e.H * 1.2; r += 7) {
+      const y = Math.sin(ang) * r, xx = ox + dir * Math.abs(Math.cos(ang)) * r;
+      if (!e.outside(xx, y)) continue;
+      g.fillStyle = b === 1 ? c.alt : c.hot; g.globalAlpha = (I - .7) / .3 * .7 * (1 - r / (e.H * 1.2)) * (.6 + k * .4); g.fillRect(xx, y, 2, 2);
+    }
+  }
+  // Light rig: columns in each margin, each its own band, peaks on the kick
+  const m = e.u.left, cols = Math.max(3, Math.floor(m / 26));
+  for (let s = 0; s < 2; s++) for (let i = 0; i < cols; i++) {
+    const band = (s ? cols - 1 - i : i) / cols, x = s ? e.u.right + 14 + i * 26 : e.u.left - 22 - i * 26;
+    const lvl = Math.min(1, (.55 - band * .3) * (.6 + .4 * Math.sin(t * (2 + band * 3) + i)) * (.5 + I * .7) + k * (1 - band) * .45 * I);
+    const top = e.H - 18 - lvl * e.H * .8;
+    for (let y = e.H - 18; y > e.H * .12; y -= 5) {
+      const on = y >= top;
+      g.fillStyle = on ? (y < top + 6 ? c.alt : c.hot) : c.dim; g.globalAlpha = on ? .35 + .5 * I : .1;
+      g.fillRect(x, y, 3, 3); g.fillRect(x + 5, y, 3, 3);
+    }
+  }
+  console_(e, "#06030e", "#4a2f70");
+}
+
+// Hip-hop: Yumi's window share by hour; streetlights on from dusk to dawn
+const windowsLit = h => h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12;
+// Landmarks as silhouettes, each drawn into a mask then read back as dots. x and w are fractions of the
+// margin, h of the scene's height; win marks buildings with windows. Front of the list is drawn first (behind)
+const SHAPES = {
+  rect: (g, x, w, f, h) => g.rect(x, f - h, w, h),
+  shard: (g, x, w, f, h) => { g.moveTo(x, f); g.lineTo(x + w * .44, f - h); g.lineTo(x + w * .5, f - h * .97); g.lineTo(x + w * .53, f - h * 1.02); g.lineTo(x + w, f); },
+  gherkin: (g, x, w, f, h) => { g.moveTo(x + w * .2, f); g.bezierCurveTo(x - w * .05, f - h * .55, x + w * .3, f - h * .95, x + w * .5, f - h); g.bezierCurveTo(x + w * .7, f - h * .95, x + w * 1.05, f - h * .55, x + w * .8, f); },
+  walkie: (g, x, w, f, h) => { g.moveTo(x + w * .15, f); g.lineTo(x, f - h * .9); g.quadraticCurveTo(x + w * .5, f - h * 1.05, x + w, f - h * .92); g.lineTo(x + w * .85, f); },
+  bttower: (g, x, w, f, h) => { g.rect(x + w * .3, f - h * .86, w * .4, h * .86); g.rect(x + w * .15, f - h * .84, w * .7, h * .07); g.rect(x + w * .2, f - h * .72, w * .6, h * .05); g.rect(x + w * .46, f - h, w * .08, h * .14); },
+  stpauls: (g, x, w, f, h) => { g.rect(x, f - h * .35, w, h * .35); g.rect(x + w * .25, f - h * .5, w * .5, h * .15); g.moveTo(x + w * .2, f - h * .5); g.arc(x + w * .5, f - h * .5, w * .3, Math.PI, 0); g.rect(x + w * .46, f - h, w * .08, h * .25);
+    g.rect(x + w * .02, f - h * .55, w * .1, h * .2); g.rect(x + w * .88, f - h * .55, w * .1, h * .2); },
+  tvtower: (g, x, w, f, h) => { g.moveTo(x + w * .38, f); g.lineTo(x + w * .45, f - h * .66); g.lineTo(x + w * .55, f - h * .66); g.lineTo(x + w * .62, f); g.moveTo(x + w * .5, f - h * .7); g.arc(x + w * .5, f - h * .7, w * .32, 0, Math.PI * 2);
+    g.rect(x + w * .44, f - h * .86, w * .12, h * .14); g.rect(x + w * .48, f - h, w * .04, h * .16); },
+  oberbaum: (g, x, w, f, h) => { g.rect(x, f - h * .3, w, h * .1); for (const t of [.28, .58]) { g.rect(x + w * t, f - h * .85, w * .12, h * .85); g.moveTo(x + w * t, f - h * .85); g.lineTo(x + w * (t + .06), f - h); g.lineTo(x + w * (t + .12), f - h * .85); } },
+  rathaus: (g, x, w, f, h) => { g.rect(x, f - h * .45, w, h * .45); g.rect(x + w * .4, f - h * .9, w * .2, h * .45); g.rect(x + w * .47, f - h, w * .06, h * .1); },
+  gate: (g, x, w, f, h) => { g.rect(x, f - h * .8, w, h * .2); for (let i = 0; i < 6; i++) g.rect(x + w * (i / 5.6), f - h * .6, w * .06, h * .6); g.rect(x + w * .4, f - h, w * .2, h * .2); },
+};
+const CITIES = {
+  london: {  // Reprezent is in Brixton: estate towers in front, the City and the West End behind
+    L: [["rect", .02, .2, .3, 1], ["stpauls", .3, .3, .34], ["bttower", .64, .16, .64], ["rect", .84, .13, .46, 1]],
+    R: [["walkie", .04, .18, .4], ["gherkin", .27, .15, .46], ["shard", .45, .28, .86], ["rect", .8, .1, .48, 1], ["rect", .91, .08, .32, 1]] },
+  berlin: {  // Chillhop is Berlin: Plattenbau in front, the TV tower over Alexanderplatz behind
+    L: [["rect", .02, .2, .26, 1], ["gate", .3, .34, .3], ["rathaus", .72, .24, .44]],
+    R: [["tvtower", .04, .2, .95], ["oberbaum", .3, .34, .36], ["rect", .7, .28, .4, 1]] },
+};
+let hCity = new URLSearchParams(location.search).get("city") || "london";  // ?city=berlin opens on Berlin
+const hSt = {};
+function skyline(e, city) {  // the masks, sampled once per size and city
+  const key = city + e.W + "x" + e.H; if (hSt.key === key) return hSt.cells;
+  hSt.key = key;
+  const mk = () => { const c = document.createElement("canvas"); c.width = Math.ceil(e.W); c.height = Math.ceil(e.H); return c.getContext("2d"); };
+  const body = mk(), win = mk(), far = mk(), floor = e.H - 14, m = e.u.left, mr = e.W - e.u.right;
+  for (let x = 0; x < e.W;) { const w = 14 + rnd(x, 3) * 30, h = e.H * (.12 + rnd(x, 7) * .14); far.fillRect(x, floor - h, w, h); x += w + 3; }
+  for (const side of ["L", "R"]) for (const [shape, px, pw, ph, hasWin] of CITIES[city][side]) {
+    const x0 = side === "L" ? px * m : e.u.right + px * mr, w = pw * (side === "L" ? m : mr), h = ph * e.H;
+    for (const g of hasWin ? [body, win] : [body]) { g.beginPath(); SHAPES[shape](g, x0, w, floor, h); g.fill(); }
+  }
+  const A = g => g.getImageData(0, 0, g.canvas.width, g.canvas.height).data, bd = A(body), wd = A(win), fd = A(far), W = body.canvas.width;
+  const at = (d, x, y) => x >= 0 && x < W && y >= 0 && y < floor && d[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 128;
+  const p = 5, cells = [];
+  for (let y = p / 2; y < floor; y += p) for (let x = p / 2; x < e.W; x += p) {
+    if (!e.outside(x, y)) continue;
+    if (at(bd, x, y)) {
+      const edge = !at(bd, x, y - p) || !at(bd, x - p, y) || !at(bd, x + p, y), cx = Math.round(x / p), cy = Math.round(y / p);
+      cells.push({ x, y, kind: edge ? "edge" : at(wd, x, y) && cx % 2 && cy % 2 ? "win" : "wall", r: rnd(cx, cy) });
+    } else if (at(fd, x, y)) cells.push({ x, y, kind: "far", r: rnd(x, y) });
+  }
+  return hSt.cells = cells;
+}
+function hiphop(t) {
+  const cv = document.getElementById("hScene"), e = sceneCtx(cv), g = e.g, c = PAL.h, h = +document.getElementById("hHour").value, k = beat(90, t);
+  const night = h < 6.5 || h > 17.5, lit = windowsLit(h), floor = e.H - 14;
+  document.getElementById("hHourV").textContent = fmt(h);
+  g.globalAlpha = 1; g.fillStyle = c.bg; g.fillRect(0, 0, e.W, e.H);
+  // The skyline in the Xerox flyer's round dots: lit windows get the misprinted orange pass
+  for (const d of skyline(e, hCity)) {
+    const on = d.kind === "win" && d.r < lit / .7;
+    if (on) { g.fillStyle = c.alt; g.globalAlpha = .35; g.beginPath(); g.arc(d.x + 1.2, d.y + 1, 1.9, 0, 7); g.fill(); }
+    g.fillStyle = on ? c.hot : c.dim;
+    g.globalAlpha = on ? .95 : d.kind === "edge" ? .65 : d.kind === "far" ? .14 : d.kind === "win" ? .16 : .38;
+    g.beginPath(); g.arc(d.x, d.y, on ? 1.9 : d.kind === "far" ? 1.1 : 1.5, 0, 7); g.fill();
+  }
+  // Pavement and sodium lamps: a post, a head and an orange halftone pool, on from dusk
+  for (let x = 0; x < e.W; x += 4) if (e.outside(x, floor)) { g.fillStyle = "#3a3222"; g.globalAlpha = 1; g.fillRect(x, floor + 2, 2, 2); }
+  const lamps = [e.u.left * .62, e.u.right + (e.W - e.u.right) * .38];
+  for (const lx of lamps) {
+    for (let y = floor - 70; y < floor; y += 4) { g.fillStyle = "#4a4030"; g.globalAlpha = 1; g.fillRect(lx, y, 2, 2); }
+    g.fillStyle = night ? c.alt : "#4a4030"; g.fillRect(lx - 4, floor - 74, 10, 4);
+    if (night) for (let y = floor - 68; y < floor + 8; y += 4) {
+      const f = (y - (floor - 68)) / 76, half = 6 + f * 40;
+      for (let x = lx - half; x < lx + half; x += 4) { if (!e.outside(x, y)) continue; const d = Math.abs(x - lx) / half; if (rnd(x, y) > (1 - d) * .8) continue; g.fillStyle = c.alt; g.globalAlpha = .6 * (1 - d) * (.4 + f * .6); g.fillRect(x, y, 2, 2); }
+    }
+  }
+  // Speaker stack in the left margin's foreground: two cabinets, cones pump with the bass
+  const sx = e.u.left * .04, sw = Math.min(60, e.u.left * .22);
+  for (let s = 0; s < 2; s++) {
+    const y0 = floor - (s + 1) * (sw + 4), cx = sx + sw / 2, cy = y0 + sw / 2, R = sw * .36 * (1 + k * .14);
+    for (let y = y0; y < y0 + sw; y += 4) for (let x = sx; x < sx + sw; x += 4) {
+      const d = Math.hypot(x - cx, y - cy), cone = d < R, rim = Math.abs(d - R) < 2.5, dust = d < R * .3;
+      g.fillStyle = rim ? c.hot : cone ? (dust ? c.hot : "#2a2416") : "#1d1a14"; g.globalAlpha = rim ? .55 + k * .45 : dust ? .4 + k * .4 : 1; g.fillRect(x, y, 3, 3);
+    }
+  }
+  console_(e, "#080808", "#4a4030");
+}
+document.querySelectorAll("[data-city]").forEach(b => b.addEventListener("click", () => { hCity = b.dataset.city; document.querySelectorAll("[data-city]").forEach(x => x.classList.toggle("on", x === b)); }));
+function frame(ms) { const t = ms / 1000; drawMinis(t); electronic(t); hiphop(t); requestAnimationFrame(frame); }
+document.querySelectorAll("[data-city]").forEach(x => x.classList.toggle("on", x.dataset.city === hCity));
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
