@@ -97,9 +97,9 @@ Robert's direction on 2026-12-03: he loved the cross-fades, layered weather, wea
 | Scenes own the margins: Irie | Great, build as mocked (sea and bigger palms) |
 | Scenes own the margins: Christmas | Keep, but clean up the forest (it reads cluttered: two rows of evenly spaced, repeated trees) |
 | Scenes own the margins: Nightride | Rejected, keep the current grid with no mountain range |
-| Scenes own the margins: Yumi | Skyline looks dull and static. Robert asked whether it would be interactive; proposal below, awaiting his answer |
+| Scenes own the margins: Yumi | Approved with live windows (below) |
 
-Yumi proposal: windows switch on and off with the music level (a few at a time, so the city breathes with the track), light up through the evening in Tokyo time and go dark late at night, and the far skyline drifts slowly for parallax. In the mockup today the windows are a fixed random pattern.
+Yumi, approved 2026-12-03: windows switch on and off with the music level (a few at a time, so the city breathes with the track), light up through the evening in Tokyo time and go dark late at night, and the far skyline drifts slowly for parallax. In the mockup today the windows are a fixed random pattern; replace that. Respect reduced motion (windows follow time only, no flicker).
 
 Focus next on the Electronic and Hip-hop genre themes before touching the rest. Both live in `GENRE_THEMES` (palette CSS in `:root[data-station-theme="electronic"|"hiphop"]`, effects in `FX`). Mock up in `mockups/` first (reuse `mockups/theme-refinements.html`), have Robert judge, then build.
 
