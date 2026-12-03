@@ -14,7 +14,7 @@ Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
-| v0.122 | 2026-12-03 | Hills and mountains drawn as terrain; recent tracks in one scrolling row; NTS gap closed | [link](updates/2026-12-03-terrain-panel-room.md) |
+| v0.122 | 2026-12-03 | Hills and mountains drawn as terrain; recent tracks in one scrolling row; NTS gap closed; city band back on phones | [link](updates/2026-12-03-terrain-panel-room.md) |
 | v0.121 | 2026-12-03 | LOCAL city map from OpenStreetMap for all 36 cities; North Pole village in the Christmas band | [link](updates/2026-12-03-local-map-village.md) |
 | v0.120 | 2026-12-03 | Sigil emblems only from distinctive landmarks; the band fits under the panel's text | [link](updates/2026-12-03-emblems-band-fit.md) |
 | v0.119 | 2026-12-03 | Sigils by genre, special station and city; every special scene in the band on narrow windows | [link](updates/2026-12-03-sigils-special-bands.md) |
