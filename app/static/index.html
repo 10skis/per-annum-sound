@@ -90,6 +90,26 @@ const DISPLAY = (() => {
     for (const k in A) out[k] = mix(A[k], B[k], f);
     return out;
   }
+  // Station themes (v0.110, moved here from CSS in v0.129 so the mode, tint, brightness and colour settings
+  // apply on top of them): chassis, glass, three strengths of lettering, unlit ghosts, ghost glass, lines, and
+  // how far the amber-drawn displays turn round the colour wheel to the palette's lights
+  const STATION_PAL = {
+    christmas: ["#3a0b0f", "#1e0507", "#74f08a", "#4fd36a", "#3a9c54", "#52161b", "#2c0a0d", "#9c7a2c"].concat(70),
+    nightride: ["#120720", "#0a0314", "#ff5fd2", "#e04cb8", "#9a3a86", "#2a1238", "#1a0a26", "#3ad6ff"].concat(280),
+    sleeping: ["#070b18", "#03060f", "#b9b4ff", "#9590d8", "#5f5a96", "#161b34", "#0d1124", "#3a3f6e"].concat(207),
+    yumi: ["#2a0f2a", "#170818", "#ff9a6c", "#e07a5a", "#9a5448", "#3c1838", "#230d22", "#3fc1c9"].concat(341),
+    irie: ["#0c1a10", "#061008", "#f4c542", "#d9a830", "#8f7a2a", "#1c2c1a", "#122014", "#2f9e4b"].concat(7),
+    electronic: ["#0b0716", "#06030e", "#d36bff", "#a854d6", "#6e3a8e", "#1f1432", "#140c22", "#4a2f70"].concat(245),
+    hiphop: ["#121212", "#080808", "#ffd24a", "#d9ad3a", "#8a7230", "#262116", "#18150e", "#4a4030"].concat(8),
+    jazz: ["#0b1424", "#050b16", "#8fc4ff", "#6f9fd6", "#46689a", "#172338", "#0e1726", "#2c4466"].concat(174),
+    indie: ["#16130c", "#0c0a06", "#f2dfa8", "#cdbb8a", "#8a7c58", "#2a2518", "#1a170f", "#4a4230"].concat(7),
+    pop: ["#08201f", "#031211", "#ff8fb8", "#d8749a", "#8a4c66", "#143230", "#0c2221", "#2a5a56"].concat(301),
+    classical: ["#1e0c08", "#120604", "#e8c27a", "#c49e5e", "#84683c", "#33180f", "#220f09", "#5a3a22"].concat(2),
+    ambient: ["#041416", "#020b0c", "#6ff0e0", "#55c8ba", "#36857c", "#0f2a2a", "#08191a", "#1f4a48"].concat(135),
+    talk: ["#10141a", "#080b10", "#e8eef5", "#b9c3cf", "#75808c", "#1e252e", "#131820", "#3a4552"].concat(175),
+  };
+  // A city's own colours over any theme (v0.118): Pittsburgh's near-black chassis and gold lines
+  const CITY_PAL = { pittsburgh: { bg: "#0b0a07", line: "#6b5520" } };
   function palette(mode, t) {
     const pal = Object.assign({}, mode === "lunar" ? LUNAR : mode === "solar" ? SOLAR : ECLIPSE, tintAt(mode, t));
     if (mode === "eclipse") Object.assign(pal, { texture: pal["amber-mid"] + "0d", "ghost-chassis": pal["amber-ghost"] });
@@ -105,6 +125,30 @@ const DISPLAY = (() => {
     pal["strip-dot"] = (mode === "solar" ? pal.amber : pal["amber-dim"]) + "1f";  // the now-playing panel's sparser, fainter dots
     return pal;
   }
+  // A station theme laid over the mode (v0.129). Lunar: the theme as designed, its chassis lifting a little
+  // with the tint. Eclipse: a mid-tone chassis in the theme's own hue, nudged toward the tint's colour. Solar:
+  // the mode's pale glass and chassis, with the theme's lights darkened to ink. Brightness and colour then
+  // apply as on any mode
+  function themed(mode, t, name) {
+    const [bg, screen, amber, mid, dim, ghost, gglass, line] = STATION_PAL[name], f = t / last(mode), base = palette(mode, t);
+    let P;
+    if (mode === "solar") {
+      const ink = c => mix(c, "#000000", .5);
+      P = Object.assign({}, base, { amber: ink(amber), "amber-mid": mix(mid, "#000000", .58), "amber-dim": mix(dim, "#000000", .4) });
+    } else if (mode === "eclipse") {
+      const cb = mix(mix(bg, dim, .5), base.bg, .3);
+      P = { bg: cb, screen: mix(mix(screen, dim, .22), base.screen, .2), amber, "amber-mid": mix(mid, "#ffffff", .18), "amber-dim": mix(dim, "#ffffff", .22),
+            "amber-ghost": mix(ghost, dim, .35), "ghost-chassis": mix(ghost, dim, .35), "ghost-glass": mix(gglass, dim, .2), line: mix(line, "#ffffff", .12) };
+    } else {
+      const up = c => mix(c, mix(c, "#ffffff", .22), f);
+      P = { bg: up(bg), screen: up(screen), amber, "amber-mid": mid, "amber-dim": dim, "amber-ghost": ghost, "ghost-chassis": ghost, "ghost-glass": gglass, line };
+    }
+    if (mode !== "solar") Object.assign(P, { glow: amber + "cc", "glow-soft": amber + "88", texture: amber + "10", fill: P.screen });
+    P.scrim = P.bg + "eb";
+    const d = mode === "solar" ? P.amber : P["amber-dim"];
+    P["plate-dot"] = d + "33"; P.grid = d + "14"; P["strip-dot"] = d + "1f";
+    return P;
+  }
   const read = (k, d) => { const v = store.get(k, d); return v == null ? d : v; }, save = store.set;
   // One tint per mode (v0.83); v0.79-0.82 kept a single Eclipse tint as piRadioTint
   const tints = Object.assign({}, DEFAULT_TINT, { eclipse: +read("piRadioTint", 2) }, read("piRadioTints", {}));
@@ -112,7 +156,8 @@ const DISPLAY = (() => {
   // Brightness and colour are per mode too (v0.105); before, one of each was shared, so that value seeds all three
   const one = (k, d) => Object.fromEntries(Object.keys(MODES).map(m => [m, +read(k, d)]));
   const lums = Object.assign(one("piRadioLum", 100), read("piRadioLums", {})), hues = Object.assign(one("piRadioHue", 0), read("piRadioHues", {}));
-  const state = { mode: read("piRadioTheme", "lunar"), tint: 0, lum: 100, hue: 0 };
+  const state = { mode: read("piRadioTheme", "lunar"), tint: 0, lum: 100, hue: 0, station: null, city: null };
+  const ink = {};  // the colours as applied, for canvases that read them (v0.129): no per-frame style lookups
   function set(next) {
     if (next.mode) state.mode = next.mode;
     if (!MODES[state.mode]) state.mode = "lunar";  // night, dusk and bright (v0.57-0.78) land on Lunar
@@ -124,28 +169,35 @@ const DISPLAY = (() => {
     lums[m] = state.lum = Math.min(140, Math.max(40, Math.round(lum / 5) * 5)) || 100;
     const hue = next.hue !== undefined ? +next.hue : hues[m];
     hues[m] = state.hue = Math.min(1, Math.max(0, hue < .1 ? 0 : hue > .9 ? 1 : hue)) || 0;
-    const pal = palette(m, state.tint), deg = state.hue * HUE_ROT[m];
-    if (state.hue) ACCENT.forEach(k => { if (pal[k]) pal[k] = turn(pal[k], state.hue); });
+    if (next.station !== undefined) state.station = STATION_PAL[next.station] ? next.station : null;
+    if (next.city !== undefined) state.city = next.city || null;
+    const th = state.station, pal = th ? themed(m, state.tint, th) : palette(m, state.tint), cp = CITY_PAL[state.city];
+    if (cp) Object.assign(pal, m === "solar" ? { line: mix(cp.line, pal.bg, .3) } : { bg: cp.bg, scrim: cp.bg + "eb", line: cp.line });
+    // The colour setting turns amber toward green; a theme with lights of its own keeps them
+    const amberish = !th || turn(STATION_PAL[th][2], 1) !== STATION_PAL[th][2];
+    const deg = (th ? STATION_PAL[th][8] : 0) + (amberish ? state.hue * HUE_ROT[m] : 0);
+    if (state.hue && amberish) ACCENT.forEach(k => { if (pal[k]) pal[k] = turn(pal[k], state.hue); });
     const r = document.documentElement, f = state.lum / 100, peak = m === "solar" ? "#000000" : "#ffffff";
     r.dataset.theme = m;
     for (const k in pal) {
       let v = ["amber", "amber-mid", "amber-dim", "line"].includes(k) ? (f <= 1 ? mix(pal.bg, pal[k], f) : mix(pal[k], peak, f - 1)) : pal[k];
       if ((k === "glow" || k === "glow-soft") && f < 1)  // halos fade with the lettering, or they outshine it
         v = v.slice(0, 7) + Math.round(parseInt(v.slice(7), 16) * f).toString(16).padStart(2, "0");
-      r.style.setProperty("--" + k, v);
+      r.style.setProperty("--" + k, v); ink[k] = v;
     }
     r.style.setProperty("--lum", f);
     r.style.setProperty("--hue-rot", deg + "deg");
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = pal.bg;
     save("piRadioTheme", m); save("piRadioTints", tints); save("piRadioLums", lums); save("piRadioHues", hues);
+    ink.v = (ink.v || 0) + 1;  // a version, so a canvas can tell its cached colours are stale
     return state;
   }
   const notches = mode => TINTS[mode].map(([n]) => n);
   const name = (mode, t) => Number.isInteger(t) ? TINTS[mode][t][0] : "~" + TINTS[mode][Math.round(t)][0];
   set({});
   const hueName = h => h === 0 ? "AMBER" : h === 1 ? "GREEN" : "~" + (h < .5 ? "AMBER" : "GREEN");
-  return { set, state, MODES, notches, last, name, hueName, bgAt: (mode, t) => tintAt(mode, t).bg, accentAt: h => turn("#ffb02e", h) };
+  return { set, state, ink, MODES, notches, last, name, hueName, bgAt: (mode, t) => tintAt(mode, t).bg, accentAt: h => turn("#ffb02e", h) };
 })();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -187,63 +239,7 @@ const DISPLAY = (() => {
   [data-theme="lunar"] .screen canvas:not(.sigil) { filter: brightness(calc(1.6 * var(--lum))) contrast(1.15) hue-rotate(var(--hue-rot)); }
   [data-theme="lunar"] .art img, [data-theme="lunar"] .sigil { filter: brightness(calc(1.3 * var(--lum))) contrast(1.1) hue-rotate(var(--hue-rot)) drop-shadow(0 0 3px var(--glow-soft)); }
   [data-theme="lunar"] body::before, [data-theme="lunar"] body::after { opacity: 0; }
-  /* Station themes (v0.110): a station can dress the console while it's tuned (Display → Station
-     themes switches each kind off). The colours here win over the display mode's inline ones only while
-     the theme is on, so the mode's own settings are never changed. Each palette is a chassis, its
-     glass, three strengths of lettering, the unlit ghosts and the lines; the canvases, drawn in amber,
-     are turned round the colour wheel to the palette's lights (--hue-rot) */
-  :root[data-station-theme="christmas"] { --bg: #3a0b0f !important; --screen: #1e0507 !important; --fill: #1e0507 !important; --scrim: #3a0b0feb !important;
-    --amber: #74f08a !important; --amber-mid: #4fd36a !important; --amber-dim: #3a9c54 !important; --amber-ghost: #52161b !important; --ghost-chassis: #52161b !important;
-    --ghost-glass: #2c0a0d !important; --line: #9c7a2c !important; --glow: #74f08acc !important; --glow-soft: #74f08a88 !important; --texture: #74f08a10 !important;
-    --plate-dot: #3a9c5433 !important; --grid: #3a9c5414 !important; --strip-dot: #3a9c541f !important; --hue-rot: 70deg !important; }
-  :root[data-station-theme="nightride"] { --bg: #120720 !important; --screen: #0a0314 !important; --fill: #0a0314 !important; --scrim: #120720eb !important;
-    --amber: #ff5fd2 !important; --amber-mid: #e04cb8 !important; --amber-dim: #9a3a86 !important; --amber-ghost: #2a1238 !important; --ghost-chassis: #2a1238 !important;
-    --ghost-glass: #1a0a26 !important; --line: #3ad6ff !important; --glow: #ff5fd2cc !important; --glow-soft: #ff5fd288 !important; --texture: #ff5fd210 !important;
-    --plate-dot: #9a3a8633 !important; --grid: #9a3a8614 !important; --strip-dot: #9a3a861f !important; --hue-rot: 280deg !important; }
-  :root[data-station-theme="sleeping"] { --bg: #070b18 !important; --screen: #03060f !important; --fill: #03060f !important; --scrim: #070b18eb !important;
-    --amber: #b9b4ff !important; --amber-mid: #9590d8 !important; --amber-dim: #5f5a96 !important; --amber-ghost: #161b34 !important; --ghost-chassis: #161b34 !important;
-    --ghost-glass: #0d1124 !important; --line: #3a3f6e !important; --glow: #b9b4ffcc !important; --glow-soft: #b9b4ff88 !important; --texture: #b9b4ff10 !important;
-    --plate-dot: #5f5a9633 !important; --grid: #5f5a9614 !important; --strip-dot: #5f5a961f !important; --hue-rot: 207deg !important; }
-  :root[data-station-theme="yumi"] { --bg: #2a0f2a !important; --screen: #170818 !important; --fill: #170818 !important; --scrim: #2a0f2aeb !important;
-    --amber: #ff9a6c !important; --amber-mid: #e07a5a !important; --amber-dim: #9a5448 !important; --amber-ghost: #3c1838 !important; --ghost-chassis: #3c1838 !important;
-    --ghost-glass: #230d22 !important; --line: #3fc1c9 !important; --glow: #ff9a6ccc !important; --glow-soft: #ff9a6c88 !important; --texture: #ff9a6c10 !important;
-    --plate-dot: #9a544833 !important; --grid: #9a544814 !important; --strip-dot: #9a54481f !important; --hue-rot: 341deg !important; }
-  :root[data-station-theme="irie"] { --bg: #0c1a10 !important; --screen: #061008 !important; --fill: #061008 !important; --scrim: #0c1a10eb !important;
-    --amber: #f4c542 !important; --amber-mid: #d9a830 !important; --amber-dim: #8f7a2a !important; --amber-ghost: #1c2c1a !important; --ghost-chassis: #1c2c1a !important;
-    --ghost-glass: #122014 !important; --line: #2f9e4b !important; --glow: #f4c542cc !important; --glow-soft: #f4c54288 !important; --texture: #f4c54210 !important;
-    --plate-dot: #8f7a2a33 !important; --grid: #8f7a2a14 !important; --strip-dot: #8f7a2a1f !important; --hue-rot: 7deg !important; }
-  :root[data-station-theme="electronic"] { --bg: #0b0716 !important; --screen: #06030e !important; --fill: #06030e !important; --scrim: #0b0716eb !important;
-    --amber: #d36bff !important; --amber-mid: #a854d6 !important; --amber-dim: #6e3a8e !important; --amber-ghost: #1f1432 !important; --ghost-chassis: #1f1432 !important;
-    --ghost-glass: #140c22 !important; --line: #4a2f70 !important; --glow: #d36bffcc !important; --glow-soft: #d36bff88 !important; --texture: #d36bff10 !important;
-    --plate-dot: #6e3a8e33 !important; --grid: #6e3a8e14 !important; --strip-dot: #6e3a8e1f !important; --hue-rot: 245deg !important; }
-  :root[data-station-theme="hiphop"] { --bg: #121212 !important; --screen: #080808 !important; --fill: #080808 !important; --scrim: #121212eb !important;
-    --amber: #ffd24a !important; --amber-mid: #d9ad3a !important; --amber-dim: #8a7230 !important; --amber-ghost: #262116 !important; --ghost-chassis: #262116 !important;
-    --ghost-glass: #18150e !important; --line: #4a4030 !important; --glow: #ffd24acc !important; --glow-soft: #ffd24a88 !important; --texture: #ffd24a10 !important;
-    --plate-dot: #8a723033 !important; --grid: #8a723014 !important; --strip-dot: #8a72301f !important; --hue-rot: 8deg !important; }
-  :root[data-station-theme="jazz"] { --bg: #0b1424 !important; --screen: #050b16 !important; --fill: #050b16 !important; --scrim: #0b1424eb !important;
-    --amber: #8fc4ff !important; --amber-mid: #6f9fd6 !important; --amber-dim: #46689a !important; --amber-ghost: #172338 !important; --ghost-chassis: #172338 !important;
-    --ghost-glass: #0e1726 !important; --line: #2c4466 !important; --glow: #8fc4ffcc !important; --glow-soft: #8fc4ff88 !important; --texture: #8fc4ff10 !important;
-    --plate-dot: #46689a33 !important; --grid: #46689a14 !important; --strip-dot: #46689a1f !important; --hue-rot: 174deg !important; }
-  :root[data-station-theme="indie"] { --bg: #16130c !important; --screen: #0c0a06 !important; --fill: #0c0a06 !important; --scrim: #16130ceb !important;
-    --amber: #f2dfa8 !important; --amber-mid: #cdbb8a !important; --amber-dim: #8a7c58 !important; --amber-ghost: #2a2518 !important; --ghost-chassis: #2a2518 !important;
-    --ghost-glass: #1a170f !important; --line: #4a4230 !important; --glow: #f2dfa8cc !important; --glow-soft: #f2dfa888 !important; --texture: #f2dfa810 !important;
-    --plate-dot: #8a7c5833 !important; --grid: #8a7c5814 !important; --strip-dot: #8a7c581f !important; --hue-rot: 7deg !important; }
-  :root[data-station-theme="pop"] { --bg: #08201f !important; --screen: #031211 !important; --fill: #031211 !important; --scrim: #08201feb !important;
-    --amber: #ff8fb8 !important; --amber-mid: #d8749a !important; --amber-dim: #8a4c66 !important; --amber-ghost: #143230 !important; --ghost-chassis: #143230 !important;
-    --ghost-glass: #0c2221 !important; --line: #2a5a56 !important; --glow: #ff8fb8cc !important; --glow-soft: #ff8fb888 !important; --texture: #ff8fb810 !important;
-    --plate-dot: #8a4c6633 !important; --grid: #8a4c6614 !important; --strip-dot: #8a4c661f !important; --hue-rot: 301deg !important; }
-  :root[data-station-theme="classical"] { --bg: #1e0c08 !important; --screen: #120604 !important; --fill: #120604 !important; --scrim: #1e0c08eb !important;
-    --amber: #e8c27a !important; --amber-mid: #c49e5e !important; --amber-dim: #84683c !important; --amber-ghost: #33180f !important; --ghost-chassis: #33180f !important;
-    --ghost-glass: #220f09 !important; --line: #5a3a22 !important; --glow: #e8c27acc !important; --glow-soft: #e8c27a88 !important; --texture: #e8c27a10 !important;
-    --plate-dot: #84683c33 !important; --grid: #84683c14 !important; --strip-dot: #84683c1f !important; --hue-rot: 2deg !important; }
-  :root[data-station-theme="ambient"] { --bg: #041416 !important; --screen: #020b0c !important; --fill: #020b0c !important; --scrim: #041416eb !important;
-    --amber: #6ff0e0 !important; --amber-mid: #55c8ba !important; --amber-dim: #36857c !important; --amber-ghost: #0f2a2a !important; --ghost-chassis: #0f2a2a !important;
-    --ghost-glass: #08191a !important; --line: #1f4a48 !important; --glow: #6ff0e0cc !important; --glow-soft: #6ff0e088 !important; --texture: #6ff0e010 !important;
-    --plate-dot: #36857c33 !important; --grid: #36857c14 !important; --strip-dot: #36857c1f !important; --hue-rot: 135deg !important; }
-  :root[data-station-theme="talk"] { --bg: #10141a !important; --screen: #080b10 !important; --fill: #080b10 !important; --scrim: #10141aeb !important;
-    --amber: #e8eef5 !important; --amber-mid: #b9c3cf !important; --amber-dim: #75808c !important; --amber-ghost: #1e252e !important; --ghost-chassis: #1e252e !important;
-    --ghost-glass: #131820 !important; --line: #3a4552 !important; --glow: #e8eef5cc !important; --glow-soft: #e8eef588 !important; --texture: #e8eef510 !important;
-    --plate-dot: #75808c33 !important; --grid: #75808c14 !important; --strip-dot: #75808c1f !important; --hue-rot: 175deg !important; }
+  /* Station themes' palettes live in the Display script at the top (v0.129) */
   .theme-fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8;  /* over the console, under the scanlines */
               transition: opacity .9s cubic-bezier(.3, .7, .3, 1); }
   /* A theme coming or going cross-fades the whole console (the browser's view transition), on the power curves' timing */
@@ -574,7 +570,6 @@ const DISPLAY = (() => {
   .city-band { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34%; z-index: -1; pointer-events: none; opacity: .9; contain: size; }
   #strip canvas.city-band { filter: none !important; }
   /* Pittsburgh in black and gold, whatever the genre: near-black round the console, gold panel lines (v0.118) */
-  :root[data-city="pittsburgh"], :root[data-city="pittsburgh"][data-station-theme] { --bg: #0b0a07 !important; --scrim: #0b0a07eb !important; --line: #6b5520 !important; }
   .city-wings { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }  /* under the page, like the backdrop */
   @media (max-width: 959px) { .city-band { height: 55%; opacity: .8; }
   }  /* v0.122: on a phone drawCityBand gives the strip a floor for the city, since the strip is only as tall as its text */
@@ -1679,9 +1674,9 @@ function drawSigil(t) {
   // Only fixed palettes draw unfiltered (a wreath's red stays red, Pittsburgh stays black and gold); every other theme
   // goes through the canvases' colour filter like the rest of the console, so it follows the theme and the display (v0.125)
   const themed = !!cc || (!!stationTheme && FIXED_SIGIL.has(stationTheme.name)), want = themed ? "none" : ""; if (c.style.filter !== want) c.style.filter = want;
-  if (themed && (!sigil.pal || t - sigil.palAt > 1000 || sigil.palKey !== (stationTheme && stationTheme.name) + city)) {
-    sigil.palAt = t; sigil.palKey = (stationTheme && stationTheme.name) + city;
-    sigil.pal = Object.assign({ lit: cssVar("--amber"), light: cssVar("--amber"), off: cssVar("--amber-ghost"), edge: cssVar("--amber-dim") }, cc ? { lit: cc.lit, light: cc.light, off: "#2a2108", edge: cc.edge } : {});
+  if (themed && (!sigil.pal || sigil.palV !== DISPLAY.ink.v || sigil.palKey !== (stationTheme && stationTheme.name) + city)) {
+    sigil.palV = DISPLAY.ink.v; sigil.palKey = (stationTheme && stationTheme.name) + city;
+    sigil.pal = Object.assign({ lit: DISPLAY.ink.amber, light: DISPLAY.ink.amber, off: DISPLAY.ink["amber-ghost"], edge: DISPLAY.ink["amber-dim"] }, cc ? { lit: cc.lit, light: cc.light, off: "#2a2108", edge: cc.edge } : {});
   }
   const pal = themed ? sigil.pal : null;
   drawSigilOn(g, w, sigil.model, R ? (x, y) => rippleSwell(R, x * ART_OUT, y * ART_OUT) : null, dotStyle(), t, (stationTheme && stationTheme.name) || "", pal);
@@ -2667,7 +2662,6 @@ function clockOf(ms) {
   const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60;
   return (h ? h + ":" + pad(m) : m) + ":" + pad(t % 60);
 }
-const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 /* Display panel (the colours themselves are DISPLAY's, in <head>) */
 $("tintBar").insertAdjacentHTML("afterbegin", "<i></i>".repeat(40));
 let tintStripMode = null;
@@ -2682,11 +2676,7 @@ function drawTintStrip(mode) {  // each mode has its own notches: painted segmen
 $("lumBar").insertAdjacentHTML("afterbegin", "<i></i>".repeat(20));
 $("hueBar").insertAdjacentHTML("afterbegin", Array.from({ length: 40 }, (_, k) => `<i style="background:${DISPLAY.accentAt(k / 39)}"></i>`).join(""));
 function setDisplay(next) {
-  const st = DISPLAY.set(next);
-  if (stationTheme) {  // a station theme is drawn on the dark mode, and the status bar keeps its colour
-    document.documentElement.dataset.theme = "lunar";
-    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = cssVar("--bg");
-  }
+  const st = DISPLAY.set(next);  // a station theme now sits on whichever mode is chosen (v0.129)
   $("modeBtn").textContent = DISPLAY.MODES[st.mode];
   document.querySelectorAll("#dpanel [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === st.mode));
   drawTintStrip(st.mode);
@@ -4734,7 +4724,7 @@ function drawBackdrop(t) {
   const g = c.getContext("2d");
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, W, H);
-  if (t - bd.colorsAt > 500 || !bd.colors) { bd.colorsAt = t; bd.colors = { ink: cssVar("--amber-dim"), hot: cssVar("--amber") }; }
+  if (bd.colorsV !== DISPLAY.ink.v || !bd.colors) { bd.colorsV = DISPLAY.ink.v; bd.colors = { ink: DISPLAY.ink["amber-dim"], hot: DISPLAY.ink.amber }; }
   const { ink, hot } = bd.colors, now = t / 1000, still = reduceMotion;
   // The music and the power
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
@@ -4900,7 +4890,7 @@ setBackdrop(bd.on);
    SPECIAL, a station's own scene (Christmas Vinyl HD, Nightride FM, Ambient Sleeping Pill, Yumi Co.
    Radio, Irie FM); WEATHER, the live weather where the station is (Open-Meteo, every 15 minutes);
    GENRE, a palette and sometimes a small effect for the genre family (Freeform and community and the
-   NTS mixtapes keep the normal look). A palette lives in the CSS ([data-station-theme]); scenes and
+   NTS mixtapes keep the normal look). A palette lives in the Display script (STATION_PAL, laid over the chosen mode since v0.129); scenes and
    effects draw on one overlay canvas over the page, in dots like the rest of the console, and stay
    off the console and list where they'd cover them. Still for reduced motion */
 const DOT_COLOURS = { G: "#74f08a", g: "#3a9c54", y: "#f4c542", R: "#e2333b", r: "#a8222a", w: "#f4f4ee", k: "#8a7676", o: "#f28c28",
@@ -5547,7 +5537,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
     st.top = st.c.cells.reduce((a, d) => Math.min(a, d.y), hz); st.bornAt = changed && !e.still ? e.now : -99;
   }
   const C = st.c, g = e.g, sun = localSun(e.st, st), t = e.still ? 0 : e.now, dt = Math.min(.1, e.dt || .03);
-  if (!st.pal || e.now - st.palAt > 1) { st.palAt = e.now; st.pal = Object.assign({ bg: cssVar("--bg"), body: cssVar("--amber-dim"), edge: cssVar("--amber-mid"), lit: cssVar("--amber"), light: "#ffffff" }, CITY_COLOURS[name] || {}); }
+  if (!st.pal || st.palV !== DISPLAY.ink.v) { st.palV = DISPLAY.ink.v; st.pal = Object.assign({ bg: DISPLAY.ink.bg, body: DISPLAY.ink["amber-dim"], edge: DISPLAY.ink["amber-mid"], lit: DISPLAY.ink.amber, light: "#ffffff" }, CITY_COLOURS[name] || {}); }
   const P = st.pal, night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1;
   const lvl = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2);
   const rise = EASE.out(clamp01((e.now - st.bornAt) / 1.2)), s = { t, h: sun.h, min: (sun.h % 1) * 60, night, lvl, fade: EASE.inOut(clamp01((e.now - st.bornAt - .5) / .8)) };
@@ -5633,7 +5623,7 @@ function drawCityBand(t) {
   }
   const e = { g, W: w, H: h, now, dt, still: reduceMotion, u: { left: w / 2, right: w / 2, top: 0 }, st, desktop: true, band: true, bass, kick: 0, boxes: [], weather: false,
               mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k, outside: () => true };
-  const P = cityBandState.st.pal || { body: cssVar("--amber-dim"), edge: cssVar("--amber-mid"), lit: cssVar("--amber") };
+  const P = cityBandState.st.pal || { body: DISPLAY.ink["amber-dim"], edge: DISPLAY.ink["amber-mid"], lit: DISPLAY.ink.amber };
   // A far row behind the landmarks, low and faint, grown from the city's name (v0.118)
   let hs = 2166136261; for (const ch of name + "far") hs = Math.imul(hs ^ ch.charCodeAt(0), 16777619);
   const rr = () => (hs = Math.imul(hs ^ (hs >>> 15), 2246822507) >>> 0) / 4294967296;
@@ -5706,9 +5696,9 @@ FX.ambient = function (e, st) {
   if (!e.desktop) return;
   const sun = localSun(e.st, st), night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1, t = e.still ? 0 : e.now, hz = e.H * .72;
   const lvl = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2); st.lvl = (st.lvl || 0) + (lvl - (st.lvl || 0)) * .03;
-  const hot = cssVar("--amber"), violet = "#b9b4ff", pale = "#c9fff6";
+  const hot = DISPLAY.ink.amber, violet = "#b9b4ff", pale = "#c9fff6";
   if (night > 0 && !e.weather) FX.stars(e, st.s || (st.s = {}), 120, "#e8fffb");
-  if (night < 1) for (let y = e.H * .3; y < hz; y += 6) for (let x = 3; x < e.W; x += 6) cityDot(e, x, y, 2, cssVar("--amber-dim"), (1 - night) * .12 * (y - e.H * .3) / (hz - e.H * .3));
+  if (night < 1) for (let y = e.H * .3; y < hz; y += 6) for (let x = 3; x < e.W; x += 6) cityDot(e, x, y, 2, DISPLAY.ink["amber-dim"], (1 - night) * .12 * (y - e.H * .3) / (hz - e.H * .3));
   const A = (.35 + .65 * night) * (.35 + .9 * st.lvl);
   for (const [depth, top, len, sp, a0] of [[0, .1, .3, .12, .45], [1, .2, .38, .2, .9]]) for (let x = 0; x < e.W; x += 5) {
     const fold = Math.sin(x * .006 + t * sp + depth * 2) * e.H * .06 + Math.sin(x * .021 - t * sp * 1.7) * e.H * (.015 + e.bass * .02);
@@ -6103,16 +6093,14 @@ function themeOf(id) {
 function drawStationTheme(t) {
   const id = selectedId(), st = STATION[id] && STATION[id].st, want = themeOf(id), root = document.documentElement;
   const slug = themeKinds.weather ? cityName(st).toLowerCase().replace(/[^a-z]+/g, "-") : "";
-  if ((root.dataset.city || "") !== slug) { if (slug) root.dataset.city = slug; else delete root.dataset.city; }
+  if ((root.dataset.city || "") !== slug) { if (slug) root.dataset.city = slug; else delete root.dataset.city; setDisplay({ city: slug }); }
   const cur = themeKinds.weather && !(want && want.sky) ? weatherAt(id, st) : null;
   if (want !== stationTheme) {
     const first = !themeSeen; themeSeen = true;
     stationTheme = want; themeState = {};
     const apply = () => {
-      if (want) {
-        root.dataset.stationTheme = want.name; root.dataset.theme = "lunar";
-        const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = cssVar("--bg");  // the status bar matches
-      } else { delete root.dataset.stationTheme; setDisplay({}); }  // the display mode's own look (and status bar), as it was
+      if (want) root.dataset.stationTheme = want.name; else delete root.dataset.stationTheme;
+      setDisplay({ station: want ? want.name : null });  // the theme laid over the chosen mode (and the status bar follows)
       $("themeNote").hidden = !want;
     };
     // Cross-fade the change where the browser can (not on the first look, not for reduced motion)
@@ -6155,7 +6143,7 @@ function drawStationTheme(t) {
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length, bass = Math.min(1, avg(visLevels.slice(0, 6)) * 1.2);
   themeState.bassSm = (themeState.bassSm || 0) + (bass - (themeState.bassSm || 0)) * .15;
   const e = { g, W, H, now, dt, still: reduceMotion, u, st, weather: !!cur, desktop: !phoneLayout.matches, bass, kick: Math.min(1, Math.max(0, bass - themeState.bassSm) * 4),
-              ink: cssVar("--amber-dim"), hot: cssVar("--amber"), outside: (x, y) => !boxes.some(b => x > b.l && x < b.r && y > b.t && y < b.b) };
+              ink: DISPLAY.ink["amber-dim"], hot: DISPLAY.ink.amber, outside: (x, y) => !boxes.some(b => x > b.l && x < b.r && y > b.t && y < b.b) };
   e.boxes = boxes;
   if (cityOn) FX.city(e, themeState.city || (themeState.city = {}));
   if (want && want.draw) want.draw(e, themeState.own || (themeState.own = {}));
