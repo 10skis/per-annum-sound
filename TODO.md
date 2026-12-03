@@ -6,7 +6,7 @@ Open items first. When an item is done, check it off and move it to Done with th
 - [ ] Before 2031: extend `HOL_MOVING` (Lunar New Year, Diwali, Mid-Autumn, Loy Krathong, Ramadan, Eid, Matariki). Check Loy Krathong's dates, the least certain. Added 2026-12-03
 - [ ] Bogotá has holidays (Día de las Velitas, alumbrados) but no station since Radiónica failed; they show if a Bogotá station is added. Added 2026-12-03
 - [ ] Listen to La 2x4, Radio Laikorempetiko, KCAW and KKCR to confirm they're the stations named (their streams don't say). Retry Radiónica (Bogotá), which failed in the browser. Added 2026-12-03
-- [ ] Decide the open review findings in `docs/CODE.md` ("Open: owner's call"), then whether to run the structure pass. Added 2026-12-03
+- [ ] Decide whether to run the structure pass in `docs/CODE.md` (refactors with no visible change). Added 2026-12-03
 - [ ] On the Mac, COPY LINK (filter panel) and open it on the iPhone, or PASTE LINK there, to carry hearts, presets, crate and listening across. Added 2026-12-03
 - [ ] On the iPhone: open a station link (SHARE STATION in a station's About), keep a track with the ♡ under the station, and open the year card by tapping P·A·S. Added 2026-12-03
 - [x] Finish baking LOCAL map cities (all 36 in, 2026-12-03)
@@ -18,6 +18,7 @@ Open items first. When an item is done, check it off and move it to Done with th
 - [ ] Delete the old Netlify site (perannum.netlify.app, still on v0.47) once the GitHub Pages site is in use. Added 2026-11-22
 
 ## Done
+- [x] Review calls 1-7 (v0.141). Done 2026-12-03
 - [x] Housekeeping: `docs/FEATURES.md`, `docs/CODE.md`, review with clear fixes (v0.140). Done 2026-12-03
 - [x] LOCAL street maps for every city (v0.138). Done 2026-12-03
 - [x] City symbols animated; map crosshair; modes cross-fade (v0.136). Done 2026-12-03

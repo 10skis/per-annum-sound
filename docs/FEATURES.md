@@ -99,7 +99,7 @@ The header key (LUN, ECL or SOL) opens the display panel. Changes cross-fade.
 | Tint | Lunar BLACK / GRAPHITE / GREY; Eclipse GREY / GREEN / BLUE / VIOLET / RED; Solar COOL / CREAM / WARM |
 | Colour | Amber to phosphor green |
 | Brightness | 40 to 140. [ and ] step it |
-| Station themes | SPECIAL, WEATHER and GENRE, each on or off (X toggles all) |
+| Station themes | SPECIAL, WEATHER, CITY and GENRE, each on or off (X toggles all) |
 | Backdrop | ON or OFF (desktop) |
 
 Settings are kept per mode. Warnings (offline, no signal, the sleep timer's last minute) are blue with a thin yellow outline.
@@ -117,7 +117,7 @@ The web app's levels are simulated (labelled SIM); the server version can show r
 
 ### Backdrop
 
-On a wide screen, the space either side of the console holds a faint dot grid and a globe, with the station's latitude lit, rings rippling out with the music, the dial's scale on the right and the station's 24 hours on the left. Tuning sends out a pulse.
+When no scene, weather or city is showing, on a wide screen the space either side of the console holds a faint dot grid and a globe, with the station's latitude lit, rings rippling out with the music, the dial's scale on the right and the station's 24 hours on the left. Tuning sends out a pulse.
 
 ## The map
 
@@ -144,7 +144,7 @@ With station themes on, a station can dress the whole page while it's tuned. You
 
 ## The city
 
-Every station with a real place gets its city on the horizon, in the margins either side of the console, or as a band along the bottom of the now-playing panel on narrow screens and phones.
+Every station with a real place gets its city on the horizon (the CITY key turns it off), in the margins either side of the console, or as a band along the bottom of the now-playing panel on narrow screens and phones.
 
 | Part | What it does |
 |---|---|

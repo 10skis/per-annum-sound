@@ -655,6 +655,7 @@ const DISPLAY = (() => {
   .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }  /* over the page's colour, under everything on it */
   .dpanel .seg.d-bd { grid-template-columns: 1fr 1fr; }
   .dpanel [data-thk] { font-size: 16px; }
+  .dpanel .seg.thk { grid-template-columns: repeat(4, 1fr); }
   .d-note { margin: 0; font: 16px/1.25 var(--dot); color: var(--amber); letter-spacing: .04em; }
   @media (max-width: 959px) { .d-bd { display: none !important; } }  /* no room for a backdrop on a phone */
   @media (max-width: 959px) { .list::before { display: none; } }  /* the station list's dots (v0.94) are desktop only, like its frame and fill */
@@ -1210,7 +1211,7 @@ const DISPLAY = (() => {
     <div class="bar" id="lumBar"><input type="range" id="lumIn" min="40" max="140" step="5" aria-label="Brightness"></div>
     <p class="d-note" id="themeNote" hidden>This station has a theme on. Your mode and colours come back when you tune away, or turn its kind of theme off below.</p>
     <span class="label">Station themes</span>
-    <div class="seg" role="group" aria-label="Station themes: special stations, live weather, genre"><button data-thk="special" aria-pressed="true">SPECIAL</button><button data-thk="weather" aria-pressed="true">WEATHER</button><button data-thk="genre" aria-pressed="true">GENRE</button></div>
+    <div class="seg thk" role="group" aria-label="Station themes: special stations, live weather, the city, genre"><button data-thk="special" aria-pressed="true">SPECIAL</button><button data-thk="weather" aria-pressed="true">WEATHER</button><button data-thk="city" aria-pressed="true">CITY</button><button data-thk="genre" aria-pressed="true">GENRE</button></div>
     <span class="label d-bd">Backdrop</span>
     <div class="seg d-bd" role="group" aria-label="Backdrop around the console"><button data-bd="1">ON</button><button data-bd="0">OFF</button></div>
   </div>
@@ -2772,7 +2773,8 @@ $("sleepBtn").addEventListener("click", cycleSleep);
 
 /* Keys (v0.130): one table runs the keyboard and writes the help panel, so the two can't drift apart. Each entry is
    the keys, how help shows them, what they do, and the action, the same functions the on-screen controls call */
-const allThemesOn = () => ["special", "weather", "genre"].some(k => themeKinds[k]);
+const THEME_KINDS = ["special", "weather", "city", "genre"];
+const allThemesOn = () => THEME_KINDS.some(k => themeKinds[k]);
 const KEYS = [
   [[" "], "SPACE", "Play / stop", () => act.toggle()],
   [["ArrowLeft", "ArrowRight"], "◀ ▶", "Previous / next station", e => stepPlay(e.key === "ArrowRight" ? 1 : -1)],
@@ -2784,7 +2786,7 @@ const KEYS = [
   [["a"], "A", "About this station", () => $("about").hidden ? openAbout() : closeAbout()],
   [["t"], "T", "Display mode: Lunar, Eclipse, Solar", () => cycleTheme()],
   [["[", "]"], "[ ]", "Brightness down / up", e => setDisplay({ lum: DISPLAY.state.lum + (e.key === "]" ? 5 : -5) })],
-  [["x"], "X", "Station themes on / off", () => { const on = !allThemesOn(); ["special", "weather", "genre"].forEach(k => setThemeKind(k, on)); }],
+  [["x"], "X", "Station themes on / off", () => { const on = !allThemesOn(); THEME_KINDS.forEach(k => setThemeKind(k, on)); }],
   [["v"], "V", "Next display in the first visualizer", () => cycleVis(0)],
   [["m"], "M", "Map: Local / USA / Europe / Terra / Galaxy", () => setMapRange(MAP_ORDER[(MAP_ORDER.indexOf(mapRange) + 1) % MAP_ORDER.length])],
   [["/"], "/", "Search stations; Enter plays the first match", () => $("stSearch").focus()],
@@ -4454,8 +4456,9 @@ $("vol").addEventListener("input", e => {
 });
 
 /* Spectrum: real levels from MPD when it's there; otherwise a simulation, labelled SIM. */
-const BANDS = 32, CELLS = 14;
+const BANDS = 32;
 let visLevels = new Array(BANDS).fill(0), visSource = "none", visLast = 0, visChecked = 0;
+let visT = 0, visDt = 1 / 60;  // seconds since the last frame: easing follows time, so 60 and 120 Hz screens move alike (v0.141)
 function simLevels(t) {
   return visLevels.map((v, i) => {
     const x = i / BANDS;
@@ -4463,7 +4466,7 @@ function simLevels(t) {
     const wob = Math.sin(t / 180 + i * 0.9) * 0.18 + Math.sin(t / 97 + i * 2.3) * 0.12;
     const hit = (Math.sin(t / 240) > 0.6 && i < 6) ? 0.25 : 0; // a kick now and then
     const target = Math.max(0, Math.min(1, base + wob + hit + (Math.random() - 0.5) * 0.15));
-    return target > v ? target : v * 0.86;
+    return target > v ? target : v * .86 ** (visDt * 60);
   });
 }
 /* Two visualizer screens; clicking either steps it to its next display. Stopped, they rest on a flat
@@ -4606,7 +4609,7 @@ function drawVU(g, w, h, t = performance.now()) {
   g.font = "12px VT323, monospace"; g.textBaseline = "middle"; g.textAlign = "center";
   const step = t !== vuT; vuT = t;  // both screens on VU draw the same frame; the needles move once
   [0, 1].forEach(k => {
-    if (step) vu[k] += (target[k] - vu[k]) * .18;  // needle ballistics
+    if (step) vu[k] += (target[k] - vu[k]) * (1 - .82 ** (visDt * 60));  // needle ballistics, per second rather than per frame
     if (vu[k] > zero) vuPeakAt[k] = t;
     const cx = hw * k + hw / 2, ang = f => -Math.PI / 2 + (f * 2 - 1) * SWEEP, at = (f, r) => [cx + Math.cos(ang(f)) * r, cy + Math.sin(ang(f)) * r];
     // The arc: lit up to the level, the stretch past 0 dB brighter and heavier
@@ -4663,7 +4666,7 @@ function drawPolar(g, w, h, t) {
 function drawMirror(g, w, h) {
   const gap = 3, half = Math.max(3, Math.floor(h / 2 / 6)), bw = (w - gap * (BANDS - 1)) / BANDS, ch = (h / 2 - gap * half) / half;
   for (let i = 0; i < BANDS; i++) {
-    peaks[i] = Math.max(visLevels[i], peaks[i] - .006);
+    peaks[i] = Math.max(visLevels[i], peaks[i] - .36 * visDt);
     const lit = Math.round(visLevels[i] * half), pk = Math.min(half - 1, Math.round(peaks[i] * half));
     for (let j = 0; j < half; j++) {
       g.fillStyle = j === pk && pk > 0 ? "#ffd27a" : j < lit ? tier(.4 + j / half * .6) : "#1c1407";
@@ -4784,9 +4787,11 @@ function drawVisScreen(c, slot, t) {
 
 let visFetching = false;
 function visLoop(t) {
+  requestAnimationFrame(visLoop);  // first, so nothing below can stop the next frame
+  visDt = Math.min(.1, Math.max(0, (t - (visT || t)) / 1000)); visT = t;
   const playing = S && S.playing && !document.hidden;
   if (!playing) {
-    visLevels = visLevels.map(v => v * 0.8);
+    visLevels = visLevels.map(v => v * .8 ** (visDt * 60));
   } else if (visSource === "mpd" && S.player !== "phone") {
     if (t - visLast > 66 && !visFetching) {  // ~15 updates a second, fetched beside the frame (v0.128): a slow link to the Pi
       visLast = t; visFetching = true;        // holds the spectrum's last levels, never the whole console
@@ -4801,17 +4806,18 @@ function visLoop(t) {
   }
   $("visSrc").textContent = !playing ? "" : visSource === "mpd" && S.player !== "phone" ? "LIVE" : "SIM";
   if (t - fallLast > 90) { fallLast = t; fall.unshift(visLevels.slice()); if (fall.length > 60) fall.length = 60; }
-  drawVisScreen($("vis"), 0, t);
-  drawVisScreen($("fall"), 1, t);
-  drawLevel(t);
-  drawSigil(t);
-  drawArtDots(t);
-  drawMap(t); mapLensStep(t);
-  drawBackdrop(t);
-  drawStationTheme(t);
-  drawCityBand(t);
-  requestAnimationFrame(visLoop);
+  for (const [name, draw] of FRAME_LAYERS) {
+    try { draw(t); } catch (err) { if (!frameFailed.has(name)) { frameFailed.add(name); console.error(`${name} failed; the rest of the console carries on`, err); } }
+  }
 }
+// Everything drawn each frame (v0.141). Each layer is guarded, so an error in one (a new scene, a city plan) is
+// reported once and skipped instead of stopping every animation on the page
+const frameFailed = new Set();
+const FRAME_LAYERS = [
+  ["Spectrum screen 1", t => drawVisScreen($("vis"), 0, t)], ["Spectrum screen 2", t => drawVisScreen($("fall"), 1, t)],
+  ["Level", drawLevel], ["Sigil", drawSigil], ["Art dots", drawArtDots], ["Map", t => { drawMap(t); mapLensStep(t); }],
+  ["Backdrop", drawBackdrop], ["Station theme", drawStationTheme], ["City band", drawCityBand],
+];
 
 /* Backdrop (v0.107): on a wide screen, the space either side of the console. A dense, faint
    graticule; a globe centred behind the console and mirrored so both margins match, its meridians
@@ -4830,7 +4836,7 @@ function drawBackdrop(t) {
   if (!bd.c) { bd.c = backdropCanvas("backdrop"); document.body.prepend(bd.c); bd.grid = backdropCanvas(); bd.globe = backdropCanvas(); }
   const c = bd.c, unitEl = document.querySelector(".unit");
   const W = innerWidth, H = innerHeight, u = unitEl.getBoundingClientRect(), m = u.left;
-  const show = bd.on && !phoneLayout.matches && m >= 120;
+  const show = bd.on && !phoneLayout.matches && m >= 120 && !(themeFx && !themeFx.hidden);  // only when nothing else shows (v0.141)
   c.hidden = !show;
   if (!show) {  // off, a phone, or no room: give the three canvases' memory back
     if (c.width) { [c, bd.grid, bd.globe].forEach(x => { x.width = 0; x.height = 0; }); bd.key = ""; }
@@ -6304,7 +6310,7 @@ addEventListener("pointerdown", ev => {
 // a grown city's name, and a landmark's name while the pointer is over it
 const TERRAIN_INK = { ridge: .74, snow: .4, slope: .42, dark: .26, tree: .34, shade: 0 };  // terrain cells' strength; shade only blocks
 FX.city = function (e, st, hz = e.H - 16, scale = .42) {
-  const name = cityName(e.st); if (!e.desktop || !name || e.u.left < (e.cityMin || 110)) return;
+  const name = cityName(e.st); if (!themeKinds.city || !e.desktop || !name || e.u.left < (e.cityMin || 110)) return;  // CITY off hides it in every scene
   const key = name + e.W + "x" + e.H + ":" + Math.round(e.u.left) + ":" + Math.round(e.u.right) + ":" + Math.round(e.u.top) + ":" + Math.round(hz) + ":" + scale;
   if (st.key !== key) {
     const changed = !st.c || st.c.name !== name;
@@ -6390,7 +6396,7 @@ function drawCityBand(t) {
   const desktop = !phoneLayout.matches, hiphop = want && want.name === "hiphop";
   const marginCity = desktop && (u.left >= 110 || (hiphop && u.left >= 60));
   const special = want && SPECIAL_THEMES[id] === want, ownBand = special && themeKinds.special && (!desktop || u.left < 110);  // every special scene has a band
-  const on = ownBand || (themeKinds.weather && !!cityName(st) && !special && !marginCity);
+  const on = ownBand || (themeKinds.city && !!cityName(st) && !special && !marginCity);
   if (!on) { if (cityBandState.on) { cityBandState.on = false; c.hidden = true; $("strip").classList.remove("has-band"); $("strip").style.paddingBottom = ""; if (cityBandState.wings) cityBandState.wings.hidden = true; } return; }
   if (!cityBandState.on) { cityBandState.on = true; c.hidden = false; $("strip").classList.add("has-band"); }  // on a phone the strip grows a floor for it
   if (t - cityBandState.last < 33) return;
@@ -6863,6 +6869,7 @@ function drawWeather(e, st, cur, place) {
 }
 var stationTheme = null, themeFx = null, themeState = {}, themeLast = 0, themeNowLast = 0, themeSeen = false, themeFxOff = 0;  // var: setDisplay reads stationTheme from the start
 // The weather's colour wash: the sky's hue, stronger in rain and at night, warm on a clear day
+// See-through colours outside the DISPLAY tokens: the one agreed exception (HANDOFF, Visual guidelines; v0.141)
 const WEATHER_TINTS = { rain: ["#5f86b0", .24], drizzle: ["#6f8fae", .17], storm: ["#4a6690", .3], snow: ["#cfe0f5", .2], fog: ["#b8c4cc", .22],
                         cloud: ["#8a98a6", .16], clearDay: ["#ffd27a", .12], clearNight: ["#3a4fa8", .24] };
 let tintEl = null, tintKey = "";
@@ -6875,8 +6882,8 @@ function tintFor(cur) {
   const [col, a] = WEATHER_TINTS[kind] || ["#000000", 0];
   tintEl.style.backgroundColor = col; tintEl.style.opacity = String(kind && !cur.is_day && kind !== "clearNight" ? a + .05 : a);  // no sky, no tint
 }
-const themeKinds = Object.assign({ special: true, weather: true, genre: true },
-  store.get("piRadioStationThemes", true) === false ? { special: false, weather: false, genre: false } : {}, store.get("piRadioThemeKinds", {}));
+const themeKinds = Object.assign({ special: true, weather: true, city: true, genre: true },
+  store.get("piRadioStationThemes", true) === false ? { special: false, weather: false, city: false, genre: false } : {}, store.get("piRadioThemeKinds", {}));
 function themeOf(id) {
   const st = STATION[id] && STATION[id].st;
   if (!st) return null;
@@ -6886,7 +6893,7 @@ function themeOf(id) {
 }
 function drawStationTheme(t) {
   const id = selectedId(), st = STATION[id] && STATION[id].st, want = themeOf(id), root = document.documentElement;
-  const slug = themeKinds.weather ? cityName(st).toLowerCase().replace(/[^a-z]+/g, "-") : "";
+  const slug = themeKinds.city ? cityName(st).toLowerCase().replace(/[^a-z]+/g, "-") : "";
   if ((root.dataset.city || "") !== slug) { if (slug) root.dataset.city = slug; else delete root.dataset.city; setDisplay({ city: slug }); }
   const cur = themeKinds.weather && !(want && want.sky) ? weatherAt(id, st) : null;
   if (want !== stationTheme) {
@@ -6901,7 +6908,7 @@ function drawStationTheme(t) {
     if (first) guarded(); else crossFade(guarded);
   }
   tintFor(cur);
-  const special = want && SPECIAL_THEMES[id] === want, cityOn = themeKinds.weather && !special && !(want && want.ownCity) && !!cityName(st) && !phoneLayout.matches;
+  const special = want && SPECIAL_THEMES[id] === want, cityOn = themeKinds.city && !special && !(want && want.ownCity) && !!cityName(st) && !phoneLayout.matches;
   const show = !!((want && want.draw) || cur || cityOn);
   if (themeFx) {  // the scene layer fades in and out; once faded out, it's hidden and its memory given back
     if (show) {

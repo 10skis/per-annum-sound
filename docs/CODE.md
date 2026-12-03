@@ -1,6 +1,6 @@
 # Per Annum Sound: code guide
 
-How the app is put together, where things live, how to add to it, and what the v0.140 code review found. Written at v0.140 (2026-12-03). Rules and traps that aren't about structure stay in [HANDOFF.md](../HANDOFF.md); what the app does for a listener is in [FEATURES.md](FEATURES.md).
+How the app is put together, where things live, how to add to it, and what the v0.140 code review found. Written at v0.140, updated at v0.141 (2026-12-03). Rules and traps that aren't about structure stay in [HANDOFF.md](../HANDOFF.md); what the app does for a listener is in [FEATURES.md](FEATURES.md).
 
 ## Overview
 
@@ -60,7 +60,7 @@ Header, Output switch (hidden in the static build), presets and keys, art and Le
 | Fit | `fitDesktop`, `scaleOf` | CSS zoom down to 70%; pointer maths divides by `scaleOf(el)` |
 | Signal panel | `drawNext`, `logTrack`, `nearbyChips`, `sunTimes`, `dayNight`, `listenStats` | `fitNext` drops sections from the bottom |
 | Crate, About, year | `toggleCrate`, `openTrackMenu`, `openAbout`, `logYear`, `openWrap`, `stationLink` | The year log is the one record of listening time |
-| Spectrum | `visLevels`, `simLevels`, `VIS_MODES`, `VIS_DRAW`, `drawVisScreen`, `visLoop` | `visLoop` is the one animation loop: both screens, Level, sigil, art dots, map, backdrop, station theme, city band |
+| Spectrum | `visLevels`, `simLevels`, `VIS_MODES`, `VIS_DRAW`, `drawVisScreen`, `visLoop`, `FRAME_LAYERS` | `visLoop` is the one animation loop; it runs each layer in `FRAME_LAYERS` (both screens, Level, sigil, art dots, map, backdrop, station theme, city band) behind a guard. `visDt` is the frame's length in seconds, for easing |
 | Backdrop | `bd`, `drawBackdrop` | Throttled to about 30 fps; grid cached; a live mask carves out the console |
 | Scenes kit | `dots`, `SPRITES`, `FX` (snow, rain, stars, clouds, fog, club, street, ambient, city), `localSun`, `ground` | Every effect takes the environment `e` and its own state object |
 | Skyline shapes | `SKY_SHAPES` | About 100 path functions, one per landmark, building or landform |
@@ -133,18 +133,17 @@ Five passes over the whole repo, checked against the code. "Fixed" went in with 
 | Dead code | An unused backdrop field, `s.lvl`, the `--wide` token, an unmatched `.group h2` rule, needless `typeof` guards, `resume()` in the server's players, unused parameters in `drawFluid` and `make_local.py` |
 | Stale comments and docs | Presets 1-6 (there are 12), the galaxy as the fourth range, the signal panel hiding, the Hip-hop skyline and `SKY_SHAPES` headers describing code v0.128 replaced, a garbled terrain comment, the README's Pi plans, Netlify references, the OLED note in `art.py`, setup now `pip install -r requirements.txt` |
 
-### Open: owner's call
+### Decided in v0.141
 
-| # | Finding | Recommendation |
+| # | Finding | What was done |
 |---|---|---|
-| 1 | One error in any drawing layer stops every animation: `visLoop` asks for the next frame last | Ask for the next frame first and guard each layer, so one bad scene can't freeze the console |
-| 2 | Older displays ease per frame, not per second (Spectrum bars, VU, peaks), so on a 120 Hz screen they move twice as fast as on 60 Hz | Move them to time-based easing like the newer displays. This changes the feel on ProMotion Macs and iPhones |
-| 3 | The WEATHER key also turns the city skyline on and off (except for Electronic, Hip-hop and Ambient) | Give the city its own key in the display panel, or put it under GENRE |
-| 4 | The backdrop keeps drawing under every scene, though HANDOFF says it shows only when nothing else does | Skip it while a scene or city is showing; saves work every frame |
-| 5 | Server mode (about 550 lines of Python plus the page's `/api` paths and `art.py`'s halftone) serves only the cancelled Pi | Keep for now unless you want it gone; it costs nothing on the live site |
-| 6 | CI installs unpinned packages while `requirements.txt` is pinned, so a Pillow update could change baked logos silently | A small `requirements-build.txt` used by CI |
-| 7 | Weather tints are see-through colours outside the `DISPLAY` tokens | Allow as a documented exception, or make them tokens |
-| 8 | Structure: patched-on code worth a dedicated pass | See the list below |
+| 1 | One error in any drawing layer stopped every animation | `visLoop` asks for the next frame first; each layer in `FRAME_LAYERS` is guarded, and a failing one is reported once in the console and skipped |
+| 2 | Older displays eased per frame, so 120 Hz screens ran them twice as fast | `visDt` (seconds since the last frame) drives the level fall-off, the simulation's decay, the VU needle and the Mirror peaks |
+| 3 | The WEATHER key also hid the city | A CITY key of its own in Station themes; it hides the city in every scene, the band and the wings |
+| 4 | The backdrop drew under every scene | It rests while the theme layer shows (a scene, weather or the city), as HANDOFF always said |
+| 5 | Server mode serves only the cancelled Pi | Kept as is: it costs nothing on the live site |
+| 6 | CI ignored the pinned versions | `app/requirements-build.txt` (four pinned packages) is what CI installs; `requirements.txt` adds the server's |
+| 7 | Weather tints sit outside the colour tokens | An agreed exception, noted in HANDOFF and beside `WEATHER_TINTS` |
 
 ### Structure pass (proposed)
 
