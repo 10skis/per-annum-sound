@@ -89,6 +89,11 @@ After any change: rebuild `web/`, check in the browser at 1371 or 1440 px and at
 
 ## Next up: themes
 
+Workflow (Robert, 2026-12-02): for theme and scene work, build straight into the app, push and revise live; mock up only for a new direction. Keep pushing toward cutting-edge UI and UX.
+
+Built in v0.114: a city layer for every station with a real place (`FX.city`, `CITY_PLANS`, `CITY_LIFE`), under the genre's scene and in its palette, and the Ambient scene (`FX.ambient`). Layering: weather over everything, genre scene in the margins, city on the horizon, backdrop grid only when nothing else shows. A new city is an entry in `CITY_PLANS` built from `SKY_SHAPES`; its moving parts go in `CITY_LIFE`. The global `CITIES` belongs to the map: don't reuse the name.
+
+
 Built in v0.113: Electronic (rave diamonds with a laser run, light rig, club hours) and Hip-hop (Xerox flyer dots, city skylines). Christmas now has an original terrier, gift and robin. Genre dot styles hang off `dot:` in `GENRE_THEMES` and reach the sigil (`drawSigilOn`), halftone art (`drawArtDots`) and Spectrum (`drawBars`); canvases draw amber-family colours that the theme's `--hue-rot` turns, so a style's accent colours are picked to land right after the turn (`DOT_STYLE`). A new hip-hop city gets an entry in `SKYLINES` keyed by its city or place.
 
 Still to do, from `mockups/theme-refinements.html` (Robert's verdicts of 2026-12-03):

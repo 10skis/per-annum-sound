@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambient and City</title>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Saira+Condensed:wght@500;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+  /* A real scene for the Ambient family, and a living city layer every station shares, so the
+     location systems (city, weather, local time) and the genre systems (palette, dot, scene) stack
+     instead of competing. Opens as a file; nothing here touches the app. ?st=paris&h=23 for checks. */
+  :root { --bg: #0b0906; --amber: #ffb02e; --amber-mid: #d08c26; --amber-dim: #9c6c22; --line: #4a3616; }
+  body { margin: 0; background: var(--bg); color: var(--amber-mid); font-family: "Saira Condensed", sans-serif; padding: 24px 16px 48px; }
+  h1 { font: 400 16px "Michroma", sans-serif; letter-spacing: .2em; color: var(--amber); margin: 0 0 6px; }
+  h2 { font: 400 13px "Michroma", sans-serif; letter-spacing: .18em; color: var(--amber); margin: 38px 0 6px; }
+  p.lead { color: var(--amber-dim); margin: 0 0 16px; font-size: 17px; max-width: 920px; }
+  table { border-collapse: collapse; margin: 0 0 8px; font-size: 16px; max-width: 1000px; }
+  td, th { text-align: left; padding: 5px 18px 5px 0; vertical-align: top; }
+  th { font-weight: 600; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber-dim); }
+  td:first-child { color: var(--amber); white-space: nowrap; }
+  .scene { max-width: 1400px; }
+  .scene canvas { width: 100%; aspect-ratio: 2.4 / 1; display: block; border: 1px solid var(--line); cursor: crosshair; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin: 10px 0 0; font: 20px "VT323", monospace; }
+  .ctl label { display: flex; gap: 8px; align-items: center; }
+  .ctl input[type=range] { width: 220px; accent-color: var(--amber); }
+  button { font: 20px "VT323", monospace; color: var(--amber-mid); background: none; border: 1px solid var(--amber-dim); padding: 3px 10px; cursor: pointer; }
+  button.on { background: var(--amber); color: var(--bg); border-color: var(--amber); }
+</style>
+</head>
+<body>
+<h1>AMBIENT AND CITY</h1>
+<p class="lead">A real scene for Ambient in its own teal, and a city layer every station gets whatever its genre. The city is alive: it runs on the station's local time, answers the music, and names its landmarks when you point at them.</p>
+
+<h2>HOW THE LAYERS STACK</h2>
+<table>
+  <tr><th>Layer</th><th>Comes from</th><th>Where it sits</th></tr>
+  <tr><td>Weather</td><td>Location</td><td>Over everything: rain, snow, fog and the colour wash, as now</td></tr>
+  <tr><td>Genre scene</td><td>Genre</td><td>The margins: aurora, light rig, smoke and the rest</td></tr>
+  <tr><td>City</td><td>Location</td><td>The horizon, in the genre's palette so it never clashes</td></tr>
+  <tr><td>Backdrop grid</td><td>Default</td><td>Only when nothing else is showing</td></tr>
+</table>
+
+<h2>WHAT MAKES THE CITY LIVE</h2>
+<table>
+  <tr><th>City</th><th>Landmarks</th><th>What moves</th></tr>
+  <tr><td>Every city</td><td></td><td>Windows light through the local evening and go dark late; a few switch with the music. Lights blink on the tallest tops after dark. A plane crosses now and then. Point at a landmark for its name</td></tr>
+  <tr><td>Paris</td><td>Eiffel Tower, Sacré-Cœur on Montmartre, Tour Montparnasse</td><td>The Eiffel beacon turns after dark, and the tower sparkles for the first five minutes of every hour, as the real one does</td></tr>
+  <tr><td>Tbilisi</td><td>Narikala fortress, Holy Trinity Cathedral, the Mtatsminda TV tower, the Bridge of Peace</td><td>The cable car runs up to Narikala; the bridge's lights run along it at night; the TV tower's lights cycle</td></tr>
+  <tr><td>Berlin</td><td>Fernsehturm, Brandenburg Gate, Rotes Rathaus, Oberbaum Bridge</td><td>The U1 crosses the Oberbaum Bridge; the tower's sphere glows after dark</td></tr>
+  <tr><td>London</td><td>Shard, Gherkin, Walkie-Talkie, St Paul's, BT Tower</td><td>The BT Tower's band of lights runs round; the Shard's tip glows</td></tr>
+  <tr><td>Everywhere else</td><td>A skyline grown from the city's name: varied roofs, spires, domes and masts, always the same for that city</td><td>The shared life above, and the city's name on the horizon</td></tr>
+</table>
+
+<h2>THE SCENE</h2>
+<p class="lead">Each station in its own genre: Ambient gets aurora over still water that mirrors the city; Jazz keeps its smoke; Electronic its light rig. Move the time to see the city come on through the evening; try 23:00 in Paris for the sparkle.</p>
+<div class="scene"><canvas id="sc"></canvas></div>
+<div class="ctl">
+  <button data-st="tbilisi" class="on">MUTANT · TBILISI</button><button data-st="paris">FIP JAZZ · PARIS</button><button data-st="berlin">CASHMERE · BERLIN</button><button data-st="london">RINSE · LONDON</button>
+</div>
+<div class="ctl">
+  <label>LOCAL TIME <input type="range" id="hr" min="0" max="24" step=".25" value="22"> <span id="hrV"></span></label>
+  <label>MUSIC <input type="range" id="lv" min="0" max="1" step=".05" value=".6"></label>
+</div>
+
+<script>
+const rnd = (i, j) => { const s = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return s - Math.floor(s); };
+const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const fmt = h => `${String(Math.floor(h) % 24).padStart(2, "0")}:${String(Math.round(h % 1 * 60)).padStart(2, "0")}`;
+
+/* ---------- shapes: (g, x, w, floor, h) ---------- */
+const SHAPES = {
+  rect: (g, x, w, f, h) => g.rect(x, f - h, w, h),
+  shard: (g, x, w, f, h) => { g.moveTo(x, f); g.lineTo(x + w * .44, f - h); g.lineTo(x + w * .5, f - h * .97); g.lineTo(x + w * .53, f - h * 1.02); g.lineTo(x + w, f); },
+  gherkin: (g, x, w, f, h) => { g.moveTo(x + w * .2, f); g.bezierCurveTo(x - w * .05, f - h * .55, x + w * .3, f - h * .95, x + w * .5, f - h); g.bezierCurveTo(x + w * .7, f - h * .95, x + w * 1.05, f - h * .55, x + w * .8, f); },
+  walkie: (g, x, w, f, h) => { g.moveTo(x + w * .15, f); g.lineTo(x, f - h * .9); g.quadraticCurveTo(x + w * .5, f - h * 1.05, x + w, f - h * .92); g.lineTo(x + w * .85, f); },
+  bttower: (g, x, w, f, h) => { g.rect(x + w * .3, f - h * .86, w * .4, h * .86); g.rect(x + w * .15, f - h * .84, w * .7, h * .07); g.rect(x + w * .2, f - h * .72, w * .6, h * .05); g.rect(x + w * .46, f - h, w * .08, h * .14); },
+  stpauls: (g, x, w, f, h) => { g.rect(x, f - h * .35, w, h * .35); g.rect(x + w * .25, f - h * .5, w * .5, h * .15); g.moveTo(x + w * .2, f - h * .5); g.arc(x + w * .5, f - h * .5, w * .3, Math.PI, 0); g.rect(x + w * .46, f - h, w * .08, h * .25); },
+  tvtower: (g, x, w, f, h) => { g.moveTo(x + w * .38, f); g.lineTo(x + w * .45, f - h * .66); g.lineTo(x + w * .55, f - h * .66); g.lineTo(x + w * .62, f); g.moveTo(x + w * .82, f - h * .7); g.arc(x + w * .5, f - h * .7, w * .32, 0, Math.PI * 2); g.rect(x + w * .44, f - h * .86, w * .12, h * .14); g.rect(x + w * .48, f - h, w * .04, h * .16); },
+  oberbaum: (g, x, w, f, h) => { g.rect(x, f - h * .3, w, h * .1); for (const t of [.28, .58]) { g.rect(x + w * t, f - h * .85, w * .12, h * .85); g.moveTo(x + w * t, f - h * .85); g.lineTo(x + w * (t + .06), f - h); g.lineTo(x + w * (t + .12), f - h * .85); } },
+  rathaus: (g, x, w, f, h) => { g.rect(x, f - h * .45, w, h * .45); g.rect(x + w * .4, f - h * .9, w * .2, h * .45); g.rect(x + w * .47, f - h, w * .06, h * .1); },
+  gate: (g, x, w, f, h) => { g.rect(x, f - h * .8, w, h * .2); for (let i = 0; i < 6; i++) g.rect(x + w * (i / 5.6), f - h * .6, w * .06, h * .6); g.rect(x + w * .4, f - h, w * .2, h * .2); },
+  // Paris
+  eiffel: (g, x, w, f, h) => { g.moveTo(x, f); g.lineTo(x + w * .4, f - h * .42); g.lineTo(x + w * .46, f - h * .74); g.lineTo(x + w * .49, f - h); g.lineTo(x + w * .51, f - h); g.lineTo(x + w * .54, f - h * .74);
+    g.lineTo(x + w * .6, f - h * .42); g.lineTo(x + w, f); g.lineTo(x + w * .74, f); g.quadraticCurveTo(x + w * .5, f - h * .34, x + w * .26, f); g.closePath(); g.rect(x + w * .24, f - h * .32, w * .52, h * .03); g.rect(x + w * .38, f - h * .58, w * .24, h * .025); },
+  sacrecoeur: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * .7, x + w, f); g.rect(x + w * .3, f - h * .56, w * .4, h * .22); g.moveTo(x + w * .62, f - h * .56); g.arc(x + w * .5, f - h * .56, w * .12, 0, Math.PI, true);
+    g.rect(x + w * .48, f - h, w * .04, h * .34); g.moveTo(x + w * .4, f - h * .56); g.arc(x + w * .34, f - h * .56, w * .06, 0, Math.PI, true); g.moveTo(x + w * .72, f - h * .56); g.arc(x + w * .66, f - h * .56, w * .06, 0, Math.PI, true); g.rect(x + w * .74, f - h * .78, w * .05, h * .44); },
+  // Tbilisi
+  mtatsminda: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * .8, x + w, f); g.moveTo(x + w * .43, f - h * .38); g.lineTo(x + w * .485, f - h * .9); g.lineTo(x + w * .515, f - h * .9); g.lineTo(x + w * .57, f - h * .38);
+    g.rect(x + w * .44, f - h * .74, w * .12, h * .03); g.rect(x + w * .495, f - h, w * .01, h * .12); },
+  narikala: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * 1.1, x + w, f); g.rect(x + w * .3, f - h * .78, w * .42, h * .22); for (let i = 0; i < 7; i++) g.rect(x + w * (.3 + i * .065), f - h * .82, w * .035, h * .05); g.rect(x + w * .33, f - h, w * .08, h * .3); },
+  trinity: (g, x, w, f, h) => { g.rect(x, f - h * .35, w, h * .35); g.rect(x + w * .3, f - h * .62, w * .4, h * .28); g.moveTo(x + w * .7, f - h * .62); g.arc(x + w * .5, f - h * .62, w * .2, 0, Math.PI, true); g.moveTo(x + w * .42, f - h * .78); g.lineTo(x + w * .5, f - h); g.lineTo(x + w * .58, f - h * .78); },
+  peacebridge: (g, x, w, f, h) => { g.moveTo(x, f); g.lineTo(x, f - h * .4); g.bezierCurveTo(x + w * .25, f - h * 1.1, x + w * .55, f - h * .1, x + w * .75, f - h * .75); g.quadraticCurveTo(x + w * .9, f - h, x + w, f - h * .5); g.lineTo(x + w, f); g.closePath(); },
+  // grown roofs
+  dome: (g, x, w, f, h) => { g.rect(x, f - h * .8, w, h * .8); g.moveTo(x + w, f - h * .8); g.arc(x + w * .5, f - h * .8, w * .5, 0, Math.PI, true); },
+  spire: (g, x, w, f, h) => { g.rect(x, f - h * .6, w, h * .6); g.moveTo(x, f - h * .6); g.lineTo(x + w * .5, f - h); g.lineTo(x + w, f - h * .6); },
+  mast: (g, x, w, f, h) => { g.rect(x, f - h * .8, w, h * .8); g.rect(x + w * .46, f - h, Math.max(1.5, w * .08), h * .2); },
+  stepped: (g, x, w, f, h) => { g.rect(x, f - h * .55, w, h * .55); g.rect(x + w * .15, f - h * .8, w * .7, h * .25); g.rect(x + w * .3, f - h, w * .4, h * .2); },
+};
+// [shape, x, width, height, windows, name]: x and width as fractions of the margin, height of the city's height
+const DRAWN = {
+  London: { L: [["rect", .02, .14, .3, 1], ["stpauls", .18, .3, .5, 0, "St Paul's Cathedral"], ["bttower", .58, .14, .9, 0, "BT Tower"], ["rect", .78, .16, .4, 1]],
+            R: [["walkie", .06, .16, .55, 1, "Walkie-Talkie"], ["gherkin", .28, .12, .6, 0, "The Gherkin"], ["shard", .46, .24, 1, 0, "The Shard"], ["rect", .78, .16, .35, 1]] },
+  Berlin: { L: [["rect", .02, .12, .3, 1], ["gate", .18, .32, .45, 0, "Brandenburg Gate"], ["rathaus", .58, .22, .6, 1, "Rotes Rathaus"], ["rect", .84, .12, .35, 1]],
+            R: [["tvtower", .12, .24, 1, 0, "Fernsehturm"], ["oberbaum", .45, .3, .45, 0, "Oberbaum Bridge"], ["rect", .8, .16, .38, 1]] },
+  Paris:  { L: [["rect", .02, .24, .22, 1], ["sacrecoeur", .26, .5, .72, 0, "Sacré-Cœur"], ["rect", .8, .16, .26, 1]],
+            R: [["rect", .02, .18, .26, 1], ["eiffel", .22, .34, 1, 0, "Eiffel Tower"], ["rect", .6, .1, .62, 1, "Tour Montparnasse"], ["rect", .76, .2, .24, 1]] },
+  Tbilisi: { L: [["narikala", .02, .5, .7, 0, "Narikala fortress"], ["rect", .52, .16, .26, 1], ["trinity", .7, .26, .78, 0, "Holy Trinity Cathedral"]],
+             R: [["mtatsminda", -.04, .6, 1, 0, "Mtatsminda TV tower"], ["peacebridge", .52, .34, .16, 0, "Bridge of Peace"], ["rect", .88, .1, .28, 1]] },
+};
+// Every other city: grown from its name, with varied roofs
+function grown(name) {
+  let s = hash(name); const r = () => (s = Math.imul(s ^ (s >>> 15), 2246822507) >>> 0) / 4294967296;
+  const roofs = ["rect", "rect", "rect", "dome", "spire", "mast", "stepped"], out = { L: [], R: [] };
+  for (const side of ["L", "R"]) for (let x = .03; x < .95;) { const w = .05 + r() * .1, h = .2 + r() * .5; out[side].push([roofs[Math.floor(r() * roofs.length)], x, w, h, 1]); x += w + r() * .04; }
+  return out;
+}
+
+/* ---------- the city: masks to dots, once per size and city; landmark boxes for life and hover ---------- */
+function buildCity(e, name, hz, scale) {
+  const plan = DRAWN[name] || grown(name), c = document.createElement("canvas"); c.width = Math.ceil(e.W); c.height = Math.ceil(e.H);
+  const mk = () => { const k = document.createElement("canvas"); k.width = c.width; k.height = c.height; return k.getContext("2d", { willReadFrequently: true }); };
+  const body = mk(), win = mk(), m = e.u.left, mr = e.W - e.u.right, ch = e.H * scale, marks = {};
+  for (const side of ["L", "R"]) for (const [sh, px, pw, ph, hw, nm] of plan[side]) {
+    const x0 = side === "L" ? px * m : e.u.right + px * mr, w = pw * (side === "L" ? m : mr), h = ph * ch;
+    for (const g of hw ? [body, win] : [body]) { g.beginPath(); SHAPES[sh](g, x0, w, hz, h); g.fill(); }
+    if (nm) marks[nm] = { x: x0, w, top: hz - h, h, f: hz, shape: sh };
+    if (!nm && sh !== "rect" && !DRAWN[name]) marks["~" + x0] = { x: x0, w, top: hz - h, h, f: hz, shape: sh, anon: true };
+  }
+  const A = g => g.getImageData(0, 0, c.width, c.height).data, bd = A(body), wd = A(win);
+  const at = (d, x, y) => x >= 0 && x < c.width && y >= 0 && y < hz && d[(Math.floor(y) * c.width + Math.floor(x)) * 4 + 3] > 128;
+  const cells = [], p = 4;
+  for (let y = p / 2; y < hz; y += p) for (let x = p / 2; x < e.W; x += p) {
+    if (!at(bd, x, y)) continue;
+    const cx = Math.round(x / p), cy = Math.round(y / p), edge = !at(bd, x, y - p);
+    cells.push({ x, y, kind: edge ? "edge" : at(wd, x, y) && cx % 2 && cy % 2 ? "win" : "wall", r: rnd(cx, cy), r2: rnd(cy, cx) });
+  }
+  return { name, cells, marks, drawn: !!DRAWN[name] };
+}
+
+/* ---------- life on top of the city ---------- */
+function windowsLit(h) { return h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12; }
+function drawCity(e, C, P, s) {
+  const g = e.g;
+  g.globalAlpha = 1; g.fillStyle = P.bg; for (const d of C.cells) if (e.outside(d.x, d.y)) g.fillRect(d.x - 2, d.y - 2, 4, 4);  // solid silhouette
+  const lit = windowsLit(s.h);
+  for (const d of C.cells) {
+    if (!e.outside(d.x, d.y)) continue;
+    let on = false;
+    if (d.kind === "win") { on = d.r < lit / .7; if (d.r2 < .06 && Math.sin(s.t * 2.5 + d.r * 60) > .2 + (1 - s.lvl) * .8) on = !on; }  // a few switch with the music
+    g.fillStyle = on ? P.lit : d.kind === "edge" ? P.edge : P.body; g.globalAlpha = on ? .9 : d.kind === "edge" ? .6 : d.kind === "win" ? .22 : .32;
+    g.fillRect(d.x - 1.1, d.y - 1.1, on ? 2.6 : 2.2, on ? 2.6 : 2.2);
+  }
+  g.globalAlpha = 1;
+  // Tops blink after dark: the tallest landmark on each side, or masts on a grown city
+  const blink = Math.sin(s.t * 3) > .6;
+  if (s.night > .3 && blink) for (const k in C.marks) { const m = C.marks[k]; if (m.h < e.H * s.scale * .7 && m.shape !== "mast") continue; dot(e, m.x + m.w * .5, m.top + 1, 2.6, P.light, .95); }
+  const L = LIFE[C.name]; if (L) L(e, C, P, s);
+  if (!C.drawn) { g.globalAlpha = .7; g.fillStyle = P.edge; g.font = "15px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "top"; g.fillText(C.name.toUpperCase(), 10, s.hz + 4); g.globalAlpha = 1; }
+}
+function dot(e, x, y, r, col, a) { if (!e.outside(x, y)) return; e.g.globalAlpha = a; e.g.fillStyle = col; e.g.fillRect(x - r / 2, y - r / 2, r, r); e.g.globalAlpha = 1; }
+const LIFE = {
+  Paris(e, C, P, s) {
+    const m = C.marks["Eiffel Tower"]; if (!m) return;
+    const tx = m.x + m.w * .5, ty = m.top + 2;
+    if (s.night > .3) {
+      // The beacon: two beams turning, dotted, fading with distance
+      for (const off of [0, Math.PI]) { const a = s.t * .6 + off; for (let r = 6; r < e.W * .18; r += 6) dot(e, tx + Math.cos(a) * r, ty + Math.sin(a) * r * .25, 2, P.light, .3 * (1 - r / (e.W * .18)) * s.night); }
+      // The sparkle: the first five minutes of every hour after dark
+      if ((s.h % 1) * 60 < 5) for (const d of C.cells) if (d.x > m.x && d.x < m.x + m.w && d.y > m.top && Math.sin(s.t * 9 + d.r * 300) > .55) dot(e, d.x, d.y, 2.6, "#ffffff", .95);
+    }
+  },
+  Tbilisi(e, C, P, s) {
+    const nar = C.marks["Narikala fortress"], tv = C.marks["Mtatsminda TV tower"], br = C.marks["Bridge of Peace"];
+    // The cable car: a dotted line from the riverside up to the fortress, a gondola going up and back
+    if (nar) {
+      const x0 = nar.x + nar.w * .95, y0 = nar.f - 4, x1 = nar.x + nar.w * .45, y1 = nar.top + nar.h * .22;
+      for (let k = 0; k <= 1; k += .03) dot(e, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * 6, 1.4, P.edge, .5);
+      const k = .5 - .5 * Math.cos(s.t * .25), gx = x0 + (x1 - x0) * k, gy = y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * 6;
+      e.g.fillStyle = P.lit; e.g.globalAlpha = .9; if (e.outside(gx, gy)) e.g.fillRect(gx - 3, gy + 1, 6, 5); e.g.globalAlpha = 1;
+    }
+    // The TV tower's lights cycle up and down its mast after dark
+    if (tv && s.night > .3) for (let i = 0; i < 8; i++) { const y = tv.f - tv.h * (.4 + i * .065), on = Math.floor(s.t * 3 - i) % 8 < 3; dot(e, tv.x + tv.w * .5, y, 2.6, i % 2 ? P.light : P.lit, on ? .95 : .2); }
+    // The Bridge of Peace: lights running along its canopy at night
+    if (br && s.night > .3) for (const d of C.cells) if (d.kind === "edge" && d.x > br.x && d.x < br.x + br.w && d.y > br.top - 2) { const ph = ((d.x - br.x) / br.w - s.t * .3) % 1; if ((ph + 1) % 1 < .15) dot(e, d.x, d.y, 2.6, P.light, .95); }
+  },
+  Berlin(e, C, P, s) {
+    const tv = C.marks["Fernsehturm"], ob = C.marks["Oberbaum Bridge"];
+    if (tv && s.night > .3) { const cx = tv.x + tv.w * .5, cy = tv.f - tv.h * .7; for (const d of C.cells) if (Math.hypot(d.x - cx, d.y - cy) < tv.w * .3) dot(e, d.x, d.y, 2.4, P.lit, .4 + .3 * Math.sin(s.t * 1.2)); }
+    if (ob) {  // the U1 over the bridge every 20 s, a run of lit windows
+      const k = ((s.t / 20) % 1) * 1.6 - .3, y = ob.f - ob.h * .3 - 3;
+      for (let i = 0; i < 9; i++) { const x = ob.x + (k * ob.w) + i * 4; if (x > ob.x && x < ob.x + ob.w) dot(e, x, y, 2.4, P.lit, .9); }
+    }
+  },
+  London(e, C, P, s) {
+    const bt = C.marks["BT Tower"], sh = C.marks["The Shard"];
+    if (bt && s.night > .3) for (let i = 0; i < 6; i++) { const x = bt.x + bt.w * (.2 + i * .12), on = Math.floor(s.t * 4 + i) % 6 === 0; dot(e, x, bt.f - bt.h * .8, 2.4, P.lit, on ? .95 : .25); }
+    if (sh && s.night > .3) for (let i = 0; i < 4; i++) dot(e, sh.x + sh.w * .48, sh.top + 4 + i * 4, 2.4, P.light, .5 + .4 * Math.sin(s.t * 1.5 - i));
+  },
+};
+function plane(e, P, s) {  // one crossing every 45 s, high up; blinking lights after dark
+  const k = (s.t / 45) % 1, x = -40 + k * (e.W + 80), y = e.H * (.1 + .04 * Math.sin(k * 3));
+  if (s.night > .3) { dot(e, x, y, 2.2, "#ffffff", Math.sin(s.t * 6) > 0 ? .9 : .2); dot(e, x - 6, y + 1, 2, P.light, Math.sin(s.t * 6 + 2) > .3 ? .8 : .1); }
+  else dot(e, x, y, 2.2, P.edge, .5);
+}
+
+/* ---------- genres ---------- */
+const PAL = {
+  ambient: { bg: "#041416", body: "#36857c", edge: "#6ff0e0", lit: "#c9fff6", light: "#b9b4ff", hot: "#6ff0e0", line: "#1f4d48", screen: "#020c0d" },
+  jazz: { bg: "#0b1424", body: "#46689a", edge: "#8fc4ff", lit: "#ffe7a8", light: "#ffffff", hot: "#8fc4ff", line: "#2c4466", screen: "#050b16" },
+  electronic: { bg: "#0b0716", body: "#6e3a8e", edge: "#a854d6", lit: "#5fe0ff", light: "#d36bff", hot: "#d36bff", line: "#4a2f70", screen: "#06030e" },
+};
+const STATIONS = { tbilisi: ["Tbilisi", "ambient"], paris: ["Paris", "jazz"], berlin: ["Berlin", "ambient"], london: ["London", "electronic"] };
+function aurora(e, P, s) {
+  if (s.night < 1) for (let y = e.H * .3; y < s.hz; y += 6) for (let x = 3; x < e.W; x += 6) dot(e, x, y, 2, P.body, (1 - s.night) * .14 * (y - e.H * .3) / (s.hz - e.H * .3));
+  const A = (.35 + .65 * s.night) * (.35 + .9 * s.lvlSm);
+  for (const [depth, top, len, sp, a0] of [[0, .1, .3, .12, .45], [1, .2, .38, .2, .9]]) for (let x = 0; x < e.W; x += 5) {
+    const fold = Math.sin(x * .006 + s.t * sp + depth * 2) * e.H * .06 + Math.sin(x * .021 - s.t * sp * 1.7) * e.H * (.015 + s.bass * .02);
+    const edge = e.H * (top + len) + fold, ray = .5 + .5 * Math.sin(x * .09 + s.t * .6 + depth), L0 = e.H * len * (.6 + .4 * ray);
+    for (let y = edge; y > edge - L0; y -= 5) { if (y > s.hz - 4) continue; const f = (edge - y) / L0; dot(e, x, y, 2, f < .1 ? "#c9fff6" : f > .6 ? P.light : P.hot, A * a0 * (f < .1 ? .6 : .34 * (1 - f)) * ray * ray); }
+  }
+}
+function stars(e, s) { if (s.night > 0) for (let i = 0; i < 160; i++) dot(e, rnd(i, 1) * e.W, rnd(i, 2) * s.hz * .85, 1.4, "#e8fffb", s.night * (.15 + .35 * rnd(i, 3)) * (.7 + .3 * Math.sin(s.t * 1.5 + i))); }
+function water(e, s) {
+  for (let y = s.hz + 2; y < e.H; y += 3) {
+    const k = (y - s.hz) / (e.H - s.hz), src = s.hz - (y - s.hz) / .55, wob = Math.sin(y * .25 + s.t * .8) * (2 + k * 6);
+    if (src < 0) break; e.g.globalAlpha = .38 * (1 - k * .7); e.g.drawImage(e.cv, 0, src * e.d, e.cv.width, e.d, wob, y, e.W, 1.2);
+  }
+  e.g.globalAlpha = 1;
+  for (let i = 0; i < 40; i++) { const x0 = (rnd(i, 7) * e.W + s.t * (3 + rnd(i, 8) * 6)) % e.W, y = s.hz - 4 + rnd(i, 9) * 30 + Math.sin(s.t * .3 + i) * 3, len = 30 + rnd(i, 5) * 60;
+    for (let x = x0; x < x0 + len; x += 4) dot(e, x, y, 2, "#6ff0e0", .1 * Math.sin(Math.PI * (x - x0) / len)); }
+}
+function smoke(e, P, s) {
+  for (let i = 0; i < 26; i++) { const y0 = (e.H - ((s.t * 12 + rnd(i, 1) * e.H * 3) % (e.H + 60))), x0 = rnd(i, 2) * e.W + Math.sin(s.t * .5 + i) * 6, r = 10 + (1 - y0 / e.H) * 22;
+    for (let k = 0; k < 9; k++) dot(e, x0 + Math.cos(k * 2.4 + i) * r * .6, y0 + Math.sin(k * 1.7 + i) * r * .4, 3, P.hot, .1); }
+}
+function rig(e, P, s) {
+  const k = Math.exp(-((s.t * 124 / 60) % 1) * 7);
+  for (const [m, dir] of [[e.u.left, -1], [e.W - e.u.right, 1]]) for (let i = 0; i < Math.floor((m - 24) / 26); i++) {
+    const x = dir < 0 ? e.u.left - 22 - i * 26 : e.u.right + 14 + i * 26, lvl = Math.min(1, (.5 - i * .03) * (.5 + .5 * s.lvl) * (.6 + .4 * Math.sin(s.t * 2.5 + i)) + k * .3 * s.lvl), top = s.hz - lvl * e.H * .8;
+    for (let y = s.hz; y > e.H * .12; y -= 5) { const on = y >= top; dot(e, x, y, 3, on ? (y < top + 6 ? "#5fe0ff" : "#d36bff") : "#6e3a8e", on ? .75 : .1); dot(e, x + 5, y, 3, on ? (y < top + 6 ? "#5fe0ff" : "#d36bff") : "#6e3a8e", on ? .75 : .1); }
+  }
+}
+
+/* ---------- frame ---------- */
+const cv = document.getElementById("sc"), cache = {}, st = { pick: "tbilisi", lvlSm: .5, hover: null, hoverAt: 0, mx: -1, my: -1 };
+cv.addEventListener("mousemove", ev => { const r = cv.getBoundingClientRect(); st.mx = ev.clientX - r.left; st.my = ev.clientY - r.top; });
+cv.addEventListener("mouseleave", () => { st.mx = st.my = -1; });
+function frame(ms) {
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
+  const g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
+  const W = r.width, H = r.height, u = { left: W * .26, right: W * .74, top: H * .08 };
+  const e = { cv, g, W, H, u, d, outside: (x, y) => x < u.left - 4 || x > u.right + 4 || y < u.top - 4 };
+  const [city, genre] = STATIONS[st.pick], P = PAL[genre], h = +document.getElementById("hr").value, L = +document.getElementById("lv").value, t = ms / 1000;
+  document.getElementById("hrV").textContent = fmt(h);
+  const night = h >= 20 || h < 5 ? 1 : h < 7 ? 1 - (h - 5) / 2 : h > 18 ? (h - 18) / 2 : 0, lvl = Math.min(1, L * (.75 + .25 * Math.sin(t * .7) * Math.sin(t * .23)));
+  st.lvlSm += (lvl - st.lvlSm) * .03;
+  const s = { t, h, night, lvl: L, lvlSm: st.lvlSm, bass: L * (.5 + .5 * Math.sin(t * 1.3)), hz: genre === "ambient" ? H * .7 : H - 16, scale: genre === "ambient" ? .32 : .5 };
+  g.globalAlpha = 1; g.fillStyle = P.bg; g.fillRect(0, 0, W, H);
+  stars(e, s);
+  if (genre === "ambient") aurora(e, P, s);
+  plane(e, P, s);
+  const key = city + W + genre; if (!cache[key]) cache[key] = buildCity(e, city, s.hz, s.scale);
+  drawCity(e, cache[key], P, s);
+  if (genre === "ambient") water(e, s);
+  if (genre === "jazz") smoke(e, P, s);
+  if (genre === "electronic") rig(e, P, s);
+  // console stand-in
+  g.globalAlpha = 1; g.fillStyle = P.screen; g.fillRect(u.left, u.top, u.right - u.left, H); g.strokeStyle = P.line; g.strokeRect(u.left + .5, u.top + .5, u.right - u.left - 1, H);
+  g.fillStyle = P.line; g.font = "18px VT323, monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("CONSOLE", W / 2, H * .55);
+  // Point at a landmark for its name: the label wipes in above it
+  let over = null; for (const k in cache[key].marks) { const m = cache[key].marks[k]; if (!m.anon && st.mx > m.x && st.mx < m.x + m.w && st.my > m.top - 6 && st.my < m.f) over = k; }
+  if (over !== st.hover) { st.hover = over; st.hoverAt = t; }
+  if (over) {
+    const m = cache[key].marks[over], txt = over.toUpperCase(), wipe = Math.min(1, (t - st.hoverAt) / .35);
+    g.font = "16px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "bottom";
+    const tw = g.measureText(txt).width, lx = Math.max(4, Math.min(W - tw - 8, m.x + m.w / 2 - tw / 2)), ly = m.top - 8;
+    g.save(); g.beginPath(); g.rect(lx - 3, ly - 18, (tw + 6) * wipe, 20); g.clip();
+    g.fillStyle = P.bg; g.globalAlpha = .85; g.fillRect(lx - 3, ly - 17, tw + 6, 18); g.globalAlpha = 1; g.fillStyle = P.edge; g.fillText(txt, lx, ly);
+    g.restore();
+  }
+  requestAnimationFrame(frame);
+}
+document.querySelectorAll("[data-st]").forEach(b => b.addEventListener("click", () => { st.pick = b.dataset.st; document.querySelectorAll("[data-st]").forEach(x => x.classList.toggle("on", x === b)); }));
+const q = new URLSearchParams(location.search);
+if (q.get("st")) { st.pick = q.get("st"); document.querySelectorAll("[data-st]").forEach(x => x.classList.toggle("on", x.dataset.st === st.pick)); }
+if (q.get("h")) document.getElementById("hr").value = q.get("h");
+if (q.get("hover")) { st.mx = +q.get("hover").split(",")[0]; st.my = +q.get("hover").split(",")[1]; }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
