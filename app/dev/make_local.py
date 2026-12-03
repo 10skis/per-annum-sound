@@ -129,8 +129,12 @@ def main():
             continue
         if not wanted and path.exists():
             continue
-        print(f"{city}...")
-        d = bake(city, lat, lon)
+        print(f"{city}...", flush=True)
+        try:
+            d = bake(city, lat, lon)
+        except RuntimeError as err:  # one city the servers can't serve right now doesn't stop the rest; rerun later
+            print(f"  skipped: {err}", flush=True)
+            continue
         path.write_text(json.dumps(d, separators=(",", ":")))
         print(f"  {path.name}: {path.stat().st_size // 1024} KB, roads {sum(len(v) for v in d['roads'].values())}, rivers {len(d['rivers'])}, water {len(d['water'])}")
         time.sleep(6)  # be polite to the public servers

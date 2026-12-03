@@ -15,3 +15,6 @@ Robert asked for a local city map of the current station and agreed with the rec
 - Christmas band: the middle now has a workshop with a snowy roof, lit windows and chimney smoke, the striped North Pole post, the sleigh with two reindeer, and the northern lights across the top.
 - `dev/selftest.js`: the map key check counts `MAP_ORDER` instead of assuming four ranges.
 - Checked: `selfTest.core()` clean; LOCAL rendered for London and Paris; the Christmas band rendered at 1470 x 830.
+
+## Follow-up
+All 36 cities baked and pushed (2 MB total, 19 to 96 KB each, loaded only when LOCAL is opened). The Overpass servers were overloaded, so `make_local.py` now skips a city that fails on every mirror and carries on; rerun it to pick up any skipped city. Accra needed one rerun.

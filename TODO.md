@@ -3,7 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Finish baking LOCAL map cities: `cd app && .venv/bin/python dev/make_local.py` (skips the done ones), then rebuild and push. Added 2026-12-03
+- [x] Finish baking LOCAL map cities (all 36 in, 2026-12-03)
 - [ ] Next themes work, from `HANDOFF.md` "Next up: themes": the six approved dot styles, Irie, the Christmas forest. Added 2026-12-02
 - [ ] Live with the station themes for a few days and say which ones to tune or drop (Display → Station themes has SPECIAL, WEATHER and GENRE keys). Added 2026-12-03
 - [ ] On the Mac, watch the backdrop with music playing for a few minutes: smoothness, and whether it ever feels busy (Display → Backdrop OFF if so). Added 2026-12-03
