@@ -7,7 +7,7 @@ Start here (a paste-in restart prompt is in `NEXT_SESSION.md`). Written 2026-11-
 | Field | Value |
 |---|---|
 | Product | Per Annum Sound (renamed from Pi Radio; folder stays `pi-radio`) |
-| Version | v0.101 |
+| Version | v0.112 |
 | Owner | Robert |
 | Live site | https://10skis.github.io/per-annum-sound/, published by GitHub Actions on every push to `main` (moved from perannum.netlify.app on 2026-11-22) |
 | Repo | `~/Documents/per-annum-sound`, public at https://github.com/10skis/per-annum-sound (personal account; split out of the work workspace repo on 2026-11-22) |
@@ -86,6 +86,19 @@ After any change: rebuild `web/`, check in the browser at 1371 or 1440 px and at
 | Track titles | Some feeds send file names (250119_0258). `fileLike()` in the page filters them; prefer a feed's show name over its track title |
 | iPhone | Pages can't set volume; the bar becomes a "use the volume buttons" note |
 | Testing in the built-in browser | It won't register service workers; screenshots right after load can be stale or mid boot animation; a hidden pane pauses requestAnimationFrame. For visuals, freeze animations and look at the frame. "Animation running" is not "visible" |
+
+## Next up: genre themes
+
+Robert's direction on 2026-12-03: he loved the cross-fades, layered weather, weather tint and live scenes (v0.111) and wants more in that direction. He rejected both ideas in `mockups/theme-refinements.html` (per-genre dot styles, and scenes taking over the margins), so keep one dot style across every theme and leave the backdrop in charge of the margins.
+
+Focus next on two genre families before touching the rest. Both live in `GENRE_THEMES` (palette CSS in `:root[data-station-theme="electronic"|"hiphop"]`, effects in `FX`). Mock up in `mockups/` first, have Robert judge, then build.
+
+| Family | Today | Starting ideas (best guess, for the mockup) |
+|---|---|---|
+| Electronic and club | Purple palette, `FX.pulse` light bars either side of the console | Bars driven by the real level and beat rather than a timer; haze in depth layers like the rain; intensity follows the club night in the station's own time (quiet in the afternoon, peak around 1 to 4 am) |
+| Hip-hop and grime | Yellow-on-black palette, no scene at all | A dot-matrix block skyline along the floor with windows lit by local time (reuse Yumi's `localSun` logic); sodium streetlight glow; tower blocks for London grime stations; a speaker cone that pumps with the bass |
+
+Also: the Christmas theme draws Snoopy and Woodstock. They're copyrighted characters in a public repo, so swap them for an original dog and small bird in the same dot style before anything else ships.
 
 ## Open items
 

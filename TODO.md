@@ -3,7 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Judge `mockups/theme-refinements.html`: genre dot styles (per family) and scenes owning the margins. Added 2026-12-03
+- [ ] Start a fresh session with the prompt in `NEXT_SESSION.md` to refine the Electronic and Hip-hop themes. Added 2026-12-03
 - [ ] Live with the station themes for a few days and say which ones to tune or drop (Display → Station themes has SPECIAL, WEATHER and GENRE keys). Added 2026-12-03
 - [ ] On the Mac, watch the backdrop with music playing for a few minutes: smoothness, and whether it ever feels busy (Display → Backdrop OFF if so). Added 2026-12-03
 - [ ] On the phone, check the scope no longer jitters, and try the hearts and the FILTER key. Then COPY LINK on the Mac and PASTE LINK in the installed iPhone app to carry the favorites over. Added 2026-12-02
@@ -15,6 +15,7 @@ Open items first. When an item is done, check it off and move it to Done with th
 - [ ] Confirm the Mausberry toggle-switch board suits the Pi Zero 2 W, then order the parts list in `SCOPE.md`. Added 2026-11-02. On hold 2026-11-03.
 
 ## Done
+- [x] Judge `mockups/theme-refinements.html`: both ideas declined. Done 2026-12-03
 - [x] Snoopy and Woodstock: included in the Christmas theme. Done 2026-12-03
 - [x] Station themes A (special), B (weather), C (genre): built in v0.110. Done 2026-12-03
 - [x] Pick a backdrop: Combined, built into the app in v0.107. Done 2026-12-03

@@ -3,20 +3,20 @@
 Paste the block below into a new Claude Code chat (working directory `~/Documents/per-annum-sound`) to pick up where we left off.
 
 ```
-Picking up Per Annum Sound, my internet-radio web app, in ~/Documents/per-annum-sound. Read HANDOFF.md first (rules, traps, open items), then the top of VERSION_CONTROL.md for recent versions. Don't read every update file.
+Picking up Per Annum Sound, my internet-radio web app, in ~/Documents/per-annum-sound. Read HANDOFF.md first, especially "Next up: genre themes", then the top of VERSION_CONTROL.md. Don't read every update file, and don't read all of app/static/index.html: grep for GENRE_THEMES, FX, localSun and the :root[data-station-theme=...] blocks.
 
-Where it stands: v0.103 is live at https://10skis.github.io/per-annum-sound/. Every push to main publishes it through GitHub Actions, so only push what's ready. 79 stations; map ranges USA / EUROPE / TERRA / GALAXY; display modes Lunar / Eclipse / Solar, each with its own tint strip, and one brightness setting and an amber-to-green colour setting, in a panel under the header's mode key.
+Where it stands: v0.112 is live at https://10skis.github.io/per-annum-sound/. Every push to main publishes it, so only push what's ready. Station themes (special, weather, genre) cross-fade, rain and snow have depth, the console takes a weather tint, and Yumi, Irie and Nightride follow real local time and the beat.
 
-How I want to work: one small change at a time, built, checked in the browser at desktop and phone width, logged and pushed. If I ask a question, answer it and stop. If you're unsure what I mean, ask before building, and when I compare to something existing ("like Terra"), match it exactly. Keep replies short.
+How I want to work: keep pushing in that direction (live, layered, reacting to real time, weather and the music), in the dot-matrix look. Mock up first for me to judge, then build. Review before every deploy. Keep replies short and save credits: targeted greps, no full-file reads, one browser check per change.
 
-First task: [write it here]
+First task: refine the Electronic and club and Hip-hop and grime genre themes, per HANDOFF.md "Next up".
 ```
 
 ## Where things are
 
 | Field | Value |
 |---|---|
-| Version | v0.101 (2026-11-06) |
+| Version | v0.112 (2026-12-03) |
 | Live site | https://10skis.github.io/per-annum-sound/, deployed on every push to `main` |
 | Rules and traps | `HANDOFF.md` |
 | History | `VERSION_CONTROL.md`, `updates/` |
