@@ -352,6 +352,13 @@ const DISPLAY = (() => {
   .next .trkrow .trk { display: flex; gap: 10px; white-space: nowrap; padding: 0; cursor: pointer; }
   .next .trkrow .trk:hover span:last-child, .next .trkrow .trk:focus-visible span:last-child { color: var(--amber); text-decoration: underline dotted; }
   .next .fitrow.held .ticker-run { animation-play-state: paused; }
+  .trk-line { display: none; }
+  @media (max-width: 959px) {  /* phones: the playing track, tap for lookup, heart to keep it */
+    .trk-line:not([hidden]) { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .trk-line .trk-name { flex: 1; min-width: 0; text-align: left; padding: 0; font: clamp(16px, 4.6vw, 19px)/1.2 var(--dot); color: var(--amber-mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .trk-line .trk-heart { flex-shrink: 0; width: 36px; height: 30px; border: 1px solid var(--amber-dim); font: 20px/1 var(--dot); color: var(--amber-mid); }
+    .trk-line .trk-heart.on { color: var(--bg); background: var(--amber); border-color: var(--amber); }
+  }
   #trkMenu.trk-menu { position: fixed; z-index: 60; padding: 10px; display: grid; gap: 8px; max-width: min(520px, calc(100vw - 16px)); background: var(--bg); }
   .trk-menu .trk-title { font: 19px/1.1 var(--dot); color: var(--amber); }
   .trk-keys { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1154,6 +1161,7 @@ const DISPLAY = (() => {
     <div>
       <div class="line big glow" id="line1"><span class="run">—</span></div>
       <div class="line small" id="line2"><span class="run"></span></div>
+      <div class="trk-line" id="trkLine" hidden><button class="trk-name" id="trkName" title="Look it up"></button><button class="trk-heart" id="trkHeart" aria-label="Keep in your crate">♡</button></div>
     </div>
   </div>
 
@@ -1980,7 +1988,10 @@ function render(s) {
   drawPresets(id, on);
   $("sleepBtn").hidden = !on;
 
-  const title = [s.station.name, s.now.title].filter(Boolean).join(" · ");
+  // Phones (v0.127): a station's playing track gets its own line with a heart, so the title is just the station
+  const track = on && (STN[id] || {}).kind === "radio" && s.now.title && !fileLike(s.now.title) ? s.now.title : "";
+  drawTrkLine(track, id);
+  const title = [s.station.name, track && phoneLayout.matches ? "" : s.now.title].filter(Boolean).join(" · ");
   setLine($("line1"), title.toUpperCase());
   const tune = on && s.player === "phone" && tuning && tuning.id === id ? tuning : null;
   setLine($("line2"), tune ? (tune.off ? "NO SIGNAL · OFF AIR OR UNREACHABLE" : "TUNING") : (s.now.subtitle || s.station.group).toUpperCase());
@@ -4081,6 +4092,15 @@ document.addEventListener("click", e => {
   if (b) { e.stopPropagation(); return openTrackMenu(b); }
   if (!$("trkMenu").hidden && !e.target.closest("#trkMenu")) closeTrackMenu();
 });
+function drawTrkLine(track, id) {
+  const L = $("trkLine"); if (!L) return;
+  L.hidden = !track; if (!track) return;
+  const kept = inCrate(track);
+  $("trkName").textContent = "♪ " + track.toUpperCase(); $("trkName").dataset.trk = track;
+  $("trkHeart").textContent = kept ? "♥" : "♡"; $("trkHeart").classList.toggle("on", kept);
+  $("trkHeart").setAttribute("aria-label", kept ? "Remove from your crate" : "Keep in your crate");
+  $("trkHeart").onclick = e => { e.stopPropagation(); toggleCrate(track, id); drawTrkLine(track, id); drawNext(); };
+}
 function fitTrkRow() {  // one-line rows (recent tracks, nearby & similar) run only when they don't fit; a copy makes the loop seamless
   for (const w of $("next").querySelectorAll(".fitrow")) {
     const run = w.firstElementChild, half = run.firstElementChild;
