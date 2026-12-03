@@ -7,13 +7,14 @@
 **Goal:** A DIY Raspberry Pi radio for NTS and other internet radio on the Edifier speakers, with physical controls and an iPhone/Mac web app as a second remote. Personal project.
 
 ## Current version
-v0.123: Per Annum Sound web app with 79 stations, favorites and sort/filter, console styling, nav map, halftone art, schedule, spectrum and on-device playback, plus a no-server build for a free static host so it works away from home before the Pi, live at https://10skis.github.io/per-annum-sound/. Radio output still on a mock player until MPD is installed. Hardware not ordered
+v0.124: Per Annum Sound web app with 79 stations, favorites and sort/filter, console styling, nav map, halftone art, schedule, spectrum and on-device playback, plus a no-server build for a free static host so it works away from home before the Pi, live at https://10skis.github.io/per-annum-sound/. Radio output still on a mock player until MPD is installed. Hardware not ordered
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.124 | 2026-12-03 | Nightride and Sleeping Pill animated; map hover lens and click blink; title in the dot face | [link](updates/2026-12-03-night-scenes-map-lens.md) |
 | v0.123 | 2026-12-03 | Nearby & similar in one row; terrain under hilltop landmarks; tap to name landmarks; taller phone band | [link](updates/2026-12-03-band-room-touch.md) |
 | v0.122 | 2026-12-03 | Hills and mountains drawn as terrain; recent tracks in one scrolling row; NTS gap closed; city band back on phones | [link](updates/2026-12-03-terrain-panel-room.md) |
 | v0.121 | 2026-12-03 | LOCAL city map from OpenStreetMap for all 36 cities; North Pole village in the Christmas band | [link](updates/2026-12-03-local-map-village.md) |

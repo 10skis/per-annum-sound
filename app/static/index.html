@@ -155,7 +155,7 @@ const DISPLAY = (() => {
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Michroma&family=Saira+Condensed:wght@500;600&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Saira+Condensed:wght@500;600&family=VT323&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0b0906;
@@ -166,7 +166,7 @@ const DISPLAY = (() => {
     --line: #4a3616;
     --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
     --dot: "VT323", ui-monospace, Menlo, monospace;
-    --wide: "Michroma", "Eurostile", sans-serif;          /* the one wide display face: the brand */
+    --wide: var(--dot);  /* was Michroma for the brand; since v0.123 the brand uses the dot face like everything else */
     --cond: "Saira Condensed", "Arial Narrow", sans-serif; /* instrument labels */
     --warn: #4fb4ff;  /* warnings only: no signal, sleep timer's last minute */
     /* The only see-through colours: glows, and the overlays that make the glass */
@@ -378,7 +378,7 @@ const DISPLAY = (() => {
   .head .timer { color: var(--amber-mid); text-shadow: none; }
   .head .clock i { font-style: normal; animation: blink 2s steps(1) infinite; }
   .label { font-family: var(--cond); font-weight: 600; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--amber-dim); }
-  .head .brand { font-family: var(--wide); font-size: 12px; letter-spacing: .28em; color: var(--amber-mid); }
+  .head .brand { font-family: var(--dot); font-size: 22px; line-height: 1; letter-spacing: .08em; color: var(--amber-mid); text-shadow: 0 0 6px var(--glow); }  /* v0.123: the console's own dot face */
   .head .brand .short { display: none; }
 
   /* Keys row */
@@ -2997,7 +2997,7 @@ function drawMap(t) {
     mapPan = (mapPan - Math.min(100, t - mapT) / 1000 * PAN_DEG_PER_S) % 360;  // content drifts left; long gaps don't jump
   const { mdt, z, tx, ty } = zoomStep(t, w, h), zx = v => v * z + tx, zy = v => v * z + ty;
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, c.width, c.height);
+  g.clearRect(0, 0, c.width, c.height); mapLens.fresh = true;
   const base = mapBaseLayer(c, w, h, dpr);
   g.setTransform(dpr * z, 0, 0, dpr * z, dpr * tx, dpr * ty);  // zoom about the focus point, plus any panning
   if (mapRange === "world") {  // two copies side by side so the world wraps
@@ -3151,11 +3151,52 @@ function setMapRange(rng) {
   for (const r of MAP_ORDER) $("rng" + r[0].toUpperCase() + r.slice(1)).classList.toggle("on", r === rng);
   galHover = null;
 }
+/* v0.123: a soft bump of magnification that follows the pointer over every map view, easing in and out, and a
+   blink on the dot you pick. The bump is a per-pixel barrel lens over a small patch, sampled smoothly; it's strongest at the centre and blends to nothing at its edge */
+const mapLens = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, last: 0 }, mapBlink = { x: 0, y: 0, at: -9 };
+function mapLensStep(t) {
+  const c = $("navMap"); if (!c || !c.width || !mapLens.fresh) return;  // only on a frame the map drew afresh, so the bump never stacks
+  mapLens.fresh = false;
+  const dt = Math.min(.1, Math.max(0, (t - mapLens.last) / 1000)); mapLens.last = t;
+  const want = mapLens.on && !reduceMotion && !mapDrag ? 1 : 0;
+  mapLens.k += (want - mapLens.k) * (1 - Math.exp(-dt * 9));
+  const f = 1 - Math.exp(-dt * 22); mapLens.x += (mapLens.tx - mapLens.x) * f; mapLens.y += (mapLens.ty - mapLens.y) * f;
+  const g = c.getContext("2d"), dpr = window.devicePixelRatio || 1;
+  const age = (t / 1000) - mapBlink.at;
+  if (age >= 0 && age < .8) {  // three quick blinks and a ring opening out from the dot
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const on = Math.floor(age / .13) % 2 === 0 && age < .65, ring = EASE.out(clamp01(age / .8)), x = mapBlink.x, y = mapBlink.y;
+    g.globalAlpha = 1 - ring; g.strokeStyle = MARK_HOT; g.lineWidth = 1; const rr = 6 + ring * 16; g.strokeRect(x - rr, y - rr, rr * 2, rr * 2);
+    if (on) { g.globalAlpha = 1; g.fillStyle = "#ffffff"; g.shadowColor = MARK_HOT; g.shadowBlur = 12; g.fillRect(x - 5, y - 5, 10, 10); g.shadowBlur = 0; }
+    g.globalAlpha = 1;
+  }
+  if (mapLens.k < .01) return;
+  const R = Math.round(46 * dpr), cx = Math.round(mapLens.x * dpr), cy = Math.round(mapLens.y * dpr), s0 = .3 * EASE.inOut(mapLens.k);
+  const x0 = Math.max(0, cx - R), y0 = Math.max(0, cy - R), x1 = Math.min(c.width, cx + R), y1 = Math.min(c.height, cy + R), W = x1 - x0, H = y1 - y0;
+  if (W <= 2 || H <= 2) return;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const src = g.getImageData(x0, y0, W, H), dst = g.createImageData(W, H), a = src.data, b = dst.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = x + x0 - cx, dy = y + y0 - cy, d = Math.hypot(dx, dy) / R, o = (y * W + x) * 4;
+    if (d >= 1) { b[o] = a[o]; b[o + 1] = a[o + 1]; b[o + 2] = a[o + 2]; b[o + 3] = a[o + 3]; continue; }
+    const m = 1 - s0 * (1 - d * d) ** 2, fx = Math.min(W - 1.001, Math.max(0, cx + dx * m - x0)), fy = Math.min(H - 1.001, Math.max(0, cy + dy * m - y0));
+    const ix = fx | 0, iy = fy | 0, ux = fx - ix, uy = fy - iy, i00 = (iy * W + ix) * 4, i10 = i00 + 4, i01 = i00 + W * 4, i11 = i01 + 4;  // bilinear, so the dots swell smoothly
+    for (let ch = 0; ch < 4; ch++) b[o + ch] = (a[i00 + ch] * (1 - ux) + a[i10 + ch] * ux) * (1 - uy) + (a[i01 + ch] * (1 - ux) + a[i11 + ch] * ux) * uy;
+  }
+  g.putImageData(dst, x0, y0);
+}
+$("navMap").addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  const b = $("navMap").getBoundingClientRect(), k = scaleOf($("navMap")), x = (e.clientX - b.left) / k, y = (e.clientY - b.top) / k;
+  if (!mapLens.on) { mapLens.x = x; mapLens.y = y; } mapLens.tx = x; mapLens.ty = y; mapLens.on = true;
+});
+$("navMap").addEventListener("pointerleave", () => { mapLens.on = false; });
+const blinkAt = (x, y) => { mapBlink.x = x; mapBlink.y = y; mapBlink.at = performance.now() / 1000; };
 function inRange(r, ci) { return ci.lon >= r.lon0 && ci.lon <= r.lon1 && ci.lat <= r.lat0 && ci.lat >= r.lat1; }
 $("navMap").addEventListener("click", e => {
   if (mapDragMoved) { mapDragMoved = false; return; }  // that was the end of a pan, not a click
   const b = $("navMap").getBoundingClientRect(), k = scaleOf($("navMap")), x = (e.clientX - b.left) / k, y = (e.clientY - b.top) / k;
-  if (mapRange === "galaxy") { const id = galaxyHit(e); if (id) act.play(id); else toggleZoom(x, y); return; }
+  if (mapRange === "galaxy") { const id = galaxyHit(e); if (id) { blinkAt(x, y); act.play(id); } else toggleZoom(x, y); return; }
   let best = null, bd = 16;
   for (const k of mapHits) { const d = Math.hypot(k.x - x, k.y - y); if (d < bd) { bd = d; best = k; } }
   if (!best) {
@@ -3167,7 +3208,7 @@ $("navMap").addEventListener("click", e => {
     const zoomTo = ["europe", "usa"].find(r => best.cities.every(ci => inRange(RANGES[r], ci)));
     if (zoomTo) { setMapRange(zoomTo); return; }
   }
-  mapSel = best.cities[0].name;
+  mapSel = best.cities[0].name; blinkAt(best.x, best.y);
   drawMapFoot();
 });
 $("rngWorld").addEventListener("click", () => setMapRange("world"));
@@ -3288,7 +3329,7 @@ function drawGalaxy(t) {
   // markers, dotted lines, dim plotter text. Fixed colours like the maps, so each mode's canvas
   // filter treats them the same; the CSS tokens are already bright and went white under Lunar's
   const g = c.getContext("2d");
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); mapLens.fresh = true;
   const { z, tx, ty } = zoomStep(t, W, H);
   const tilt = .5, R0 = Math.min(W * .44, (H - 30) * .5 / tilt), R = R0 * z, cx = W / 2 * z + tx, cy = (H / 2 + 3) * z + ty;  // zoom folded into centre and radius
   const spin = reduceMotion ? 0 : (t / 1000) * TAU / 300;  // one turn every five minutes
@@ -4496,7 +4537,7 @@ async function visLoop(t) {
   drawLevel(t);
   drawSigil(t);
   drawArtDots(t);
-  drawMap(t);
+  drawMap(t); mapLensStep(t);
   drawBackdrop(t);
   drawStationTheme(t);
   drawCityBand(t);
@@ -5642,30 +5683,92 @@ const SPECIAL_THEMES = {
   },
   nightride: {
     name: "nightride", sky: true,
+    // v0.123: a night drive. A striped sun sinking into the horizon, its bands sliding down; a wireframe ridgeline
+    // drifting behind; the neon floor running toward you, faster when the music is louder; and cars on the
+    // grid, headlights coming at you and tail lights pulling away. On a wide screen the sun sits in the left margin
     draw(e, st) {
       FX.stars(e, st.s || (st.s = {}), 70, "#ffd6f5");
-      // A neon grid floor running toward the horizon, under the console
-      // The floor runs toward you and pulses on the beat; the horizon glows with the bass
-      const hz = e.H * .7, cx = (e.u.left + e.u.right) / 2, run = e.still ? 0 : (e.now * .35) % 1, beat = e.still ? 1 : 1 + e.kick * .9, glow = e.still ? .2 : e.bass;
-      for (let x = 0; x < e.W; x += 4) { if (!e.outside(x, hz)) continue; e.g.globalAlpha = .35 + glow * .4; e.g.fillStyle = "#ff9ae6"; e.g.fillRect(x, hz - 1, 2.4, 2.4); }
+      const g = e.g, t = e.still ? 0 : e.now, dt = Math.min(.1, e.dt || .03), hz = e.H * .7, cx = (e.u.left + e.u.right) / 2;
+      const lv = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2); st.lv = (st.lv || 0) + (lv - (st.lv || 0)) * (1 - Math.exp(-dt * 2.5));
+      st.run = e.still ? 0 : ((st.run || 0) + dt * (.22 + st.lv * .55)) % 1;
+      const beat = e.still ? 1 : 1 + e.kick * .9, glow = e.still ? .2 : e.bass;
+      const wide = e.desktop && !e.band && e.u.left >= 110, sx = wide ? e.u.left * .5 : cx, R = wide ? Math.min(e.u.left * .4, e.H * .16) : Math.min(e.H * .5, e.W * .13);
+      // the sun: solid at the top, then slits that widen toward the horizon and slide down through it
+      for (let y = Math.round(hz - R); y < hz; y += 4) {
+        const q = (hz - y) / R, ph = (q * 7 + t * .45) % 1;
+        if (q < .6 && ph < .55 * (1 - q / .6) + .08) continue;
+        const half = Math.sqrt(Math.max(0, R * R - (hz - y) ** 2));
+        for (let x = sx - half; x < sx + half; x += 4) { if (!e.outside(x, y)) continue; g.globalAlpha = .35 + q * .3 + glow * .25; g.fillStyle = q > .55 ? "#ffd36b" : q > .3 ? "#ff8a6b" : "#ff4fa3"; g.fillRect(x, y, 2.6, 2.6); }
+      }
+      // the ridgeline: an outline and two inner contours, drifting a few pixels a second
+      const drift = t * 5, ridge = x => (Math.sin((x + drift) * .011) * .5 + Math.sin((x + drift) * .027 + 1.3) * .3 + Math.sin((x + drift) * .053 + 4) * .2) * .5 + .5;
+      for (let x = 0; x < e.W; x += 3) {
+        const top = e.H * (e.band ? .32 : .13) * (.35 + ridge(x) * .65);
+        for (const [f, a] of [[1, .55], [.62, .22], [.3, .14]]) { const y = Math.round(hz - top * f); if (!e.outside(x, y)) continue; g.globalAlpha = a; g.fillStyle = "#9a6bff"; g.fillRect(x, y, 2, 2); }
+      }
+      for (let x = 0; x < e.W; x += 4) { if (!e.outside(x, hz)) continue; g.globalAlpha = .35 + glow * .4; g.fillStyle = "#ff9ae6"; g.fillRect(x, hz - 1, 2.4, 2.4); }
       for (let k = 0; k < 14; k++) {
-        const z = ((k + run) / 14) ** 2.2, y = hz + (e.H - hz) * z;
-        for (let x = 0; x < e.W; x += 5) { if (!e.outside(x, y)) continue; e.g.globalAlpha = Math.min(1, (.12 + z * .45) * beat); e.g.fillStyle = "#ff5fd2"; e.g.fillRect(x, y, 2, 2); }
+        const z = ((k + st.run) / 14) ** 2.2, y = hz + (e.H - hz) * z;
+        for (let x = 0; x < e.W; x += 5) { if (!e.outside(x, y)) continue; g.globalAlpha = Math.min(1, (.12 + z * .45) * beat); g.fillStyle = "#ff5fd2"; g.fillRect(x, y, 2, 2); }
       }
       for (let i = -16; i <= 16; i++) {
         const xb = cx + i * e.W / 14;
         for (let s2 = 0; s2 <= 1; s2 += .02) {
           const x = cx + (xb - cx) * s2, y = hz + (e.H - hz) * s2;
           if (!e.outside(x, y)) continue;
-          e.g.globalAlpha = Math.min(1, (.1 + s2 * .4) * (1 + glow * .5)); e.g.fillStyle = "#3ad6ff"; e.g.fillRect(x, y, 2, 2);
+          g.globalAlpha = Math.min(1, (.1 + s2 * .4) * (1 + glow * .5)); g.fillStyle = "#3ad6ff"; g.fillRect(x, y, 2, 2);
         }
       }
-      e.g.globalAlpha = 1;
+      // cars: one every couple of seconds on an outer lane, a pair of lights that grows as it comes (or shrinks as it goes)
+      if (!e.still) for (let c = 0; c < 4; c++) {
+        const n = Math.floor(t / 2.2) - c, age = (t - n * 2.2) / 5.5; if (age < 0 || age > 1) continue;
+        const hsh = Math.sin(n * 91.7) * 43758.5453, r = hsh - Math.floor(hsh), lane = (r < .5 ? -1 : 1) * (2 + Math.floor(r * 10) % 5), out = r * 7 % 1 < .4;
+        const z = out ? (1 - age) ** 2 : age ** 2, xb = cx + (lane + .5 * Math.sign(lane)) * e.W / 14, x = cx + (xb - cx) * z, y = hz + (e.H - hz) * z, sp = 2 + z * 9, sz = 1.5 + z * 3;
+        for (const d of [-1, 1]) { const lx = x + d * sp; if (!e.outside(lx, y)) continue; g.globalAlpha = Math.min(1, .3 + z) * (out ? .8 : 1); g.fillStyle = out ? "#ff3b5c" : "#fff2c4"; g.fillRect(lx - sz / 2, y - sz / 2, sz, sz); }
+      }
+      g.globalAlpha = 1;
     },
   },
   "sleeping-pill": {
     name: "sleeping", sky: true,
-    draw(e, st) { FX.stars(e, st.s || (st.s = {}), 140, "#d8d6ff"); FX.shooting(e, st.sh || (st.sh = {})); },
+    // v0.123: a long exposure. The sky turns slowly round a pole above the screen, each star leaving a short trail;
+    // the moon in tonight's real phase with a halo; and low mist that breathes about six times a minute
+    draw(e, st) {
+      const g = e.g, t = e.still ? 0 : e.now, P = "#d8d6ff";
+      if (!st.stars || st.W !== e.W || st.H !== e.H) {
+        st.W = e.W; st.H = e.H; const D = Math.hypot(e.W, e.H * 1.2);
+        st.stars = Array.from({ length: e.band ? 70 : 220 }, () => ({ r: e.H * .2 + Math.sqrt(Math.random()) * D, a: Math.random() * Math.PI * 2, b: .25 + Math.random() * .75, tw: Math.random() * 7 }));
+      }
+      const px = e.W * .5, py = -e.H * .2, spin = t * Math.PI * 2 / 2400;  // a turn every 40 minutes
+      for (const s0 of st.stars) {
+        const tw = .7 + .3 * Math.sin(t * .8 + s0.tw);
+        for (let k = 0; k < 7; k++) {
+          const a = s0.a + spin - k * (6 / s0.r), x = px + Math.cos(a) * s0.r, y = py + Math.sin(a) * s0.r;
+          if (y < 0 || y > e.H || !e.outside(x, y)) continue;
+          g.globalAlpha = s0.b * (k ? .22 * (1 - k / 7) : .85 * tw); g.fillStyle = P; g.fillRect(Math.round(x), Math.round(y), k ? 1.6 : 2.2, k ? 1.6 : 2.2);
+        }
+      }
+      FX.shooting(e, st.sh || (st.sh = {}));
+      // the moon: today's phase from a known new moon, lit on the right while waxing
+      const ph = (((Date.now() - 947182440000) / 864e5) % 29.530588) / 29.530588, kx = Math.cos(ph * Math.PI * 2);
+      const wide = e.desktop && !e.band && e.u.left >= 110, R = wide ? Math.min(e.u.left * .22, 46) : Math.max(8, e.H * .2);
+      const mx = wide ? e.u.left * .5 : e.W * .16, my = (wide ? e.H * .2 : e.H * .38) + Math.sin(t / 90) * 4, breath = .5 + .5 * Math.sin(t * Math.PI * 2 / 10);
+      for (let y = -R; y <= R; y += 3) for (let x = -R; x <= R; x += 3) {
+        const d = Math.hypot(x, y); if (d > R + 12 || !e.outside(mx + x, my + y)) continue;
+        if (d > R) { if ((x + y) % 2) continue; g.globalAlpha = .1 * (1 - (d - R) / 12) * (.6 + breath * .4); g.fillStyle = P; g.fillRect(mx + x, my + y, 1.6, 1.6); continue; }
+        const xn = x / R, w = Math.sqrt(Math.max(0, 1 - (y / R) ** 2)), lit = ph < .5 ? xn > kx * w : xn < -kx * w;
+        g.globalAlpha = lit ? .85 : .08; g.fillStyle = "#f1efff"; g.fillRect(mx + x, my + y, 2.2, 2.2);
+      }
+      // mist: two slow layers drifting opposite ways, brightening and fading with a sleeper's breath
+      const m0 = e.H * (e.band ? .55 : .74);
+      for (let y = m0; y < e.H; y += 5) for (let x = 0; x < e.W; x += 5) {
+        if (!e.outside(x, y)) continue;
+        const q = (y - m0) / (e.H - m0), n = Math.sin(x * .013 - t * .05 + y * .02) + Math.sin(x * .027 + t * .03 - y * .05) * .6 + Math.sin(x * .005 + t * .02) * .8;
+        if (n < .6 - q * .8) continue;
+        g.globalAlpha = Math.min(.4, (n - .6 + q * .8) * .2) * (.55 + breath * .45); g.fillStyle = "#8f8ce0"; g.fillRect(x, y, 2.4, 2.4);
+      }
+      g.globalAlpha = 1;
+    },
   },
   "yumi-co": {
     name: "yumi", sky: true,
