@@ -117,7 +117,7 @@ The web app's levels are simulated (labelled SIM); the server version can show r
 
 ### Backdrop
 
-When no scene, weather or city is showing, on a wide screen the space either side of the console holds a faint dot grid and a globe, with the station's latitude lit, rings rippling out with the music, the dial's scale on the right and the station's 24 hours on the left. Tuning sends out a pulse.
+On a wide screen, unless a station's scene is showing, the space either side of the console holds a faint dot grid and a globe, with the station's latitude lit, rings rippling out with the music, the dial's scale on the right and the station's 24 hours on the left. Tuning sends out a pulse.
 
 ## The map
 

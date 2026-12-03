@@ -140,7 +140,7 @@ Five passes over the whole repo, checked against the code. "Fixed" went in with 
 | 1 | One error in any drawing layer stopped every animation | `visLoop` asks for the next frame first; each layer in `FRAME_LAYERS` is guarded, and a failing one is reported once in the console and skipped |
 | 2 | Older displays eased per frame, so 120 Hz screens ran them twice as fast | `visDt` (seconds since the last frame) drives the level fall-off, the simulation's decay, the VU needle and the Mirror peaks |
 | 3 | The WEATHER key also hid the city | A CITY key of its own in Station themes; it hides the city in every scene, the band and the wings |
-| 4 | The backdrop drew under every scene | It rests while the theme layer shows (a scene, weather or the city), as HANDOFF always said |
+| 4 | The backdrop drew under every scene | It rests under a scene; with weather it draws as before, and with the city it lies over the skyline (v0.142) |
 | 5 | Server mode serves only the cancelled Pi | Kept as is: it costs nothing on the live site |
 | 6 | CI ignored the pinned versions | `app/requirements-build.txt` (four pinned packages) is what CI installs; `requirements.txt` adds the server's |
 | 7 | Weather tints sit outside the colour tokens | An agreed exception, noted in HANDOFF and beside `WEATHER_TINTS` |

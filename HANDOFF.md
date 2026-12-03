@@ -7,7 +7,7 @@ Start here (a paste-in restart prompt is in `NEXT_SESSION.md`). What the app doe
 | Field | Value |
 |---|---|
 | Product | Per Annum Sound (renamed from Pi Radio; folder stays `pi-radio`) |
-| Version | v0.141 |
+| Version | v0.142 |
 | Owner | Robert |
 | Live site | https://10skis.github.io/per-annum-sound/, published by GitHub Actions on every push to `main` (moved from perannum.netlify.app on 2026-11-22) |
 | Repo | `~/Documents/per-annum-sound`, public at https://github.com/10skis/per-annum-sound (personal account; split out of the work workspace repo on 2026-11-22) |
@@ -93,7 +93,7 @@ After any change: rebuild `web/`, check in the browser at 1371 or 1440 px and at
 
 Workflow (Robert, 2026-12-02): for theme and scene work, build straight into the app, push and revise live; mock up only for a new direction. Keep pushing toward cutting-edge UI and UX.
 
-Built in v0.114: a city layer for every station with a real place (`FX.city`, `CITY_PLANS`, `CITY_LIFE`), under the genre's scene and in its palette, and the Ambient scene (`FX.ambient`). Layering: weather over everything, genre scene in the margins, city on the horizon, backdrop grid only when nothing else shows. A new city is an entry in `CITY_PLANS` built from `SKY_SHAPES`; its moving parts go in `CITY_LIFE`. The global `CITIES` belongs to the map: don't reuse the name.
+Built in v0.114: a city layer for every station with a real place (`FX.city`, `CITY_PLANS`, `CITY_LIFE`), under the genre's scene and in its palette, and the Ambient scene (`FX.ambient`). Layering: weather over everything, genre scene in the margins, city on the horizon. The backdrop rests under a scene; with weather it stays under the page, and with the city it lies over the skyline (v0.142, Robert's call). A new city is an entry in `CITY_PLANS` built from `SKY_SHAPES`; its moving parts go in `CITY_LIFE`. The global `CITIES` belongs to the map: don't reuse the name.
 
 Motion (v0.115): ease, don't snap. `EASE` (out, inOut, smoother) and `clamp01` sit with the city helpers; levels use attack and release (`1 - exp(-dt * rate)`), lights use a flash-and-decay envelope, and `cityDot` rounds to whole pixels. The Electronic rig draws behind the city and stays dimmer than it (Robert, 2026-12-02).
 

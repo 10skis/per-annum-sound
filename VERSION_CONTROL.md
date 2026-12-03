@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.141: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.142: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.142 | 2026-12-03 | Backdrop draws with weather and the city, over the skyline; rests under scenes | [link](updates/2026-12-03-backdrop-layers.md) |
 | v0.141 | 2026-12-03 | Review calls: guarded animation loop, time-based easing, a CITY key, backdrop rests under scenes, pinned CI build | [link](updates/2026-12-03-review-calls.md) |
 | v0.140 | 2026-12-03 | Feature guide and code guide in `docs/`; code review with the clear fixes (sigil colours restored, double dial buzz) | [link](updates/2026-12-03-housekeeping.md) |
 | v0.139 | 2026-12-03 | Holidays and seasons in every city: fireworks, lights, lanterns, parades, blossoms, aurora and each city's own traditions | [link](updates/2026-12-03-holidays.md) |
