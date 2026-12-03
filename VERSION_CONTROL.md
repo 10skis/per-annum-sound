@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.133: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 106 stations with station themes, city scenes, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.134: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.134 | 2026-12-03 | 23 American regional stations (129 in all) | [link](updates/2026-12-03-us-stations.md) |
 | v0.133 | 2026-12-03 | 26 stations from the world's gaps (106 in all) | [link](updates/2026-12-03-world-stations.md) |
 | v0.132 | 2026-12-03 | 93.7 The Fan added (80 stations); docs and code review on the to-do list | [link](updates/2026-12-03-the-fan.md) |
 | v0.131 | 2026-12-03 | Map pin field: dots rise on springs under the pointer and ripple with the beat | [link](updates/2026-12-03-pin-field.md) |

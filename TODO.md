@@ -3,8 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Listen to La 2x4 and Radio Laikorempetiko to confirm they're the stations named (their streams don't say). Bake LOCAL maps for the 23 new cities (`cd app && .venv/bin/python dev/make_local.py`). Retry Radiónica (Bogotá), which failed in the browser. Added 2026-12-03
-- [ ] Add US regional stations from the US-only search (running when paused, 2026-12-03). Added 2026-12-03
+- [ ] Listen to La 2x4, Radio Laikorempetiko, KCAW and KKCR to confirm they're the stations named (their streams don't say). Bake LOCAL maps for the new cities (`cd app && .venv/bin/python dev/make_local.py`). Retry Radiónica (Bogotá), which failed in the browser. Added 2026-12-03
 - [ ] Housekeeping: write two docs in the repo. (1) A feature guide explaining every feature. (2) A code guide, a detailed breakdown of how `app/static/index.html` and the build are put together. While writing the code guide, review the code for patched-on "Frankenstein" sections and overly clever, hard-to-read code, and list or fix what turns up. Added 2026-12-03
 - [ ] On the Mac, COPY LINK (filter panel) and open it on the iPhone, or PASTE LINK there, to carry hearts, presets, crate and listening across. Added 2026-12-03
 - [ ] On the iPhone: open a station link (SHARE STATION in a station's About), keep a track with the ♡ under the station, and open the year card by tapping P·A·S. Added 2026-12-03
@@ -17,6 +16,7 @@ Open items first. When an item is done, check it off and move it to Done with th
 - [ ] Delete the old Netlify site (perannum.netlify.app, still on v0.47) once the GitHub Pages site is in use. Added 2026-11-22
 
 ## Done
+- [x] US regional stations added (23, v0.134). Done 2026-12-03
 - [x] When the Pi arrives, set up Tailscale on it (README "Listening away from home with the Pi"). Keep it off the work Mac. Added 2026-11-02. On hold 2026-11-03. Cancelled 2026-12-03 with the Pi.
 - [x] Install Homebrew and MPD (`brew install mpd`), then start MPD and the app per `app/README.md` to hear it and try it from the iPhone home screen. Check The Lot Radio plays (it is a video stream; MPD should keep only the audio), and that the spectrum switches from SIM to LIVE. Added 2026-11-02. On hold 2026-11-03. Cancelled 2026-12-03 with the Pi.
 - [x] Pick the filament color for the enclosure, and check the library's 3D printer rules (booking length, materials, cost). Added 2026-11-02. On hold 2026-11-03. Cancelled 2026-12-03 with the Pi.

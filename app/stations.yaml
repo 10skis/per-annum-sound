@@ -76,6 +76,26 @@ places:
   Prague: [50.08, 14.44]
   Belgrade: [44.79, 20.45]
   The Hague: [52.08, 4.30]
+  Nashville: [36.16, -86.78]
+  Whitesburg: [37.12, -82.83]
+  Lafayette: [30.22, -92.02]
+  Memphis: [35.15, -90.05]
+  Chicago: [41.88, -87.63]
+  Detroit: [42.33, -83.05]
+  Pine Ridge: [43.03, -102.56]
+  Honolulu: [21.31, -157.86]
+  Austin: [30.27, -97.74]
+  Berkeley: [37.87, -122.27]
+  Anchorage: [61.22, -149.90]
+  Miami: [25.76, -80.19]
+  Ignacio: [37.12, -107.63]
+  Los Altos: [37.39, -122.11]
+  Sitka: [57.05, -135.33]
+  Kauaʻi: [22.10, -159.53]
+  Spindale: [35.36, -81.93]
+  Murfreesboro: [35.85, -86.39]
+  Laredo: [27.53, -99.49]
+  Opelousas: [30.53, -92.08]
 
 # Airport-style code for each map label, shown on the map and in the middle of the sigil.
 # A label not listed falls back to its first three letters.
@@ -143,6 +163,26 @@ codes:
   Prague: PRG
   Belgrade: BEG
   The Hague: HAG
+  Nashville: BNA
+  Whitesburg: WBG
+  Lafayette: LFT
+  Memphis: MEM
+  Chicago: CHI
+  Detroit: DET
+  Pine Ridge: PRR
+  Honolulu: HNL
+  Austin: AUS
+  Berkeley: BRK
+  Anchorage: ANC
+  Miami: MIA
+  Ignacio: IGN
+  Los Altos: LAL
+  Sitka: SIT
+  Kauaʻi: LIH
+  Spindale: SPD
+  Murfreesboro: MBO
+  Laredo: LRD
+  Opelousas: OPL
 
 # Time zone for each place, for the local-time readout.
 timezones:
@@ -208,6 +248,26 @@ timezones:
   Prague: Europe/Prague
   Belgrade: Europe/Belgrade
   The Hague: Europe/Amsterdam
+  Nashville: America/Chicago
+  Whitesburg: America/New_York
+  Lafayette: America/Chicago
+  Memphis: America/Chicago
+  Chicago: America/Chicago
+  Detroit: America/Detroit
+  Pine Ridge: America/Denver
+  Honolulu: Pacific/Honolulu
+  Austin: America/Chicago
+  Berkeley: America/Los_Angeles
+  Anchorage: America/Anchorage
+  Miami: America/New_York
+  Ignacio: America/Denver
+  Los Altos: America/Los_Angeles
+  Sitka: America/Sitka
+  Kauaʻi: Pacific/Honolulu
+  Spindale: America/New_York
+  Murfreesboro: America/Chicago
+  Laredo: America/Chicago
+  Opelousas: America/Chicago
 
 groups:
   - name: NTS Live
@@ -740,6 +800,85 @@ groups:
         url: "https://mmg.streamguys1.com/NhyiraFM-mp3"
         about: "Kumasi's Twi-language station in the Ashanti heartland. Highlife, hiplife and gospel."
         site: "https://www.nhyiraonline.com"
+      - id: wwoz
+        name: "WWOZ"
+        kind: radio
+        genre: "New Orleans jazz and brass"
+        place: "New Orleans"
+        url: "https://wwoz-sc.streamguys1.com/wwoz-hi.mp3"
+        about: "New Orleans' listener-supported station on 90.7. Trad jazz, brass bands, R&B, funk, Cajun and zydeco, with live music listings for the city every day."
+        site: "https://www.wwoz.org"
+      # Names itself 'WSM Radio - 650 AM' in its stream; not confirmed as the station's own official feed.
+      - id: wsm
+        name: "WSM"
+        kind: radio
+        genre: "Classic country"
+        place: "Nashville"
+        url: "https://ais-sa8.cdnstream1.com/3666_96.aac"
+        about: "Nashville's 650 AM, the home of the Grand Ole Opry. Classic and current country."
+        site: "https://wsmonline.com"
+      - id: wmmt
+        name: "WMMT"
+        kind: radio
+        genre: "Bluegrass and old-time"
+        place: "Whitesburg"
+        url: "https://mira.streamerr.co/listen/wmmt_88.7fm/radio.mp3"
+        about: "Appalshop's mountain community radio in eastern Kentucky. Bluegrass, old-time, gospel and local voices from the coalfields."
+        site: "https://www.wmmt.org"
+      - id: krvs
+        name: "KRVS"
+        kind: radio
+        genre: "Cajun and zydeco"
+        place: "Lafayette"
+        url: "https://playerservices.streamtheworld.com/api/livestream-redirect/KRVSFMAAC.aac"
+        about: "The University of Louisiana's station in Acadiana. Cajun and zydeco, swamp pop and shows in Louisiana French."
+        site: "https://www.krvs.org"
+      - id: wevl
+        name: "WEVL"
+        kind: radio
+        genre: "Memphis blues and soul"
+        place: "Memphis"
+        url: "https://wevl.streamguys1.com/live"
+        about: "Memphis' volunteer-run community station. Blues, soul, rockabilly and gospel from the city that made them."
+        site: "https://wevl.org"
+      - id: wdna
+        name: "WDNA"
+        kind: radio
+        genre: "Latin jazz"
+        place: "Miami"
+        url: "https://us9.streamingpulse.com/ssl/WDNA"
+        about: "Miami's community station for jazz and Latin jazz. Afro-Cuban, salsa and Brazilian alongside the standards."
+        site: "https://www.wdna.org"
+      - id: wncw
+        name: "WNCW"
+        kind: radio
+        genre: "Bluegrass and Americana"
+        place: "Spindale"
+        url: "https://wncw-live-a.edge.audiocdn.com/6286_56k.aac"
+        about: "Listener-supported public radio from the Blue Ridge foothills of North Carolina. Bluegrass, Americana, blues and roots."
+        site: "https://www.wncw.org"
+      - id: wmot
+        name: "WMOT Roots Radio"
+        kind: radio
+        genre: "Americana and roots"
+        place: "Murfreesboro"
+        url: "https://playerservices.streamtheworld.com/api/livestream-redirect/WMOTFM.mp3"
+        about: "Middle Tennessee State University's Americana and roots station, near Nashville."
+        site: "https://www.wmot.org"
+      - id: kjbz
+        name: "KJBZ"
+        kind: radio
+        genre: "Tejano"
+        place: "Laredo"
+        url: "https://ice7.securenetsystems.net/KJBZ"
+        about: "Tejano from the Texas border: the accordion-led music of Texas Mexicans, from conjunto to cumbia. A commercial station."
+      - id: kslo
+        name: "KSLO"
+        kind: radio
+        genre: "Zydeco and swamp pop"
+        place: "Opelousas"
+        url: "https://ice6.securenetsystems.net/KSLO"
+        about: "From Opelousas, the zydeco capital: zydeco, swamp pop and Louisiana blues. A commercial station."
   - name: Deep Cuts
     # Small, odd and far-flung. Streams checked 2026-11-02.
     stations:
@@ -995,6 +1134,112 @@ groups:
         url: "https://radio.intergalactic.fm/1"
         about: "The Hague's electro and leftfield station, run since 2005: italo, electro, acid and coldwave. This is channel 1, the Cybernetic Broadcasting System."
         site: "https://intergalactic.fm"
+      - id: whpk
+        name: "WHPK"
+        kind: radio
+        genre: "Chicago house and blues"
+        place: "Chicago"
+        url: "https://whpk-stream.uchicago.edu/stream"
+        about: "The University of Chicago's student station on the South Side. House, juke, blues, jazz and hip-hop shows."
+        site: "https://whpk.org"
+      - id: wdet
+        name: "WDET"
+        kind: radio
+        genre: "Detroit soul and techno"
+        place: "Detroit"
+        url: "https://wdet.cdnstream1.com/4550_256.aac"
+        about: "Detroit's public radio station. Local music shows across soul, techno, jazz and rock from the Motor City."
+        site: "https://wdet.org"
+      - id: kili
+        name: "KILI Radio"
+        kind: radio
+        genre: "Lakota community radio"
+        place: "Pine Ridge"
+        url: "https://kili.streamguys1.com/live"
+        about: "The Voice of the Lakota Nation, broadcasting from Porcupine on the Pine Ridge Reservation. Native music, news and Lakota-language programming."
+        site: "https://kiliradio.org"
+      - id: ktuh
+        name: "KTUH"
+        kind: radio
+        genre: "Hawaiian and campus freeform"
+        place: "Honolulu"
+        url: "https://stream.ktuh.org:8001/stream"
+        about: "The University of Hawaiʻi's student station. Hawaiian music, island reggae and freeform shows."
+        site: "https://ktuh.org"
+      - id: kutx
+        name: "KUTX"
+        kind: radio
+        genre: "Austin music"
+        place: "Austin"
+        url: "https://streams.kut.org/4428_192.mp3"
+        about: "Austin's public music station. Texas songwriters, local bands and the city's live music scene."
+        site: "https://kutx.org"
+      - id: kalx
+        name: "KALX"
+        kind: radio
+        genre: "Campus freeform"
+        place: "Berkeley"
+        url: "https://stream.kalx.berkeley.edu:8443/kalx-128.mp3"
+        about: "UC Berkeley's volunteer freeform station on 90.7, a Bay Area institution for punk, experimental and everything else."
+        site: "https://kalx.berkeley.edu"
+      - id: knba
+        name: "KNBA"
+        kind: radio
+        genre: "Alaska Native radio"
+        place: "Anchorage"
+        url: "https://playerservices.streamtheworld.com/api/livestream-redirect/KNBAFM_SC"
+        about: "Koahnic Broadcast's station in Anchorage, the first Native-owned station in an urban market. Native music and voices from Alaska."
+        site: "https://www.knba.org"
+      - id: ksut
+        name: "KSUT Tribal Radio"
+        kind: radio
+        genre: "Southern Ute tribal radio"
+        place: "Ignacio"
+        url: "https://ksut.streamguys1.com/ksut"
+        about: "The Southern Ute Indian Tribe's station in the Four Corners. Native music, news and programming for the region's tribes."
+        site: "https://www.ksut.org"
+      - id: kfjc
+        name: "KFJC"
+        kind: radio
+        genre: "Campus freeform"
+        place: "Los Altos"
+        url: "https://netcast.kfjc.org/kfjc-128k-mp3"
+        about: "Foothill College's freeform station, known for marathons and deep, strange record collections."
+        site: "https://kfjc.org"
+      # The stream doesn't name itself; the address is the one listed for KCAW (not confirmed by ear yet).
+      - id: kcaw
+        name: "KCAW Raven Radio"
+        kind: radio
+        genre: "Alaska community radio"
+        place: "Sitka"
+        url: "https://tektite.streamguys1.com:5195/live"
+        about: "Sitka's community station on Baranof Island. Local shows, music and news from southeast Alaska."
+        site: "https://www.kcaw.org"
+      # The stream doesn't name itself; the address is the one listed for KKCR (not confirmed by ear yet).
+      - id: kkcr
+        name: "KKCR"
+        kind: radio
+        genre: "Kauaʻi community radio"
+        place: "Kauaʻi"
+        url: "https://s8.phx.icastcenter.com:9000/stream"
+        about: "Kauaʻi's community radio, run by volunteers. Hawaiian music, reggae and island voices."
+        site: "https://kkcr.org"
+      - id: kazi
+        name: "KAZI"
+        kind: radio
+        genre: "Austin community radio"
+        place: "Austin"
+        url: "https://ice8.securenetsystems.net/KAZI"
+        about: "Austin's Black community station since 1982. R&B, gospel, blues, jazz and hip-hop from East Austin."
+        site: "https://kazifm.org"
+      - id: wtul
+        name: "WTUL"
+        kind: radio
+        genre: "Campus freeform"
+        place: "New Orleans"
+        url: "https://stream.wtulneworleans.com/"
+        about: "Tulane University's student station. Freeform shows, from New Orleans bounce to noise."
+        site: "https://www.wtulneworleans.com"
   - name: Talk Radio
     stations:
       - id: wesa
