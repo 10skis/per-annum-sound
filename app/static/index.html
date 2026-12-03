@@ -1590,7 +1590,9 @@ const sigilEmblems = {};
 function sigilEmblem(city) {  // the tallest named landmark of a drawn city, as dots in a unit square (bottom-aligned)
   if (city in sigilEmblems) return sigilEmblems[city];
   const plan = typeof CITY_PLANS !== "undefined" && CITY_PLANS[city]; let best = null;
-  if (plan) for (const it of [...plan.L, ...plan.R]) if (it[5] && it[0] !== "rect" && (!best || it[3] > best[3])) best = it;
+  // Only a distinctive shape: plain towers and slabs read as a meaningless block behind the code (Lyon's, v0.120)
+  const plain = new Set(["rect", "slab", "pencil", "crown", "mast", "stepped", "spire", "hill", "peak", "palm", "dome"]);
+  if (plan) for (const it of [...plan.L, ...plan.R]) if (it[5] && !plain.has(it[0]) && (!best || it[3] > best[3])) best = it;
   if (!best) return sigilEmblems[city] = null;
   const N = 64, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d", { willReadFrequently: true });
   const ar = Math.min(1, best[2] * 2.2 / best[3]), w = N * ar * .8;
@@ -5304,6 +5306,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
 // The city band: when the margins can't hold the city, it draws along the bottom of the now-playing panel,
 // left landmarks in the left half and right ones in the right, with the same life and names on pointing
 const cityBandState = { st: {}, at: 0, last: 0, on: false };
+function g0clear(c) { const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); }
 function drawCityBand(t) {
   const c = $("cityBand"); if (!c) return;
   const id = selectedId(), st = STATION[id] && STATION[id].st, want = themeOf(id), u = document.querySelector(".unit").getBoundingClientRect();
@@ -5315,6 +5318,13 @@ function drawCityBand(t) {
   if (!cityBandState.on) { cityBandState.on = true; c.hidden = false; }
   if (t - cityBandState.last < 33) return;
   const now = t / 1000, dt = Math.min(.1, Math.max(0, now - (cityBandState.at || now))); cityBandState.last = t; cityBandState.at = now;
+  // Fit the band to the space under the panel's lettering (v0.120): it never sits behind text. NTS fills the panel
+  // with its schedule, so there the band shrinks to a slim horizon and the wings carry the city
+  const strip = $("strip"), sr = strip.getBoundingClientRect(), zk = sr.width / (strip.clientWidth || sr.width) || 1;
+  let low = sr.top; for (const el of strip.querySelectorAll(".detail > *, #strip > div > *")) { if (el.hidden || !el.offsetParent) continue; const b = el.getBoundingClientRect(); if (b.height > 0 && b.bottom > low) low = b.bottom; }
+  const room = Math.max(0, Math.min(strip.clientHeight * .34, (sr.bottom - low) / zk - 4)), hpx = Math.round(room) + "px";
+  if (c.style.height !== hpx) c.style.height = hpx;
+  if (room < 14) { g0clear(c); return; }
   const fit = fitCanvas(c); if (!fit) return;
   const [g, w, h] = fit, r = c.getBoundingClientRect(), k = r.width / w || 1;  // the console's zoom
   const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2), name = cityName(st), hz = Math.round(h * .8), T = reduceMotion ? 0 : now;
@@ -5333,7 +5343,7 @@ function drawCityBand(t) {
   g.fillStyle = P.body;
   for (let x = 0; x < w;) { const bw = 9 + Math.floor(rr() * 7) * 3, bh = Math.round((.08 + rr() * .22) * h / 3) * 3;
     for (let xx = x; xx < x + bw; xx += 3) for (let y = hz - bh; y < hz; y += 3) { g.globalAlpha = y < hz - bh + 3 ? .26 : .12; g.fillRect(xx, y, 1.6, 1.6); } x += bw + 3; }
-  FX.city(e, cityBandState.st, hz, .72);
+  if (h >= 44) FX.city(e, cityBandState.st, hz, .72);  // a slim band keeps the far row, the shore and the reflection
   // The water: the city above mirrored into slow ripples below the horizon, a lit line along the shore
   const d = c.width / w;
   g.globalAlpha = .5; g.fillStyle = P.edge; for (let x = 0; x < w; x += 3) g.fillRect(x, hz, 1.6, 1);
