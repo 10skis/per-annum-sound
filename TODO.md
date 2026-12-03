@@ -3,6 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
+- [ ] Judge `mockups/theme-refinements.html`: genre dot styles (per family) and scenes owning the margins. Added 2026-12-03
 - [ ] Live with the station themes for a few days and say which ones to tune or drop (Display → Station themes has SPECIAL, WEATHER and GENRE keys). Added 2026-12-03
 - [ ] On the Mac, watch the backdrop with music playing for a few minutes: smoothness, and whether it ever feels busy (Display → Backdrop OFF if so). Added 2026-12-03
 - [ ] On the phone, check the scope no longer jitters, and try the hearts and the FILTER key. Then COPY LINK on the Mac and PASTE LINK in the installed iPhone app to carry the favorites over. Added 2026-12-02

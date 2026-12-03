@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme Refinements</title>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Saira+Condensed:wght@500;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+  /* Two proposals for the station themes, to judge before building.
+     1. Genre dot styles: each genre family draws the console's halftone art and displays with its own
+        dot, not only its own colours. Drawn here as samples, now against proposed.
+     2. Scenes own the margins: with a station's scene showing, the backdrop (globe, grid, rulers)
+        folds away and the scene fills the space, larger and in depth. The real app in two frames.
+     Serve from the repo root: python3 -m http.server 8091, then /mockups/theme-refinements.html
+     (build app/web first with app/build_static.py). Part 1 also works opened as a file. */
+  :root { --bg: #0b0906; --amber: #ffb02e; --amber-mid: #d08c26; --amber-dim: #9c6c22; --line: #4a3616; }
+  body { margin: 0; background: var(--bg); color: var(--amber-mid); font-family: "Saira Condensed", sans-serif; padding: 24px 16px 48px; }
+  h1 { font: 400 16px "Michroma", sans-serif; letter-spacing: .2em; color: var(--amber); margin: 0 0 6px; }
+  h2 { font: 400 13px "Michroma", sans-serif; letter-spacing: .18em; color: var(--amber); margin: 34px 0 6px; }
+  p.lead { color: var(--amber-dim); margin: 0 0 18px; font-size: 17px; max-width: 920px; }
+  .rows { display: grid; gap: 14px; }
+  .row { display: grid; grid-template-columns: 170px repeat(2, 448px); gap: 18px; align-items: center; }
+  .row .name { font-size: 17px; color: var(--amber-mid); }
+  .row .name small { display: block; font-size: 14px; color: var(--amber-dim); }
+  .pair { display: flex; gap: 8px; }
+  .pair canvas { width: 220px; height: 130px; display: block; border: 1px solid var(--line); }
+  .head { display: grid; grid-template-columns: 170px repeat(2, 448px); gap: 18px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber-dim); font-weight: 600; }
+  .picks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .picks span { font-weight: 600; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber-dim); margin-right: 4px; }
+  button { font: 20px "VT323", monospace; color: var(--amber-mid); background: none; border: 1px solid var(--amber-dim); padding: 3px 10px; cursor: pointer; }
+  button.on { background: var(--amber); color: var(--bg); border-color: var(--amber); }
+  .frames { display: grid; grid-template-columns: 1fr; gap: 22px; max-width: 1500px; }  /* stacked, large enough to see the margins */
+  .frames figure { margin: 0; }
+  .frames figcaption { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber-dim); font-weight: 600; margin-bottom: 6px; }
+  .desk { aspect-ratio: 1920 / 1000; overflow: hidden; border: 1px solid var(--line); position: relative; }
+  .desk iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1000px; border: 0; transform-origin: 0 0; }
+  @media (max-width: 1100px) { .row, .head { grid-template-columns: 1fr; } .frames { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>THEME REFINEMENTS</h1>
+<p class="lead">Two proposals, to judge before anything is built. The first changes how the console itself draws under a genre theme; the second gives a special station's scene the whole space either side of the console.</p>
+
+<h2>GENRE DOT STYLES</h2>
+<p class="lead">Each genre family keeps its palette and also gets its own dot, so the halftone art and the displays feel like the genre and not only its colours. Left of each pair: the art panel; right: a display. "Now" is the palette alone.</p>
+<div class="head"><span></span><span>Now</span><span>Proposed</span></div>
+<div class="rows" id="rows"></div>
+
+<h2>SCENES OWN THE MARGINS</h2>
+<p class="lead">With a station's scene showing, the backdrop (grid, globe, rulers) folds away and the scene takes the space, larger and in layers. Stations without a scene keep the backdrop.</p>
+<div class="picks"><span>Station</span>
+  <button data-st="yumi-co">YUMI CO.</button><button data-st="nightride">NIGHTRIDE</button><button data-st="irie">IRIE FM</button><button data-st="christmas-vinyl">CHRISTMAS VINYL</button>
+</div>
+<div class="frames">
+  <figure><figcaption>Now: backdrop and scene</figcaption><div class="desk"><iframe id="fNow" src="../app/web/index.html"></iframe></div></figure>
+  <figure><figcaption>Proposed: the scene owns the margins</figcaption><div class="desk"><iframe id="fNew" src="../app/web/index.html"></iframe></div></figure>
+</div>
+
+<script>
+/* ---------- 1. Genre dot styles ---------- */
+const FAMILIES = [
+  ["Electronic and club", "hard square pixels, no glow", "#0b0716", "#d36bff", "#6e3a8e", "pixel"],
+  ["Hip-hop and grime", "chunky blocks, bold", "#121212", "#ffd24a", "#8a7230", "block"],
+  ["Jazz, soul and global", "soft round dots, a smoky glow", "#0b1424", "#8fc4ff", "#46689a", "soft"],
+  ["Indie and folk", "round dots, uneven like a print", "#16130c", "#f2dfa8", "#8a7c58", "print"],
+  ["Pop and oldies", "bubbly halftone, dots swell", "#08201f", "#ff8fb8", "#8a4c66", "bubble"],
+  ["Classical", "engraved lines, like an etching", "#1e0c08", "#e8c27a", "#84683c", "engrave"],
+  ["Ambient and experimental", "diffuse dots, low contrast", "#041416", "#6ff0e0", "#36857c", "mist"],
+  ["Talk and news", "fine newsprint screen at 45°", "#10141a", "#e8eef5", "#75808c", "news"],
+];
+// A sample picture: a low sun over hills, as a 0-1 value at any point
+const pic = (x, y) => {
+  const sun = Math.max(0, 1 - Math.hypot(x - .62, y - .42) / .2), hill = y > .62 + .08 * Math.sin(x * 9) ? .25 + .4 * (1 - y) : 0;
+  return Math.min(1, Math.max(sun * .95, hill, (1 - y) * .22));
+};
+const BARS = [.9, .82, .76, .7, .64, .66, .58, .5, .55, .47, .4, .44, .36, .3, .33, .26, .22, .25, .18, .14];
+const value = (kind, x, y) => kind === "art" ? pic(x, y) : (1 - y) < BARS[Math.min(BARS.length - 1, Math.floor(x * BARS.length))] ? .25 + (1 - y) * .75 : 0;
+const rnd = (i, j) => { const s = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return s - Math.floor(s); };
+function draw(c, kind, style, bg, hot, dim) {
+  const d = 2, W = 220, H = 130; c.width = W * d; c.height = H * d;
+  const g = c.getContext("2d"); g.scale(d, d); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const at = (x, y) => value(kind, x / W, y / H);
+  if (style === "now") {  // the palette alone: the console's square dots, brightness in tiers
+    for (let y = 2; y < H; y += 5) for (let x = 2; x < W; x += 5) { const v = at(x, y); g.fillStyle = v > .02 ? hot : dim; g.globalAlpha = v > .02 ? .25 + v * .75 : .25; g.fillRect(x, y, 3, 3); }
+  } else if (style === "pixel") {
+    for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) { const v = at(x, y); if (v < .05) continue; g.fillStyle = hot; g.globalAlpha = Math.round(v * 4) / 4; g.fillRect(x, y, 4, 4); }
+  } else if (style === "block") {
+    for (let y = 1; y < H; y += 9) for (let x = 1; x < W; x += 9) { const v = at(x, y); g.fillStyle = v > .05 ? hot : dim; g.globalAlpha = v > .05 ? .35 + v * .65 : .18; g.fillRect(x, y, 7, 7); }
+  } else if (style === "soft") {
+    g.shadowColor = hot; g.shadowBlur = 6;
+    for (let y = 3; y < H; y += 6) for (let x = 3; x < W; x += 6) { const v = at(x, y); if (v < .04) continue; g.fillStyle = hot; g.globalAlpha = .2 + v * .7; g.beginPath(); g.arc(x, y, 1 + v * 2.2, 0, 7); g.fill(); }
+  } else if (style === "print") {
+    for (let y = 3; y < H; y += 5) for (let x = 3; x < W; x += 5) { const v = at(x, y); if (v < .04) continue; const j = rnd(x, y); g.fillStyle = hot; g.globalAlpha = .45 + v * .5; g.beginPath(); g.arc(x + (j - .5) * 1.4, y + (rnd(y, x) - .5) * 1.4, .5 + v * 2.2 * (.75 + j * .5), 0, 7); g.fill(); }
+  } else if (style === "bubble") {
+    for (let y = 4; y < H; y += 7) for (let x = 4 + (Math.floor(y / 7) % 2) * 3.5; x < W; x += 7) { const v = at(x, y); if (v < .04) continue; g.fillStyle = hot; g.globalAlpha = .6 + v * .4; g.beginPath(); g.arc(x, y, .6 + v * 4, 0, 7); g.fill(); }
+  } else if (style === "engrave") {  // lines whose weight follows the picture, a slight wave like a burin's cut
+    for (let y = 2; y < H; y += 4) { g.beginPath(); for (let x = 0; x <= W; x += 2) { const v = at(x, y), w = v * 2.6; g.fillStyle = hot; g.globalAlpha = .3 + v * .7; if (w > .2) g.fillRect(x, y + Math.sin(x * .08 + y) * .6 - w / 2, 2, w); } }
+  } else if (style === "mist") {
+    g.filter = "blur(1.4px)";
+    for (let y = 3; y < H; y += 6) for (let x = 3; x < W; x += 6) { const v = at(x, y); if (v < .04) continue; g.fillStyle = hot; g.globalAlpha = .12 + v * .45; g.beginPath(); g.arc(x, y, 2 + v * 2, 0, 7); g.fill(); }
+    g.filter = "none";
+  } else if (style === "news") {  // a fine screen at 45 degrees
+    const s = 3.2, c45 = Math.SQRT1_2;
+    for (let i = -80; i < 120; i++) for (let j = -80; j < 120; j++) {
+      const x = (i - j) * s * c45 + W / 2, y = (i + j) * s * c45 - H / 2;
+      if (x < 0 || x > W || y < 0 || y > H) continue;
+      const v = at(x, y); if (v < .04) continue; g.fillStyle = hot; g.globalAlpha = .9; g.beginPath(); g.arc(x, y, v * 1.6, 0, 7); g.fill();
+    }
+  }
+  g.globalAlpha = 1; g.shadowBlur = 0;
+}
+const rows = document.getElementById("rows");
+for (const [name, note, bg, hot, dim, style] of FAMILIES) {
+  const row = document.createElement("div"); row.className = "row";
+  row.innerHTML = `<div class="name">${name}<small>${note}</small></div><div class="pair"><canvas></canvas><canvas></canvas></div><div class="pair"><canvas></canvas><canvas></canvas></div>`;
+  rows.appendChild(row);
+  const cs = row.querySelectorAll("canvas");
+  draw(cs[0], "art", "now", bg, hot, dim); draw(cs[1], "bars", "now", bg, hot, dim);
+  draw(cs[2], "art", style, bg, hot, dim); draw(cs[3], "bars", style, bg, hot, dim);
+}
+
+/* ---------- 2. Scenes own the margins ---------- */
+const fNow = document.getElementById("fNow"), fNew = document.getElementById("fNew");
+let pick = "yumi-co";
+function fit() { document.querySelectorAll(".desk").forEach(d => { d.querySelector("iframe").style.transform = `scale(${d.clientWidth / 1920})`; }); }
+addEventListener("resize", fit); fit();
+// The proposed scenes: drawn in the app's own frame with its helpers, larger and in layers
+function fullScenes(w) {
+  const { dots, SPRITES, FX, localSun, ground } = w.eval("({ dots, SPRITES, FX, localSun, ground })");
+  const T = w.eval("SPECIAL_THEMES");
+  T["yumi-co"].draw = function (e, st) {
+    FX.stars(e, st.s || (st.s = {}), 70, "#ffd9c4");
+    if (!e.desktop) return;
+    const sun = localSun(e.st, st), cx = (e.u.left + e.u.right) / 2, R = e.W * .46, cy = e.H * .7 + (sun.day ? -Math.sin(Math.PI * sun.prog) * e.H * .2 : e.H);
+    for (let y = cy - R; y < Math.min(cy, e.H); y += 5) {
+      if ((Math.floor((cy - y) / 5) % 4) === 3) continue;
+      const half = Math.sqrt(Math.max(0, R * R - (cy - y) ** 2));
+      for (let x = cx - half; x < cx + half; x += 5) { if (!e.outside(x, y)) continue; e.g.globalAlpha = .14 + (1 - (cy - y) / R) * .32; e.g.fillStyle = (cy - y) / R > .5 ? "#ffb36c" : "#ff6c8a"; e.g.fillRect(x, y, 2.6, 2.6); }
+    }
+    // Two skylines: a far one, faint and tall, and a near one with lit windows
+    for (const [layer, hMax, alpha, step] of [["far", .55, .28, 7], ["near", .4, 1, 6]]) {
+      const key = "city" + layer;
+      if (!st[key] || st.W !== e.W) { st[key] = []; for (let x = 0; x < e.W;) { const bw = 18 + Math.random() * (layer === "far" ? 30 : 50); st[key].push({ x, w: bw, h: e.H * (.12 + Math.random() * hMax * .8), seed: Math.random() * 99 }); x += bw + 3; } }
+      for (const b of st[key]) for (let x = b.x; x < b.x + b.w; x += step) for (let y = e.H - b.h; y < e.H; y += step) {
+        if (!e.outside(x, y)) continue;
+        const win = layer === "near" && ((x * 13 + y * 7 + Math.round(b.seed)) % 5) === 0 && ((x * 7 + y * 13) % 101) / 101 < .5;
+        e.g.globalAlpha = win ? .85 : layer === "far" ? .3 : .6; e.g.fillStyle = win ? (b.seed > 50 ? "#3fc1c9" : "#ffb36c") : layer === "far" ? "#7a3470" : "#4a1d47"; e.g.fillRect(x, y, step - 2.4, step - 2.4);
+      }
+    }
+    st.W = e.W; e.g.globalAlpha = 1;
+  };
+  const nr = T.nightride.draw;
+  T.nightride.draw = function (e, st) {
+    // A range of dotted mountains along the horizon, then the original floor, raised
+    const hz = e.H * .62;
+    for (let x = 0; x < e.W; x += 4) {
+      const top = hz - (Math.abs(Math.sin(x * .006)) * 90 + Math.abs(Math.sin(x * .017 + 1)) * 40);
+      for (let y = top; y < hz; y += 4) { if (!e.outside(x, y)) continue; e.g.globalAlpha = y - top < 5 ? .7 : .12; e.g.fillStyle = y - top < 5 ? "#3ad6ff" : "#2a1238"; e.g.fillRect(x, y, 2, 2); }
+    }
+    e.g.globalAlpha = 1;
+    const H0 = e.H; e.H = H0 * 1.12; nr.call(this, e, st); e.H = H0;  // the floor starts higher
+  };
+  const ir = T.irie.draw;
+  T.irie.draw = function (e, st) {
+    ir.call(this, e, st);
+    if (!e.desktop || e.u.left < 110) return;
+    // The sea along the bottom, then bigger palms in front of it
+    for (let k = 0; k < 4; k++) { const y = e.H - 60 + k * 9; for (let x = 0; x < e.W; x += 5) { if (!e.outside(x, y + Math.sin(x * .03 + e.now + k) * 2)) continue; e.g.globalAlpha = .18 + k * .1; e.g.fillStyle = "#2f9e9e"; e.g.fillRect(x, y + Math.sin(x * .03 + e.now + k) * 2, 2.4, 2.4); } }
+    e.g.globalAlpha = 1;
+    const m = e.u.left, p = Math.max(4, Math.min(10, Math.floor(m / 18))), floor = e.H - 18;
+    dots(e.g, SPRITES.palm, m * .05, floor - 13 * p, p);
+    dots(e.g, SPRITES.palm, e.W - m * .05 - 13 * p, floor - 13 * p, p, { flip: true });
+  };
+  const xm = T["christmas-vinyl"].draw;
+  T["christmas-vinyl"].draw = function (e, st) {
+    // A forest behind: trees at three depths, smaller and fainter further back
+    if (e.desktop && e.u.left >= 110) {
+      const m = e.u.left, floor = e.H - 18;
+      for (const [scale, alpha, n] of [[.45, .35, 6], [.65, .6, 4]]) {
+        e.g.globalAlpha = alpha;
+        for (let i = 0; i < n; i++) {
+          const p = Math.max(2, Math.floor(m / 30) * scale), x = (i / n) * (m - 13 * p), xr = e.W - m + (i / n) * (m - 13 * p);
+          dots(e.g, SPRITES.tree, x, floor - 17 * p - 6, p); dots(e.g, SPRITES.tree, xr, floor - 17 * p - 6, p);
+        }
+      }
+      e.g.globalAlpha = 1;
+    }
+    xm.call(this, e, st);
+  };
+}
+function tune(w, id) { try { w.eval(`(async () => { local.id = ${JSON.stringify(id)}; local.desc = await DATA.now(local.id); phoneRender(); document.querySelector(".unit").classList.remove("idle"); })()`); } catch (_) {} }
+const ready = new Set();
+const wait = setInterval(() => {
+  for (const f of [fNow, fNew]) { try { if (!ready.has(f) && f.contentWindow.eval("order.length")) { ready.add(f); if (f === fNew) { f.contentWindow.eval("bd.on = false"); fullScenes(f.contentWindow); } tune(f.contentWindow, pick); } } catch (_) {} }
+  if (ready.size === 2) clearInterval(wait);
+}, 300);
+function choose(id) {
+  pick = id;
+  document.querySelectorAll("[data-st]").forEach(b => b.classList.toggle("on", b.dataset.st === id));
+  [fNow, fNew].forEach(f => ready.has(f) && tune(f.contentWindow, id));
+}
+document.querySelectorAll("[data-st]").forEach(b => b.addEventListener("click", () => choose(b.dataset.st)));
+choose(pick);
+</script>
+</body>
+</html>
