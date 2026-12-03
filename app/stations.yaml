@@ -53,6 +53,29 @@ places:
   Mexico City: [19.43, -99.13]
   Warsaw: [52.23, 21.01]
   Tokyo: [35.68, 139.69]
+  Delhi: [28.61, 77.21]
+  Tangier: [35.77, -5.80]
+  Kinshasa: [-4.32, 15.31]
+  Durban: [-29.86, 31.03]
+  Almaty: [43.24, 76.89]
+  Istanbul: [41.01, 28.98]
+  Ankara: [39.93, 32.86]
+  Hong Kong: [22.32, 114.17]
+  Auckland: [-36.85, 174.76]
+  Banyuwangi: [-8.22, 114.37]
+  Lima: [-12.05, -77.04]
+  Pointe-à-Pitre: [16.24, -61.53]
+  New Orleans: [29.95, -90.07]
+  Budapest: [47.50, 19.04]
+  Bishkek: [42.87, 74.59]
+  Havana: [23.11, -82.37]
+  Bogotá: [4.71, -74.07]
+  Kumasi: [6.69, -1.62]
+  Dakar: [14.72, -17.47]
+  Port Harcourt: [4.82, 7.05]
+  Prague: [50.08, 14.44]
+  Belgrade: [44.79, 20.45]
+  The Hague: [52.08, 4.30]
 
 # Airport-style code for each map label, shown on the map and in the middle of the sigil.
 # A label not listed falls back to its first three letters.
@@ -97,6 +120,29 @@ codes:
   Mexico City: MEX
   Warsaw: WAW
   Tokyo: TYO
+  Delhi: DEL
+  Tangier: TNG
+  Kinshasa: FIH
+  Durban: DUR
+  Almaty: ALA
+  Istanbul: IST
+  Ankara: ANK
+  Hong Kong: HKG
+  Auckland: AKL
+  Banyuwangi: BWX
+  Lima: LIM
+  Pointe-à-Pitre: PTP
+  New Orleans: NOL
+  Budapest: BUD
+  Bishkek: BSK
+  Havana: HAV
+  Bogotá: BOG
+  Kumasi: KMS
+  Dakar: DKR
+  Port Harcourt: PHC
+  Prague: PRG
+  Belgrade: BEG
+  The Hague: HAG
 
 # Time zone for each place, for the local-time readout.
 timezones:
@@ -139,6 +185,29 @@ timezones:
   Munich: Europe/Berlin
   Milan: Europe/Rome
   North Pole: UTC
+  Delhi: Asia/Kolkata
+  Tangier: Africa/Casablanca
+  Kinshasa: Africa/Kinshasa
+  Durban: Africa/Johannesburg
+  Almaty: Asia/Almaty
+  Istanbul: Europe/Istanbul
+  Ankara: Europe/Istanbul
+  Hong Kong: Asia/Hong_Kong
+  Auckland: Pacific/Auckland
+  Banyuwangi: Asia/Jakarta
+  Lima: America/Lima
+  Pointe-à-Pitre: America/Guadeloupe
+  New Orleans: America/Chicago
+  Budapest: Europe/Budapest
+  Bishkek: Asia/Bishkek
+  Havana: America/Havana
+  Bogotá: America/Bogota
+  Kumasi: Africa/Accra
+  Dakar: Africa/Dakar
+  Port Harcourt: Africa/Lagos
+  Prague: Europe/Prague
+  Belgrade: Europe/Belgrade
+  The Hague: Europe/Amsterdam
 
 groups:
   - name: NTS Live
@@ -548,7 +617,129 @@ groups:
         site: "https://iriefm.net"
         founded: 1991
         profile: "Went on air in 1991 as the first station in the world to play reggae around the clock."
-
+      - id: air-raagam
+        name: "AIR Raagam"
+        kind: radio
+        genre: "Carnatic and Hindustani classical"
+        place: "Delhi"
+        url: "https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio139/hlspbaudio139_Auto.m3u8"
+        about: "All India Radio's classical music channel: Carnatic and Hindustani music, vocal and instrumental, around the clock."
+      - id: medi1-tarab
+        name: "Medi1 Tarab"
+        kind: radio
+        genre: "Arabic tarab"
+        place: "Tangier"
+        url: "https://cdn.live.easybroadcast.io/medi1radio/Tarab"
+        about: "Medi1's tarab channel from Morocco: the great Arab song of Umm Kulthum, Abdel Halim Hafez and Fairuz, and those who followed."
+        site: "https://www.medi1.com"
+      - id: top-congo
+        name: "Top Congo FM"
+        kind: radio
+        genre: "Congolese rumba"
+        place: "Kinshasa"
+        url: "https://topcongofm2.ice.infomaniak.ch/topcongofm2-64.mp3"
+        about: "Kinshasa's best-known independent station. Congolese rumba and ndombolo between news and talk shows, in French and Lingala."
+      # Triton node host: if it stops, look up a current UKHOZIFMAAC node.
+      - id: ukhozi
+        name: "Ukhozi FM"
+        kind: radio
+        genre: "Maskandi, gqom and amapiano"
+        place: "Durban"
+        url: "https://23613.live.streamtheworld.com/UKHOZIFMAAC.aac"
+        about: "The SABC's isiZulu station from Durban, South Africa's biggest radio audience. Maskandi, gospel, gqom and amapiano."
+        site: "https://www.ukhozifm.co.za"
+      - id: qazaq-radiosy
+        name: "Qazaq Radiosy"
+        kind: radio
+        genre: "Kazakh folk"
+        place: "Almaty"
+        url: "https://radio-streams.kaztrk.kz/qazradio/qazradio/icecast.audio"
+        about: "Kazakhstan's national radio in Kazakh. Dombra music, folk songs and the country's estrada."
+      - id: trt-turku
+        name: "TRT Türkü"
+        kind: radio
+        genre: "Turkish folk"
+        place: "Ankara"
+        url: "https://rd-trtturku.medya.trt.com.tr/master_128.m3u8"
+        about: "Turkish public radio's folk channel. Türkü from every corner of Anatolia, with bağlama, kemençe and zurna."
+        site: "https://www.trtdinle.com"
+      - id: niu-fm
+        name: "Niu FM"
+        kind: radio
+        genre: "Pacific Islander music"
+        place: "Auckland"
+        url: "https://playerservices.streamtheworld.com/api/livestream-redirect/NIUFM_SC"
+        about: "Auckland's Pacific Islander network. Island reggae, Pasifika pop and shows in Samoan, Tongan and other Pacific languages."
+        site: "https://www.niufm.com"
+      - id: suara-soneta
+        name: "Suara Soneta"
+        kind: radio
+        genre: "Dangdut"
+        place: "Banyuwangi"
+        url: "https://a2.siar.us/listen/suarasoneta/radio.mp3"
+        about: "Dangdut and Melayu from East Java: the drums, flutes and Bollywood-tinged melodies of Indonesia's most loved popular music."
+      # The stream only names itself 'FM'; the address is the one radio-browser lists for La 2x4 (not confirmed by ear yet).
+      - id: la-2x4
+        name: "La 2x4"
+        kind: radio
+        genre: "Tango"
+        place: "Buenos Aires"
+        url: "https://media.radios.ar:9270/"
+        about: "Buenos Aires' tango station. The golden-age orchestras, the singers and the nuevo tango that followed."
+      - id: radio-folk-peru
+        name: "Radio Folk Peru"
+        kind: radio
+        genre: "Andean folk"
+        place: "Lima"
+        url: "https://live.radiofolkperu.com/listen/radiofolkperu/radio.mp3"
+        about: "Huayno, carnavales and Andean music from Peru, with charango, quena and harp."
+        site: "https://radiofolkperu.com"
+      - id: antena1-fado
+        name: "Antena 1 Fado"
+        kind: radio
+        genre: "Fado"
+        place: "Lisbon"
+        url: "https://radiocast.rtp.pt/antena1fado80a.mp3"
+        about: "Portuguese public radio's fado channel. Amália and the classic fadistas through to today's voices."
+        site: "https://www.rtp.pt"
+      # The stream names itself 'oscar web Stream'; the address is the one listed for Radio Laikorempetiko (not confirmed by ear yet).
+      - id: laikorempetiko
+        name: "Radio Laikorempetiko"
+        kind: radio
+        genre: "Rebetiko and laïko"
+        place: "Athens"
+        url: "https://solid48.streamupsolutions.com/proxy/wvoenkxn/stream"
+        about: "Rebetiko and laïko: the bouzouki music of Greece's port cities and tavernas, from the 1930s on."
+      - id: antilles-kompa
+        name: "Antilles Média Kompa"
+        kind: radio
+        genre: "Kompa and zouk"
+        place: "Pointe-à-Pitre"
+        url: "https://antillesmedia.pro-fhi.net/antillesmediakompa"
+        about: "Kompa and zouk from Guadeloupe: the Haitian and French Caribbean dance music of the islands."
+      - id: obondoru
+        name: "Kyrgyzstan Obondoru"
+        kind: radio
+        genre: "Kyrgyz folk and pop"
+        place: "Bishkek"
+        url: "https://cdn.radioplayer.kg:8443/obondoru64"
+        about: "Kyrgyz songs: komuz folk, estrada and the country's pop."
+      - id: radio-progreso
+        name: "Radio Progreso"
+        kind: radio
+        genre: "Cuban music"
+        place: "Havana"
+        url: "https://icecast.teveo.cu/XjfW7qWN"
+        about: "Cuban public radio's music station. Son, bolero, danzón and salsa from Havana."
+        site: "https://www.radioprogreso.cu"
+      - id: nhyira
+        name: "Nhyira FM"
+        kind: radio
+        genre: "Highlife"
+        place: "Kumasi"
+        url: "https://mmg.streamguys1.com/NhyiraFM-mp3"
+        about: "Kumasi's Twi-language station in the Ashanti heartland. Highlife, hiplife and gospel."
+        site: "https://www.nhyiraonline.com"
   - name: Deep Cuts
     # Small, odd and far-flung. Streams checked 2026-11-02.
     stations:
@@ -734,7 +925,76 @@ groups:
         url: "https://stream.radiokampus.fm/kampus"
         about: "Warsaw's student station on 97.1 FM. Independent music, from Polish alternative to jazz and electronic, run by students."
         site: "https://radiokampus.fm"
-
+      - id: acik-radyo
+        name: "Açık Radyo"
+        kind: radio
+        genre: "Listener-supported freeform"
+        place: "Istanbul"
+        url: "https://stream.34bit.net/stream.mp3"
+        about: "Istanbul's listener-supported, non-commercial station on 94.9. Jazz, world music, rock and talk on ecology and the city."
+        site: "https://acikradyo.com.tr"
+      - id: hkcr
+        name: "Hong Kong Community Radio"
+        kind: radio
+        genre: "Community radio"
+        place: "Hong Kong"
+        url: "https://stream.hkcr.live/audio/stream.m3u8"
+        about: "An independent community station for Hong Kong's underground: DJs, experimental sets and talk. Not always live."
+        site: "https://hkcr.live"
+      - id: radio-foreign-country
+        name: "Radio is a Foreign Country"
+        kind: radio
+        genre: "Field recordings and world archives"
+        place: "New Orleans"
+        url: "https://s5.radio.co/s20251311a/listen"
+        about: "Field recordings, rare 78s and broadcasts from around the world, gathered from archives and collectors."
+      - id: tilos
+        name: "Tilos Rádió"
+        kind: radio
+        genre: "Community radio"
+        place: "Budapest"
+        url: "https://stream.tilos.hu/tilos_128.mp3"
+        about: "Budapest's free radio on 90.3, born as a pirate in 1991. Volunteer shows of every kind, with no advertising."
+        site: "https://tilos.hu"
+      - id: 95bfm
+        name: "95bFM"
+        kind: radio
+        genre: "Student radio"
+        place: "Auckland"
+        url: "https://streams.95bfm.com/stream95"
+        about: "The University of Auckland's student station, a home for New Zealand's alternative music since 1969."
+        site: "https://95bfm.com"
+      - id: interspace
+        name: "InterSpace Sound System"
+        kind: radio
+        genre: "Amapiano and Afro house"
+        place: "Port Harcourt"
+        url: "https://radio.interspacemusic.com/stream.mp3"
+        about: "A Nigerian sound system's radio: amapiano, Afro house and the dance music of West Africa."
+      - id: radio-wave
+        name: "Radio Wave"
+        kind: radio
+        genre: "Alternative"
+        place: "Prague"
+        url: "https://rozhlas.stream/wave_mp3_256.mp3"
+        about: "Czech Radio's station for younger listeners. Alternative, electronic and new Czech music."
+        site: "https://wave.rozhlas.cz"
+      - id: radio-aparat
+        name: "Radio Aparat"
+        kind: radio
+        genre: "Alternative"
+        place: "Belgrade"
+        url: "https://stream4.rcast.net/72355/"
+        about: "Belgrade's independent alternative station. Indie, post-punk and electronic from Serbia and beyond."
+        site: "https://www.radioaparat.rs"
+      - id: intergalactic
+        name: "Intergalactic FM"
+        kind: radio
+        genre: "Electronic and leftfield"
+        place: "The Hague"
+        url: "https://radio.intergalactic.fm/1"
+        about: "The Hague's electro and leftfield station, run since 2005: italo, electro, acid and coldwave. This is channel 1, the Cybernetic Broadcasting System."
+        site: "https://intergalactic.fm"
   - name: Talk Radio
     stations:
       - id: wesa
@@ -830,3 +1090,10 @@ groups:
         site: "https://www3.nhk.or.jp/nhkworld/en/radio"
         founded: 1935
         profile: "NHK's overseas service, which began shortwave broadcasts in 1935. Today it broadcasts in 17 languages; this stream is the English programme."
+      - id: rts-rsi
+        name: "RTS Radio Sénégal Internationale"
+        kind: radio
+        genre: "Senegalese news and music"
+        place: "Dakar"
+        url: "https://10gb1.acangroup.org:8000/rsi"
+        about: "Senegal's public international station. News in French and Wolof, with mbalax and Senegalese music."
