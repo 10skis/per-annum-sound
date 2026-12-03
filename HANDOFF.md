@@ -7,7 +7,7 @@ Start here (a paste-in restart prompt is in `NEXT_SESSION.md`). Written 2026-11-
 | Field | Value |
 |---|---|
 | Product | Per Annum Sound (renamed from Pi Radio; folder stays `pi-radio`) |
-| Version | v0.137 |
+| Version | v0.138 |
 | Owner | Robert |
 | Live site | https://10skis.github.io/per-annum-sound/, published by GitHub Actions on every push to `main` (moved from perannum.netlify.app on 2026-11-22) |
 | Repo | `~/Documents/per-annum-sound`, public at https://github.com/10skis/per-annum-sound (personal account; split out of the work workspace repo on 2026-11-22) |
@@ -33,7 +33,7 @@ After any change: rebuild `web/`, check in the browser at 1371 or 1440 px and at
 
 | Area | Rule |
 |---|---|
-| Colour | Amber is the default accent in every display mode; since v0.95 a COLOUR strip in the display panel turns it to phosphor green (Robert's call; amber to green only, no other hues). The warning blue never turns. Eclipse GREEN with green lettering is low contrast: Robert chose to allow it and avoid it himself. The original tokens: The original tokens: `--amber #ffb02e`, `--amber-mid #d08c26`, `--amber-dim #9c6c22`, `--amber-ghost #241907`, `--line #4a3616`. Blue `#4fb4ff` for warnings only (no signal, offline, sleep's last minute). Map city dots yellow `#e8c43a` (hot `#ffe56e`). Nothing else |
+| Colour | Amber is the default accent in every display mode; since v0.95 a COLOUR strip in the display panel turns it to phosphor green (Robert's call; amber to green only, no other hues). The warning blue never turns. Eclipse GREEN with green lettering is low contrast: Robert chose to allow it and avoid it himself. The original tokens: The original tokens: `--amber #ffb02e`, `--amber-mid #d08c26`, `--amber-dim #9c6c22`, `--amber-ghost #241907`, `--line #4a3616`. Blue `#4fb4ff` for warnings (no signal, offline, sleep's last minute), always with a thin yellow outline (`--warn-edge`, since v0.138), so blue can also appear in holiday scenes. Map city dots yellow `#e8c43a` (hot `#ffe56e`). Nothing else |
 | Type | VT323 for data and the brand (Michroma retired in v0.124), Saira Condensed for labels |
 | Look | "Cyberpunk alien car dashboard", leaning retro-analog: chamfered panels, no panel name tabs (removed in v0.77 per `context/visual-design.md`; Robert also dropped the Signal panel's Day & night and listening headings in v0.74), registration brackets, unlit 88 behind numerals, dot matrix everywhere. Robert reacts badly to over-literal brand references (Braun etc.) |
 | Dial (desktop) | No glyphs that read as a known symbol (⌘ was swapped out). A station can set `glyph:` for a drawn one from `GLYPH_ART` (Christmas Vinyl HD has a tree); drawn glyphs use currentColor, never emoji, and are absolutely centred in the slot (inline SVG sits on the baseline and rides high). Text glyphs go through `glyphFor()`, which wraps each in a `.gc` span nudged by `glyphNudge()` (ink measured on a canvas) so it centres; slots centre with flex, since text-align can't centre a glyph wider than its box. Rotating window: ring of katakana glyphs, about six either side of the current one, fading. Not the centerpiece (he rejected that mockup). ◀ turns the ring clockwise, ▶ anticlockwise; drag follows the hand; scroll down or right = next |

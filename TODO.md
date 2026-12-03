@@ -3,7 +3,6 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] LOCAL maps still to push: Lima, Belgrade, Sitka, Spindale (bake was running at v0.136; rerun `dev/make_local.py`, try `--span .06` for any that time out). Added 2026-12-03
 - [ ] Listen to La 2x4, Radio Laikorempetiko, KCAW and KKCR to confirm they're the stations named (their streams don't say). Retry Radiónica (Bogotá), which failed in the browser. Added 2026-12-03
 - [ ] Housekeeping: write two docs in the repo. (1) A feature guide explaining every feature. (2) A code guide, a detailed breakdown of how `app/static/index.html` and the build are put together. While writing the code guide, review the code for patched-on "Frankenstein" sections and overly clever, hard-to-read code, and list or fix what turns up. Added 2026-12-03
 - [ ] On the Mac, COPY LINK (filter panel) and open it on the iPhone, or PASTE LINK there, to carry hearts, presets, crate and listening across. Added 2026-12-03
@@ -17,6 +16,7 @@ Open items first. When an item is done, check it off and move it to Done with th
 - [ ] Delete the old Netlify site (perannum.netlify.app, still on v0.47) once the GitHub Pages site is in use. Added 2026-11-22
 
 ## Done
+- [x] LOCAL street maps for every city (v0.138). Done 2026-12-03
 - [x] City symbols animated; map crosshair; modes cross-fade (v0.136). Done 2026-12-03
 - [x] US regional stations added (23, v0.134). Done 2026-12-03
 - [x] When the Pi arrives, set up Tailscale on it (README "Listening away from home with the Pi"). Keep it off the work Mac. Added 2026-11-02. On hold 2026-11-03. Cancelled 2026-12-03 with the Pi.

@@ -225,6 +225,7 @@ const DISPLAY = (() => {
     --glow: #ffb02e88;       /* lit text, segments and dots */
     --glow-soft: #ffb02e5c;  /* lit keys, art and headings: a wider, fainter halo */
     --warn-glow: #4fb4ff70;
+    --warn-edge: #e8c43a;  /* warnings are blue with a thin yellow outline (v0.138): the map's yellow */
     --texture: #ffb02e0c;    /* the faint dot grid behind the console */
     --vignette: #00000073;
     --scanline: #0000002e;
@@ -448,7 +449,8 @@ const DISPLAY = (() => {
     .head .brand .short { display: inline; }
   }
   .head .sleep.on { color: var(--amber); }
-  .head .sleep.warn { color: var(--warn); text-shadow: 0 0 6px var(--warn-glow); animation: blink 1s steps(1) infinite; }
+  .head .sleep.warn { color: var(--warn); text-shadow: 0 0 6px var(--warn-glow); outline: 1px solid var(--warn-edge); outline-offset: 1px; animation: blink 1s steps(1) infinite; }
+  [data-theme="solar"] { --warn-edge: #b58900; }  /* Solarized yellow: the map's yellow vanishes on pale glass */
   .help-head { display: none; font: inherit; color: var(--amber); padding: 0 2px; flex-shrink: 0; }
   .key, .seg button, .playstop > span {
     height: 48px; border: 1px solid var(--amber-dim);
@@ -821,7 +823,7 @@ const DISPLAY = (() => {
 
   .note {
     width: 100%; max-width: 420px; font-family: var(--dot); font-size: 17px; color: var(--warn);
-    border: 1px dashed var(--warn-glow); padding: 6px 10px; display: none; text-shadow: 0 0 6px var(--warn-glow);
+    border: 1px solid var(--warn-edge); padding: 6px 10px; display: none; text-shadow: 0 0 6px var(--warn-glow);
   }
   .note.show { display: block; }
   .blink { animation: blink 1s steps(1) infinite; }
