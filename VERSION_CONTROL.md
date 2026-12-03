@@ -7,13 +7,14 @@
 **Goal:** A DIY Raspberry Pi radio for NTS and other internet radio on the Edifier speakers, with physical controls and an iPhone/Mac web app as a second remote. Personal project.
 
 ## Current version
-v0.115: Per Annum Sound web app with 79 stations, favorites and sort/filter, console styling, nav map, halftone art, schedule, spectrum and on-device playback, plus a no-server build for a free static host so it works away from home before the Pi, live at https://10skis.github.io/per-annum-sound/. Radio output still on a mock player until MPD is installed. Hardware not ordered
+v0.116: Per Annum Sound web app with 79 stations, favorites and sort/filter, console styling, nav map, halftone art, schedule, spectrum and on-device playback, plus a no-server build for a free static host so it works away from home before the Pi, live at https://10skis.github.io/per-annum-sound/. Radio output still on a mock player until MPD is installed. Hardware not ordered
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.116 | 2026-12-03 | City band for 13-inch windows and phones; margin scenes from 60 px; Pittsburgh with the Three Sisters and the Incline; Christmas characters animated | [link](updates/2026-12-03-city-band.md) |
 | v0.115 | 2026-12-02 | Animation pass (easing, envelopes, springs, city cross-fades); Rinse's rig behind the skyline | [link](updates/2026-12-02-animation-pass.md) |
 | v0.114 | 2026-12-02 | City layer for every station (36 drawn cities with live details), Ambient aurora-and-water scene | [link](updates/2026-12-02-city-layer.md) |
 | v0.113 | 2026-12-02 | Electronic and Hip-hop themes: genre dot styles, light rig, city skylines; original Christmas dog and robin | [link](updates/2026-12-02-electronic-hiphop.md) |

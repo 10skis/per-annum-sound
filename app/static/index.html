@@ -533,6 +533,11 @@ const DISPLAY = (() => {
      panel itself would replace the chamfer's corner diagonals */
   .strip::before, .list::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
                    background-image: radial-gradient(var(--strip-dot) .9px, transparent 1.3px); background-size: 14px 14px; background-position: center; }
+  /* The city band (v0.116): where the margins can't hold the city (narrow windows, phones), it runs along the
+     bottom of this panel, under the lettering. Its colours are the palette's own, so no canvas filter */
+  .city-band { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34%; z-index: -1; pointer-events: none; opacity: .9; contain: size; }
+  #strip canvas.city-band { filter: none !important; }
+  @media (max-width: 959px) { .city-band { height: 55%; opacity: .8; } }
   .unit > *, .strip > div { min-width: 0; }  /* long scrolling titles must not widen the page */
   .detail { display: none; }
   .line { font-family: var(--dot); white-space: nowrap; overflow: hidden; line-height: 1; transition: opacity .2s; }
@@ -1101,6 +1106,7 @@ const DISPLAY = (() => {
   </div>
 
   <div class="screen strip off cham" id="strip">
+    <canvas id="cityBand" class="city-band" hidden aria-hidden="true"></canvas>
     <div class="detail">
       <div class="tags" id="tags"></div>
       <div class="line desc" id="desc"><span class="run"></span></div>
@@ -4340,6 +4346,7 @@ async function visLoop(t) {
   drawMap(t);
   drawBackdrop(t);
   drawStationTheme(t);
+  drawCityBand(t);
   requestAnimationFrame(visLoop);
 }
 
@@ -4543,7 +4550,7 @@ setBackdrop(bd.on);
    effects draw on one overlay canvas over the page, in dots like the rest of the console, and stay
    off the console and list where they'd cover them. Still for reduced motion */
 const DOT_COLOURS = { G: "#74f08a", g: "#3a9c54", y: "#f4c542", R: "#e2333b", r: "#a8222a", w: "#f4f4ee", k: "#8a7676", o: "#f28c28",
-                      t: "#9a6a3a", d: "#5e3c22", q: "#e0603a", p: "#f2c9a0", N: "#ff3030", c: "#3fc1c9", P: "#ff5fd2", m: "#c9a227", b: "#5aa9ff" };
+                      t: "#9a6a3a", d: "#5e3c22", q: "#e0603a", K: "#2a2424", p: "#f2c9a0", N: "#ff3030", c: "#3fc1c9", P: "#ff5fd2", m: "#c9a227", b: "#5aa9ff" };
 const GLOW = "GyRNPcob";
 // A sprite as lit dots on a pitch, like the console's displays: one character per dot, "." for none
 function dots(g, rows, x, y, p, opts = {}) {
@@ -4566,13 +4573,19 @@ function dots(g, rows, x, y, p, opts = {}) {
 const SPRITES = {
   tree: ["......y......", ".....yyy.....", "......G......", ".....GGG.....", "....GGRGG....", "...GGGGGGG...", ".....GgG.....", "....GGGGGy...",
          "...GGyGGGGG..", "..GGGGGGGRGG.", "....GGGGG....", "...GGRGGGGG..", "..GGGGGGyGGG.", ".GGGGGGGGGGGG", "GGGgGGGGGGRGG", "......t......", ".....ttt....."],
+  snowmanBlink: ["...kkkkk...", "...kkkkk...", "..kkkkkkk..", "...wwwww...", "..wwwwwww..", "..wwwoooo..", "...wwwww...", "..RRRRRRR..", ".wwwwRwwww.",
+            "wwwwwkwwwww", "wwwwwwwwwww", "wwwwwkwwwww", ".wwwwwwwww.", "wwwwwwwwwww", "wwwwwwwwwww", ".wwwwwwwww."],
   snowman: ["...kkkkk...", "...kkkkk...", "..kkkkkkk..", "...wwwww...", "..wwkwkww..", "..wwwoooo..", "...wwwww...", "..RRRRRRR..", ".wwwwRwwww.",
             "wwwwwkwwwww", "wwwwwwwwwww", "wwwwwkwwwww", ".wwwwwwwww.", "wwwwwwwwwww", "wwwwwwwwwww", ".wwwwwwwww."],
-  // An original terrier in a knitted scarf, a wrapped gift and a robin, in the console's dots
-  terrier: ["...dd...........", "..dttt..........", ".ttktt..........", "kttttt..........", ".ttttd..........", "..RGRGt.........",
-            "..ttttttttt.....", "..tttttttttt..d.", "..tttttttttt.d..", "..ttwttttttdd...", "..tt.tt..ttt....", "..tt.tt..tt.....", ".ktt.kt..kt....."],
+  // An original terrier in a knitted scarf, white with black patches, a wrapped gift and a canary on it (v0.116).
+  // Kept apart from any known cartoon pair: a standing terrier with patches, no doghouse, a canary's shape
+  terrier: ["...KK...........", "..Kwww..........", ".wwKww..........", "Kwwwww..........", ".wwwwK..........", "..RGRGw.........",
+            "..wwwwwKKKw.....", "..wwwwwKKKww..K.", "..wwwwwwwwww.K..", "..wwwwwwwwwKK...", "..ww.ww..www....", "..ww.ww..ww.....", ".Kww.Kw..Kw....."],
+  terrierWag: ["...KK...........", "..Kwww..........", ".wwKww..........", "Kwwwww..........", ".wwwwK..........", "..RGRGw.........",
+               "..wwwwwKKKw....K", "..wwwwwKKKww..K.", "..wwwwwwwwwwK...", "..wwwwwwwwwK....", "..ww.ww..www....", "..ww.ww..ww.....", ".Kww.Kw..Kw....."],
   gift: ["....R....", "..RR.RR..", "GGGGRGGGG", "GGGGRGGGG", "RRRRRRRRR", "GGGGRGGGG", "GGGGRGGGG"],
-  robin: [".tt....", "ytkt...", ".qqttt.", ".qqtttt", "..tt...", "..k.k.."],
+  canary: [".yy....", "oyKy...", ".yyyyy.", ".yyyyyy", "..yy...", "..o.o.."],
+  canaryFlap: [".yy.yy.", "oyKyy..", ".yyyy..", ".yyyyyy", "..yy...", "..o.o.."],
   sleigh: ["...ww.......", "..RRR.......", "..wpp.......", "..wwR...m...", "R.RRRRRRRRm.", ".RRRRRRRRR..", "m..m...m..m.", "mmmmmmmmmmm."],
   deer: ["..t.t....", "...tt....", "....tttN.", "...tttt..", "tttttt...", "t.tt.t...", "t..t..t.."],
   palm: ["..GG...GGG...", "GGGGG.GGGGGG.", "G...GGGG...GG", "......t......", "......t......", ".....t.......", ".....t.......", "....tt.......",
@@ -4743,7 +4756,7 @@ const FX = {  // effects, shared by the themes and the weather; each keeps its o
   // windows lit by local time in front, landmarks as solid silhouettes behind, a low far row for depth;
   // sodium lamps on from dusk with orange pools; a speaker stack whose cones pump with the bass
   street(e, st) {
-    if (!e.desktop || e.u.left < 110) return;
+    if (!e.desktop || e.u.left < 60) return;  // from 60 px since v0.116, so a 13-inch window keeps it
     const g = e.g, sun = localSun(e.st, st), h = sun.h, floor = e.H - 14;
     const lit = h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12;
     const where = e.st ? e.st.city || e.st.place : "", city = SKYLINES[where] || SKYLINES.generic, key = where + e.W + "x" + e.H + ":" + Math.round(e.u.left) + ":" + Math.round(e.u.right) + ":" + Math.round(e.u.top);
@@ -4885,6 +4898,10 @@ const SKY_SHAPES = {
   ship: (g, x, w, f, h) => { g.moveTo(x, f - h * .35); g.lineTo(x + w, f - h * .35); g.lineTo(x + w * .92, f); g.lineTo(x + w * .06, f); g.closePath(); g.rect(x + w * .12, f - h * .6, w * .76, h * .25); g.rect(x + w * .2, f - h * .8, w * .55, h * .2); g.rect(x + w * .6, f - h, w * .08, h * .22); },
   palm: (g, x, w, f, h) => { g.moveTo(x + w * .5, f); g.quadraticCurveTo(x + w * .4, f - h * .5, x + w * .55, f - h * .85); g.lineTo(x + w * .6, f - h * .85); g.quadraticCurveTo(x + w * .47, f - h * .5, x + w * .58, f); g.closePath();
     for (const [dx, dy] of [[-.5, .1], [.5, .05], [-.35, -.1], [.4, -.12], [0, -.15]]) { g.moveTo(x + w * .57, f - h * .85); g.quadraticCurveTo(x + w * (.57 + dx * .6), f - h * (.95 + dy), x + w * (.57 + dx), f - h * (.75 - dy)); g.quadraticCurveTo(x + w * (.57 + dx * .5), f - h * (.88 + dy), x + w * .57, f - h * .83); } },
+  // Pittsburgh: Mount Washington's steep face over the rivers, and the Three Sisters, three self-anchored spans in a row
+  mtwash: (g, x, w, f, h) => { g.moveTo(x, f); g.lineTo(x, f - h * .84); g.quadraticCurveTo(x + w * .3, f - h * .98, x + w * .52, f - h * .92); g.lineTo(x + w, f); g.closePath();
+    g.rect(x + w * .46, f - h * 1.04, w * .1, h * .12); },
+  sisters: (g, x, w, f, h) => { for (let i = 0; i < 3; i++) SKY_SHAPES.suspension(g, x + w * i / 3 + w * .01, w / 3 - w * .02, f, h); },
   nativity: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * .8, x + w, f); g.rect(x + w * .25, f - h * .62, w * .4, h * .2); g.rect(x + w * .55, f - h, w * .1, h * .4); g.moveTo(x + w * .46, f - h * .62); g.arc(x + w * .38, f - h * .62, w * .08, 0, Math.PI, true); },
 };
 // The far city layer (v0.114): every station with a real place gets its city on the horizon, in the palette
@@ -4934,8 +4951,10 @@ const CITY_PLANS = {
             R: [["tvtower", .04, .22, 1, 0, "Olympiaturm"], ["hill", .28, .4, .25, 0, ""], SKY_B(.6, .14, .45), ["stepped", .78, .16, .6, 1, ""]] },
   Milan: { L: [["duomo", .04, .5, .62, 0, "Duomo"], SKY_B(.6, .14, .35), SKY_B(.78, .16, .45)],
            R: [["slab", .04, .14, .75, 1, "Pirelli Tower"], SKY_B(.22, .12, .5), ["spire", .38, .16, 1, 1, "UniCredit Tower"], ["stepped", .6, .14, .7, 1, "Torre Velasca"], SKY_B(.8, .14, .4)] },
-  Pittsburgh: { L: [["hill", -.1, .8, .45, 0, "Mount Washington"], ["archbridge", .55, .45, .3, 0, "Roberto Clemente Bridge"]],
-                R: [["cathedral", .02, .2, .65, 1, "PPG Place"], SKY_B(.26, .12, .55), ["stepped", .4, .16, .9, 1, "U.S. Steel Tower"], ["spire", .6, .1, .85, 0, "Cathedral of Learning"], SKY_B(.76, .2, .4)] },
+  Pittsburgh: { L: [["mtwash", -.02, .8, .6, 0, "Mount Washington"], ["rect", .84, .12, .02, 0, "Point State Park fountain"]],
+                R: [["cathedral", .02, .18, .62, 1, "PPG Place", { lift: .08 }], ["slab", .2, .14, .92, 1, "U.S. Steel Tower", { lift: .08 }], ["mast", .36, .12, .72, 1, "Fifth Avenue Place", { lift: .08 }],
+                    SKY_B(.5, .12, .55).concat(["", { lift: .08 }]), ["spire", .64, .1, .82, 0, "Cathedral of Learning", { lift: .08 }], SKY_B(.78, .18, .42).concat(["", { lift: .08 }]),
+                    ["sisters", 0, 1, .34, 0, "Three Sisters bridges", { front: 1 }]] },
   Vancouver: { L: [["peak", -.05, .55, .7, 0, "North Shore Mountains"], ["peak", .35, .6, .6, 0, ""], SKY_B(.5, .1, .35)],
                R: [SKY_B(.02, .12, .5), ["needle", .16, .18, .85, 0, "Harbour Centre"], SKY_B(.38, .14, .6), ["slab", .54, .14, .8, 1, "Living Shangri-La"], ["sails", .72, .26, .3, 0, "Canada Place"]] },
   Dublin: { L: [SKY_B(.02, .2, .25), ["obelisk", .26, .06, 1, 0, "The Spire"], SKY_B(.38, .18, .28), ["dome", .6, .3, .45, 0, "Custom House"]],
@@ -5009,18 +5028,25 @@ const cityName = st => (st && st.geo && st.tz && st.tz !== "UTC") ? st.city || s
 function buildCity(e, name, hz, scale) {  // masks to dots, once per size and place; landmark boxes for life and pointing
   const plan = CITY_PLANS[name] || grownCity(name), W = Math.ceil(e.W), H = Math.ceil(e.H);
   const mk = () => { const k = document.createElement("canvas"); k.width = W; k.height = H; return k.getContext("2d", { willReadFrequently: true }); };
-  const body = mk(), win = mk(), m = e.u.left, mr = e.W - e.u.right, ch = e.H * scale, marks = [];
-  for (const side of ["L", "R"]) for (const [sh, px, pw, ph, hw, nm] of plan[side]) {
-    const x0 = side === "L" ? px * m : e.u.right + px * mr, w = pw * (side === "L" ? m : mr), hh = ph * ch;
-    for (const g of hw ? [body, win] : [body]) { g.beginPath(); SKY_SHAPES[sh](g, x0, w, hz, hh); g.fill(); }
-    marks.push({ name: nm || "", shape: sh, x: x0, w, top: hz - hh, h: hh, f: hz });
+  const body = mk(), win = mk(), front = mk(), m = e.u.left, mr = e.W - e.u.right, ch = e.H * scale, marks = [];
+  // An item's seventh field can set { front: 1 } (its own layer, outlined against what's behind, like a bridge
+  // before the skyline) and { lift } (a base raised off the horizon, as a fraction of the city's height)
+  for (const side of ["L", "R"]) for (const [sh, px, pw, ph, hw, nm, opt = {}] of plan[side]) {
+    let x0 = side === "L" ? px * m : e.u.right + px * mr, w = pw * (side === "L" ? m : mr); const hh = ph * ch;
+    if (e.band) { const k = Math.min(1, Math.sqrt((ch / (side === "L" ? m : mr)) / .84)); x0 += w * (1 - k) / 2; w *= k; }  // a short band keeps each landmark's proportions
+    const fl = hz - (opt.lift || 0) * ch;
+    for (const g of opt.front ? [front] : hw ? [body, win] : [body]) { g.beginPath(); SKY_SHAPES[sh](g, x0, w, fl, hh); g.fill(); }
+    marks.push({ name: nm || "", shape: sh, x: x0, w, top: fl - hh, h: hh, f: fl });
   }
-  const A = g => g.getImageData(0, 0, W, H).data, bd = A(body), wd = A(win);
+  const A = g => g.getImageData(0, 0, W, H).data, bd = A(body), wd = A(win), fd = A(front);
   const at = (d, x, y) => x >= 0 && x < W && y >= 0 && y < hz && d[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 128;
-  const cells = [], p = 4, hr = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
+  const cells = [], p = e.band ? 3 : 4, hr = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
   for (let y = p / 2; y < hz; y += p) for (let x = p / 2; x < e.W; x += p) {
-    if (!at(bd, x, y) || !e.outside(x, y)) continue;
+    if (!e.outside(x, y)) continue;
     const cx = Math.round(x / p), cy = Math.round(y / p);
+    if (at(fd, x, y)) { cells.push({ x, y, kind: "front", r: hr(cx, cy), r2: hr(cy, cx) }); continue; }
+    if (!at(bd, x, y)) continue;
+    if (at(fd, x - p, y) || at(fd, x + p, y) || at(fd, x, y - p) || at(fd, x, y + p)) continue;  // a gap round anything in front
     cells.push({ x, y, kind: !at(bd, x, y - p) ? "edge" : at(wd, x, y) && cx % 2 && cy % 2 ? "win" : "wall", r: hr(cx, cy), r2: hr(cy, cx) });
   }
   return { name, cells, marks, grown: !!plan.grown };
@@ -5052,7 +5078,23 @@ const CITY_LIFE = {
   London(e, C, P, s) { wheelTurn(e, C, P, s, "London Eye"); mastLights(e, C, P, s, "BT Tower", .7, .9); },
   Seattle(e, C, P, s) { wheelTurn(e, C, P, s, "Great Wheel"); mastLights(e, C, P, s, "Space Needle", .8, 1); },
   "Cape Town"(e, C, P, s) { wheelTurn(e, C, P, s, "Cape Wheel"); },
-  Pittsburgh(e, C, P, s) { cableCar(e, C, P, s, "Mount Washington", [.75, 0], [.45, .05]); },  // the Duquesne Incline
+  Pittsburgh(e, C, P, s) {
+    const mw = C.marks.find(k => k.name === "Mount Washington"), pt = C.marks.find(k => k.name === "Point State Park fountain");
+    if (mw) {  // the Duquesne Incline: a straight track up the face; two cars, counterweighted, pass halfway and wait at each end
+      const x0 = mw.x + mw.w * .93, y0 = mw.f - 3, x1 = mw.x + mw.w * .5, y1 = mw.f - mw.h * .86;
+      for (let k = 0; k <= 1; k += .025) cityDot(e, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 2, P.lit, .5 * s.fade);
+      const ph = e.still ? .25 : (s.t / 30) % 1, tri = ph < .5 ? ph * 2 : (1 - ph) * 2, k = EASE.smoother(clamp01((tri - .1) / .8));
+      for (const q of [k, 1 - k]) { const cx = Math.round(x0 + (x1 - x0) * q), cy = Math.round(y0 + (y1 - y0) * q); if (!e.outside(cx, cy)) continue;
+        if (s.night > .3) { e.g.globalAlpha = .22 * s.fade; e.g.fillStyle = P.lit; e.g.fillRect(cx - 7, cy - 9, 14, 12); }
+        e.g.globalAlpha = s.fade; e.g.fillStyle = P.lit; e.g.fillRect(cx - 4, cy - 6, 8, 6); }
+    }
+    if (pt && !e.still) {  // the fountain at the Point: drops thrown up and falling back, lit after dark
+      const bx = pt.x + pt.w * .5, by = pt.f - 2, H0 = Math.min(e.H * .16, pt.w * 2.2);
+      for (let i = 0; i < 26; i++) { const ph = (s.t * .7 + i / 26) % 1, dx = (Math.sin(i * 7.3) * .5) * pt.w * .6 * ph, y = by - H0 * 4 * ph * (1 - ph);
+        cityDot(e, bx + dx, y, 2, s.night > .3 ? P.light : P.edge, (.7 - ph * .5) * s.fade); }
+    }
+    runLights(e, C, P, s, "Three Sisters bridges");
+  },
   Tokyo(e, C, P, s) { mastLights(e, C, P, s, "Tokyo Skytree", .45, 1); mastLights(e, C, P, s, "Tokyo Tower", .3, .95); },
   Sydney(e, C, P, s) { runLights(e, C, P, s, "Harbour Bridge"); },
   Lisbon(e, C, P, s) { runLights(e, C, P, s, "25 de Abril Bridge"); },
@@ -5079,7 +5121,7 @@ function mastLights(e, C, P, s, name, from, to) {  // a pulse of light climbs a 
 }
 function runLights(e, C, P, s, name) {  // a run of light along a bridge's top: a bright head and a fading tail
   const m = C.marks.find(k => k.name === name); if (!m || s.night < .3) return;
-  for (const d of C.cells) if (d.kind === "edge" && d.x > m.x && d.x < m.x + m.w && d.y > m.top - 2) {
+  for (const d of C.cells) if ((d.kind === "edge" || d.kind === "front") && d.x > m.x && d.x < m.x + m.w && d.y > m.top - 2) {
     const ph = ((((d.x - m.x) / m.w) - (e.still ? .5 : s.t * .22)) % 1 + 1) % 1, b = ph < .02 ? 1 : ph < .45 ? Math.exp(-(ph - .02) * 9) : 0;
     if (b > .03) cityDot(e, d.x, d.y, 2.6, P.light, .9 * b * s.fade);
   }
@@ -5109,17 +5151,17 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   const lvl = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2);
   const rise = EASE.out(clamp01((e.now - st.bornAt) / 1.2)), s = { t, h: sun.h, min: (sun.h % 1) * 60, night, lvl, fade: EASE.inOut(clamp01((e.now - st.bornAt - .5) / .8)) };
   // A plane every 45 s, easing in altitude; after dark a double white strobe and a steady red light
-  if (!e.still) { const k = (t / 45) % 1, px = -40 + k * (e.W + 80), py = e.H * (.1 + .05 * EASE.inOut(k)), ph = t % 1.3, strobe = ph < .05 || (ph > .17 && ph < .22);
+  if (!e.still && !e.band) { const k = (t / 45) % 1, px = -40 + k * (e.W + 80), py = e.H * (.1 + .05 * EASE.inOut(k)), ph = t % 1.3, strobe = ph < .05 || (ph > .17 && ph < .22);
     if (night > .3) { cityDot(e, px, py, 2.2, "#ffffff", strobe ? .95 : 0); cityDot(e, px - 6, py + 1, 2, "#ff5a4a", .6); } else cityDot(e, px, py, 2.2, P.edge, .5); }
   const lit = sun.h < 5 ? .3 - sun.h * .04 : sun.h < 16 ? .06 : sun.h < 21 ? .06 + (sun.h - 16) / 5 * .6 : .66 - (sun.h - 21) * .12;
   const draw = (C, wb, mul, cut) => {  // the silhouette, then its cells; `cut` hides what hasn't risen yet, with a soft edge
     g.globalAlpha = mul; g.fillStyle = P.bg;
-    for (const d of C.cells) if (d.y > cut - 8) g.fillRect(d.x - 2, d.y - 2, 4, 4);
+    if (!e.band) for (const d of C.cells) if (d.y > cut - 8) g.fillRect(d.x - 2, d.y - 2, 4, 4);  // in the band nothing sits behind
     for (let i = 0; i < C.cells.length; i++) {
-      const d = C.cells[i], soft = clamp01((d.y - cut) / 14) * mul; if (soft <= 0) continue;
-      g.fillStyle = d.kind === "edge" ? P.edge : P.body; g.globalAlpha = (d.kind === "edge" ? .6 : d.kind === "win" ? .2 : .32) * soft;
-      g.fillRect(d.x - 1.1, d.y - 1.1, 2.2, 2.2);
-      if (wb && wb[i] > .02) { g.fillStyle = P.lit; g.globalAlpha = .9 * wb[i] * soft; g.fillRect(d.x - 1.3, d.y - 1.3, 2.6, 2.6); }
+      const d = C.cells[i], soft = clamp01((d.y - cut) / 14) * mul * (e.band ? 1.7 : 1); if (soft <= 0) continue;  // the band sits on lit glass: a touch stronger
+      g.fillStyle = d.kind === "edge" || d.kind === "front" ? P.edge : P.body; g.globalAlpha = (d.kind === "front" ? .78 : d.kind === "edge" ? .6 : d.kind === "win" ? .2 : .32) * soft;
+      const z = e.band ? 1.8 : 2.2; g.fillRect(d.x - z / 2, d.y - z / 2, z, z);
+      if (wb && wb[i] > .02) { g.fillStyle = P.lit; g.globalAlpha = .9 * wb[i] * soft; g.fillRect(d.x - z / 2 - .2, d.y - z / 2 - .2, z + .4, z + .4); }
     }
   };
   if (st.prev) { const k = clamp01((e.now - st.prevAt) / .5); if (k >= 1) st.prev = st.prevWb = null; else draw(st.prev, st.prevWb, 1 - EASE.inOut(k), -1); }
@@ -5134,13 +5176,14 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   if (night > .3) C.marks.forEach((m, j) => { if (m.h < e.H * scale * .7 && m.shape !== "mast") return; const ph = e.still ? 0 : ((t + j * .37) % 1.6) / 1.6, b = ph < .06 ? ph / .06 : Math.exp(-(ph - .06) * 8); cityDot(e, m.x + m.w * .5, m.top + 1, 2.6, "#ff5a4a", .95 * b * s.fade); });
   const life = CITY_LIFE[name]; if (life && s.fade > 0) life(e, C, P, s);
   g.globalAlpha = .7 * s.fade; g.fillStyle = P.edge; g.font = "15px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "top";
-  if (C.grown) g.fillText(name.toUpperCase(), 12, hz + 3);
+  if (C.grown && !e.band) g.fillText(name.toUpperCase(), 12, hz + 3);
   // Point at a landmark for its name: the label wipes in on an ease, and fades when you move away
-  let over = null; for (const m of C.marks) if (m.name && cityMouse.x > m.x && cityMouse.x < m.x + m.w && cityMouse.y > m.top - 6 && cityMouse.y < m.f && e.outside(cityMouse.x, cityMouse.y)) over = m;
+  const mx = e.band ? e.mx : cityMouse.x, my = e.band ? e.my : cityMouse.y;
+  let over = null; for (const m of C.marks) if (m.name && mx > m.x && mx < m.x + m.w && my > m.top - 6 && my < m.f && e.outside(mx, my)) over = m;
   if (over !== st.over) { if (st.over) { st.gone = st.over; st.goneAt = e.now; } st.over = over; st.overAt = e.now; }
   const label = (m, wipe, a) => {
     const txt = m.name.toUpperCase(); g.font = "16px VT323, monospace"; g.textBaseline = "bottom";
-    const tw = g.measureText(txt).width, lx = Math.round(Math.max(4, Math.min(e.W - tw - 8, m.x + m.w / 2 - tw / 2))), ly = Math.round(Math.max(20, m.top - 8 - (1 - wipe) * 4));
+    const tw = g.measureText(txt).width, lx = Math.round(Math.max(4, Math.min(e.W - tw - 8, m.x + m.w / 2 - tw / 2))), ly = Math.round(Math.max(e.band ? 18 : 20, m.top - 8 - (1 - wipe) * 4));
     g.save(); g.beginPath(); g.rect(lx - 3, ly - 18, (tw + 6) * wipe, 20); g.clip();
     g.globalAlpha = .85 * a; g.fillStyle = P.bg; g.fillRect(lx - 3, ly - 17, tw + 6, 18); g.globalAlpha = a; g.fillStyle = P.lit; g.fillText(txt, lx, ly); g.restore();
   };
@@ -5148,6 +5191,26 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   if (over) label(over, e.still ? 1 : EASE.out(clamp01((e.now - st.overAt) / .4)), 1);
   g.globalAlpha = 1;
 };
+// The city band: when the margins can't hold the city, it draws along the bottom of the now-playing panel,
+// left landmarks in the left half and right ones in the right, with the same life and names on pointing
+const cityBandState = { st: {}, at: 0, last: 0, on: false };
+function drawCityBand(t) {
+  const c = $("cityBand"); if (!c) return;
+  const id = selectedId(), st = STATION[id] && STATION[id].st, want = themeOf(id), u = document.querySelector(".unit").getBoundingClientRect();
+  const desktop = !phoneLayout.matches, hiphop = want && want.name === "hiphop";
+  const marginCity = desktop && (u.left >= 110 || (hiphop && u.left >= 60));
+  const on = themeKinds.weather && !!cityName(st) && !(want && SPECIAL_THEMES[id] === want) && !marginCity;
+  if (!on) { if (cityBandState.on) { cityBandState.on = false; c.hidden = true; } return; }
+  if (!cityBandState.on) { cityBandState.on = true; c.hidden = false; }
+  if (t - cityBandState.last < 33) return;
+  const now = t / 1000, dt = Math.min(.1, Math.max(0, now - (cityBandState.at || now))); cityBandState.last = t; cityBandState.at = now;
+  const fit = fitCanvas(c); if (!fit) return;
+  const [g, w, h] = fit, r = c.getBoundingClientRect(), k = r.width / w || 1;  // the console's zoom
+  const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2);
+  const e = { g, W: w, H: h, now, dt, still: reduceMotion, u: { left: w / 2, right: w / 2, top: 0 }, st, desktop: true, band: true, bass, kick: 0, boxes: [], weather: false,
+              mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k, outside: () => true };
+  FX.city(e, cityBandState.st, h - 1, .9);
+}
 // Ambient (v0.114): aurora curtains in two depths over still water that mirrors the city. Brighter with the
 // music's level and folding on the low end; strongest at night in the station's time, a pale haze by day
 FX.ambient = function (e, st) {
@@ -5205,11 +5268,15 @@ const SPECIAL_THEMES = {
         ground(e, "#ffffff", .45);
         const p = Math.max(3, Math.min(7, Math.floor(m / 30))), floor = e.H - 18, blink = e.still ? 0 : Math.floor(e.now * 2);
         dots(e.g, SPRITES.tree, m * .1, floor - 17 * p, p, { blink });
-        dots(e.g, SPRITES.snowman, m * .1 + 14 * p, floor - 16 * p, p * .85);
-        const pp = p * .85, pw = p * .7, sx = e.W - m * .1 - 26 * pp;
-        dots(e.g, SPRITES.terrier, sx, floor - 13 * pp, pp);
+        // The snowman stands on the ground (it was drawn at its scaled size from an unscaled top) and blinks now and then;
+        // the terrier wags; the canary hops on the gift with a flap, and flicks a wing between hops
+        const T = e.still ? 0 : e.now, blinkS = !e.still && T % 4.3 < .16;
+        dots(e.g, blinkS ? SPRITES.snowmanBlink : SPRITES.snowman, m * .1 + 14 * p, floor - 16 * p * .85, p * .85);
+        const pp = p * .85, pw = p * .7, sx = e.W - m * .1 - 26 * pp, wag = !e.still && Math.floor(T * (4 + e.bass * 4)) % 2;
+        dots(e.g, wag ? SPRITES.terrierWag : SPRITES.terrier, sx, floor - 13 * pp, pp);
         dots(e.g, SPRITES.gift, sx + 17 * pp, floor - 7 * pp, pp);
-        dots(e.g, SPRITES.robin, sx + 18 * pp, floor - 7 * pp - 6 * pw, pw);  // perched on the gift
+        const hp = T % 5.5, hop = hp < .45 ? Math.sin(Math.PI * hp / .45) : 0, flap = hop > 0 || (!e.still && T % 1.7 < .12);
+        dots(e.g, flap ? SPRITES.canaryFlap : SPRITES.canary, sx + 18 * pp, Math.round(floor - 7 * pp - 6 * pw - hop * pw * 3), pw);  // perched on the gift
         dots(e.g, SPRITES.tree, sx - 12 * p * .75, floor - 17 * p * .75, p * .75, { blink: blink + 2 });
       }
       this.santa(e);
@@ -5307,7 +5374,7 @@ const SPECIAL_THEMES = {
       }
       e.g.globalAlpha = 1;
       const m = e.u.left;
-      if (m >= 110) {
+      if (m >= 60) {
         ground(e, "#f4c542", .35);
         const p = Math.max(3, Math.min(7, Math.floor(m / 26))), floor = e.H - 18;
         dots(e.g, SPRITES.palm, m * .15, floor - 13 * p, p);
