@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{border:0}</style>
+<iframe id="f" src="../app/web/index.html"></iframe>
+<script>
+const q = new URLSearchParams(location.search), id = q.get("st"), hr = q.get("h"), f = document.getElementById("f");
+f.style.width = (q.get("w") || 2400) + "px"; f.style.height = (q.get("ht") || 1100) + "px";
+const w8 = setInterval(() => { try { const w = f.contentWindow; if (!w.eval("order.length")) return; clearInterval(w8);
+  w.eval(`(async () => { local.id = ${JSON.stringify(id)}; local.desc = await DATA.now(local.id); phoneRender();
+    setInterval(() => { if (S) S.playing = true; document.querySelector(".unit").classList.remove("idle"); document.querySelectorAll(".off").forEach(x => x.classList.remove("off")); }, 50);
+    ${hr ? `localHours = () => ${+hr}; const ls = localSun; localSun = (st, c) => { const r = ls(st, c); return { ...r, h: ${+hr}, day: ${+hr} > 7 && ${+hr} < 18, prog: .5 }; };` : ""} })()`); } catch (_) {} }, 200);
+</script>
