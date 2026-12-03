@@ -93,6 +93,8 @@ Workflow (Robert, 2026-12-02): for theme and scene work, build straight into the
 
 Built in v0.114: a city layer for every station with a real place (`FX.city`, `CITY_PLANS`, `CITY_LIFE`), under the genre's scene and in its palette, and the Ambient scene (`FX.ambient`). Layering: weather over everything, genre scene in the margins, city on the horizon, backdrop grid only when nothing else shows. A new city is an entry in `CITY_PLANS` built from `SKY_SHAPES`; its moving parts go in `CITY_LIFE`. The global `CITIES` belongs to the map: don't reuse the name.
 
+Motion (v0.115): ease, don't snap. `EASE` (out, inOut, smoother) and `clamp01` sit with the city helpers; levels use attack and release (`1 - exp(-dt * rate)`), lights use a flash-and-decay envelope, and `cityDot` rounds to whole pixels. The Electronic rig draws behind the city and stays dimmer than it (Robert, 2026-12-02).
+
 
 Built in v0.113: Electronic (rave diamonds with a laser run, light rig, club hours) and Hip-hop (Xerox flyer dots, city skylines). Christmas now has an original terrier, gift and robin. Genre dot styles hang off `dot:` in `GENRE_THEMES` and reach the sigil (`drawSigilOn`), halftone art (`drawArtDots`) and Spectrum (`drawBars`); canvases draw amber-family colours that the theme's `--hue-rot` turns, so a style's accent colours are picked to land right after the turn (`DOT_STYLE`). A new hip-hop city gets an entry in `SKYLINES` keyed by its city or place.
 

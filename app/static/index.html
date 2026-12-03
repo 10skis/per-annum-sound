@@ -4723,11 +4723,16 @@ const FX = {  // effects, shared by the themes and the weather; each keeps its o
         const band = i / Math.max(1, cols), x = dir < 0 ? e.u.left - 22 - i * 26 : e.u.right + 14 + i * 26;
         const lv = visLevels[Math.min(BANDS - 1, Math.floor(band * BANDS * .8))] || 0;
         const lvl = e.still ? .3 : Math.min(1, lv * (.55 + I * .6) + e.kick * (1 - band) * .35 * I);
-        const top = base - lvl * e.H * .8;
+        // Each column rises fast and falls slowly; its peak cap holds, then drops under gravity (v0.115)
+        const r = (st.rig || (st.rig = {}))[dir + ":" + i] || (st.rig[dir + ":" + i] = { v: 0, p: 0, pv: 0 });
+        r.v += (lvl - r.v) * (1 - Math.exp(-e.dt * (lvl > r.v ? 22 : 4)));
+        if (r.v >= r.p) { r.p = r.v; r.pv = 0; } else { r.pv += 1.6 * e.dt; r.p = Math.max(r.v, r.p - r.pv * e.dt); }
+        const top = base - r.v * e.H * .8, cap = Math.round((base - r.p * e.H * .8) / 5) * 5;
+        // Dimmer than the city in front of it: the skyline reads first, the rig glows behind it
         for (let y = base; y > e.H * .12; y -= 5) {
           if (!e.outside(x, y)) continue;
-          const on = y >= top;
-          g.fillStyle = on ? (y < top + 6 ? "#5fe0ff" : "#d36bff") : "#6e3a8e"; g.globalAlpha = on ? .35 + .5 * I : .1;
+          const on = y >= top, isCap = Math.abs(y - cap) < 2.5 && r.p > .04;
+          g.fillStyle = isCap ? "#5fe0ff" : on ? "#d36bff" : "#6e3a8e"; g.globalAlpha = isCap ? .2 : on ? .05 + .09 * I * (.6 + .4 * (base - y) / (base - top + 1)) : .02;
           g.fillRect(x, y, 3, 3); g.fillRect(x + 5, y, 3, 3);
         }
       }
@@ -4767,9 +4772,12 @@ const FX = {  // effects, shared by the themes and the weather; each keeps its o
         }
       }
     }
-    const sx = e.u.left * .04, sw = Math.min(60, e.u.left * .22), k = e.still ? 0 : e.kick;
+    // The cones ride a damped spring driven by the kick: a push, a slight overshoot, settling (v0.115)
+    const cone = st.cone || (st.cone = { x: 0, v: 0 });
+    if (e.still) { cone.x = cone.v = 0; } else { const dt = Math.min(.05, e.dt); cone.v += (260 * (e.kick - cone.x) - 14 * cone.v) * dt; cone.x = Math.max(-.4, Math.min(1.4, cone.x + cone.v * dt)); }
+    const sx = e.u.left * .04, sw = Math.min(60, e.u.left * .22), k = Math.max(0, cone.x);
     for (let n = 0; n < 2; n++) {
-      const y0 = floor - (n + 1) * (sw + 4), cx = sx + sw / 2, cy = y0 + sw / 2, R = sw * .36 * (1 + k * .14);
+      const y0 = floor - (n + 1) * (sw + 4), cx = sx + sw / 2, cy = y0 + sw / 2, R = sw * .36 * (1 + cone.x * .16);
       for (let y = y0; y < y0 + sw; y += 4) for (let x = sx; x < sx + sw; x += 4) {
         if (!e.outside(x, y)) continue;
         const d = Math.hypot(x - cx, y - cy), rim = Math.abs(d - R) < 2.5, dust = d < R * .3;
@@ -5022,8 +5030,11 @@ const CITY_LIFE = {
   Paris(e, C, P, s) {
     const m = C.marks.find(k => k.name === "Eiffel Tower"); if (!m || s.night < .3) return;
     const tx = m.x + m.w * .5, ty = m.top + 2;
-    if (!e.still) for (const off of [0, Math.PI]) { const a = s.t * .6 + off; for (let r = 6; r < e.W * .16; r += 6) cityDot(e, tx + Math.cos(a) * r, ty + Math.sin(a) * r * .25, 2, P.light, .3 * (1 - r / (e.W * .16)) * s.night); }
-    if (s.min < 5 && !e.still) for (const d of C.cells) if (d.x > m.x && d.x < m.x + m.w && d.y > m.top && Math.sin(s.t * 9 + d.r * 300) > .55) cityDot(e, d.x, d.y, 2.6, "#ffffff", .95);  // the hourly sparkle
+    if (!e.still) for (const off of [0, Math.PI]) { const a = s.t * .6 + off, L = e.W * .16; for (let r = 6; r < L; r += 5) { const f = 1 - r / L; cityDot(e, tx + Math.cos(a) * r, ty + Math.sin(a) * r * .25, 2, P.light, .32 * f * f * s.night * s.fade); } }
+    if (s.min < 5 && !e.still) for (const d of C.cells) {  // the hourly sparkle: each light flashes and fades on its own beat
+      if (d.x < m.x || d.x > m.x + m.w || d.y < m.top || d.r2 > .5) continue;
+      const ph = (s.t * 1.7 + d.r * 9) % 1; if (ph < .16) cityDot(e, d.x, d.y, 2.6, "#ffffff", .95 * (1 - ph / .16) ** 2 * s.fade);
+    }
   },
   Tbilisi(e, C, P, s) {
     cableCar(e, C, P, s, "Narikala fortress", [.95, 0], [.45, .22]);
@@ -5032,8 +5043,11 @@ const CITY_LIFE = {
   },
   Berlin(e, C, P, s) {
     const tv = C.marks.find(k => k.name === "Fernsehturm"), ob = C.marks.find(k => k.name === "Oberbaum Bridge");
-    if (tv && s.night > .3) { const cx = tv.x + tv.w * .5, cy = tv.f - tv.h * .7; for (const d of C.cells) if (Math.hypot(d.x - cx, d.y - cy) < tv.w * .3) cityDot(e, d.x, d.y, 2.4, P.lit, .4 + .3 * Math.sin(s.t * 1.2)); }
-    if (ob && !e.still) { const k = ((s.t / 20) % 1) * 1.6 - .3, y = ob.f - ob.h * .3 - 3; for (let i = 0; i < 9; i++) { const x = ob.x + k * ob.w + i * 4; if (x > ob.x && x < ob.x + ob.w) cityDot(e, x, y, 2.4, P.lit, .9); } }  // the U1
+    if (tv && s.night > .3) { const cx = tv.x + tv.w * .5, cy = tv.f - tv.h * .7, br = .45 + .25 * Math.sin(s.t * .9); for (const d of C.cells) { const q = Math.hypot(d.x - cx, d.y - cy) / (tv.w * .3); if (q < 1) cityDot(e, d.x, d.y, 2.4, P.lit, br * (1 - q * q * .6) * s.fade); } }
+    if (ob && !e.still) {  // the U1: eases in, crosses, eases out; a brighter headlight
+      const ph = (s.t / 22) % 1, k = ph < .7 ? EASE.inOut(ph / .7) * 1.6 - .3 : 2, y = ob.f - ob.h * .3 - 3;
+      for (let i = 0; i < 9; i++) { const x = ob.x + k * ob.w - i * 4; if (x > ob.x && x < ob.x + ob.w) cityDot(e, x, y, 2.4, i ? P.lit : "#ffffff", (i ? .8 : 1) * s.fade); }
+    }
   },
   London(e, C, P, s) { wheelTurn(e, C, P, s, "London Eye"); mastLights(e, C, P, s, "BT Tower", .7, .9); },
   Seattle(e, C, P, s) { wheelTurn(e, C, P, s, "Great Wheel"); mastLights(e, C, P, s, "Space Needle", .8, 1); },
@@ -5047,26 +5061,33 @@ const CITY_LIFE = {
   Munich(e, C, P, s) { mastLights(e, C, P, s, "Olympiaturm", .4, .95); },
   Rotterdam(e, C, P, s) { runLights(e, C, P, s, "Erasmus Bridge"); mastLights(e, C, P, s, "Euromast", .5, 1); },
 };
-function cityDot(e, x, y, r, col, a) { if (!e.outside(x, y)) return; e.g.globalAlpha = a; e.g.fillStyle = col; e.g.fillRect(x - r / 2, y - r / 2, r, r); }
-function cableCar(e, C, P, s, name, a, b) {  // a dotted cable from a's corner of the hill to b's, a car going up and back
+function cityDot(e, x, y, r, col, a) { if (a <= .01 || !e.outside(x, y)) return; e.g.globalAlpha = Math.min(1, a); e.g.fillStyle = col; e.g.fillRect(Math.round(x - r / 2), Math.round(y - r / 2), r, r); }  // whole pixels: no shimmer
+const EASE = { out: k => 1 - (1 - k) ** 3, inOut: k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2, smoother: k => k * k * k * (k * (k * 6 - 15) + 10) };
+const clamp01 = k => Math.max(0, Math.min(1, k));
+function cableCar(e, C, P, s, name, a, b) {  // a dotted cable from a's corner of the hill to b's; the car eases between stations and waits at each
   const m = C.marks.find(k => k.name === name); if (!m) return;
   const x0 = m.x + m.w * a[0], y0 = m.f - 4 - m.h * a[1], x1 = m.x + m.w * b[0], y1 = m.top + m.h * b[1];
-  for (let k = 0; k <= 1; k += .03) cityDot(e, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * 6, 1.4, P.edge, .5);
-  const k = e.still ? .5 : .5 - .5 * Math.cos(s.t * .25), gx = x0 + (x1 - x0) * k, gy = y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * 6;
-  if (e.outside(gx, gy)) { e.g.globalAlpha = .9; e.g.fillStyle = P.lit; e.g.fillRect(gx - 3, gy + 1, 6, 5); }
+  for (let k = 0; k <= 1; k += .03) cityDot(e, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * 6, 1.4, P.edge, .45 * s.fade);
+  const ph = e.still ? .25 : (s.t / 40) % 1, tri = ph < .5 ? ph * 2 : (1 - ph) * 2, k = EASE.smoother(clamp01((tri - .12) / .76));
+  const gx = Math.round(x0 + (x1 - x0) * k), gy = Math.round(y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * 6);
+  if (e.outside(gx, gy)) { e.g.globalAlpha = .9 * s.fade; e.g.fillStyle = P.lit; e.g.fillRect(gx - 3, gy + 1, 6, 5); if (s.night > .3) { e.g.globalAlpha = .25 * s.fade; e.g.fillRect(gx - 5, gy - 1, 10, 9); } }
 }
-function mastLights(e, C, P, s, name, from, to) {  // lights climbing a tower's centre line
+function mastLights(e, C, P, s, name, from, to) {  // a pulse of light climbs a tower's centre line, with a soft tail
   const m = C.marks.find(k => k.name === name); if (!m || s.night < .3) return;
-  for (let i = 0; i < 8; i++) { const on = e.still || Math.floor(s.t * 3 - i) % 8 < 3; cityDot(e, m.x + m.w * .5, m.f - m.h * (from + (to - from) * i / 7), 2.6, i % 2 ? P.light : P.lit, on ? .95 : .2); }
+  const pos = e.still ? 2 : (s.t * .45) % 1.4 - .2;
+  for (let i = 0; i < 9; i++) { const f = i / 8, b = Math.exp(-(((f - pos) / .13) ** 2)) + (f < pos ? Math.exp(-(pos - f) * 5) * .35 : 0); cityDot(e, m.x + m.w * .5, m.f - m.h * (from + (to - from) * f), 2.6, i % 2 ? P.light : P.lit, (.18 + .8 * Math.min(1, b)) * s.fade); }
 }
-function runLights(e, C, P, s, name) {  // lights running along a bridge's top
+function runLights(e, C, P, s, name) {  // a run of light along a bridge's top: a bright head and a fading tail
   const m = C.marks.find(k => k.name === name); if (!m || s.night < .3) return;
-  for (const d of C.cells) if (d.kind === "edge" && d.x > m.x && d.x < m.x + m.w && d.y > m.top - 2) { const ph = (((d.x - m.x) / m.w - (e.still ? 0 : s.t * .3)) % 1 + 1) % 1; if (ph < .15) cityDot(e, d.x, d.y, 2.6, P.light, .9); }
+  for (const d of C.cells) if (d.kind === "edge" && d.x > m.x && d.x < m.x + m.w && d.y > m.top - 2) {
+    const ph = ((((d.x - m.x) / m.w) - (e.still ? .5 : s.t * .22)) % 1 + 1) % 1, b = ph < .02 ? 1 : ph < .45 ? Math.exp(-(ph - .02) * 9) : 0;
+    if (b > .03) cityDot(e, d.x, d.y, 2.6, P.light, .9 * b * s.fade);
+  }
 }
-function wheelTurn(e, C, P, s, name) {  // capsules round a wheel, turning slowly
+function wheelTurn(e, C, P, s, name) {  // capsules round a wheel, turning slowly; lit after dark
   const m = C.marks.find(k => k.name === name); if (!m) return;
   const r = Math.min(m.w, m.h) * .5, cx = m.x + m.w * .5, cy = m.top + r;
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + (e.still ? 0 : s.t * .05); cityDot(e, cx + Math.cos(a) * r * .93, cy + Math.sin(a) * r * .93, 2.6, s.night > .3 ? P.lit : P.edge, .9); }
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + (e.still ? 0 : s.t * .05); cityDot(e, cx + Math.cos(a) * r * .93, cy + Math.sin(a) * r * .93, 2.6, s.night > .3 ? P.lit : P.edge, .9 * s.fade); }
 }
 const cityMouse = { x: -1, y: -1 };
 addEventListener("mousemove", ev => { cityMouse.x = ev.clientX; cityMouse.y = ev.clientY; }, { passive: true });
@@ -5076,37 +5097,55 @@ addEventListener("mousemove", ev => { cityMouse.x = ev.clientX; cityMouse.y = ev
 FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   const name = cityName(e.st); if (!e.desktop || !name || e.u.left < 110) return;
   const key = name + e.W + "x" + e.H + ":" + Math.round(e.u.left) + ":" + Math.round(e.u.right) + ":" + Math.round(e.u.top) + ":" + Math.round(hz) + ":" + scale;
-  if (st.key !== key) { st.key = key; st.c = buildCity(e, name, hz, scale); }
-  const C = st.c, g = e.g, sun = localSun(e.st, st), t = e.still ? 0 : e.now;
+  if (st.key !== key) {
+    const changed = !st.c || st.c.name !== name;
+    if (changed && st.c && !e.still) { st.prev = st.c; st.prevWb = st.wb; st.prevAt = e.now; }  // the old city fades as the new one rises
+    st.key = key; st.c = buildCity(e, name, hz, scale); st.wb = new Float32Array(st.c.cells.length);
+    st.top = st.c.cells.reduce((a, d) => Math.min(a, d.y), hz); st.bornAt = changed && !e.still ? e.now : -99;
+  }
+  const C = st.c, g = e.g, sun = localSun(e.st, st), t = e.still ? 0 : e.now, dt = Math.min(.1, e.dt || .03);
   if (!st.pal || e.now - st.palAt > 1) { st.palAt = e.now; st.pal = { bg: cssVar("--bg"), body: cssVar("--amber-dim"), edge: cssVar("--amber-mid"), lit: cssVar("--amber"), light: "#ffffff" }; }
   const P = st.pal, night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1;
   const lvl = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2);
-  const s = { t, h: sun.h, min: (sun.h % 1) * 60, night, lvl };
-  // A plane crossing every 45 s, high up, blinking after dark
-  if (!e.still) { const k = (t / 45) % 1, px = -40 + k * (e.W + 80), py = e.H * (.1 + .04 * Math.sin(k * 3));
-    if (night > .3) { cityDot(e, px, py, 2.2, "#ffffff", Math.sin(t * 6) > 0 ? .9 : .2); cityDot(e, px - 6, py + 1, 2, P.lit, Math.sin(t * 6 + 2) > .3 ? .8 : .1); } else cityDot(e, px, py, 2.2, P.edge, .5); }
-  g.globalAlpha = 1; g.fillStyle = P.bg; for (const d of C.cells) g.fillRect(d.x - 2, d.y - 2, 4, 4);
+  const rise = EASE.out(clamp01((e.now - st.bornAt) / 1.2)), s = { t, h: sun.h, min: (sun.h % 1) * 60, night, lvl, fade: EASE.inOut(clamp01((e.now - st.bornAt - .5) / .8)) };
+  // A plane every 45 s, easing in altitude; after dark a double white strobe and a steady red light
+  if (!e.still) { const k = (t / 45) % 1, px = -40 + k * (e.W + 80), py = e.H * (.1 + .05 * EASE.inOut(k)), ph = t % 1.3, strobe = ph < .05 || (ph > .17 && ph < .22);
+    if (night > .3) { cityDot(e, px, py, 2.2, "#ffffff", strobe ? .95 : 0); cityDot(e, px - 6, py + 1, 2, "#ff5a4a", .6); } else cityDot(e, px, py, 2.2, P.edge, .5); }
   const lit = sun.h < 5 ? .3 - sun.h * .04 : sun.h < 16 ? .06 : sun.h < 21 ? .06 + (sun.h - 16) / 5 * .6 : .66 - (sun.h - 21) * .12;
-  for (const d of C.cells) {
-    let on = false;
-    if (d.kind === "win") { on = d.r < lit / .7; if (!e.still && d.r2 < .06 && Math.sin(t * 2.5 + d.r * 60) > .2 + (1 - lvl) * .8) on = !on; }
-    g.fillStyle = on ? P.lit : d.kind === "edge" ? P.edge : P.body; g.globalAlpha = on ? .9 : d.kind === "edge" ? .6 : d.kind === "win" ? .22 : .32;
-    g.fillRect(d.x - 1.1, d.y - 1.1, on ? 2.6 : 2.2, on ? 2.6 : 2.2);
+  const draw = (C, wb, mul, cut) => {  // the silhouette, then its cells; `cut` hides what hasn't risen yet, with a soft edge
+    g.globalAlpha = mul; g.fillStyle = P.bg;
+    for (const d of C.cells) if (d.y > cut - 8) g.fillRect(d.x - 2, d.y - 2, 4, 4);
+    for (let i = 0; i < C.cells.length; i++) {
+      const d = C.cells[i], soft = clamp01((d.y - cut) / 14) * mul; if (soft <= 0) continue;
+      g.fillStyle = d.kind === "edge" ? P.edge : P.body; g.globalAlpha = (d.kind === "edge" ? .6 : d.kind === "win" ? .2 : .32) * soft;
+      g.fillRect(d.x - 1.1, d.y - 1.1, 2.2, 2.2);
+      if (wb && wb[i] > .02) { g.fillStyle = P.lit; g.globalAlpha = .9 * wb[i] * soft; g.fillRect(d.x - 1.3, d.y - 1.3, 2.6, 2.6); }
+    }
+  };
+  if (st.prev) { const k = clamp01((e.now - st.prevAt) / .5); if (k >= 1) st.prev = st.prevWb = null; else draw(st.prev, st.prevWb, 1 - EASE.inOut(k), -1); }
+  // Windows ease toward their state: on slowly, off a little slower; a few switch with the music
+  for (let i = 0; i < C.cells.length; i++) {
+    const d = C.cells[i]; if (d.kind !== "win") continue;
+    let on = d.r < lit / .7; if (!e.still && d.r2 < .06 && Math.sin(t * 2.5 + d.r * 60) > .2 + (1 - lvl) * .8) on = !on;
+    const want = on ? 1 : 0; st.wb[i] = e.still ? want : st.wb[i] + (want - st.wb[i]) * (1 - Math.exp(-dt * (want ? 2.6 : 1.6)));
   }
-  if (night > .3 && (e.still || Math.sin(t * 3) > .6)) for (const m of C.marks) if (m.h > e.H * scale * .7 || m.shape === "mast") cityDot(e, m.x + m.w * .5, m.top + 1, 2.6, "#ff5a4a", .9);  // aviation lights
-  const life = CITY_LIFE[name]; if (life) life(e, C, P, s);
-  g.globalAlpha = .7; g.fillStyle = P.edge; g.font = "15px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "top";
+  draw(C, st.wb, 1, hz - rise * (hz - st.top + 10));
+  // Aviation lights: a quick flash and a slow fade, each on its own beat
+  if (night > .3) C.marks.forEach((m, j) => { if (m.h < e.H * scale * .7 && m.shape !== "mast") return; const ph = e.still ? 0 : ((t + j * .37) % 1.6) / 1.6, b = ph < .06 ? ph / .06 : Math.exp(-(ph - .06) * 8); cityDot(e, m.x + m.w * .5, m.top + 1, 2.6, "#ff5a4a", .95 * b * s.fade); });
+  const life = CITY_LIFE[name]; if (life && s.fade > 0) life(e, C, P, s);
+  g.globalAlpha = .7 * s.fade; g.fillStyle = P.edge; g.font = "15px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "top";
   if (C.grown) g.fillText(name.toUpperCase(), 12, hz + 3);
-  // Point at a landmark for its name; the label wipes in, as the map's do
+  // Point at a landmark for its name: the label wipes in on an ease, and fades when you move away
   let over = null; for (const m of C.marks) if (m.name && cityMouse.x > m.x && cityMouse.x < m.x + m.w && cityMouse.y > m.top - 6 && cityMouse.y < m.f && e.outside(cityMouse.x, cityMouse.y)) over = m;
-  if (over !== st.over) { st.over = over; st.overAt = e.now; }
-  if (over) {
-    const txt = over.name.toUpperCase(), wipe = e.still ? 1 : Math.min(1, (e.now - st.overAt) / .35);
-    g.font = "16px VT323, monospace"; g.textBaseline = "bottom";
-    const tw = g.measureText(txt).width, lx = Math.max(4, Math.min(e.W - tw - 8, over.x + over.w / 2 - tw / 2)), ly = Math.max(20, over.top - 8);
+  if (over !== st.over) { if (st.over) { st.gone = st.over; st.goneAt = e.now; } st.over = over; st.overAt = e.now; }
+  const label = (m, wipe, a) => {
+    const txt = m.name.toUpperCase(); g.font = "16px VT323, monospace"; g.textBaseline = "bottom";
+    const tw = g.measureText(txt).width, lx = Math.round(Math.max(4, Math.min(e.W - tw - 8, m.x + m.w / 2 - tw / 2))), ly = Math.round(Math.max(20, m.top - 8 - (1 - wipe) * 4));
     g.save(); g.beginPath(); g.rect(lx - 3, ly - 18, (tw + 6) * wipe, 20); g.clip();
-    g.globalAlpha = .85; g.fillStyle = P.bg; g.fillRect(lx - 3, ly - 17, tw + 6, 18); g.globalAlpha = 1; g.fillStyle = P.lit; g.fillText(txt, lx, ly); g.restore();
-  }
+    g.globalAlpha = .85 * a; g.fillStyle = P.bg; g.fillRect(lx - 3, ly - 17, tw + 6, 18); g.globalAlpha = a; g.fillStyle = P.lit; g.fillText(txt, lx, ly); g.restore();
+  };
+  if (st.gone && st.gone !== over) { const k = clamp01((e.now - st.goneAt) / .25); if (k >= 1) st.gone = null; else label(st.gone, 1, 1 - k); }
+  if (over) label(over, e.still ? 1 : EASE.out(clamp01((e.now - st.overAt) / .4)), 1);
   g.globalAlpha = 1;
 };
 // Ambient (v0.114): aurora curtains in two depths over still water that mirrors the city. Brighter with the
@@ -5278,7 +5317,7 @@ const SPECIAL_THEMES = {
   },
 };
 const GENRE_THEMES = {  // families from the Genre sort; Freeform and community and the NTS mixtapes keep the normal look
-  "Electronic and club": { name: "electronic", dot: "rave", draw: (e, st) => FX.club(e, st) },
+  "Electronic and club": { name: "electronic", dot: "rave", ownCity: true, draw: (e, st) => { FX.club(e, st); FX.city(e, st.city || (st.city = {})); } },
   "Hip-hop and grime": { name: "hiphop", dot: "xerox", ownCity: true, draw: (e, st) => FX.street(e, st) },
   "Jazz, soul and global": { name: "jazz", draw: (e, st) => FX.smoke(e, st) },
   "Indie and folk": { name: "indie", draw: (e, st) => FX.motes(e, st, 16, "#f4e08a") },  // fireflies
