@@ -7,13 +7,14 @@
 **Goal:** A DIY Raspberry Pi radio for NTS and other internet radio on the Edifier speakers, with physical controls and an iPhone/Mac web app as a second remote. Personal project.
 
 ## Current version
-v0.127: Per Annum Sound web app with 79 stations, favorites and sort/filter, console styling, nav map, halftone art, schedule, spectrum and on-device playback, plus a no-server build for a free static host so it works away from home before the Pi, live at https://10skis.github.io/per-annum-sound/. Radio output still on a mock player until MPD is installed. Hardware not ordered
+v0.128: Per Annum Sound web app with 79 stations, favorites and sort/filter, console styling, nav map, halftone art, schedule, spectrum and on-device playback, plus a no-server build for a free static host so it works away from home before the Pi, live at https://10skis.github.io/per-annum-sound/. Radio output still on a mock player until MPD is installed. Hardware not ordered
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.128 | 2026-12-03 | Review quick fixes: spectrum fetch off the frame, one listening record, hip-hop on the main city system | [link](updates/2026-12-03-quick-fixes.md) |
 | v0.127 | 2026-12-03 | Phone track line: tap to look up, heart to keep | [link](updates/2026-12-03-phone-track-line.md) |
 | v0.126 | 2026-12-03 | Map hover raises the dots in place instead of magnifying | [link](updates/2026-12-03-map-raise.md) |
 | v0.125 | 2026-12-03 | Sigils follow the theme again; station links; track lookup and crate; Per Annum year card | [link](updates/2026-12-03-links-crate-year.md) |

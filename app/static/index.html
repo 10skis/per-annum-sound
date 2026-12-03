@@ -4201,8 +4201,7 @@ function statFor(id) { return (listenStats[id] = listenStats[id] || { ms: 0, ses
 function flushListen() {
   if (!listen) return;
   const now = Date.now(), add = now - (listen.saved || listen.since);
-  logYear(listen.id, add);  // before the total moves, so a first-ever year is seeded without this stretch
-  statFor(listen.id).ms += add;
+  logYear(listen.id, add);  // the dated log is the one record of time listened (v0.128); totals are summed from it
   listen.saved = now;
   store.set("piRadioListen", listenStats);
 }
@@ -4212,7 +4211,7 @@ function ago(iso) {
   return m < 60 ? `${m} MIN AGO` : m < 1440 ? `${Math.round(m / 60)} H AGO` : `${Math.round(m / 1440)} DAYS AGO`;
 }
 function listenSummary(id) {
-  const s = listenStats[id] || { ms: 0, sessions: 0 };
+  const s = { ...(listenStats[id] || { sessions: 0 }), ms: totalMs(id) };
   const live = listen && listen.id === id ? Date.now() - (listen.saved || listen.since) : 0;
   const t = Math.floor((s.ms + live) / 60000), dur = t >= 60 ? `${Math.floor(t / 60)}H ${t % 60}M` : `${t}M`;
   if (!s.sessions) return `<span class="ro"><i>Status</i>FIRST TIME HERE</span>`;
@@ -4246,8 +4245,9 @@ function openAbout() {
   $("about").hidden = false;
   $("aboutClose").focus();
 }
-/* Per Annum (v0.125): your year on this device. Listening is logged by year (station, hour of day, days);
-   the year the log began is seeded from the all-time totals, which all fall in it. Tap the name in the header, or Y */
+/* Per Annum (v0.125): your year on this device. Listening is logged by year (station, hour of day, days), and
+   since v0.128 that log is the only record of time: the station totals are summed from it. The first year was
+   seeded from the old all-time totals, which all fall in 2026 (the app began in November 2026). Tap the name in the header, or Y */
 let YEARS = null;
 function getYears() {
   if (YEARS) return YEARS;
@@ -4255,6 +4255,7 @@ function getYears() {
   if (!YEARS) { YEARS = {}; YEARS[new Date().getFullYear()] = { ms: Object.fromEntries(Object.entries(listenStats).map(([k, v]) => [k, v.ms || 0])), hours: Array(24).fill(0), days: {}, seeded: true }; }
   return YEARS;
 }
+function totalMs(id) { const Y = getYears(); let m = 0; for (const y in Y) m += (Y[y].ms && Y[y].ms[id]) || 0; return m; }
 function logYear(id, ms) {
   if (!(ms > 0) || ms > 864e5) return;
   const Y = getYears(), d = new Date(), y = Y[d.getFullYear()] = Y[d.getFullYear()] || { ms: {}, hours: Array(24).fill(0), days: {} };
@@ -4272,7 +4273,7 @@ function openWrap(year) {
   const bar = ms => `<span class="wbar">${Array.from({ length: 24 }, (_, i) => `<i class="${i < Math.max(1, Math.round(ms / top * 24)) ? "on" : ""}"></i>`).join("")}</span>`;
   const hmax = Math.max(1, ...(y.hours || [])), peak = (y.hours || []).indexOf(hmax);
   const days = Object.keys(y.days || {}).length;
-  const crateRows = crate.filter(c => !year || (c.at || "").startsWith(yr));
+  const crateRows = crate.filter(c => (c.at || "").startsWith(yr));
   $("wrapBody").innerHTML =
     `<div><h3>PER ANNUM ${esc(yr)}</h3><div class="sub">YOUR YEAR ON THIS DEVICE</div></div>` +
     (years.length > 1 ? `<div class="trk-keys">${years.map(v => `<button class="key cham${v === yr ? " on" : ""}" data-year="${v}">${v}</button>`).join("")}</div>` : "") +
@@ -4672,15 +4673,15 @@ function drawVisScreen(c, slot, t) {
   }
 }
 
-async function visLoop(t) {
+let visFetching = false;
+function visLoop(t) {
   const playing = S && S.playing && !document.hidden;
   if (!playing) {
     visLevels = visLevels.map(v => v * 0.8);
   } else if (visSource === "mpd" && S.player !== "phone") {
-    if (t - visLast > 66) {            // ~15 updates a second
-      visLast = t;
-      const d = await api("/api/spectrum");
-      if (d) { visSource = d.source; visLevels = d.levels; }
+    if (t - visLast > 66 && !visFetching) {  // ~15 updates a second, fetched beside the frame (v0.128): a slow link to the Pi
+      visLast = t; visFetching = true;        // holds the spectrum's last levels, never the whole console
+      api("/api/spectrum").then(d => { if (d) { visSource = d.source; visLevels = d.levels; } }).finally(() => { visFetching = false; });
     }
   } else {
     visLevels = simLevels(t);
@@ -5149,18 +5150,10 @@ const FX = {  // effects, shared by the themes and the weather; each keeps its o
   // sodium lamps on from dusk with orange pools; a speaker stack whose cones pump with the bass
   street(e, st) {
     if (!e.desktop || e.u.left < 60) return;  // from 60 px since v0.116, so a 13-inch window keeps it
-    const g = e.g, sun = localSun(e.st, st), h = sun.h, floor = e.H - 14;
-    const lit = h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12;
-    const where = e.st ? e.st.city || e.st.place : "", city = SKYLINES[where] || SKYLINES.generic, key = where + e.W + "x" + e.H + ":" + Math.round(e.u.left) + ":" + Math.round(e.u.right) + ":" + Math.round(e.u.top);
-    if (st.key !== key) { st.key = key; st.cells = skylineCells(e, city, floor); }
-    for (const d of st.cells) {
-      const on = d.kind === "win" && d.r < lit / .7;
-      if (on) { g.fillStyle = "#ff9a3c"; g.globalAlpha = .35; g.beginPath(); g.arc(d.x + 1.2, d.y + 1, 1.9, 0, 7); g.fill(); }
-      g.fillStyle = on ? "#ffd24a" : "#8a7230";
-      g.globalAlpha = on ? .95 : d.kind === "edge" ? .65 : d.kind === "far" ? .14 : d.kind === "win" ? .16 : .38;
-      g.beginPath(); g.arc(d.x, d.y, on ? 1.9 : d.kind === "far" ? 1.1 : 1.5, 0, 7); g.fill();
-    }
-    g.globalAlpha = 1;
+    const g = e.g, sun = localSun(e.st, st), floor = e.H - 14;
+    // v0.128: the city comes from the same system as every other station (landmarks, life, names, city colours),
+    // from a 60 px margin rather than 110; the street furniture below is hip-hop's own
+    e.cityMin = 60; FX.city(e, st.city || (st.city = {}), floor - 2); e.cityMin = 0;
     for (let x = 0; x < e.W; x += 4) if (e.outside(x, floor)) { g.fillStyle = "#3a3222"; g.fillRect(x, floor + 2, 2, 2); }
     for (const lx of [e.u.left * .62, e.u.right + (e.W - e.u.right) * .38]) {
       g.globalAlpha = 1; g.fillStyle = "#4a4030";
@@ -5302,8 +5295,8 @@ const SKY_SHAPES = {
 // The far city layer (v0.114): every station with a real place gets its city on the horizon, in the palette
 // of whatever is showing, under the genre's scene. [shape, x, width, height, windows, name]: x and width as
 // fractions of the margin (left list in the left margin), height of the city's height. Named ones answer
-// a pointer with their name. A place not listed grows a skyline from its name. Hip-hop draws its own city
-// in front (SKYLINES) and skips this; special stations keep their own scenes
+// a pointer with their name. A place not listed grows a skyline from its name. Hip-hop draws this same
+// city itself, in front of its street (v0.128); special stations keep their own scenes
 const SKY_B = (x, w, h) => ["rect", x, w, h, 1];  // a plain block with windows
 const CITY_PLANS = {
   London: { L: [SKY_B(.02, .12, .3), ["stpauls", .16, .26, .5, 0, "St Paul's Cathedral"], ["wheel", .44, .2, .55, 0, "London Eye"], ["bttower", .68, .12, .9, 0, "BT Tower"], SKY_B(.84, .14, .38)],
@@ -5381,37 +5374,6 @@ const CITY_PLANS = {
   Tokyo: { L: [["eiffel", .04, .26, .8, 0, "Tokyo Tower"], SKY_B(.34, .12, .5), SKY_B(.48, .12, .65), ["slab", .62, .14, .7, 1, ""], SKY_B(.8, .14, .4)],
            R: [SKY_B(.02, .12, .5), ["skytree", .16, .2, 1, 0, "Tokyo Skytree"], SKY_B(.42, .12, .6), ["stepped", .56, .14, .75, 1, ""], ["peak", .72, .3, .35, 0, "Mount Fuji"]] },
 };
-const SKYLINES = {
-  London: {  // Reprezent, Brixton: estate towers in front, the City and the West End behind
-    L: [["rect", .02, .2, .3, 1], ["stpauls", .3, .3, .34], ["bttower", .64, .16, .64], ["rect", .84, .13, .46, 1]],
-    R: [["walkie", .04, .18, .4], ["gherkin", .27, .15, .46], ["shard", .45, .28, .86], ["rect", .8, .1, .48, 1], ["rect", .91, .08, .32, 1]] },
-  Berlin: {  // Chillhop Radio: Plattenbau in front, the TV tower over Alexanderplatz behind
-    L: [["rect", .02, .2, .26, 1], ["gate", .3, .34, .3], ["rathaus", .72, .24, .44]],
-    R: [["tvtower", .04, .2, .95], ["oberbaum", .3, .34, .36], ["rect", .7, .28, .4, 1]] },
-  generic: {
-    L: [["rect", .02, .2, .3, 1], ["rect", .3, .18, .45, 1], ["rect", .55, .16, .36, 1], ["rect", .78, .18, .5, 1]],
-    R: [["rect", .04, .18, .42, 1], ["rect", .3, .16, .55, 1], ["rect", .55, .2, .34, 1], ["rect", .82, .14, .46, 1]] },
-};
-function skylineCells(e, city, floor) {
-  const mk = () => { const c = document.createElement("canvas"); c.width = Math.ceil(e.W); c.height = Math.ceil(e.H); return c.getContext("2d", { willReadFrequently: true }); };
-  const body = mk(), win = mk(), far = mk(), m = e.u.left, mr = e.W - e.u.right, hr = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
-  for (let x = 0; x < e.W;) { const w = 14 + hr(x, 3) * 30, h = e.H * (.12 + hr(x, 7) * .14); far.fillRect(x, floor - h, w, h); x += w + 3; }
-  for (const side of ["L", "R"]) for (const [shape, px, pw, ph, hasWin] of city[side]) {
-    const x0 = side === "L" ? px * m : e.u.right + px * mr, w = pw * (side === "L" ? m : mr), h = Math.min(ph * e.H, floor - e.u.top * .2);
-    for (const g of hasWin ? [body, win] : [body]) { g.beginPath(); SKY_SHAPES[shape](g, x0, w, floor, h); g.fill(); }
-  }
-  const W = body.canvas.width, A = g => g.getImageData(0, 0, W, g.canvas.height).data, bd = A(body), wd = A(win), fd = A(far);
-  const at = (d, x, y) => x >= 0 && x < W && y >= 0 && y < floor && d[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 128;
-  const p = 5, cells = [];
-  for (let y = p / 2; y < floor; y += p) for (let x = p / 2; x < e.W; x += p) {
-    if (!e.outside(x, y)) continue;
-    if (at(bd, x, y)) {
-      const edge = !at(bd, x, y - p) || !at(bd, x - p, y) || !at(bd, x + p, y), cx = Math.round(x / p), cy = Math.round(y / p);
-      cells.push({ x, y, kind: edge ? "edge" : at(wd, x, y) && cx % 2 && cy % 2 ? "win" : "wall", r: hr(cx, cy) });
-    } else if (at(fd, x, y)) cells.push({ x, y, kind: "far", r: 0 });
-  }
-  return cells;
-}
 function grownCity(name) {  // a city not drawn yet: blocks and roofs grown from its name, the same every time
   let h = 2166136261; for (const c of name) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   let s = h >>> 0; const r = () => (s = Math.imul(s ^ (s >>> 15), 2246822507) >>> 0) / 4294967296;
@@ -5576,7 +5538,7 @@ addEventListener("pointerdown", ev => {
 // a grown city's name, and a landmark's name while the pointer is over it
 const TERRAIN_INK = { ridge: .74, snow: .4, slope: .42, dark: .26, tree: .34, shade: 0 };  // terrain cells' strength; shade only blocks
 FX.city = function (e, st, hz = e.H - 16, scale = .42) {
-  const name = cityName(e.st); if (!e.desktop || !name || e.u.left < 110) return;
+  const name = cityName(e.st); if (!e.desktop || !name || e.u.left < (e.cityMin || 110)) return;
   const key = name + e.W + "x" + e.H + ":" + Math.round(e.u.left) + ":" + Math.round(e.u.right) + ":" + Math.round(e.u.top) + ":" + Math.round(hz) + ":" + scale;
   if (st.key !== key) {
     const changed = !st.c || st.c.name !== name;
