@@ -40,6 +40,8 @@ page = page.replace("<!-- static-flag -->", "<script>window.PI_RADIO_STATIC = tr
 
 for name in ("icon-180.png", "icon-512.png", "worldmap.js", "geo.js"):
     shutil.copy(HERE / "static" / name, OUT / "static" / name)
+if (HERE / "static" / "local").exists():  # LOCAL map cities (dev/make_local.py), loaded on demand
+    shutil.copytree(HERE / "static" / "local", OUT / "static" / "local")
 shutil.copy(HERE / "static" / "manifest.webmanifest", OUT / "manifest.webmanifest")
 shutil.copy(HERE / "static" / "sw.js", OUT / "sw.js")  # offline shell; must sit at the root to cover the site
 

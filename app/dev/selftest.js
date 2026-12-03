@@ -51,7 +51,7 @@ window.selfTest = {
     const cur = local.id; key("#", "Digit3", { shiftKey: true }); await wait(200);
     act.play(order[0]); await wait(300); key("3", "Digit3"); await wait(400); controls.preset = local.id === cur;
     key("s"); controls.sleepOn = $("sleepBtn").textContent !== "ZZ"; for (let i = 0; i < 4; i++) key("s"); controls.sleepOff = $("sleepBtn").textContent === "ZZ";
-    const r0 = mapRange; key("m"); controls.mapKey = mapRange === MAP_ORDER[(MAP_ORDER.indexOf(r0) + 1) % 4]; setMapRange(r0);
+    const r0 = mapRange; key("m"); controls.mapKey = mapRange === MAP_ORDER[(MAP_ORDER.indexOf(r0) + 1) % MAP_ORDER.length]; setMapRange(r0);
     key("?"); controls.helpOpens = !$("help").hidden; key("Escape"); controls.helpCloses = $("help").hidden;
     holdTitle(true); controls.titleHold = $("line1").classList.contains("held"); holdTitle(false);
     holdArt(true); controls.artHold = artHeld; holdArt(false);
