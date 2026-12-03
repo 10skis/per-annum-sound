@@ -20,7 +20,7 @@ Control service and web app for Per Annum Sound (the Pi Radio project; renamed 2
 ## Run on the Mac
 
 ```
-python3 -m venv .venv && .venv/bin/pip install fastapi uvicorn python-mpd2 pyyaml httpx pillow numpy   # first time only
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # first time only
 ./run.sh
 ```
 
@@ -33,9 +33,9 @@ brew install mpd
 mpd dev/mpd.conf
 ```
 
-The spectrum shows LIVE when it's reading MPD's audio (the FIFO output in `dev/mpd.conf`) and SIM when it's simulating. On the Pi, moOde needs the same FIFO output added to its MPD config.
+The spectrum shows LIVE when it's reading MPD's audio (the FIFO output in `dev/mpd.conf`) and SIM when it's simulating.
 
-## No-server version (for away from home, until the Pi)
+## No-server version (the live site)
 
 `build_static.py` builds a version of the app that needs no server: the page reads the station list from a file, fetches NTS's public feeds itself, renders the halftone art in the browser (station logos are pre-rendered into the folder), and plays everything on the device. Recently played is kept on each device. There's no RADIO output in this version.
 
@@ -47,13 +47,13 @@ Live at https://10skis.github.io/per-annum-sound/. Every push to `main` rebuilds
 
 It moved from Netlify (perannum.netlify.app) on 2026-11-22.
 
-## Listening away from home with the Pi
+## Listening away from home with the server (server mode only)
 
-The OUTPUT switch at the top of the controls picks where sound comes out. RADIO drives the speakers at home. THIS DEVICE plays the stream on the phone or laptop you're holding, and the radio is left alone. The choice is remembered per device. Lock-screen and headphone controls work in THIS DEVICE mode.
+The Pi was cancelled on 2026-12-03, so this applies only if you run `run.sh` on a machine at home. The OUTPUT switch at the top of the controls picks where sound comes out. RADIO drives the speakers at home. THIS DEVICE plays the stream on the phone or laptop you're holding, and the radio is left alone. The choice is remembered per device. Lock-screen and headphone controls work in THIS DEVICE mode.
 
 To reach the app from outside the home network, use Tailscale, a free private network between your own devices. Nothing is opened to the internet.
 
-1. Install Tailscale on the machine running the app (the Pi; the Mac for now) and sign in. On the Pi: `curl -fsSL https://tailscale.com/install.sh | sh`, then `sudo tailscale up`.
+1. Install Tailscale on the machine running the app and sign in.
 2. Install the Tailscale app on the iPhone and sign in with the same account.
 3. In the Tailscale app, find the machine's name (for example `pi-radio`). On the iPhone, open `http://<that name>:8080` in Safari.
 4. Share → Add to Home Screen from that address. It works at home and away, so it replaces any icon made from the `.local` address.
@@ -62,4 +62,4 @@ The machine at home has to be on and running `run.sh`.
 
 ## Adding a station
 
-Add an entry under "Terrascan FM" (or "Genre Radio", "Deep Cuts" or "Talk Radio") in `stations.yaml` with an id, name, place, stream URL and a short `about` (find streams at radio-browser.info). Where in the group doesn't matter, since the app sorts each group by place. If the place is new, add it under `places:` with its latitude and longitude so it shows on the map, plus `codes:` and `timezones:`. If the station publishes what's playing in a format the app knows (`kexp`, `airtime:`, `radioco:`, `radiocult:`), add an `info:` line. Then restart `run.sh`, and rebuild with `build_static.py` for the Netlify version.
+Add an entry under "Terrascan FM" (or "Genre Radio", "Deep Cuts" or "Talk Radio") in `stations.yaml` with an id, name, place, stream URL and a short `about` (find streams at radio-browser.info). Where in the group doesn't matter, since the app sorts each group by place. If the place is new, add it under `places:` with its latitude and longitude so it shows on the map, plus `codes:` and `timezones:`. If the station publishes what's playing in a format the app knows (`kexp`, `airtime:`, `radioco:`, `radiocult:`), add an `info:` line. Then run `dev/check_streams.py`, rebuild with `build_static.py` to check it locally, and push: every push to `main` publishes the site.

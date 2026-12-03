@@ -29,7 +29,7 @@ for sid, n in collections.Counter(s["id"] for s in stations).items():
 for s in stations:
     url, place = s.get("url", ""), s.get("place")
     if url and not url.startswith("https://"):
-        problems.append((s["id"], "stream is not HTTPS (the Netlify page can't play it)"))
+        problems.append((s["id"], "stream is not HTTPS (the HTTPS site can't play it)"))
     if place and place != "Online":
         if place not in data.get("places", {}):
             problems.append((s["id"], f"place {place!r} has no coordinates"))

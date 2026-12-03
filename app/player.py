@@ -20,10 +20,6 @@ class MockPlayer:
     def play(self, url: str) -> None:
         self._url, self._playing = url, True
 
-    def resume(self) -> None:
-        if self._url:
-            self._playing = True
-
     def stop(self) -> None:
         self._playing = False
 
@@ -62,9 +58,6 @@ class MPDPlayer:
             c.add(url)
             c.play(0)
         self._run(go)
-
-    def resume(self) -> None:
-        self._run(lambda c: c.play())
 
     def stop(self) -> None:
         self._run(lambda c: c.stop())

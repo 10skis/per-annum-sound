@@ -5,7 +5,7 @@ brightness. Station logos are flat graphics with lettering, which a dot grid bre
 get a clean 1-bit threshold instead. The web page renders the same halftone in the browser for
 the no-server version, so both match.
 
-size=512 is for the web app (anti-aliased dots). size=128 is for the device's 1-bit OLED.
+size=512 is for the web app (anti-aliased dots).
 """
 
 import io
@@ -23,7 +23,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 UA = "PerAnnumSound (personal radio app; https://10skis.github.io/per-annum-sound)"
 log = logging.getLogger("pi-radio")
 
-N = 128                  # working resolution, the art screen's pixel size
+N = 128                  # the working resolution the halftone is computed at, for every output size
 CELLS, ANGLE, GAMMA = 32, 45, 1.2
 AMBER = (255, 176, 46)
 _cache: "OrderedDict[tuple, bytes]" = OrderedDict()

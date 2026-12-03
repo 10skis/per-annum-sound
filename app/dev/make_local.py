@@ -82,7 +82,7 @@ def rdp(pts, tol):
     return [pts[0], pts[-1]]
 
 
-def bake(city, lat, lon, span=LAT_SPAN):
+def bake(lat, lon, span=LAT_SPAN):
     lon_span = span * ASPECT / math.cos(math.radians(lat))
     s, n, w, e = lat - span / 2, lat + span / 2, lon - lon_span / 2, lon + lon_span / 2
     data = fetch(QUERY.format(b=f"{s:.5f},{w:.5f},{n:.5f},{e:.5f}"))
@@ -92,7 +92,7 @@ def bake(city, lat, lon, span=LAT_SPAN):
            "roads": {"1": [], "2": [], "3": []}, "rivers": [], "water": [], "coast": [], "parks": []}
     rank = {"motorway": "1", "trunk": "1", "primary": "2", "secondary": "3"}
 
-    def add(lst, geom, closed=False):
+    def add(lst, geom):
         pts = rdp([proj(p) for p in geom if p], TOL)
         if len(pts) < 2:
             return
@@ -115,9 +115,9 @@ def bake(city, lat, lon, span=LAT_SPAN):
             elif t.get("natural") == "coastline":
                 add(out["coast"], gm)
             elif t.get("natural") == "water":
-                add(out["water"], gm, True)
+                add(out["water"], gm)
             elif t.get("leisure") == "park":
-                add(out["parks"], gm, True)
+                add(out["parks"], gm)
     return out
 
 
@@ -136,7 +136,7 @@ def main():
             continue
         print(f"{city}...", flush=True)
         try:
-            d = bake(city, lat, lon, span)
+            d = bake(lat, lon, span)
         except RuntimeError as err:  # one city the servers can't serve right now doesn't stop the rest; rerun later
             print(f"  skipped: {err}", flush=True)
             continue
