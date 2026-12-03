@@ -343,6 +343,12 @@ const DISPLAY = (() => {
   .next .trk span:first-child { color: var(--amber-dim); }
   .next .trk span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .next .trk:first-of-type span:last-child { color: var(--amber); }
+  .next .trkrow .ticker-run { animation: none; }
+  .next .trkrow:not(.scroll) { -webkit-mask-image: none; mask-image: none; }
+  .next .trkrow.scroll .ticker-run { animation: tick var(--dur, 30s) linear infinite; }
+  .next .trkrow .half { gap: 28px; padding-right: 28px; }
+  .next .trkrow .trk { display: flex; gap: 10px; white-space: nowrap; }
+  .next .trkrow .trk span:last-child { overflow: visible; }
   .next .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .next .chips button { border: 1px solid var(--amber-dim); padding: 2px 8px; font: 18px/1.1 var(--dot); color: var(--amber-mid);
                         transition: color .14s, border-color .14s, background .14s; }
@@ -3940,8 +3946,9 @@ function drawNext() {
     parts.push(`<div class="label">Coming up on ${esc(st.name)}</div><div class="ruler">${ruler}</div>` +
       `<div class="blocks">${blocks}<div class="nowline" style="left:${pct(Date.now())}%"></div></div>`);
   } else if (st.kind === "radio" && (trackLog[id] || []).some(x => !fileLike(x.title))) {
-    parts.push(`<div class="label">Recently on ${esc(st.name)}</div>` + trackLog[id].filter(x => !fileLike(x.title)).slice(0, 3).map(x =>
-      `<div class="trk"><span>${hhmm(x.at)}</span><span>${esc(x.title.toUpperCase())}</span></div>`).join(""));
+    // v0.122: one row that runs sideways when it's wider than the panel, so the city below gets the height
+    const row = trackLog[id].filter(x => !fileLike(x.title)).slice(0, 6).map(x => `<div class="trk"><span>${hhmm(x.at)}</span><span>${esc(x.title.toUpperCase())}</span></div>`).join("");
+    parts.push(`<div class="label">Recently on ${esc(st.name)}</div><div class="ticker-win trkrow"><div class="ticker-run"><div class="half">${row}</div></div></div>`);
   }
   if (st.geo) parts.push(dayNight(st));
   if (st.kind !== "nts_live") parts.push(nearbyChips(id, st));
@@ -3950,7 +3957,20 @@ function drawNext() {
   box.querySelectorAll("[data-cal]").forEach(b => b.onclick = () => { const [ch, i] = b.dataset.cal.split("|"); downloadReminder(ch, schedule[ch][+i]); });
   box.querySelectorAll("[data-play]").forEach(b => b.onclick = () => act.play(b.dataset.play));
   box.hidden = false;
+  // The day's NTS schedule already says NOW · N MIN LEFT, so the line under the progress bar goes
+  $("progLeft").hidden = st.kind === "nts_live" && (schedule[st.name] || []).length > 0;
+  fitTrkRow();
   fitNext();
+}
+addEventListener("resize", () => fitTrkRow());
+function fitTrkRow() {  // run the recent tracks only when they don't fit; a copy makes the loop seamless
+  const w = $("next").querySelector(".trkrow"); if (!w) return;
+  const run = w.firstElementChild, half = run.firstElementChild;
+  while (run.children.length > 1) run.lastElementChild.remove();
+  w.classList.remove("scroll");
+  if (!w.clientWidth || half.scrollWidth <= w.clientWidth) return;
+  run.appendChild(half.cloneNode(true)); run.lastElementChild.setAttribute("aria-hidden", "true");
+  w.style.setProperty("--dur", Math.max(14, half.scrollWidth / 28) + "s"); w.classList.add("scroll");
 }
 /* The panel doesn't scroll: sections that don't fit drop off from the bottom, whole. */
 function fitNext() {
@@ -5031,8 +5051,11 @@ const SKY_SHAPES = {
   prang: (g, x, w, f, h) => { g.moveTo(x + w * .2, f); g.bezierCurveTo(x + w * .28, f - h * .5, x + w * .46, f - h * .7, x + w * .5, f - h); g.bezierCurveTo(x + w * .54, f - h * .7, x + w * .72, f - h * .5, x + w * .8, f); g.closePath();
     for (const o of [0, .8]) { g.moveTo(x + w * o, f); g.quadraticCurveTo(x + w * (o + .1), f - h * .7, x + w * (o + .2), f); } },
   pyramid: (g, x, w, f, h) => { for (let i = 0; i < 5; i++) g.rect(x + w * i * .09, f - h * (i + 1) * .17, w * (1 - i * .18), h * .17); g.rect(x + w * .4, f - h, w * .2, h * .15); },
-  peak: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .35, f - h * .9, x + w * .5, f - h); g.quadraticCurveTo(x + w * .65, f - h * .85, x + w, f); },
-  hill: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * 2, x + w, f); },
+  // v0.122: a ridgeline with shoulders and a false summit, not a smooth cone
+  peak: (g, x, w, f, h) => { g.moveTo(x, f); [[.14, .3], [.24, .42], [.3, .4], [.38, .66], [.44, .74], [.5, 1], [.55, .88], [.6, .9], [.68, .7], [.76, .58], [.82, .6], [.9, .34]].forEach(([a, b]) => g.lineTo(x + w * a, f - h * b)); g.lineTo(x + w, f); g.closePath(); },
+  // a long back, a rounded crown set off-centre and a shoulder on the far side
+  hill: (g, x, w, f, h) => { g.moveTo(x, f); g.bezierCurveTo(x + w * .14, f - h * .62, x + w * .28, f - h * 1.02, x + w * .44, f - h); g.bezierCurveTo(x + w * .58, f - h * .98, x + w * .66, f - h * .74, x + w * .76, f - h * .68);
+    g.quadraticCurveTo(x + w * .9, f - h * .62, x + w, f); g.closePath(); },
   sugarloaf: (g, x, w, f, h) => { g.moveTo(x, f); g.bezierCurveTo(x + w * .15, f - h * 1.25, x + w * .65, f - h * 1.3, x + w, f); },
   mesa: (g, x, w, f, h) => { g.moveTo(x, f); g.lineTo(x + w * .14, f - h * .97); g.lineTo(x + w * .82, f - h); g.lineTo(x + w, f); },
   redeemer: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .4, f - h * .95, x + w * .5, f - h * .86); g.quadraticCurveTo(x + w * .7, f - h * .7, x + w, f); g.rect(x + w * .48, f - h, w * .04, h * .15); g.rect(x + w * .4, f - h * .96, w * .2, h * .025); },
@@ -5191,29 +5214,48 @@ function grownCity(name) {  // a city not drawn yet: blocks and roofs grown from
   return out;
 }
 const cityName = st => (st && st.geo && st.tz && st.tz !== "UTC") ? st.city || st.place || "" : "";  // made-up places have none
+const NATURE = { hill: .44, peak: .5, mesa: .48, sugarloaf: .42 };
+const NATURE_RISE = { hill: .42, peak: .95, mesa: .6, sugarloaf: 1.1 };  // tallest each can stand against its width  // natural shapes and where their summit sits across the width
 function buildCity(e, name, hz, scale) {  // masks to dots, once per size and place; landmark boxes for life and pointing
   const plan = CITY_PLANS[name] || grownCity(name), W = Math.ceil(e.W), H = Math.ceil(e.H);
   const mk = () => { const k = document.createElement("canvas"); k.width = W; k.height = H; return k.getContext("2d", { willReadFrequently: true }); };
-  const body = mk(), win = mk(), front = mk(), m = e.u.left, mr = e.W - e.u.right, ch = e.H * scale, marks = [];
+  const body = mk(), win = mk(), front = mk(), land = mk(), snow = mk(), m = e.u.left, mr = e.W - e.u.right, ch = e.H * scale, marks = [], hills = [];
   // An item's seventh field can set { front: 1 } (its own layer, outlined against what's behind, like a bridge
   // before the skyline) and { lift } (a base raised off the horizon, as a fraction of the city's height)
   for (const side of ["L", "R"]) for (const [sh, px, pw, ph, hw, nm, opt = {}] of plan[side]) {
-    let x0 = side === "L" ? px * m : e.u.right + px * mr, w = pw * (side === "L" ? m : mr); const hh = ph * ch;
+    let x0 = side === "L" ? px * m : e.u.right + px * mr, w = pw * (side === "L" ? m : mr); const hh = Math.min(ph * ch, NATURE[sh] ? w * NATURE_RISE[sh] : 1e9);  // terrain keeps a believable slope in a narrow margin
     if (e.band) { const k = Math.min(1, Math.sqrt((ch / (side === "L" ? m : mr)) / .84)); x0 += w * (1 - k) / 2; w *= k; }  // a short band keeps each landmark's proportions
     const fl = hz - (opt.lift || 0) * ch;
-    for (const g of opt.front ? [front] : hw ? [body, win] : [body]) { g.beginPath(); SKY_SHAPES[sh](g, x0, w, fl, hh); g.fill(); }
+    if (NATURE[sh] && !opt.front) {  // hills and mountains: their own mask, read as terrain rather than a wall (v0.122)
+      land.beginPath(); SKY_SHAPES[sh](land, x0, w, fl, hh); land.fill(); hills.push({ x: x0 + w * NATURE[sh], x0, x1: x0 + w, top: fl - hh, h: hh, sh });
+      if (sh === "peak" && ph >= .45) { snow.save(); snow.beginPath(); snow.rect(x0, fl - hh, w, hh * (.26 + .05 * Math.sin(x0))); snow.clip(); snow.beginPath(); SKY_SHAPES[sh](snow, x0, w, fl, hh); snow.fill(); snow.restore(); }
+    } else for (const g of opt.front ? [front] : hw ? [body, win] : [body]) { g.beginPath(); SKY_SHAPES[sh](g, x0, w, fl, hh); g.fill(); }
     marks.push({ name: nm || "", shape: sh, x: x0, w, top: fl - hh, h: hh, f: fl });
   }
-  const A = g => g.getImageData(0, 0, W, H).data, bd = A(body), wd = A(win), fd = A(front);
+  const A = g => g.getImageData(0, 0, W, H).data, bd = A(body), wd = A(win), fd = A(front), ld = A(land), sd = A(snow);
   const at = (d, x, y) => x >= 0 && x < W && y >= 0 && y < hz && d[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 128;
   const cells = [], p = e.band ? 3 : 4, hr = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
+  // Terrain, engraved: a bright ridgeline, snow on the high peaks, hatching on the lit face that thins with depth,
+  // sparser cross-hatching on the shadow face, and trees stippled over the hills. "shade" cells draw nothing but
+  // still block what's behind, so the hatching reads as texture on a solid shape
+  const terrain = (x, y, cx, cy) => {
+    if (!at(ld, x, y - p)) return "ridge";
+    if (at(sd, x, y)) return "snow";
+    const hl = hills.find(k => x >= k.x0 && x <= k.x1) || hills[0], depth = clamp01((y - hl.top) / hl.h), lit = x < hl.x;
+    if (hl.sh === "hill") return hr(cx, cy) < .42 - depth * .22 || (cy % 3 === 0 && hr(cy, cx) < .3) ? "tree" : "shade";
+    const step = lit ? 2 : 3, line = lit ? (cx + cy) % step === 0 : ((cx - cy) % step + step) % step === 0;
+    return line && hr(cx, cy) > depth * (lit ? .55 : .8) ? (lit ? "slope" : "dark") : "shade";
+  };
   for (let y = p / 2; y < hz; y += p) for (let x = p / 2; x < e.W; x += p) {
     if (!e.outside(x, y)) continue;
     const cx = Math.round(x / p), cy = Math.round(y / p);
     if (at(fd, x, y)) { cells.push({ x, y, kind: "front", r: hr(cx, cy), r2: hr(cy, cx) }); continue; }
-    if (!at(bd, x, y)) continue;
-    if (at(fd, x - p, y) || at(fd, x + p, y) || at(fd, x, y - p) || at(fd, x, y + p)) continue;  // a gap round anything in front
-    cells.push({ x, y, kind: !at(bd, x, y - p) ? "edge" : at(wd, x, y) && cx % 2 && cy % 2 ? "win" : "wall", r: hr(cx, cy), r2: hr(cy, cx) });
+    if (at(fd, x - p, y) || at(fd, x + p, y) || at(fd, x, y - p) || at(fd, x, y + p)) { if (at(bd, x, y) || at(ld, x, y)) continue; }  // a gap round anything in front
+    if (!at(bd, x, y)) {
+      if (!at(ld, x, y)) continue;
+      cells.push({ x, y, kind: terrain(x, y, cx, cy), r: hr(cx, cy), r2: hr(cy, cx) }); continue;
+    }
+    cells.push({ x, y, kind: !at(bd, x, y - p) && !at(ld, x, y - p) ? "edge" : at(wd, x, y) && cx % 2 && cy % 2 ? "win" : "wall", r: hr(cx, cy), r2: hr(cy, cx) });
   }
   return { name, cells, marks, grown: !!plan.grown };
 }
@@ -5305,6 +5347,7 @@ addEventListener("mousemove", ev => { cityMouse.x = ev.clientX; cityMouse.y = ev
 // The city on the horizon: a solid silhouette (it hides what's behind), windows lit by local time with a few
 // switching to the music, lights on the tallest tops after dark, a plane now and then, each city's own life,
 // a grown city's name, and a landmark's name while the pointer is over it
+const TERRAIN_INK = { ridge: .74, snow: .4, slope: .42, dark: .26, tree: .34, shade: 0 };  // terrain cells' strength; shade only blocks
 FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   const name = cityName(e.st); if (!e.desktop || !name || e.u.left < 110) return;
   const key = name + e.W + "x" + e.H + ":" + Math.round(e.u.left) + ":" + Math.round(e.u.right) + ":" + Math.round(e.u.top) + ":" + Math.round(hz) + ":" + scale;
@@ -5329,7 +5372,9 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
     else for (const d of C.cells) if (d.y > cut - 6) g.clearRect(d.x - 1.5, d.y - 1.5, 3, 3);  // the band clears: the far row goes behind
     for (let i = 0; i < C.cells.length; i++) {
       const d = C.cells[i], soft = clamp01((d.y - cut) / 14) * mul * (e.band ? 1.7 : 1); if (soft <= 0) continue;  // the band sits on lit glass: a touch stronger
-      g.fillStyle = d.kind === "front" ? P.front || P.edge : d.kind === "edge" ? P.edge : P.body; g.globalAlpha = (d.kind === "front" ? .78 : d.kind === "edge" ? .6 : d.kind === "win" ? .2 : .32) * soft;
+      const ta = TERRAIN_INK[d.kind]; if (ta === 0) continue;
+      g.fillStyle = d.kind === "front" ? P.front || P.edge : d.kind === "edge" || d.kind === "ridge" || d.kind === "slope" ? P.edge : d.kind === "snow" ? P.light : P.body;
+      g.globalAlpha = (ta || (d.kind === "front" ? .78 : d.kind === "edge" ? .6 : d.kind === "win" ? .2 : .32)) * soft;
       const z = e.band ? 1.8 : 2.2; g.fillRect(d.x - z / 2, d.y - z / 2, z, z);
       if (wb && wb[i] > .02) { g.fillStyle = P.lit; g.globalAlpha = .9 * wb[i] * soft; g.fillRect(d.x - z / 2 - .2, d.y - z / 2 - .2, z + .4, z + .4); }
     }
