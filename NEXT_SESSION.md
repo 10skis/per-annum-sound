@@ -5,18 +5,18 @@ Paste the block below into a new Claude Code chat (working directory `~/Document
 ```
 Picking up Per Annum Sound, my internet-radio web app, in ~/Documents/per-annum-sound. Read HANDOFF.md first, especially "Next up: themes", then the top of VERSION_CONTROL.md. Don't read every update file, and don't read all of app/static/index.html: grep for GENRE_THEMES, FX, localSun and the :root[data-station-theme=...] blocks.
 
-Where it stands: v0.116 is live at https://10skis.github.io/per-annum-sound/. Every push to main publishes it, so only push what's ready. Station themes (special, weather, genre) cross-fade, rain and snow have depth, the console takes a weather tint, and Yumi, Irie and Nightride follow real local time and the beat.
+Where it stands: v0.117 is live at https://10skis.github.io/per-annum-sound/. Every push to main publishes it, so only push what's ready. Station themes (special, weather, genre) cross-fade, rain and snow have depth, the console takes a weather tint, and Yumi, Irie and Nightride follow real local time and the beat.
 
 How I want to work: keep pushing in that direction (live, layered, reacting to real time, weather and the music), in the dot-matrix look. Build straight into the app, push and revise live; mock up only for a new direction. Keep replies short and save credits: targeted greps, no full-file reads, one browser check per change.
 
-First task: work through HANDOFF.md "Next up: themes": Yumi's live windows, Irie's sea and palms, the Christmas forest cleanup, then the six approved genre dot styles.
+First task: work through HANDOFF.md "Next up: themes": Irie's sea and palms, the Christmas forest cleanup, then the six approved genre dot styles.
 ```
 
 ## Where things are
 
 | Field | Value |
 |---|---|
-| Version | v0.116 (2026-12-03) |
+| Version | v0.117 (2026-12-03) |
 | Live site | https://10skis.github.io/per-annum-sound/, deployed on every push to `main` |
 | Rules and traps | `HANDOFF.md` |
 | History | `VERSION_CONTROL.md`, `updates/` |

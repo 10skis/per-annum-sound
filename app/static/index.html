@@ -4316,7 +4316,11 @@ function drawVisScreen(c, slot, t) {
   if (!fit) return;
   const [g, w, h] = fit;
   if (!(S && S.playing) && Math.max(...visLevels) < .02) return drawIdle(g, w, h);
-  VIS_DRAW[VIS_MODES[visMode[slot]]](g, w, h, t, slot);
+  const mode = VIS_MODES[visMode[slot]];
+  VIS_DRAW[mode](g, w, h, t, slot);
+  if (mode === "Spectrum" || mode === "Mirror") {  // these two ran bright next to the rest: 10% down (Robert, v0.117)
+    g.save(); g.globalCompositeOperation = "destination-out"; g.globalAlpha = .1; g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.restore();
+  }
 }
 
 async function visLoop(t) {
@@ -4569,6 +4573,22 @@ function dots(g, rows, x, y, p, opts = {}) {
       if (glow) g.shadowBlur = 0;
     }
   });
+}
+// Christmas frames built from the base sprites: the snowman leaning and waving, the terrier mid-stride
+const spriteFrames = new Map();
+function snowmanFrame(sway, wave, armUp, blink) {
+  const key = "s" + sway + wave + armUp + blink; if (spriteFrames.has(key)) return spriteFrames.get(key);
+  const base = (blink ? SPRITES.snowmanBlink : SPRITES.snowman).map(r => ".." + r + ".."), rows = base.map((r, j) => j < 9 && sway ? (sway > 0 ? "." + r.slice(0, -1) : r.slice(1) + ".") : r);
+  const put = (j, i, ch) => { rows[j] = rows[j].slice(0, i) + ch + rows[j].slice(i + 1); };
+  put(10, 0, "t"); put(9, 1, "t");  // the left arm, resting
+  if (armUp) { put(7, 14, "t"); put(8, 13, "t"); } else { put(10, 14, "t"); put(9, 13, "t"); }  // the right arm, waving
+  spriteFrames.set(key, rows); return rows;
+}
+function terrierFrame(wag, step) {
+  const key = "t" + wag + step; if (spriteFrames.has(key)) return spriteFrames.get(key);
+  const rows = (wag ? SPRITES.terrierWag : SPRITES.terrier).slice();
+  if (step) { rows[10] = "...ww.ww.www...."; rows[11] = "...w..w..ww....."; rows[12] = "..Kw..Kw.Kw....."; }  // legs mid-stride
+  spriteFrames.set(key, rows); return rows;
 }
 const SPRITES = {
   tree: ["......y......", ".....yyy.....", "......G......", ".....GGG.....", "....GGRGG....", "...GGGGGGG...", ".....GgG.....", "....GGGGGy...",
@@ -5270,10 +5290,15 @@ const SPECIAL_THEMES = {
         dots(e.g, SPRITES.tree, m * .1, floor - 17 * p, p, { blink });
         // The snowman stands on the ground (it was drawn at its scaled size from an unscaled top) and blinks now and then;
         // the terrier wags; the canary hops on the gift with a flap, and flicks a wing between hops
-        const T = e.still ? 0 : e.now, blinkS = !e.still && T % 4.3 < .16;
-        dots(e.g, blinkS ? SPRITES.snowmanBlink : SPRITES.snowman, m * .1 + 14 * p, floor - 16 * p * .85, p * .85);
-        const pp = p * .85, pw = p * .7, sx = e.W - m * .1 - 26 * pp, wag = !e.still && Math.floor(T * (4 + e.bass * 4)) % 2;
-        dots(e.g, wag ? SPRITES.terrierWag : SPRITES.terrier, sx, floor - 13 * pp, pp);
+        const T = e.still ? 0 : e.now, pp = p * .85, pw = p * .7;
+        // The snowman sways from the waist, waves a stick arm every few seconds and blinks
+        const sway = e.still ? 0 : Math.round(Math.sin(T * 1.1) * 1.4), wave = !e.still && T % 7 < 2, armUp = wave && Math.floor(T * 4) % 2 === 0;
+        dots(e.g, snowmanFrame(sway, wave, armUp, !e.still && T % 4.3 < .16), m * .1 + 13 * p, floor - 16 * pp, pp);
+        // The terrier trots out along the snow and back, then turns to watch the canary, tail going the whole time
+        const sx = e.W - m * .1 - 26 * pp, c = T % 14, walkK = c < 2 ? 0 : c < 4.5 ? (c - 2) / 2.5 : c < 6.5 ? 1 : c < 9 ? 1 - (c - 6.5) / 2.5 : 0;
+        const walking = (c >= 2 && c < 4.5) || (c >= 6.5 && c < 9), faceRight = c >= 6.5, step = walking && Math.floor(T * 7) % 2;
+        const dx = Math.round(-EASE.inOut(walkK) * 14) * pp, wag = !e.still && Math.floor(T * (walking ? 6 : 9 + e.bass * 6)) % 2;
+        dots(e.g, terrierFrame(wag, step), sx + dx, floor - 13 * pp - (step ? Math.round(pp * .5) : 0), pp, { flip: faceRight });
         dots(e.g, SPRITES.gift, sx + 17 * pp, floor - 7 * pp, pp);
         const hp = T % 5.5, hop = hp < .45 ? Math.sin(Math.PI * hp / .45) : 0, flap = hop > 0 || (!e.still && T % 1.7 < .12);
         dots(e.g, flap ? SPRITES.canaryFlap : SPRITES.canary, sx + 18 * pp, Math.round(floor - 7 * pp - 6 * pw - hop * pw * 3), pw);  // perched on the gift
@@ -5337,16 +5362,90 @@ const SPECIAL_THEMES = {
         const half = Math.sqrt(Math.max(0, R * R - (cy - y) ** 2));
         for (let x = cx - half; x < cx + half; x += 5) { if (!e.outside(x, y)) continue; e.g.globalAlpha = .1 + (1 - (cy - y) / R) * .25; e.g.fillStyle = (cy - y) / R > .5 ? "#ffb36c" : "#ff6c8a"; e.g.fillRect(x, y, 2.4, 2.4); }
       }
-      if (!st.city || st.W !== e.W) {
-        st.W = e.W; st.city = [];
-        for (let x = 0; x < e.W;) { const bw = 20 + Math.random() * 46; st.city.push({ x, w: bw, h: 40 + Math.random() * 130, seed: Math.random() * 99 }); x += bw + 4; }
+      // City pop Tokyo (v0.117), on the same sun, stars and palette: a far skyline drifting slowly for depth, with a
+      // lattice tower; a near skyline whose windows come on through the Tokyo evening and breathe with the music;
+      // neon signs that stutter on at dusk; an elevated expressway with sodium lamps; and a white 80s coupe that
+      // drifts through each margin, tail lights trailing, tyre smoke curling behind it
+      const g = e.g, t = e.still ? 0 : e.now, dt = Math.min(.1, e.dt || .03), h = sun.h, P6 = 6;
+      const lit = h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12;  // share of windows on
+      const night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .08) : 1;
+      const lv = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2); st.lv = (st.lv || 0) + (lv - (st.lv || 0)) * (1 - Math.exp(-dt * 3));
+      const deck = Math.round(e.H - Math.min(120, e.H * .13));
+      if (!st.city || st.W !== e.W || st.H !== e.H) {
+        st.W = e.W; st.H = e.H; st.city = []; st.far = []; st.wb = {};
+        const R6 = v => Math.round(v / P6) * P6;
+        for (let x = 0; x < e.W;) { const bw = R6(24 + Math.random() * 48); st.city.push({ x, w: bw, h: R6(60 + Math.random() * e.H * .22), seed: Math.random() * 99, neon: Math.random() < .3 ? (Math.random() < .5 ? "#ff6c8a" : "#3fc1c9") : null }); x += bw + P6; }
+        st.farW = e.W + 400;
+        for (let x = 0; x < st.farW;) { const bw = R6(18 + Math.random() * 40); st.far.push({ x, w: bw, h: R6(e.H * (.14 + Math.random() * .2)) }); x += bw + P6; }
+        st.far.splice(Math.floor(st.far.length * .3), 0, { x: st.far[Math.floor(st.far.length * .3)].x, w: 36, h: R6(e.H * .5), tower: true });
       }
-      const h = sun.h, lit = h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12;  // share of windows on
-      for (const b of st.city) for (let x = b.x; x < b.x + b.w; x += 6) for (let y = e.H - b.h; y < e.H; y += 6) {
-        if (!e.outside(x, y)) continue;
-        const win = ((x * 13 + y * 7 + Math.round(b.seed)) % 5) === 0, on = win && (((x * 7 + y * 13 + Math.round(b.seed * 17)) % 101) / 101 < lit / .7)
-          && (e.still || Math.sin(e.now * .2 + x * .37 + y * .11) > -.95);  // now and then one flickers
-        e.g.globalAlpha = on ? .75 : .32; e.g.fillStyle = on ? (b.seed > 50 ? "#3fc1c9" : "#ffb36c") : "#230d22"; e.g.fillRect(x, y, 3.4, 3.4);
+      // Far skyline, drifting left a few pixels a second, whole pixels only
+      const drift = e.still ? 0 : Math.round((t * 4) % st.farW);
+      for (const b of st.far) {
+        let bx = b.x - drift; if (bx + b.w < 0) bx += st.farW;
+        if (bx > e.W) continue;
+        if (b.tower) {  // a lattice tower: legs splaying, a deck partway, lit tip after dark
+          const top = e.H - b.h;
+          for (let y = top; y < e.H; y += 4) { const f = (y - top) / b.h, half = 1 + f * f * b.w * .9; for (const x of [bx + b.w / 2 - half, bx + b.w / 2 + half]) { if (e.outside(x, y)) { g.globalAlpha = .45; g.fillStyle = "#7a3470"; g.fillRect(Math.round(x), y, 2, 2); } } }
+          if (night > .3) { g.globalAlpha = .6 + .3 * Math.sin(t * 2); g.fillStyle = "#ff6c8a"; if (e.outside(bx + b.w / 2, top)) g.fillRect(Math.round(bx + b.w / 2) - 1, top - 2, 3, 3); }
+          continue;
+        }
+        for (let x = bx; x < bx + b.w; x += P6) for (let y = e.H - b.h; y < e.H; y += P6) { if (!e.outside(x, y)) continue; g.globalAlpha = y < e.H - b.h + P6 ? .4 : .22; g.fillStyle = "#4a1d47"; g.fillRect(x, y, 3, 3); }
+      }
+      // Near skyline: windows ease toward their state, a few switching with the music; neon signs down the edge of some buildings
+      for (const b of st.city) {
+        const top = e.H - b.h;
+        for (let x = b.x; x < b.x + b.w; x += P6) for (let y = top; y < e.H; y += P6) {
+          if (!e.outside(x, y)) continue;
+          const ci = Math.round(x / P6), cj = Math.round(y / P6), win = ci % 2 === 1 && cj % 2 === (Math.round(b.seed) % 2), key = ci + ":" + cj;
+          if (!win) { g.globalAlpha = .55; g.fillStyle = "#230d22"; g.fillRect(x, y, 3.4, 3.4); continue; }
+          const r = ((ci * 7 + cj * 13 + Math.round(b.seed * 17)) % 101) / 101, r2 = ((ci * 11 + cj * 3) % 97) / 97;
+          let on = r < lit / .7; if (!e.still && r2 < .1 && Math.sin(t * 1.8 + r * 50) > .3 + (1 - st.lv) * .7) on = !on;
+          const v = st.wb[key] = e.still ? +on : (st.wb[key] || 0) + (+on - (st.wb[key] || 0)) * (1 - Math.exp(-dt * (on ? 3 : 1.8)));
+          g.globalAlpha = .32; g.fillStyle = "#230d22"; g.fillRect(x, y, 3.4, 3.4);
+          if (v > .03) { g.globalAlpha = .8 * v; g.fillStyle = b.seed > 50 ? "#3fc1c9" : "#ffb36c"; g.fillRect(x, y, 3.4, 3.4); }
+        }
+        if (b.neon && b.h > 90) {  // a vertical sign: stutters on at dusk (a classic neon start), then steady with a slow hum
+          const sx = b.x + b.w - 4, on = night < .3 ? 0 : e.still ? 1 : ((t + b.seed) % 9 < .5 ? (Math.sin(t * 40 + b.seed) > 0 ? 1 : .15) : 1) * (.8 + .2 * Math.sin(t * 1.3 + b.seed));
+          for (let y = top + 10; y < top + Math.min(70, b.h - 20); y += 4) { if (!e.outside(sx, y)) continue; g.globalAlpha = .85 * on; g.fillStyle = b.neon; g.fillRect(sx, y, 3, 3); g.globalAlpha = .18 * on; g.fillRect(sx - 2, y - 1, 7, 5); }
+        }
+      }
+      // The expressway: a deck on pillars, a neon rail, sodium lamps in rhythm
+      for (let x = 0; x < e.W; x += 4) {
+        if (!e.outside(x, deck)) continue;
+        g.globalAlpha = .9; g.fillStyle = "#1a0a19"; g.fillRect(x - 2, deck - 1, 4, 9);
+        g.globalAlpha = .55; g.fillStyle = "#4a1d47"; g.fillRect(x, deck + 2, 2, 2); g.fillRect(x, deck + 5, 2, 2);
+        g.globalAlpha = .45 + .25 * night; g.fillStyle = "#ff6c8a"; g.fillRect(x, deck - 3, 2, 1.5);
+      }
+      for (let x = 30; x < e.W; x += 90) for (let y = deck + 9; y < e.H; y += 4) { if (!e.outside(x, y)) continue; g.globalAlpha = .7; g.fillStyle = "#1a0a19"; g.fillRect(x - 4, y, 9, 4); g.globalAlpha = .35; g.fillStyle = "#4a1d47"; g.fillRect(x - 3, y + 1, 2, 2); }
+      for (let x = 12; x < e.W; x += 48) {
+        if (!e.outside(x, deck - 16)) continue;
+        for (let y = deck - 14; y < deck - 2; y += 3) { g.globalAlpha = .6; g.fillStyle = "#4a1d47"; g.fillRect(x, y, 2, 2); }
+        g.globalAlpha = night > .3 ? .95 : .5; g.fillStyle = "#ffb36c"; g.fillRect(x - 1, deck - 17, 5, 2);
+        if (night > .3) for (let k = 1; k < 6; k++) { g.globalAlpha = .12 * (1 - k / 6); g.fillRect(x - k * 2, deck - 15 + k * 2, 5 + k * 4, 1.5); }  // the lamp's cone on the road
+      }
+      // The coupe: crosses every 18 s; in the middle of each margin it drifts (the body yaws, smoke curls off the rear wheel)
+      if (!e.still) {
+        const ph = (t % 18) / 6.5;
+        if (ph <= 1) {
+          const cx = Math.round(-80 + ph * (e.W + 160)), p = 4, cy = deck - 5 * p;
+          const zones = [e.u.left / 2, e.u.right + (e.W - e.u.right) / 2], zw = Math.max(50, e.u.left * .35);
+          let yaw = 0; for (const z of zones) { const k = (cx - (z - zw)) / (zw * 2); if (k > 0 && k < 1) yaw = Math.sin(Math.PI * k); }
+          // tail lights trailing, headlights reaching ahead after dark
+          for (let k = 1; k < 14; k++) { const x = cx - k * 7; if (e.outside(x, cy + 2 * p)) { g.globalAlpha = .55 * (1 - k / 14) ** 2; g.fillStyle = "#ff3a6a"; g.fillRect(x, cy + 2 * p, 5, 2); } }
+          if (night > .3) for (let k = 1; k < 9; k++) { const x = cx + 16 * p + k * 8; if (e.outside(x, cy + 2 * p)) { g.globalAlpha = .3 * (1 - k / 9); g.fillStyle = "#ffe9b0"; g.fillRect(x, cy + 2 * p - (k > 4 ? 1 : 0), 6, 2 + (k > 4 ? 1 : 0)); } }
+          const CAR = ["......wwwww.....", ".....wcccccw....", "NwwwwwwwwwwwwwwY", "wwwPPPPPPPPPPwww", "..KK.......KK..."];
+          const col = { w: "#f4f0ff", c: "#3fc1c9", N: "#ff3a6a", Y: night > .3 ? "#ffe9b0" : "#d8d0c0", P: "#ff6c8a", K: "#120610" };
+          CAR.forEach((row, j) => { const sk = Math.round(yaw * (j - 2) * -2.2); for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === ".") continue; const x = cx + i * p + sk, y = cy + j * p; if (!e.outside(x, y)) continue; g.globalAlpha = 1; g.fillStyle = col[ch]; g.fillRect(x, y, p - .4, p - .4); } });
+          // smoke while drifting: puffs born at the rear wheel, rising and spreading as they fade
+          st.smoke = st.smoke || [];
+          if (yaw > .3 && Math.random() < yaw * .9) st.smoke.push({ x: cx + 2 * p, y: cy + 4 * p, a: 0, vx: -20 - Math.random() * 30, vy: -8 - Math.random() * 10 });
+        }
+        if (st.smoke) {
+          for (const q of st.smoke) { q.a += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= .96; }
+          st.smoke = st.smoke.filter(q => q.a < 1.4);
+          for (const q of st.smoke) { const r = 2 + q.a * 9, a = .28 * (1 - q.a / 1.4); for (let k = 0; k < 6; k++) { const x = Math.round(q.x + Math.cos(k * 2.1 + q.vx) * r), y = Math.round(q.y + Math.sin(k * 1.7 + q.vy) * r * .6); if (e.outside(x, y)) { g.globalAlpha = a; g.fillStyle = "#e8e0f0"; g.fillRect(x, y, 2, 2); } } }
+        }
       }
       e.g.globalAlpha = 1;
     },

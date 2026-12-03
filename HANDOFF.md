@@ -96,6 +96,7 @@ Built in v0.114: a city layer for every station with a real place (`FX.city`, `C
 Motion (v0.115): ease, don't snap. `EASE` (out, inOut, smoother) and `clamp01` sit with the city helpers; levels use attack and release (`1 - exp(-dt * rate)`), lights use a flash-and-decay envelope, and `cityDot` rounds to whole pixels. The Electronic rig draws behind the city and stays dimmer than it (Robert, 2026-12-02).
 
 Small screens (v0.116): under 110 px of margin, or on a phone, the city draws as a band along the bottom of the now-playing panel (`drawCityBand`, `#cityBand`, no canvas filter); it never shows in both places. Margin scenes draw from 60 px. City items take `{ front: 1 }` (own layer, outlined) and `{ lift }`. Christmas's dog and bird must stay clear of the Peanuts pair: patched terrier, canary, no doghouse.
+Testing animation: the headless-Chrome harness freezes animation time, so stills from it can't show motion. Measure motion in the page by calling `drawStationTheme(t)` at chosen times.
 
 
 Built in v0.113: Electronic (rave diamonds with a laser run, light rig, club hours) and Hip-hop (Xerox flyer dots, city skylines). Christmas now has an original terrier, gift and robin. Genre dot styles hang off `dot:` in `GENRE_THEMES` and reach the sigil (`drawSigilOn`), halftone art (`drawArtDots`) and Spectrum (`drawBars`); canvases draw amber-family colours that the theme's `--hue-rot` turns, so a style's accent colours are picked to land right after the turn (`DOT_STYLE`). A new hip-hop city gets an entry in `SKYLINES` keyed by its city or place.
@@ -108,7 +109,7 @@ Still to do, from `mockups/theme-refinements.html` (Robert's verdicts of 2026-12
 | Irie owns the margins | Build as mocked (sea and bigger palms) |
 | Christmas forest | Keep, but clean up (it read cluttered: two rows of evenly spaced, repeated trees) |
 | Nightride mountains | Rejected, keep the current grid |
-| Yumi | Windows switch with the music level (a few at a time), light through the Tokyo evening, dark late; the far skyline drifts for parallax. Reduced motion: windows follow time only |
+| Yumi | Built in v0.117 as 80s city pop Tokyo: drifting far skyline, music-and-time windows, neon, expressway, drifting coupe |
 
 ## Open items
 
