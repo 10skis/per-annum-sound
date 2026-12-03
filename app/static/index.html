@@ -349,7 +349,14 @@ const DISPLAY = (() => {
   .next .trkrow .half { gap: 28px; padding-right: 28px; }
   .next .fitrow .chips { flex-wrap: nowrap; gap: 6px; padding-right: 6px; align-items: stretch; }
   .next .fitrow .chips button { white-space: nowrap; }
-  .next .trkrow .trk { display: flex; gap: 10px; white-space: nowrap; }
+  .next .trkrow .trk { display: flex; gap: 10px; white-space: nowrap; padding: 0; cursor: pointer; }
+  .next .trkrow .trk:hover span:last-child, .next .trkrow .trk:focus-visible span:last-child { color: var(--amber); text-decoration: underline dotted; }
+  .next .fitrow.held .ticker-run { animation-play-state: paused; }
+  #trkMenu.trk-menu { position: fixed; z-index: 60; padding: 10px; display: grid; gap: 8px; max-width: min(520px, calc(100vw - 16px)); background: var(--bg); }
+  .trk-menu .trk-title { font: 19px/1.1 var(--dot); color: var(--amber); }
+  .trk-keys { display: flex; flex-wrap: wrap; gap: 6px; }
+  .trk-keys .key { height: 32px; padding: 0 10px; display: inline-flex; align-items: center; font: 17px/1 var(--dot); text-decoration: none; color: var(--amber-mid); }
+  .trk-keys .key.on { color: var(--bg); background: var(--amber); }
   .next .trkrow .trk span:last-child { overflow: visible; }
   .next .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .next .chips button { border: 1px solid var(--amber-dim); padding: 2px 8px; font: 18px/1.1 var(--dot); color: var(--amber-mid);
@@ -372,7 +379,21 @@ const DISPLAY = (() => {
   .about-card p { margin: 0; font: 20px/1.25 var(--dot); color: var(--amber-mid); }
   .about-card .facts { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 20px/1.2 var(--dot); }
   .about-card a { color: var(--amber); }
-  .about-card .now { border-top: 1px dashed var(--line); padding-top: 10px; }
+  .about-card .now { border-top: 1px dashed var(--line); padding-top: 10px; display: grid; gap: 8px; }
+  .head .brand { cursor: pointer; }
+  .wlist { display: grid; gap: 4px; }
+  .wrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(60px, auto) 7ch; gap: 12px; align-items: center; font: 20px/1.2 var(--dot); color: var(--amber-mid); text-align: left; padding: 0; }
+  .wrow span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wrow span:last-child { text-align: right; color: var(--amber-dim); }
+  .wrow:hover span:first-child { color: var(--amber); }
+  .wbar { display: grid; grid-template-columns: repeat(24, minmax(2px, 5px)); gap: 2px; height: 10px; min-width: 0; }
+  .wbar i { background: var(--amber-ghost); } .wbar i.on { background: var(--amber); }
+  .about-card .dn { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; height: 12px; margin-top: 8px; }
+  .about-card .dn i { background: var(--amber-ghost); } .about-card .dn i.day { background: var(--amber-dim); } .about-card .dn i.now { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .about-card .dn-scale { display: flex; justify-content: space-between; font: 14px/1 var(--dot); color: var(--amber-dim); margin-top: 4px; }
+  .wcrate { display: grid; gap: 6px; max-height: 220px; overflow-y: auto; margin-bottom: 8px; }
+  .wcrate div { display: grid; font: 19px/1.15 var(--dot); color: var(--amber-mid); }
+  .wcrate small { font-size: 15px; color: var(--amber-dim); }
 
   .head .clock { color: var(--amber-mid); }
   .head .timer { color: var(--amber-mid); text-shadow: none; }
@@ -1230,7 +1251,16 @@ const DISPLAY = (() => {
 <div class="help" id="about" hidden role="dialog" aria-modal="true" aria-label="About this station">
   <div class="help-card about-card screen cham">
     <div id="aboutBody" style="display:grid;gap:14px"></div>
-    <button class="key cham" id="aboutClose">CLOSE</button>
+    <div class="sync-keys"><button class="key cham" id="aboutLink">SHARE STATION</button><button class="key cham" id="aboutClose">CLOSE</button></div>
+  </div>
+</div>
+
+<div class="trk-menu screen cham" id="trkMenu" hidden role="menu"></div>
+
+<div class="help" id="wrap" hidden role="dialog" aria-modal="true" aria-label="Your year">
+  <div class="help-card about-card screen cham">
+    <div id="wrapBody" style="display:grid;gap:14px"></div>
+    <button class="key cham" id="wrapClose">CLOSE</button>
   </div>
 </div>
 
@@ -1255,6 +1285,7 @@ const DISPLAY = (() => {
       <dt>[ ]</dt><dd>Brightness down / up</dd>
       <dt>M</dt><dd>Map: USA / Europe / Terra / Galaxy</dd>
       <dt>/</dt><dd>Search stations; Enter plays the first match</dd>
+      <dt>Y</dt><dd>Your year and crate (or tap the name at the top)</dd>
       <dt>?</dt><dd>This panel</dd>
       <dt>CLICK</dt><dd>A visualizer for its next display</dd>
     </dl>
@@ -1510,6 +1541,7 @@ function sigilModel(name) {
   const city = st.city || st.place || "";
   return { rings, city, code: st.code || city.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() };
 }
+const FIXED_SIGIL = new Set(["christmas", "yumi"]);  // sigils whose colours are part of the scene, not the theme
 function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = null) {  // swell(x, y) in 0-1 units: how much the dot there grows, during a ripple
   const S = size / 440, cx = size / 2, cy = size / 2, T = reduceMotion ? 0 : t / 1000, lv = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.4);
   const ON = pal ? pal.lit : "#ffb02e", ON2 = pal ? pal.light : "#ffd27a", OFF = pal ? pal.off : "#3a2a10", INK = pal ? pal.edge : "#9c6c22";
@@ -1636,8 +1668,9 @@ function drawSigil(t) {
   const R = dotRipple && dotRipple.sigil ? dotRipple : null;  // the art's breathing ripple, on the sigil's dots
   // The genre's (or special station's) kind shapes the rings; a city with its own colours draws in them, unfiltered
   const st = STN[sigil.id] || {}, city = st.city || st.place || "", cc = typeof CITY_COLOURS !== "undefined" && CITY_COLOURS[city];
-  // Themed stations draw in the theme's own colours, unfiltered, so a wreath's red stays red (v0.119)
-  const themed = !!stationTheme || !!cc, want = themed ? "none" : ""; if (c.style.filter !== want) c.style.filter = want;
+  // Only fixed palettes draw unfiltered (a wreath's red stays red, Pittsburgh stays black and gold); every other theme
+  // goes through the canvases' colour filter like the rest of the console, so it follows the theme and the display (v0.125)
+  const themed = !!cc || (!!stationTheme && FIXED_SIGIL.has(stationTheme.name)), want = themed ? "none" : ""; if (c.style.filter !== want) c.style.filter = want;
   if (themed && (!sigil.pal || t - sigil.palAt > 1000 || sigil.palKey !== (stationTheme && stationTheme.name) + city)) {
     sigil.palAt = t; sigil.palKey = (stationTheme && stationTheme.name) + city;
     sigil.pal = Object.assign({ lit: cssVar("--amber"), light: cssVar("--amber"), off: cssVar("--amber-ghost"), edge: cssVar("--amber-dim") }, cc ? { lit: cc.lit, light: cc.light, off: "#2a2108", edge: cc.edge } : {});
@@ -2726,8 +2759,9 @@ document.addEventListener("keydown", e => {
   else if (e.key === "[" || e.key === "]") setDisplay({ lum: DISPLAY.state.lum + (e.key === "]" ? 5 : -5) });
   else if (e.key === "m" || e.key === "M") setMapRange(MAP_ORDER[(MAP_ORDER.indexOf(mapRange) + 1) % MAP_ORDER.length]);
   else if (e.key === "?") toggleHelp();
+  else if (e.key === "y" || e.key === "Y") $("wrap").hidden ? openWrap() : closeWrap();
   else if (e.key === "/") { e.preventDefault(); $("stSearch").focus(); }
-  else if (e.key === "Escape") { toggleHelp(false); closeAbout(); toggleDisplay(false); closeSync(); }
+  else if (e.key === "Escape") { toggleHelp(false); closeAbout(); toggleDisplay(false); closeSync(); closeWrap(); closeTrackMenu(); }
 });
 
 /* Tape tuner under the dial and the phone tuner: slides so the current station sits at the needle. */
@@ -3991,7 +4025,7 @@ function drawNext() {
       `<div class="blocks">${blocks}<div class="nowline" style="left:${pct(Date.now())}%"></div></div>`);
   } else if (st.kind === "radio" && (trackLog[id] || []).some(x => !fileLike(x.title))) {
     // v0.122: one row that runs sideways when it's wider than the panel, so the city below gets the height
-    const row = trackLog[id].filter(x => !fileLike(x.title)).slice(0, 6).map(x => `<div class="trk"><span>${hhmm(x.at)}</span><span>${esc(x.title.toUpperCase())}</span></div>`).join("");
+    const row = trackLog[id].filter(x => !fileLike(x.title)).slice(0, 6).map(x => `<button class="trk" data-trk="${esc(x.title)}" title="Look it up or keep it"><span>${hhmm(x.at)}</span><span>${inCrate(x.title) ? "♥ " : ""}${esc(x.title.toUpperCase())}</span></button>`).join("");
     parts.push(`<div class="label">Recently on ${esc(st.name)}</div><div class="ticker-win fitrow trkrow"><div class="ticker-run"><div class="half">${row}</div></div></div>`);
   }
   if (st.geo) parts.push(dayNight(st));
@@ -4007,6 +4041,42 @@ function drawNext() {
   fitNext();
 }
 addEventListener("resize", () => fitTrkRow());
+/* Tracks (v0.125): click one in the recent row (or the one playing, in About) to look it up, or keep it in your crate */
+const crate = store.get("piRadioCrate", []);
+const inCrate = title => crate.some(c => c.title === title);
+const LOOKUP = [["BANDCAMP", q => "https://bandcamp.com/search?q=" + q], ["DISCOGS", q => "https://www.discogs.com/search/?type=all&q=" + q],
+                ["APPLE MUSIC", q => "https://music.apple.com/us/search?term=" + q]];
+function trackKeys(title, stationId) {
+  const q = encodeURIComponent(title.replace(/\s+-\s+/, " "));
+  return LOOKUP.map(([n, u]) => `<a class="key cham" href="${u(q)}" target="_blank" rel="noopener">${n}</a>`).join("") +
+    `<button class="key cham${inCrate(title) ? " on" : ""}" data-crate="${esc(title)}" data-st="${esc(stationId || "")}">${inCrate(title) ? "♥ IN CRATE" : "♡ CRATE"}</button>`;
+}
+function toggleCrate(title, stationId) {
+  const i = crate.findIndex(c => c.title === title);
+  if (i >= 0) crate.splice(i, 1); else crate.unshift({ title, station: stationId, at: new Date().toISOString() });
+  store.set("piRadioCrate", crate);
+}
+function bindCrateKeys(root, redraw) {
+  root.querySelectorAll("[data-crate]").forEach(b => b.onclick = e => { e.stopPropagation(); toggleCrate(b.dataset.crate, b.dataset.st); redraw(); });
+}
+function openTrackMenu(btn) {
+  const m = $("trkMenu"), title = btn.dataset.trk, id = selectedId();
+  if (!m.hidden && m.dataset.for === title) return closeTrackMenu();
+  m.dataset.for = title;
+  const fill = () => { m.innerHTML = `<div class="trk-title">${esc(title.toUpperCase())}</div><div class="trk-keys">${trackKeys(title, id)}</div>`; bindCrateKeys(m, () => { fill(); drawNext(); }); };
+  fill();
+  const r = btn.getBoundingClientRect();
+  m.hidden = false;
+  const k = (m.getBoundingClientRect().width / m.offsetWidth) || 1, mw = m.offsetWidth * k;  // the page is zoomed: fixed positions are in its units
+  m.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.left)) / k + "px"; m.style.top = (r.bottom + 6) / k + "px";
+  btn.closest(".fitrow") && btn.closest(".fitrow").classList.add("held");
+}
+function closeTrackMenu() { $("trkMenu").hidden = true; document.querySelectorAll(".fitrow.held").forEach(w => w.classList.remove("held")); }
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-trk]");
+  if (b) { e.stopPropagation(); return openTrackMenu(b); }
+  if (!$("trkMenu").hidden && !e.target.closest("#trkMenu")) closeTrackMenu();
+});
 function fitTrkRow() {  // one-line rows (recent tracks, nearby & similar) run only when they don't fit; a copy makes the loop seamless
   for (const w of $("next").querySelectorAll(".fitrow")) {
     const run = w.firstElementChild, half = run.firstElementChild;
@@ -4106,8 +4176,9 @@ const listenStats = store.get("piRadioListen", {});
 function statFor(id) { return (listenStats[id] = listenStats[id] || { ms: 0, sessions: 0, last: null, prevLast: null }); }
 function flushListen() {
   if (!listen) return;
-  const now = Date.now();
-  statFor(listen.id).ms += now - (listen.saved || listen.since);
+  const now = Date.now(), add = now - (listen.saved || listen.since);
+  logYear(listen.id, add);  // before the total moves, so a first-ever year is seeded without this stretch
+  statFor(listen.id).ms += add;
   listen.saved = now;
   store.set("piRadioListen", listenStats);
 }
@@ -4138,16 +4209,80 @@ function openAbout() {
   if (st.geo) fact("From " + HOME_NAME, Math.round(distKm(HOME, st.geo)).toLocaleString("en-US") + " KM");
   const site = st.site || (st.kind === "nts_mixtape" ? `https://www.nts.live/infinite-mixtapes/${id}` : st.kind === "nts_live" ? "https://www.nts.live" : "");
   const profile = st.profile || st.about || (st.kind === "nts_mixtape" ? now.description : "") || "";
+  const playingTrack = st.kind === "radio" && now.title && !fileLike(now.title) ? now.title : "";
+  const showTrack = playingTrack ? `<div class="now"><div class="label">Playing</div><p><b style="font-weight:400;color:var(--amber)">${esc(playingTrack.toUpperCase())}</b></p><div class="trk-keys">${trackKeys(playingTrack, id)}</div></div>` : "";
   const showNow = st.kind === "nts_live" && now.title ? `<div class="now"><div class="label">On now</div><p><b style="font-weight:400;color:var(--amber)">${esc(now.title.toUpperCase())}</b></p><p>${esc(now.description || "")}</p></div>` : "";
   $("aboutBody").innerHTML = `<div><h3>${esc(st.name.toUpperCase())}</h3><div class="sub">${esc([st.genre, st.place].filter(Boolean).join(" · ").toUpperCase())}</div></div>` +
     (profile ? `<p>${esc(profile)}</p>` : "") +
     (st.notable && st.notable.length ? `<div><div class="label">Notable</div><p>${st.notable.map(esc).join(" · ")}</p></div>` : "") +
-    `<div class="facts">${facts.join("")}</div>` + showNow +
+    `<div class="facts">${facts.join("")}</div>` + showNow + showTrack +
     `<div><div class="label">Your listening here</div><div class="facts">${listenSummary(id)}</div></div>` +
     (site ? `<p><a href="${esc(site)}" target="_blank" rel="noopener">${esc(site.replace(/^https?:\/\//, "").replace(/\/$/, ""))} ↗</a></p>` : "");
+  bindCrateKeys($("aboutBody"), openAbout);
   $("about").hidden = false;
   $("aboutClose").focus();
 }
+/* Per Annum (v0.125): your year on this device. Listening is logged by year (station, hour of day, days);
+   the year the log began is seeded from the all-time totals, which all fall in it. Tap the name in the header, or Y */
+let YEARS = null;
+function getYears() {
+  if (YEARS) return YEARS;
+  YEARS = store.get("piRadioYears", null);
+  if (!YEARS) { YEARS = {}; YEARS[new Date().getFullYear()] = { ms: Object.fromEntries(Object.entries(listenStats).map(([k, v]) => [k, v.ms || 0])), hours: Array(24).fill(0), days: {}, seeded: true }; }
+  return YEARS;
+}
+function logYear(id, ms) {
+  if (!(ms > 0) || ms > 864e5) return;
+  const Y = getYears(), d = new Date(), y = Y[d.getFullYear()] = Y[d.getFullYear()] || { ms: {}, hours: Array(24).fill(0), days: {} };
+  y.ms[id] = (y.ms[id] || 0) + ms; y.hours[d.getHours()] += ms; y.days[d.toISOString().slice(0, 10)] = 1;
+  store.set("piRadioYears", Y);
+}
+const hrs = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}H ${m % 60}M` : `${m}M`; };
+function openWrap(year) {
+  flushListen();
+  const Y = getYears(), years = Object.keys(Y).sort(), yr = year || years[years.length - 1], y = Y[yr] || { ms: {}, hours: [] };
+  const rows = Object.entries(y.ms).filter(([id, ms]) => STN[id] && ms > 30000).sort((a, b) => b[1] - a[1]);
+  const total = rows.reduce((a, r) => a + r[1], 0), cities = {};
+  rows.forEach(([id, ms]) => { const c = cityName(STN[id]) || "Online"; cities[c] = (cities[c] || 0) + ms; });
+  const cityRows = Object.entries(cities).sort((a, b) => b[1] - a[1]), top = rows[0] ? rows[0][1] : 1;
+  const bar = ms => `<span class="wbar">${Array.from({ length: 24 }, (_, i) => `<i class="${i < Math.max(1, Math.round(ms / top * 24)) ? "on" : ""}"></i>`).join("")}</span>`;
+  const hmax = Math.max(1, ...(y.hours || [])), peak = (y.hours || []).indexOf(hmax);
+  const days = Object.keys(y.days || {}).length;
+  const crateRows = crate.filter(c => !year || (c.at || "").startsWith(yr));
+  $("wrapBody").innerHTML =
+    `<div><h3>PER ANNUM ${esc(yr)}</h3><div class="sub">YOUR YEAR ON THIS DEVICE</div></div>` +
+    (years.length > 1 ? `<div class="trk-keys">${years.map(v => `<button class="key cham${v === yr ? " on" : ""}" data-year="${v}">${v}</button>`).join("")}</div>` : "") +
+    `<div class="facts"><span class="ro"><i>Listened</i>${hrs(total)}</span><span class="ro"><i>Stations</i>${rows.length}</span><span class="ro"><i>Cities</i>${cityRows.length}</span>` +
+      (days ? `<span class="ro"><i>Days</i>${days}</span>` : "") + `<span class="ro"><i>Crate</i>${crateRows.length}</span></div>` +
+    (rows.length ? `<div><div class="label">Most played</div><div class="wlist">${rows.slice(0, 5).map(([id, ms]) => `<button class="wrow" data-play="${id}"><span>${esc((NAMES[id] || id).toUpperCase())}</span>${bar(ms)}<span>${hrs(ms)}</span></button>`).join("")}</div></div>` : `<p>NOTHING PLAYED YET THIS YEAR.</p>`) +
+    (cityRows.length ? `<div><div class="label">Where you listened</div><p>${cityRows.slice(0, 5).map(([c, ms]) => `${esc(c.toUpperCase())} ${hrs(ms)}`).join(" · ")}</p></div>` : "") +
+    (hmax > 1 ? `<div><div class="label">When you listen · most at ${String(peak).padStart(2, "0")}:00</div><div class="dn">${(y.hours || []).map(v => `<i class="${v === hmax ? "now" : v > hmax * .25 ? "day" : ""}"></i>`).join("")}</div>` +
+      `<div class="dn-scale"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>` : "") +
+    `<div><div class="label">Crate</div>` + (crateRows.length
+      ? `<div class="wcrate">${crateRows.map(c => `<div><span>${esc(c.title.toUpperCase())}</span><small>${esc(((NAMES[c.station] || "") + " · " + (c.at || "").slice(0, 10)).toUpperCase())}</small></div>`).join("")}</div>` +
+        `<div class="trk-keys"><button class="key cham" id="crateCopy">COPY LIST</button><button class="key cham" id="crateSave">SAVE AS TEXT</button></div>`
+      : `<p>TAP A TRACK IN RECENTLY ON, OR THE ONE PLAYING IN A STATION'S ABOUT, AND KEEP IT HERE.</p>`) + `</div>`;
+  $("wrapBody").querySelectorAll("[data-year]").forEach(b => b.onclick = () => openWrap(b.dataset.year));
+  $("wrapBody").querySelectorAll("[data-play]").forEach(b => b.onclick = () => { act.play(b.dataset.play); closeWrap(); });
+  const text = () => "Per Annum Sound crate, " + yr + "\n\n" + crateRows.map(c => `${c.title}  (${NAMES[c.station] || ""}, ${(c.at || "").slice(0, 10)})`).join("\n") + "\n";
+  if ($("crateCopy")) $("crateCopy").onclick = async () => { try { await navigator.clipboard.writeText(text()); flashKey($("crateCopy"), "COPIED"); } catch (_) { prompt("Copy your crate", text()); } };
+  if ($("crateSave")) $("crateSave").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text()], { type: "text/plain" })); a.download = `per-annum-crate-${yr}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  $("wrap").hidden = false; $("wrapClose").focus();
+}
+function closeWrap() { $("wrap").hidden = true; }
+$("wrapClose").addEventListener("click", closeWrap);
+$("wrap").addEventListener("click", e => { if (e.target === $("wrap")) closeWrap(); });
+document.querySelector(".head .brand").addEventListener("click", () => openWrap());
+
+/* Station links (v0.125): the address with #st=<id> opens the app on that station */
+const stationLink = id => location.origin + location.pathname + "#st=" + encodeURIComponent(id);
+async function shareOrCopy(b, url, title) {
+  if (navigator.share && matchMedia("(pointer: coarse), (hover: none)").matches) {
+    try { await navigator.share({ title, url }); return flashKey(b, "SHARED"); } catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(url); flashKey(b, "COPIED"); } catch (_) { prompt("Copy this link", url); }
+}
+$("aboutLink").addEventListener("click", () => { const id = selectedId(); if (id) shareOrCopy($("aboutLink"), stationLink(id), (NAMES[id] || id) + " on Per Annum Sound"); });
 function closeAbout() { if (!$("about").hidden) { $("about").hidden = true; } }
 ["line2", "desc"].forEach(x => $(x).addEventListener("click", openAbout));  // the title holds its scroll instead
 $("aboutClose").addEventListener("click", closeAbout);
@@ -6068,6 +6203,8 @@ build().then(async () => {
   if (STATIC) {
     // Start on the last station played here, stopped, until a station is tapped.
     local.id = store.get("piRadioLast", order[0]);
+    const linked = (/#st=([\w-]+)/.exec(location.hash) || [])[1];  // a station link (v0.125) opens on that station, stopped
+    if (linked && URLS[linked]) { local.id = linked; history.replaceState(null, "", location.pathname + location.search); }
     if (!URLS[local.id]) local.id = order[0];
     local.desc = await DATA.now(local.id);
     phoneRender();

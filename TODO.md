@@ -3,6 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
+- [ ] On the iPhone: open a station link (SHARE STATION in a station's About), keep a track from About, and open the year card by tapping P·A·S. Added 2026-12-03
 - [x] Finish baking LOCAL map cities (all 36 in, 2026-12-03)
 - [ ] Next themes work, from `HANDOFF.md` "Next up: themes": the six approved dot styles, Irie, the Christmas forest. Added 2026-12-02
 - [ ] Live with the station themes for a few days and say which ones to tune or drop (Display → Station themes has SPECIAL, WEATHER and GENRE keys). Added 2026-12-03
