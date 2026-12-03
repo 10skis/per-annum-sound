@@ -9,7 +9,7 @@ Where it stands: v0.112 is live at https://10skis.github.io/per-annum-sound/. Ev
 
 How I want to work: keep pushing in that direction (live, layered, reacting to real time, weather and the music), in the dot-matrix look. Mock up first for me to judge, then build. Review before every deploy. Keep replies short and save credits: targeted greps, no full-file reads, one browser check per change.
 
-First task: refine the Electronic and club and Hip-hop and grime genre themes, per HANDOFF.md "Next up".
+First task: work through HANDOFF.md "Next up": rework the Electronic and Hip-hop dot styles, then the scene changes (Christmas forest cleanup, Yumi, Irie).
 ```
 
 ## Where things are

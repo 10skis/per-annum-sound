@@ -89,9 +89,19 @@ After any change: rebuild `web/`, check in the browser at 1371 or 1440 px and at
 
 ## Next up: genre themes
 
-Robert's direction on 2026-12-03: he loved the cross-fades, layered weather, weather tint and live scenes (v0.111) and wants more in that direction. He rejected both ideas in `mockups/theme-refinements.html` (per-genre dot styles, and scenes taking over the margins), so keep one dot style across every theme and leave the backdrop in charge of the margins.
+Robert's direction on 2026-12-03: he loved the cross-fades, layered weather, weather tint and live scenes (v0.111) and wants more in that direction. From `mockups/theme-refinements.html`:
 
-Focus next on two genre families before touching the rest. Both live in `GENRE_THEMES` (palette CSS in `:root[data-station-theme="electronic"|"hiphop"]`, effects in `FX`). Mock up in `mockups/` first, have Robert judge, then build.
+| Idea | Verdict |
+|---|---|
+| Genre dot styles | Keep the styles for Jazz, Indie, Pop, Classical, Ambient and Talk. Electronic (hard pixels) and Hip-hop (blocks) didn't land: rework those two first |
+| Scenes own the margins: Irie | Great, build as mocked (sea and bigger palms) |
+| Scenes own the margins: Christmas | Keep, but clean up the forest (it reads cluttered: two rows of evenly spaced, repeated trees) |
+| Scenes own the margins: Nightride | Rejected, keep the current grid with no mountain range |
+| Scenes own the margins: Yumi | Skyline looks dull and static. Robert asked whether it would be interactive; proposal below, awaiting his answer |
+
+Yumi proposal: windows switch on and off with the music level (a few at a time, so the city breathes with the track), light up through the evening in Tokyo time and go dark late at night, and the far skyline drifts slowly for parallax. In the mockup today the windows are a fixed random pattern.
+
+Focus next on the Electronic and Hip-hop genre themes before touching the rest. Both live in `GENRE_THEMES` (palette CSS in `:root[data-station-theme="electronic"|"hiphop"]`, effects in `FX`). Mock up in `mockups/` first (reuse `mockups/theme-refinements.html`), have Robert judge, then build.
 
 | Family | Today | Starting ideas (best guess, for the mockup) |
 |---|---|---|
