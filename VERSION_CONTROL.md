@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.146: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.147: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.147 | 2026-12-04 | The Fan's Pittsburgh sports scene: light rigs, Terrible Towels, a gold ticker | [link](updates/2026-12-04-the-fan.md) |
 | v0.146 | 2026-12-04 | Map ranges for every continent behind one region key | [link](updates/2026-12-04-continents.md) |
 | v0.145 | 2026-12-04 | Board grouped by sound; genre families in one place (`catalog.py`) | [link](updates/2026-12-04-board-groups.md) |
 | v0.144 | 2026-12-04 | Mixtape scenes (Poolside and The Pit new), sigils bloom with depth, Pittsburgh gold on lines only | [link](updates/2026-12-04-mixtapes-sigils.md) |

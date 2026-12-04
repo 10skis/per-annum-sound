@@ -138,7 +138,7 @@ With station themes on, a station can dress the whole page while it's tuned. You
 
 | Kind | What happens |
 |---|---|
-| Special | Christmas Vinyl HD: snow, a garland, a tree, snowman, terrier and robin, Santa across the map; a North Pole village on narrow screens. Nightride FM: a striped sun over a neon grid. Ambient Sleeping Pill: star trails, tonight's real moon phase, mist. Yumi Co. Radio: 80s city-pop Tokyo with an expressway and a drifting coupe. Irie FM: the sun on Jamaica's real arc, big palms |
+| Special | Christmas Vinyl HD: snow, a garland, a tree, snowman, terrier and robin, Santa across the map; a North Pole village on narrow screens. Nightride FM: a striped sun over a neon grid. Ambient Sleeping Pill: star trails, tonight's real moon phase, mist. Yumi Co. Radio: 80s city-pop Tokyo with an expressway and a drifting coupe. Irie FM: the sun on Jamaica's real arc, big palms. 93.7 The Fan: Pittsburgh in black and gold, stadium light rigs, a crowd waving Terrible Towels, a gold ticker. The Infinite Mixtapes take the scene of their sound; Poolside and The Pit have their own |
 | Genre | Electronic: a light rig, haze and lasers, busiest late at night local time. Hip-hop: street furniture over the city. Ambient: aurora over still water. Jazz smoke, indie fireflies, classical dust. Each genre also has its own palette and dot style |
 | Weather | Live weather where the station is: rain, drizzle, snow, storms, fog, clouds, stars. A colour wash tints the page, and wide screens show "LONDON · RAIN · 11°C" |
 
