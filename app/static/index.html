@@ -493,6 +493,50 @@ const DISPLAY = (() => {
   .tuner-read.editing b::after { content: "_"; animation: caret 1s steps(1) infinite; }
   .tuner-read.editing.full b::after { content: none; }
   @keyframes caret { 50% { opacity: 0; } }
+  /* Press feel (v0.165): keys sink a pixel under the finger, like a real switch */
+  :is(.key, .preset, .seg button, .row, .g-head, .st-filter, .fav, .mini button):active { translate: 0 1px; }
+  .playstop:active > span { translate: 0 1px; }
+  .row { -webkit-touch-callout: none; }
+  /* Docked player (v0.165, phones): slides up once the console's now-playing panel scrolls away */
+  #mini { position: fixed; left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom));
+          z-index: 8; display: grid; grid-template-columns: minmax(0, 1fr) 40px 58px 40px; gap: 6px; padding: 8px; background-color: var(--fill);
+          translate: 0 calc(100% + 24px); opacity: 0; transition: translate .45s cubic-bezier(.3, .7, .3, 1), opacity .45s cubic-bezier(.3, .7, .3, 1); }
+  #mini.show { translate: 0 0; opacity: 1; }
+  .mini .key { height: 44px; font-size: 19px; padding: 0; }
+  .mini-go { display: flex; align-items: center; gap: 8px; min-width: 0; text-align: left; padding: 0 2px; font-family: var(--dot); color: var(--amber); }
+  .mini-go b { font-weight: 400; font-size: 26px; line-height: 1; }
+  .mini-go > span { display: grid; min-width: 0; }
+  .mini-go span span, .mini-go small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-go span span { font-size: 20px; line-height: 1.05; }
+  .mini-go small { font-size: 15px; color: var(--amber-dim); }
+  @media (max-width: 959px) { body { padding-bottom: calc(max(28px, env(safe-area-inset-bottom)) + 72px); } }
+  @media (min-width: 960px) { #mini { display: none; } }
+  /* Station sheet (v0.165): hold a row (right-click on a computer) for its actions; a sheet from the bottom on phones */
+  .sheet { max-width: 420px; }
+  .sheet h3 { margin: 0; font: 400 32px/1 var(--dot); color: var(--amber); }
+  .sheet .sub { font: 18px var(--dot); color: var(--amber-mid); margin-top: 4px; }
+  .sh-head { display: flex; gap: 14px; align-items: center; }
+  .sh-head > b { font: 400 40px/1 var(--dot); color: var(--amber); }
+  .sh-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sh-keys .key { height: 44px; font-size: 19px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .sh-keys .key svg { width: 14px; height: 12px; }
+  .sh-presets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .sh-presets .preset { height: 48px; }
+  @media (max-width: 959px) {
+    .help.sheet-wrap { place-items: end center; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+    .sheet-wrap .sheet { animation: sheetUp .35s cubic-bezier(.3, .7, .3, 1); }
+  }
+  @keyframes sheetUp { from { translate: 0 40px; opacity: 0; } }
+  /* Phones on their side (v0.165): art and tuner on the left, the controls and now-playing on the right, displays below */
+  @media (max-width: 959px) and (orientation: landscape) and (max-height: 540px) {
+    .unit, .list { max-width: 880px; }
+    .unit { grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: "head head" "mid top" "mid strip" "mid vol" "mid out" "deck deck"; align-content: start; column-gap: 20px; }
+    .unit > .head { grid-area: head; } .unit > .out { grid-area: out; } .unit > .top { grid-area: top; } .unit > .mid { grid-area: mid; align-self: start; }
+    .unit > .strip { grid-area: strip; } .unit > .vol { grid-area: vol; } .unit > .deck { grid-area: deck; grid-template-columns: 1fr 1fr; align-items: start; }
+    .deck > .swipe { grid-column: 1; grid-row: 1; } .deck > .swipe-dots { grid-column: 1; grid-row: 2; } .deck > .swipe-dots ~ * { grid-column: 2; grid-row: 1 / span 2; }
+    #mini { left: 50%; right: auto; width: min(520px, calc(100vw - 32px)); margin-left: max(-260px, calc(-50vw + 16px)); }
+  }
+  @media (prefers-reduced-motion: reduce) { #mini { transition: none; } .sheet-wrap .sheet { animation: none; } }
   .tuner .key { font-size: 26px; }
   .tuner-read {
     height: 48px; border: 1px solid var(--line); display: flex; align-items: baseline; justify-content: center; gap: 4px;
@@ -590,6 +634,7 @@ const DISPLAY = (() => {
   @media (max-width: 959px) { .city-band { height: 55%; opacity: .8; }
   }  /* v0.122: on a phone drawCityBand gives the strip a floor for the city, since the strip is only as tall as its text */
   .unit > *, .strip > div { min-width: 0; }  /* long scrolling titles must not widen the page */
+  .strip.has-band { aspect-ratio: auto; }  /* the band's floor made the 4:1 panel grow wider to match its height, past the screen (v0.165) */
   .detail { display: none; }
   .line { font-family: var(--dot); white-space: nowrap; overflow: hidden; line-height: 1; transition: opacity .2s; }
   /* Scrolling text fades at the edges instead of being chopped mid-letter */
@@ -1238,6 +1283,8 @@ const DISPLAY = (() => {
     <p class="d-note" id="themeNote" hidden>This station has a theme on. Your mode and colours come back when you tune away, or turn its kind of theme off below.</p>
     <span class="label">Station themes</span>
     <div class="seg thk" role="group" aria-label="Station themes: special stations, live weather, the city, genre"><button data-thk="special" aria-pressed="true">SPECIAL</button><button data-thk="weather" aria-pressed="true">WEATHER</button><button data-thk="city" aria-pressed="true">CITY</button><button data-thk="genre" aria-pressed="true">GENRE</button></div>
+    <span class="label d-awake">Keep the screen on while playing</span>
+    <div class="seg d-awake" role="group" aria-label="Keep the screen on while playing"><button data-awake="1">ON</button><button data-awake="0">OFF</button></div>
     <span class="label d-bd">Backdrop</span>
     <div class="seg d-bd" role="group" aria-label="Backdrop around the console"><button data-bd="1">ON</button><button data-bd="0">OFF</button></div>
   </div>
@@ -1288,6 +1335,17 @@ const DISPLAY = (() => {
 </div>
 
 <div class="trk-menu screen cham" id="trkMenu" hidden role="menu"></div>
+
+<div class="help sheet-wrap" id="rowSheet" hidden role="dialog" aria-modal="true" aria-label="Station actions">
+  <div class="help-card sheet screen cham" id="sheetCard"></div>
+</div>
+
+<div class="mini screen cham" id="mini" inert aria-label="Now playing">
+  <button class="mini-go" id="miniGo" aria-label="Back to the console"><b class="glow" id="miniNum">--</b><span><span id="miniName"></span><small id="miniSub"></small></span></button>
+  <button class="key mirror" id="miniPrev" aria-label="Previous station">◀</button>
+  <button class="key" id="miniPlay">PLAY</button>
+  <button class="key cham" id="miniNext" aria-label="Next station">▶</button>
+</div>
 
 <div class="help" id="wrap" hidden role="dialog" aria-modal="true" aria-label="Your year">
   <div class="help-card about-card screen cham">
@@ -2122,6 +2180,7 @@ function render(s) {
   }
 
   document.querySelectorAll(".row").forEach(r => r.classList.toggle("active", r.dataset.id === id));
+  drawMini(s); syncWake(on);
 }
 
 /* Power off and on: .unit.idle holds the dim, and the CSS transitions run the fall and the warm-up */
@@ -2171,7 +2230,8 @@ function stationGroup(g, startN) {
     b.dataset.q = fold([st.name, st.city, st.place, st.code, st.genre, g.name, /^nts/.test(st.kind) && "NTS"].filter(Boolean).join(" "));  // the mixtapes are NTS's too
     b.innerHTML = `<span class="cur">&gt;</span><span class="n ghost" data-ghost="88">${pad(startN + i)}</span>` +
       `<span>${esc(st.name.toUpperCase())}<span class="sub" data-sub="${st.id}">${esc(st.sub)}</span></span>`;
-    b.onclick = () => act.play(st.id);
+    b.onclick = () => { if (b._held) { b._held = false; return; } haptic(); act.play(st.id); };
+    rowHold(b, st.id);
     const w = document.createElement("div");
     w.className = "rw"; w.dataset.id = st.id; w._home = inner;
     w.append(b, favButton(st.id));
@@ -2318,7 +2378,7 @@ function tick() {
 }
 
 /* Keys and play/stop */
-$("btnPlayStop").addEventListener("click", () => act.toggle());
+$("btnPlayStop").addEventListener("click", () => { haptic(); act.toggle(); });
 $("outRadio").addEventListener("click", () => setMode("radio"));
 $("outPhone").addEventListener("click", () => setMode("phone"));
 
@@ -2546,12 +2606,12 @@ function drawPresets(cur, on) {
   });
 }
 function pressPreset(i) {
+  haptic();
   showPresetPage(i);
   if (presets[i]) act.play(presets[i]);
   else savePreset(i);
 }
-function savePreset(i) {
-  const id = selectedId();
+function savePreset(i, id = selectedId()) {
   if (!id) return;
   presets[i] = id;
   store.set("piRadioPresets", presets);
@@ -2563,6 +2623,89 @@ function savePreset(i) {
   b.querySelector("small").textContent = "SAVED";
   setTimeout(() => { b.classList.remove("saved"); drawPresets(selectedId(), S && S.playing); }, 1000);
 }
+
+/* Station sheet (v0.165): hold a board row (or right-click it) for play, heart, share, About and a preset slot */
+function rowHold(b, id) {
+  let t = null, x = 0, y = 0;
+  const stop = () => { clearTimeout(t); t = null; };
+  b.addEventListener("pointerdown", e => { if (e.button > 0) return; x = e.clientX; y = e.clientY; b._held = false; stop();
+    t = setTimeout(() => { t = null; b._held = true; haptic(); openSheet(id); }, HOLD_MS); });
+  b.addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 8) stop(); });  // a scroll, not a hold
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, stop);
+  b.addEventListener("contextmenu", e => { e.preventDefault(); stop(); if (!b._held) openSheet(id); });
+}
+function openSheet(id) {
+  const st = STN[id] || {}, n = order.indexOf(id) + 1, playing = id === selectedId() && S && S.playing, fav = favs.has(id);
+  $("sheetCard").innerHTML = `<div class="sh-head"><b class="glow">${pad(n)}</b><div><h3>${esc((st.name || id).toUpperCase())}</h3>` +
+    `<div class="sub">${esc([st.city || st.place, st.genre].filter(Boolean).join(" · ").toUpperCase())}</div></div></div>` +
+    `<div class="sh-keys"><button class="key cham" data-sa="play">${playing ? "STOP" : "PLAY"}</button>` +
+    `<button class="key cham${fav ? " on" : ""}" data-sa="fav">${HEART}${fav ? "HEARTED" : "HEART"}</button>` +
+    `<button class="key cham" data-sa="share">SHARE</button><button class="key cham" data-sa="about">ABOUT</button></div>` +
+    `<span class="label">Save to a preset</span><div class="sh-presets">` +
+    presets.map((p, i) => `<button class="preset cham${p === id ? " on" : ""}${p ? "" : " empty"}" data-sp="${i}"><b>${i + 1}</b><small>${p ? esc(shortName(p)) : "--"}</small></button>`).join("") +
+    `</div><button class="key cham" data-sa="close">CLOSE</button>`;
+  $("rowSheet").dataset.id = id; $("rowSheet").hidden = false;
+  $("sheetCard").querySelector("[data-sa=play]").focus({ preventScroll: true });
+}
+function closeSheet() { $("rowSheet").hidden = true; }
+$("rowSheet").addEventListener("click", e => {
+  const id = $("rowSheet").dataset.id, a = e.target.closest("[data-sa]"), p = e.target.closest("[data-sp]");
+  if (e.target === $("rowSheet")) return closeSheet();  // the scrim
+  if (p) {
+    haptic(); savePreset(+p.dataset.sp, id);
+    p.classList.add("on", "saved"); p.classList.remove("empty"); p.querySelector("small").textContent = "SAVED";
+    return setTimeout(() => !$("rowSheet").hidden && openSheet(id), 700);
+  }
+  if (!a) return;
+  haptic();
+  const k = a.dataset.sa;
+  if (k === "play") { closeSheet(); if (id === selectedId()) act.toggle(); else act.play(id); }
+  else if (k === "fav") { setFav(id, !favs.has(id)); openSheet(id); }
+  else if (k === "share") shareOrCopy(a, stationLink(id), (NAMES[id] || id) + " on Per Annum Sound");
+  else if (k === "about") { closeSheet(); openAbout(id); }
+  else closeSheet();
+});
+
+/* Docked player (v0.165): on a phone, once the now-playing panel scrolls off the top, a slim bar with the number,
+   name, ◀ PLAY/STOP ▶ slides up from the bottom; tap the name to go back up to the console */
+let miniWanted = false;
+function drawMini(s) {
+  if (!s || !s.station) return;
+  const id = s.station.id, idx = order.indexOf(id), st = STN[id] || {};
+  $("miniNum").textContent = idx >= 0 ? pad(idx + 1) : "--";
+  $("miniName").textContent = (NAMES[id] || st.name || id || "").toUpperCase();
+  $("miniSub").textContent = ((st.city || st.place || "") + (s.playing ? "" : " · STANDBY")).replace(/^ · /, "").toUpperCase();
+  $("miniPlay").textContent = s.playing ? "STOP" : "PLAY"; $("miniPlay").classList.toggle("on", !!s.playing);
+}
+function showMini(on) {
+  on = on && phoneLayout.matches;
+  if ($("mini").classList.contains("show") === on) return;
+  $("mini").classList.toggle("show", on); $("mini").inert = !on;
+}
+new IntersectionObserver(([en]) => { miniWanted = !en.isIntersecting && en.boundingClientRect.bottom < 0; showMini(miniWanted); }).observe($("strip"));
+addEventListener("resize", () => showMini(miniWanted));
+$("miniGo").addEventListener("click", () => { haptic(); scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); });
+$("miniPrev").addEventListener("click", () => stepPlay(-1));
+$("miniNext").addEventListener("click", () => stepPlay(1));
+$("miniPlay").addEventListener("click", () => { haptic(); act.toggle(); });
+
+/* Keep the screen on (v0.165): an option in the display panel; holds a wake lock only while something plays */
+let wakeOn = !!store.get("piRadioAwake", false), wakeLock = null, wakePlaying = false;
+async function syncWake(playing = wakePlaying) {
+  wakePlaying = !!playing;
+  const want = wakeOn && wakePlaying && document.visibilityState === "visible" && "wakeLock" in navigator;
+  if (want && !wakeLock) { try { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } catch (_) { wakeLock = null; } }
+  else if (!want && wakeLock) { const l = wakeLock; wakeLock = null; try { await l.release(); } catch (_) {} }
+}
+function setAwake(on) {
+  wakeOn = on; store.set("piRadioAwake", on);
+  document.querySelectorAll("#dpanel [data-awake]").forEach(b => b.classList.toggle("on", !!+b.dataset.awake === on));
+  syncWake();
+}
+document.querySelectorAll("#dpanel [data-awake]").forEach(b => b.addEventListener("click", () => setAwake(!!+b.dataset.awake)));
+document.addEventListener("visibilitychange", () => syncWake());  // the lock drops when the page hides; take it again on return
+if (!("wakeLock" in navigator)) document.querySelectorAll(".d-awake").forEach(el => el.hidden = true);
+setAwake(wakeOn);
 
 /* Favorites (v0.105): a heart on each row. The first time, the presets are hearted; after that a
    preset saved is hearted too, and any heart can be taken off. Kept on this device */
@@ -2965,12 +3108,12 @@ const KEYS = [
   [["/"], "/", "Search stations; Enter plays the first match", () => $("stSearch").focus()],
   [["y"], "Y", "Your year and crate (or tap the name at the top)", () => $("wrap").hidden ? openWrap() : closeWrap()],
   [["?"], "?", "This panel", () => toggleHelp()],
-  [["Escape"], "ESC", "Close whatever is open", () => { toggleHelp(false); closeAbout(); toggleDisplay(false); toggleFilter(false); closeSync(); closeWrap(); closeTrackMenu(); toggleRegionList(false); }],
+  [["Escape"], "ESC", "Close whatever is open", () => { toggleHelp(false); closeAbout(); toggleDisplay(false); toggleFilter(false); closeSync(); closeWrap(); closeTrackMenu(); toggleRegionList(false); closeSheet(); }],
 ];
 $("helpKeys").innerHTML = KEYS.map(([, k, does]) => `<dt>${esc(k)}</dt><dd>${esc(does)}</dd>`).join("");
 document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-  if (["syncAsk", "help", "about", "wrap"].some(id => $(id) && !$(id).hidden) && e.key !== "Escape") return;  // with a dialog open, only Esc acts (v0.160)
+  if (["syncAsk", "help", "about", "wrap", "rowSheet"].some(id => $(id) && !$(id).hidden) && e.key !== "Escape") return;  // with a dialog open, only Esc acts (v0.160)
   const t = e.target;
   if (t.matches && t.matches("input:not([type=range]), textarea, select")) return;
   if (t.matches && t.matches("input[type=range]") && /^(Arrow|Page|Home|End)/.test(e.key)) return;  // sliders (volume, tint, brightness) keep their arrows
@@ -4579,8 +4722,9 @@ function listenSummary(id) {
 }
 
 /* About pop-up: click the station's name or description for the full profile. */
-function openAbout() {
-  const id = selectedId(), st = STN[id] || {}, now = (S && S.now) || {};
+function openAbout(id = selectedId()) {
+  const st = STN[id] || {}, now = (id === selectedId() && S && S.now) || {};
+  $("about").dataset.id = id;
   if (!st.name) return;
   const facts = [];
   const fact = (k, v) => v && facts.push(`<span class="ro"><i>${k}</i>${v}</span>`);
@@ -4600,7 +4744,7 @@ function openAbout() {
     `<div class="facts">${facts.join("")}</div>` + showNow + showTrack +
     `<div><div class="label">Your listening here</div><div class="facts">${listenSummary(id)}</div></div>` +
     (site ? `<p><a href="${esc(site)}" target="_blank" rel="noopener">${esc(site.replace(/^https?:\/\//, "").replace(/\/$/, ""))} ↗</a></p>` : "");
-  bindCrateKeys($("aboutBody"), openAbout);
+  bindCrateKeys($("aboutBody"), () => openAbout(id));
   $("about").hidden = false;
   $("aboutClose").focus();
 }
@@ -4673,7 +4817,7 @@ async function shareOrCopy(b, url, title) {
   }
   try { await navigator.clipboard.writeText(url); flashKey(b, "COPIED"); } catch (_) { prompt("Copy this link", url); }
 }
-$("aboutLink").addEventListener("click", () => { const id = selectedId(); if (id) shareOrCopy($("aboutLink"), stationLink(id), (NAMES[id] || id) + " on Per Annum Sound"); });
+$("aboutLink").addEventListener("click", () => { const id = $("about").dataset.id || selectedId(); if (id) shareOrCopy($("aboutLink"), stationLink(id), (NAMES[id] || id) + " on Per Annum Sound"); });
 function closeAbout() { if (!$("about").hidden) { $("about").hidden = true; } }
 ["line2", "desc"].forEach(x => $(x).addEventListener("click", openAbout));  // the title holds its scroll instead
 $("aboutClose").addEventListener("click", closeAbout);

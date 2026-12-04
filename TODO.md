@@ -4,7 +4,7 @@ Open items first. When an item is done, check it off and move it to Done with th
 
 ## Open
 - [ ] On the iPhone: scroll on Christmas Vinyl HD (lights should ride with the console), flick the tuner tape, tap the station number and type one, tap the continent key through the six. Added 2026-12-04
-- [ ] Pick from the phone app-comforts proposal (v0.164 session). Added 2026-12-04
+- [ ] On the iPhone: scroll the board to see the docked player, hold a station row for its sheet, try Display → Keep the screen on, and turn the phone sideways. Added 2026-12-04
 - [ ] Someday (a light want, not a need): live Steelers, Penguins and Pirates scores on The Fan's ticker, through a small Cloudflare Worker that relays ESPN's scoreboard (browsers can't read it directly). About an hour; Robert sets up the free account. Chants stay as the fallback. Added 2026-12-04
 - [ ] Before 2031: extend `HOL_MOVING` (Lunar New Year, Diwali, Mid-Autumn, Loy Krathong, Ramadan, Eid, Matariki). Check Loy Krathong's dates, the least certain. Added 2026-12-03
 - [ ] Bogotá has holidays (Día de las Velitas, alumbrados) but no station since Radiónica failed; they show if a Bogotá station is added. Added 2026-12-03
@@ -21,6 +21,7 @@ Open items first. When an item is done, check it off and move it to Done with th
 - [ ] Delete the old Netlify site (perannum.netlify.app, still on v0.47) once the GitHub Pages site is in use. Added 2026-11-22
 
 ## Done
+- [x] Phone app comforts, all five built (v0.165). Done 2026-12-04
 - [x] v0.160 review leftovers (v0.161); continent-follow and Bogotá kept as they are. Done 2026-12-04
 - [x] Map hover picked: LOUPE (v0.159). Done 2026-12-04
 - [x] Review calls 1-7 (v0.141). Done 2026-12-03
