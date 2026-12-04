@@ -505,6 +505,9 @@ const DISPLAY = (() => {
   .mini .key { height: 44px; font-size: 19px; padding: 0; }
   .mini-go { display: flex; align-items: center; gap: 8px; min-width: 0; text-align: left; padding: 0 2px; font-family: var(--dot); color: var(--amber); }
   .mini-go b { font-weight: 400; font-size: 26px; line-height: 1; }
+  #mini { touch-action: pan-y; }
+  .mini-go.flick > * { animation: miniFlick .34s cubic-bezier(.3, .7, .3, 1); }
+  @keyframes miniFlick { 0% { translate: calc(var(--fx) * -28px) 0; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
   .mini-go > span { display: grid; min-width: 0; }
   .mini-go span span, .mini-go small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mini-go span span { font-size: 20px; line-height: 1.05; }
@@ -751,6 +754,8 @@ const DISPLAY = (() => {
              transition: opacity .3s ease, transform .42s cubic-bezier(.3, .7, .3, 1); }
   .group.open .g-inner { opacity: 1; transform: none; transition-delay: .06s; }
   .group + .group { margin-top: 12px; }
+  /* Phones (v0.168): an open group scrolls on its own, so a long list doesn't carry the whole page */
+  @media (max-width: 959px) { .group.open .g-inner { max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; } .list.searching .group .g-inner { max-height: none; } }
   .sub-sched { margin: 10px 0 6px; }
   .row {
     width: 100%; display: grid; grid-template-columns: 1.6ch 2.4ch minmax(0, 1fr); gap: 10px; align-items: baseline;
@@ -1057,7 +1062,8 @@ const DISPLAY = (() => {
     border: 1px solid var(--amber-dim);
   }
   .help { position: fixed; inset: 0; z-index: 30; background: var(--scrim); display: grid; place-items: center; padding: 16px; }
-  .help-card { width: 100%; max-width: 440px; padding: 18px 22px; display: grid; gap: 14px; }
+  .help-card { width: 100%; max-width: 440px; padding: 18px 22px; display: grid; gap: 14px; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+  @media (max-width: 959px) { #help .help-card { padding: 14px 16px; gap: 10px; } #help dl { font-size: 17px; gap: 4px 12px; } }
   .help dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-family: var(--dot); font-size: 19px; }
   .help dt { color: var(--amber); text-align: right; }
   .help dd { margin: 0; color: var(--amber-mid); }
@@ -1235,7 +1241,7 @@ const DISPLAY = (() => {
 
   <div class="vol">
     <span class="label">Vol</span>
-    <div class="bar" id="bar"><input type="range" id="vol" min="0" max="100" step="5" aria-label="Volume"></div>
+    <div class="bar" id="bar"><input type="range" id="vol" min="0" max="100" step="1" aria-label="Volume"></div>
     <span class="vol-read glow ghost" id="volRead" data-ghost="88">--</span>
     <span class="vol-hw">USE THE PHONE'S VOLUME BUTTONS</span>
   </div>
@@ -1285,6 +1291,8 @@ const DISPLAY = (() => {
     <div class="seg thk" role="group" aria-label="Station themes: special stations, live weather, the city, genre"><button data-thk="special" aria-pressed="true">SPECIAL</button><button data-thk="weather" aria-pressed="true">WEATHER</button><button data-thk="city" aria-pressed="true">CITY</button><button data-thk="genre" aria-pressed="true">GENRE</button></div>
     <span class="label d-awake">Keep the screen on while playing</span>
     <div class="seg d-awake" role="group" aria-label="Keep the screen on while playing"><button data-awake="1">ON</button><button data-awake="0">OFF</button></div>
+    <span class="label">Landmark facts</span>
+    <div class="seg" role="group" aria-label="How landmark facts appear"><button data-fact="trace">TRACE</button><button data-fact="beam">BEAM</button><button data-fact="flap">FLAP</button></div>
     <span class="label d-bd">Backdrop</span>
     <div class="seg d-bd" role="group" aria-label="Backdrop around the console"><button data-bd="1">ON</button><button data-bd="0">OFF</button></div>
   </div>
@@ -1367,9 +1375,11 @@ const DISPLAY = (() => {
     <dl id="helpKeys"></dl>
     <dl>
       <dt>CLICK</dt><dd>A visualizer for its next display</dd>
-      <dt>SWIPE</dt><dd>Art left or right to tune</dd>
+      <dt>SWIPE</dt><dd>Art or the docked player left or right to tune</dd>
       <dt>SWIPE</dt><dd>Spectrum sideways for Level (phones)</dd>
-      <dt>TAP</dt><dd>Art or title to hold its motion; again to resume</dd>
+      <dt>TAP</dt><dd>Station name, or the sigil's city code, for About</dd>
+      <dt>HOLD</dt><dd>Art or name to hold its motion; again to resume</dd>
+      <dt>TAP</dt><dd>A landmark in the city for a fact</dd>
       <dt>HOLD</dt><dd>A preset key to save to it</dd>
       <dt>TAP</dt><dd>A city on the map for its stations</dd>
       <dt>+CAL</dt><dd>Add an NTS show to your calendar</dd>
@@ -1860,7 +1870,8 @@ function noSignal(id) {
 }
 function stopTuning() { tuning = null; clearTimeout(tuneTimer); }
 // iPhones only allow the hardware buttons to set volume; detect that so the bar can say so.
-const canSetVolume = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
+const canSetVolume = (() => { if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return false;  // iOS reads the value back but the speaker ignores it (v0.168)
+  const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
 const needsHlsJs = !audio.canPlayType("application/vnd.apple.mpegurl");
 let hlsLoading = null;
 
@@ -2036,7 +2047,7 @@ const lineWatch = new ResizeObserver(es => es.forEach(e => {
 function drawVolume(v) {
   const lit = v === null ? 0 : Math.round(v / 5);
   [...$("bar").querySelectorAll("i")].forEach((c, i) => c.classList.toggle("lit", i < lit));
-  $("volRead").textContent = v === null ? "--" : pad(Math.min(v, 99));
+  $("volRead").textContent = v === null ? "--" : v >= 100 ? "FL" : pad(v);
 }
 
 /* Header readouts, like a trip computer: the station's city and position, the time there, how
@@ -2541,16 +2552,39 @@ $("tuneIn").addEventListener("keydown", e => {
   else if (e.key === "Escape") { e.preventDefault(); tuneEditStop(false); }
 });
 $("tuneIn").addEventListener("blur", () => { if (tuneEdit) tuneEditStop(!!tuneEdit.digits); });  // the keyboard's Done, or a tap elsewhere
-let swipe = null;
-$("artScreen").addEventListener("pointerdown", e => { swipe = { x: e.clientX, y: e.clientY }; });
-$("artScreen").addEventListener("pointerup", e => {
-  if (!swipe) return;
-  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-  swipe = null;
-  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) stepPlay(dx < 0 ? 1 : -1);  // swipe left = next
-  else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) holdArt(!artHeld);  // a tap holds or resumes
+/* Tap, hold and swipe on one element (v0.168): a hold fires at 480 ms with a tick, a swipe needs 40 px sideways */
+function gestures(el, { tap, hold, swipe }) {
+  let p = null;
+  el.addEventListener("pointerdown", e => {
+    if (e.button > 0) return;
+    p = { x: e.clientX, y: e.clientY, held: false };
+    if (hold) p.timer = setTimeout(() => { if (p) { p.held = true; haptic(); hold(e); } }, 480);
+  });
+  el.addEventListener("pointermove", e => { if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) clearTimeout(p.timer); });
+  el.addEventListener("pointerup", e => {
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y, q = p; p = null; clearTimeout(q.timer);
+    if (q.held) { el._ate = true; return; }
+    if (swipe && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { el._ate = true; swipe(dx < 0 ? 1 : -1); }
+    else if (tap && Math.abs(dx) < 10 && Math.abs(dy) < 10) tap(e);
+  });
+  el.addEventListener("pointercancel", () => { if (p) clearTimeout(p.timer); p = null; });
+  el.addEventListener("click", e => { if (el._ate) { el._ate = false; e.stopPropagation(); e.preventDefault(); } }, true);  // a hold or swipe isn't also a click
+  el.addEventListener("contextmenu", e => { if (hold && matchMedia("(pointer: coarse)").matches) e.preventDefault(); });
+}
+/* The art: swipe to tune, hold to still its motion. A tap opens About on a phone; on a computer a click on the
+   sigil's city code opens it, elsewhere a click holds as before (v0.168) */
+const onSigilCode = e => {
+  if ($("sigil").hidden) return false;
+  const r = $("artScreen").getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  return Math.abs(x) < .3 && Math.abs(y) < .24;
+};
+gestures($("artScreen"), {
+  swipe: d => stepPlay(d),
+  hold: () => holdArt(!artHeld),
+  tap: e => (phoneLayout.matches || onSigilCode(e)) ? openAbout() : holdArt(!artHeld),
 });
-$("artScreen").addEventListener("pointercancel", () => { swipe = null; });
+$("artScreen").addEventListener("pointermove", e => { if (e.pointerType === "mouse") $("artScreen").style.cursor = onSigilCode(e) ? "pointer" : ""; });
 
 /* Presets 1-12 (six on show, swipe for 7-12), like a car radio. Tap plays the slot; hold (or tap an empty slot) stores the
    station that's selected now. Slots 1 and 2 start as NTS 1 and 2. Kept on this device. */
@@ -2686,6 +2720,11 @@ function showMini(on) {
 new IntersectionObserver(([en]) => { miniWanted = !en.isIntersecting && en.boundingClientRect.bottom < 0; showMini(miniWanted); }).observe($("strip"));
 addEventListener("resize", () => showMini(miniWanted));
 $("miniGo").addEventListener("click", () => { haptic(); scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); });
+/* Swipe the docked player sideways to change station (v0.168): the name slides out the way you flicked and the next one in */
+gestures($("mini"), { swipe: d => {
+  const el = $("miniGo"); el.style.setProperty("--fx", d > 0 ? "-1" : "1");
+  el.classList.remove("flick"); void el.offsetWidth; el.classList.add("flick"); stepPlay(d);
+} });
 $("miniPrev").addEventListener("click", () => stepPlay(-1));
 $("miniNext").addEventListener("click", () => stepPlay(1));
 $("miniPlay").addEventListener("click", () => { haptic(); act.toggle(); });
@@ -2704,6 +2743,8 @@ function setAwake(on) {
   syncWake();
 }
 document.querySelectorAll("#dpanel [data-awake]").forEach(b => b.addEventListener("click", () => setAwake(!!+b.dataset.awake)));
+function setFactStyle(k) { factStyle = k; store.set("piRadioFactStyle", k); document.querySelectorAll("#dpanel [data-fact]").forEach(b => b.classList.toggle("on", b.dataset.fact === k)); }
+document.querySelectorAll("#dpanel [data-fact]").forEach(b => b.addEventListener("click", () => setFactStyle(b.dataset.fact)));
 document.addEventListener("visibilitychange", () => syncWake());  // the lock drops when the page hides; take it again on return
 if (!("wakeLock" in navigator)) document.querySelectorAll(".d-awake").forEach(el => el.hidden = true);
 setAwake(wakeOn);
@@ -3978,7 +4019,7 @@ function holdTitle(on) {
   store.set("piRadioTitleHeld", on);
 }
 holdTitle(store.get("piRadioTitleHeld", false));
-$("line1").addEventListener("click", () => holdTitle(!$("line1").classList.contains("held")));
+gestures($("line1"), { tap: () => openAbout(), hold: () => holdTitle(!$("line1").classList.contains("held")) });  // the name opens About; hold stills its scroll (v0.168)
 function shimmerSoon() {
   setTimeout(() => {
     const el = $("shimmer");
@@ -4845,12 +4886,13 @@ $("bar").addEventListener("wheel", e => {
 }, { passive: false });
 
 /* Volume: update the bar live, send after a short pause. */
-let volTimer;
+let volTimer, volTick = -1;
 $("vol").addEventListener("input", e => {
   volDragging = true;
-  haptic();  // the slider steps by 5, so one tick per step
+  const step5 = Math.round(+e.target.value / 5); if (step5 !== volTick) { volTick = step5; haptic(); }  // a tick each time a segment lights or goes out
   drawVolume(+e.target.value);
   clearTimeout(volTimer);
+  if (mode === "phone") { local.volume = +e.target.value; audio.volume = local.volume / 100; }  // the sound follows the finger at once; the full redraw waits (v0.168)
   volTimer = setTimeout(async () => { await act.volume(+e.target.value); volDragging = false; }, 150);
 });
 
@@ -6707,6 +6749,67 @@ function wheelTurn(e, C, P, s, name) {  // capsules round a wheel, turning slowl
 // Sisters in their real gold; the page round the console goes near-black with gold lines (CSS on [data-city])
 const CITY_COLOURS = { Pittsburgh: { lit: "#ffb81c", edge: "#d9a017", body: "#6b5520", light: "#ffd56a", front: "#ffb81c" } };
 const cityMouse = { x: -1, y: -1 };
+/* Fact cards (v0.168): three reveals to pick from in the display panel.
+   TRACE: a CRT line opens into the card, letters strike hot and cool like phosphor, a cursor waits at the end.
+   BEAM: a column of light rises from the landmark, words surface out of a glow one after another.
+   FLAP: every letter spins through glyphs and lands left to right, each one flashing as it settles. */
+let factStyle = store.get("piRadioFactStyle", "trace");
+setFactStyle(factStyle);
+const FACT_GLYPHS = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789#%&*+=/<>";
+function factCard(g, e, P, sh, txt) {
+  const m = sh.m, age = e.still ? 99 : e.now - sh.at, out = sh.out === null ? 0 : e.still ? 1 : clamp01((e.now - sh.out) / .32);
+  const left = m.x + m.w / 2 < (e.u.left + e.u.right) / 2;
+  const x0 = e.band ? 4 : left ? 6 : e.u.right + 10, x1 = e.band ? e.W - 6 : left ? e.u.left - 10 : e.W - 6, maxW = Math.min(250, x1 - x0);
+  g.save(); g.font = "15px VT323, monospace"; g.textBaseline = "bottom"; g.textAlign = "left";
+  const lines = []; let ln = "";
+  for (const w of txt.split(" ")) { const t = ln ? ln + " " + w : w; if (g.measureText(t).width > maxW && ln) { lines.push(ln); ln = w; } else ln = t; }
+  if (ln) lines.push(ln);
+  const lh = 15, bw = Math.max(...lines.map(l => g.measureText(l).width)), lx = Math.round(Math.max(x0, Math.min(x1 - bw, m.x + m.w / 2 - bw / 2)));
+  const ly = Math.round(Math.max(e.band ? 18 : 20, m.top - 8) - 22), top = ly - lines.length * lh;
+  const bx = lx - 6, by = top - 4, bW = bw + 12, bH = lines.length * lh + 9, cx = bx + bW / 2, cy = by + bH / 2;
+  const chars = []; lines.forEach((l, i) => { for (let j = 0; j < l.length; j++) chars.push({ c: l[j], x: lx + g.measureText(l.slice(0, j)).width, y: top + (i + 1) * lh + 1, k: chars.length }); });
+  const glow = (b, a) => { g.shadowColor = P.lit; g.shadowBlur = b; g.globalAlpha = a; };
+  const fadeOut = 1 - EASE.out(out);
+  if (factStyle === "beam") {
+    // the light column from the landmark's crown to the card, brightest as it lands
+    const rise = EASE.out(clamp01(age / .35)), colTop = m.top - 4 - rise * (m.top - 4 - (by + bH)), mx = m.x + m.w / 2, cw = Math.max(6, Math.min(18, m.w * .5));
+    const grd = g.createLinearGradient(0, m.top, 0, colTop); grd.addColorStop(0, P.lit); grd.addColorStop(1, "rgba(0,0,0,0)");
+    g.globalAlpha = .22 * fadeOut * (1 - .6 * clamp01((age - .35) / 1.2)); g.fillStyle = grd; g.fillRect(mx - cw / 2, colTop, cw, m.top - colTop);
+    const open = EASE.out(clamp01((age - .25) / .3)) * fadeOut;
+    g.globalAlpha = .82 * open; g.fillStyle = P.bg; g.fillRect(bx, by, bW, bH);
+    glow(8, .9 * open); g.strokeStyle = P.edge; g.lineWidth = 1; const t = 5;  // corner ticks, not a box
+    [[bx, by, 1, 1], [bx + bW, by, -1, 1], [bx, by + bH, 1, -1], [bx + bW, by + bH, -1, -1]].forEach(([x, y, sx, sy]) => { g.beginPath(); g.moveTo(x + .5 * sx + t * sx, y + .5 * sy); g.lineTo(x + .5 * sx, y + .5 * sy); g.lineTo(x + .5 * sx, y + .5 * sy + t * sy); g.stroke(); });
+    let wi = 0, prevSpace = true;
+    chars.forEach(ch => { if (ch.c === " ") { prevSpace = true; return; } if (prevSpace) { wi++; prevSpace = false; }
+      const k = clamp01((age - .4 - wi * .07) / .28); if (k <= 0) return;
+      glow(14 * (1 - k) + 3, k * fadeOut); g.fillStyle = k < 1 ? P.lit : P.edge; g.fillText(ch.c, ch.x, ch.y + (1 - EASE.out(k)) * 3); });
+  } else if (factStyle === "flap") {
+    const open = EASE.out(clamp01(age / .2)) * fadeOut;
+    g.globalAlpha = .85 * open; g.fillStyle = P.bg; g.fillRect(bx, by, bW, bH);
+    const sweep = by + bH * clamp01(age / .5); g.globalAlpha = .5 * open * (age < .5 ? 1 : 0); g.fillStyle = P.lit; g.fillRect(bx, sweep, bW, 1);
+    chars.forEach(ch => { if (ch.c === " ") return;
+      const land = .12 + ch.k / 90, k = age - land, a = clamp01((age - ch.k / 400) / .1) * fadeOut;
+      if (k < 0) { glow(0, .45 * a); g.fillStyle = P.edge; g.fillText(FACT_GLYPHS[(Math.floor(age * 30) + ch.k * 7) % FACT_GLYPHS.length], ch.x, ch.y); }
+      else { const hot = Math.exp(-k * 7); glow(12 * hot + 2, a); g.fillStyle = hot > .3 ? P.lit : P.edge; g.fillText(ch.c, ch.x, ch.y); } });
+  } else {
+    // TRACE: a line widens from the middle, opens tall, then the letters strike
+    const wOpen = EASE.out(clamp01(age / .16)), hOpen = EASE.out(clamp01((age - .14) / .16));
+    const ow = bW * wOpen, oh = Math.max(1, bH * hOpen * (out ? 1 - EASE.out(out) : 1));
+    g.globalAlpha = .86 * (out ? 1 - out * .5 : 1); g.fillStyle = P.bg; g.fillRect(cx - ow / 2, cy - oh / 2, ow, oh);
+    glow(10, (age < .3 ? 1 : .55) * fadeOut); g.fillStyle = P.lit; g.fillRect(cx - ow / 2, cy - oh / 2, ow, 1); g.fillRect(cx - ow / 2, cy + oh / 2 - 1, ow, 1);
+    if (hOpen >= 1 && !out) {
+      g.save(); g.beginPath(); g.rect(bx, by, bW, bH); g.clip();
+      const typed = (age - .3) * 70;
+      chars.forEach(ch => { const k = typed - ch.k; if (k < 0 || ch.c === " ") return; const hot = Math.exp(-k / 6);
+        glow(10 * hot + 3, 1); g.fillStyle = hot > .35 ? P.lit : P.edge; g.fillText(ch.c, ch.x, ch.y); });
+      const last = chars[Math.min(chars.length - 1, Math.max(0, Math.floor(typed)))], done = typed >= chars.length;
+      if (last && (!done || Math.floor(age * 2.2) % 2 === 0)) { glow(8, .9); g.fillStyle = P.lit; g.fillRect(last.x + (done ? g.measureText(last.c).width + 2 : 0), last.y - 12, 6, 11); }
+      g.shadowBlur = 0; g.globalAlpha = .07; g.fillStyle = P.bg; for (let y = by; y < by + bH; y += 2) g.fillRect(bx, y, bW, 1);  // scan lines
+      g.restore();
+    }
+  }
+  g.restore();
+}
 const cityClick = { n: 0, cursor: "" };  // each click or tap on the scene, for the landmark facts (v0.166)
 addEventListener("click", ev => {
   const inMargin = ev.target === document.body || ev.target === document.documentElement, c = $("cityBand"), r = c && !c.hidden ? c.getBoundingClientRect() : null;
@@ -6816,20 +6919,10 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   if (!e.band) { const want = over && fact(over) ? "pointer" : ""; if (cityClick.cursor !== want) { cityClick.cursor = want; document.body.style.cursor = want; } }
   if (st.pick && st.pick !== over) label(st.pick, 1, 1);
   if (over) label(over, e.still ? 1 : EASE.out(clamp01((e.now - st.overAt) / .4)), 1);
-  if (st.pick) {
-    const m = st.pick, txt = fact(m).toUpperCase(), left = m.x + m.w / 2 < (e.u.left + e.u.right) / 2;
-    const x0 = e.band ? 4 : left ? 6 : e.u.right + 10, x1 = e.band ? e.W - 6 : left ? e.u.left - 10 : e.W - 6, maxW = Math.min(250, x1 - x0);
-    g.font = "15px VT323, monospace"; g.textBaseline = "bottom";
-    const lines = []; let ln = "";
-    for (const w of txt.split(" ")) { const t = ln ? ln + " " + w : w; if (g.measureText(t).width > maxW && ln) { lines.push(ln); ln = w; } else ln = t; }
-    if (ln) lines.push(ln);
-    const lh = 15, bw = Math.max(...lines.map(l => g.measureText(l).width)), lx = Math.round(Math.max(x0, Math.min(x1 - bw, m.x + m.w / 2 - bw / 2)));
-    const ly = Math.round(Math.max(e.band ? 18 : 20, m.top - 8) - 22), top = ly - lines.length * lh;
-    const shown = e.still ? Infinity : Math.floor((e.now - st.pickAt) * 70);  // about 70 characters a second
-    g.globalAlpha = .85; g.fillStyle = P.bg; g.fillRect(lx - 3, top - 1, bw + 6, lines.length * lh + 3);
-    g.globalAlpha = 1; g.fillStyle = P.edge; let left0 = shown;
-    lines.forEach((l, i) => { if (left0 <= 0) return; g.fillText(l.slice(0, left0), lx, top + (i + 1) * lh + 1); left0 -= l.length + 1; });
-  }
+  if (st.pick) st.shown = { m: st.pick, at: st.pickAt, out: null };
+  else if (st.shown && st.shown.out === null) st.shown.out = e.now;  // put away: the card plays its exit
+  if (st.shown && st.shown.out !== null && (e.still || e.now - st.shown.out > .32 || !C.marks.includes(st.shown.m))) st.shown = null;
+  if (st.shown) factCard(g, e, P, st.shown, fact(st.shown.m).toUpperCase());
   g.globalAlpha = 1;
 };
 // The city band: when the margins can't hold the city, it draws along the bottom of the now-playing panel,
