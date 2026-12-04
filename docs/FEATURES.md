@@ -76,7 +76,7 @@ Click the brand (or Y): time listened, stations, cities and days this year; your
 
 | Feature | How |
 |---|---|
-| Groups | NTS Live and Infinite Mixtapes, Terrascan FM, Genre Radio, Deep Cuts, Talk Radio. Collapsible; the open state is remembered. Rows are numbered in dial order |
+| Groups | NTS Live and Infinite Mixtapes, then radio by sound: Community, Jazz soul and global, Indie and folk, Electronic, Oldies and classical, Talk. Collapsible; the open state is remembered. Rows are numbered in dial order |
 | Search | The field at the end of the recently played row, or /. Every word must match a station's name, city, place, code, genre, group, "NTS" or what's on now. Enter plays the first match, Esc clears |
 | Sort and filter | The filter key: sort by GROUP, GENRE, PLACE, A–Z, RECENT or TIME (what time of day it is at each station); show ALL or FAVORITES |
 | Recently played | A slow ticker above the columns. Hover pauses it and lights the row; click plays |

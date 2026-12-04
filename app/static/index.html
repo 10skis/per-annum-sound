@@ -2038,8 +2038,8 @@ const setPower = on => document.querySelector(".unit").classList.toggle("idle", 
 /* Station board: collapsible groups (open state kept on this device), rows numbered in dial order. */
 const STATION = {};  // id -> { st, group, el (its row with the heart) }
 let SCHED = null;  // the NTS schedule section, which moves with NTS 1 between views
-const GROUP_COL = { "NTS Live": "colA", "Infinite Mixtapes": "colA", "Terrascan FM": "colB", "Genre Radio": "colB" };  // the rest: colC
-const openGroups = store.get("piRadioOpen", { "NTS Live": true, "Terrascan FM": true });
+const GROUP_COL = { "NTS Live": "colA", "Infinite Mixtapes": "colA", "Electronic": "colA", "Talk": "colA", "Community": "colB", "Oldies and classical": "colB" };  // the rest: colC (v0.145: about 43 rows each)
+const openGroups = store.get("piRadioOpen", { "NTS Live": true, "Community": true });
 function stationGroup(g, startN) {
   const sec = document.createElement("section");
   sec.className = "group" + (openGroups[g.name] ? " open" : "");
@@ -2557,24 +2557,11 @@ function daypart(st, now) {
   const h = localHours(now, st), hh = h < 5 ? h + 24 : h;
   return { name: DAYPARTS.find(([, a, b]) => hh >= a && hh < b)[0], at: hh };
 }
-// Genre is free text, one or two stations each, so it's folded into families; first match wins
-const FAMILIES = [
-  ["Talk and news", /talk|news|affairs|ideas/],
-  ["Classical", /classical/],
-  ["Electronic and club", /club|dance|garage|jungle|drum|bass|electronic|techno|house|synthwave/],
-  ["Hip-hop and grime", /hip-hop|rap|grime/],
-  ["Ambient and experimental", /ambient|experimental|sleep/],
-  ["Indie and folk", /indie|alternative|bedroom|folk|americana|country|bluegrass|old-time/],
-  ["Jazz, soul and global", /jazz|soul|brazil|reggae|cosmic|global|roots|world|tarab|rumba|maskandi|gqom|amapiano|dangdut|tango|fado|rebetiko|kompa|zouk|highlife|cuban|pacific|blues|cajun|zydeco|tejano|hawaiian/],  // v0.133: the world's popular and traditional styles
-  ["Pop and oldies", /pop|oldies|chanson|christmas/],
-  ["Freeform and community", /./],
-];
+// Genre families come with each station (catalog.py works them out from its genre: one copy, shared with the build, v0.145)
 const FAMILY_ORDER = ["Electronic and club", "Hip-hop and grime", "Jazz, soul and global", "Indie and folk", "Pop and oldies", "Classical",
                       "Ambient and experimental", "Freeform and community", "NTS mixtapes", "Talk and news"];
 function family(st) {
-  if (st.kind === "nts_mixtape") return "NTS mixtapes";
-  const g = fold(st.genre || "");
-  return g ? FAMILIES.find(([, re]) => re.test(g))[0] : "Freeform and community";  // NTS 1 and 2
+  return st.family || (st.kind === "nts_mixtape" ? "NTS mixtapes" : "Freeform and community");  // NTS 1 and 2 have no genre
 }
 // Place: London has a third of the board, so it stands alone; the rest by region, from the time zone
 const REGION_ORDER = ["London", "Europe", "North America", "South America", "Africa", "Asia", "Oceania", "Off the map"];
@@ -3433,8 +3420,8 @@ $("rngGalaxy").addEventListener("click", () => setMapRange("galaxy"));
    place, never slide; zooming works the same way, the grid staying put while the disc grows under it.
    Its light is worked out once on a polar table and looked up each frame. Click empty space to zoom
    (2.6×), drag or scroll to move, click again to come back out, as on the maps. */
-const GAL_ARMS = ["Terrascan FM", "Deep Cuts", "Genre Radio", "Talk Radio"];  // the big arms opposite each other
-const GAL_LABEL = { "Terrascan FM": "TERRASCAN", "Genre Radio": "GENRE", "Deep Cuts": "DEEP CUTS", "Talk Radio": "TALK" };
+const GAL_ARMS = ["Community", "Indie and folk", "Jazz, soul and global", "Electronic"];  // the four biggest radio groups, opposite each other; Talk and Oldies sit round the core with NTS
+const GAL_LABEL = { "Community": "COMMUNITY", "Jazz, soul and global": "GLOBAL", "Indie and folk": "INDIE & FOLK", "Electronic": "ELECTRONIC" };
 const GAL_PHASE = [0, Math.PI, Math.PI / 2, Math.PI * 1.5], TAU = Math.PI * 2;
 const GAL_ZOOM = 2.6;  // deeper than the maps: the arms' stations sit close together
 const GAL_WIND = .52 / Math.tan(14 * Math.PI / 180), GAL_R0 = .14, GAL_BAR = .17, GAL_NR = 220, GAL_NA = 1024, GAL_RMAX = 1.12;

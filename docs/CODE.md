@@ -47,7 +47,7 @@ Header, Output switch (hidden in the static build), presets and keys, art and Le
 | Board | `stationGroup`, `build`, `searchStations`, `loadSchedule`, `loadRecent` | `STATION[id] = {st, group, el}`, and `order` (dial order) |
 | Controls | dial, `haptic`, `previewDial`, `stepPlay`, presets, favorites | `previewDial` buzzes and redraws the tape, so callers don't |
 | Sync | `pack`, `unpack`, `syncLink`, `readSync`, `syncFromAddress` | deflate-raw plus base64url in `#sync2=`; `#st=` tunes to a station |
-| Sort | `FAMILIES`, `viewBuckets`, `splitColumns`, `setView` | Moves the same row elements between `#colsMain` and `#colsAlt` |
+| Sort | `family`, `viewBuckets`, `splitColumns`, `setView` (families come with each station from `catalog.py`) | Moves the same row elements between `#colsMain` and `#colsAlt` |
 | Sleep and display | `cycleSleep`, `setDisplay`, `crossFade`, `setMode3` | `crossFade()` wraps the browser's view transition for station themes and mode changes |
 | Keys | `KEYS` | One table drives both the keyboard and the help panel |
 | Tape and dial | `GLYPH_ART`, `glyphNudge`, `DIAL_GLYPHS`, `buildTapes`, `drawRing` | Group bands on the tape are `.tband` |
@@ -98,7 +98,7 @@ A plan becomes dots once per size and place; everything else happens per frame.
 
 | File | What it does |
 |---|---|
-| `catalog.py` | Loads the yaml, fills each station's place, time zone, position, city and code, and sorts each group by place, then name, Online last: the dial order |
+| `catalog.py` | Loads the yaml, fills each station's place, time zone, position, city, code and genre family (`FAMILIES`), regroups radio by sound for the board (`BOARD`), and sorts each group by place, then name, Online last: the dial order |
 | `build_static.py` | Recreates `web/`, writes `stations.json`, pre-renders logos from hosts that block browsers (`art.py`), injects the static flag, copies icons, map data, LOCAL maps, the manifest and `sw.js` |
 | `art.py` | Halftone and 1-bit logo rendering with Pillow and numpy; the sigil for server mode. Mirrors the page's JS |
 | `static/sw.js` | Service worker: network first, cache on failure. Precaches the shell; caches fonts, NTS data and art, and LOCAL maps once opened; never audio |
