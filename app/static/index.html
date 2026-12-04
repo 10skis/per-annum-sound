@@ -1645,33 +1645,42 @@ function sigilModel(name) {
 }
 const FIXED_SIGIL = new Set(["christmas", "yumi", "fan"]);  // sigils whose colours are part of the scene, not the theme
 // Christmas Vinyl HD's wreath (v0.149): leaf clusters in layered greens round a band, berries in threes, a red bow at the
-// bottom, and a few warm lights that fade in and out on their own slow beats. Fixed in place; only the lights move
+// bottom, and a few warm lights that fade in and out on their own slow beats. Alive since v0.169: it sways a little on its
+// hook, the needles stir, the bow's tails lift in a draught, a spark runs round the lights and a berry glints now and then
 function drawWreath(g, cx, cy, S, r0, r1, T, grow) {
   const dot = (x, y, r, col, a) => { g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
   const mid = (r0 + r1) / 2, band = (r1 - r0) / 2, N = 84, k = clamp01(grow * 1.2);
+  g.save(); g.translate(cx, cy - mid); g.rotate(Math.sin(T * .55) * .022 + Math.sin(T * 1.3) * .006); g.translate(-cx, -(cy - mid));  // a slow swing from the hook
   for (let i = 0; i < N; i++) for (let j = 0; j < 7; j++) {  // the greenery: six dots a cluster, darker underneath, a shadow below
     const h = hash2(i, j), a = (i + h * .9) / N * Math.PI * 2, rr = mid + (hash2(j, i) - .5) * 2 * band;
-    const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr, sz = (2.6 + h * 1.6) * S;
+    const stir = Math.sin(T * 1.6 + i * .9 + j * 1.7) * .7 * S;  // needles stir out of step
+    const x = cx + Math.cos(a) * rr + stir, y = cy + Math.sin(a) * rr + stir * .5, sz = (2.6 + h * 1.6) * S;
     dot(x + 2 * S, y + 3 * S, sz, "#000", .4 * k);
     dot(x, y, sz, ["#1f5a30", "#2a7a3e", "#3a9c54", "#4fb868"][(i + j) % 4], .95 * k);
   }
   for (let i = 0; i < N; i += 7) {  // berries in threes, every seventh cluster
     const a = (i + .5) / N * Math.PI * 2, x = cx + Math.cos(a) * mid, y = cy + Math.sin(a) * mid;
-    for (const [dx, dy] of [[0, 0], [3.4, 1.2], [1.2, 3.4]]) { dot(x + dx * S + 1.5 * S, y + dy * S + 2 * S, 2.6 * S, "#000", .4 * k); dot(x + dx * S, y + dy * S, 2.6 * S, "#e2333b", k); dot(x + dx * S - .8 * S, y + dy * S - .8 * S, .9 * S, "#ffd0d0", .8 * k); }
+    const glint = Math.max(0, Math.sin(T * .9 + i * 1.37) - .93) / .07;  // a berry catches the light, briefly
+    for (const [dx, dy] of [[0, 0], [3.4, 1.2], [1.2, 3.4]]) { dot(x + dx * S + 1.5 * S, y + dy * S + 2 * S, 2.6 * S, "#000", .4 * k); dot(x + dx * S, y + dy * S, 2.6 * S, "#e2333b", k); dot(x + dx * S - .8 * S, y + dy * S - .8 * S, (.9 + glint * .8) * S, "#ffd0d0", (.8 + .2 * glint) * k); }
   }
   const bx = cx, by = cy + mid;  // the bow, tied on the wreath at the bottom: two loops and two tails, in red dots
   for (let t = 0; t < 1; t += .07) for (const sd of [-1, 1]) {
     const a = t * Math.PI * 2, lx = bx + sd * (15 + Math.cos(a) * 13) * S, ly = by + Math.sin(a) * 9 * S;
     dot(lx, ly, 3 * S, "#c4202b", k);
   }
-  for (let t = 0; t <= 1; t += .08) for (const sd of [-1, 1]) dot(bx + sd * (4 + t * 12) * S, by + (6 + t * 22) * S, 2.8 * S, "#c4202b", k);
+  for (let t = 0; t <= 1; t += .08) for (const sd of [-1, 1]) dot(bx + sd * (4 + t * 12) * S + Math.sin(T * 2.1 + t * 3.5 + sd) * t * t * 4 * S, by + (6 + t * 22) * S, 2.8 * S, "#c4202b", k);  // the tails lift at the ends
   dot(bx, by, 5.5 * S, "#e2333b", k);
   for (let i = 0; i < 10; i++) {  // a few warm lights, each fading in and out on its own beat
     const a = (i / 10 + hash1(i) * .08) * Math.PI * 2, rr = mid + (hash1(i + 20) - .5) * band, w = .5 + .5 * Math.sin(T * .7 + i * 2.3);
     dot(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 2.2 * S, "#fff1c4", (.25 + .7 * w) * k);
     dot(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 6 * S, "#ffd27a", .12 * w * k);
   }
-  g.globalAlpha = 1;
+  for (let i = 0; i < 7; i++) {  // a spark running round the band, with a short fading tail
+    const a = T * .45 - i * .05 - Math.PI / 2, f = 1 - i / 7;
+    dot(cx + Math.cos(a) * (mid - band * .2), cy + Math.sin(a) * (mid - band * .2), (2.4 * f + .6) * S, "#fff6d8", .85 * f * f * k);
+    if (!i) dot(cx + Math.cos(a) * (mid - band * .2), cy + Math.sin(a) * (mid - band * .2), 8 * S, "#ffd27a", .18 * k);
+  }
+  g.restore(); g.globalAlpha = 1;
 }
 const SIGIL_STILL = new Set(["christmas", "hiphop", "ambient"]);  // kinds that keep their own ring motion: the wreath, the record, Ambient's tide
 function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = null, grow = 1, flow = 0) {  // grow: 0-1, the bloom when a station starts (v0.144); flow: how far the wave of light has travelled, in rings (v0.149)  // swell(x, y) in 0-1 units: how much the dot there grows, during a ripple
@@ -6810,6 +6819,26 @@ function factCard(g, e, P, sh, txt) {
   }
   g.restore();
 }
+/* Scene facts (v0.169): stations with a scene but no city (Christmas Vinyl, Nightride, Ambient Sleeping Pill, The Fan) keep a
+   short deck of checked facts in facts.js. Click the scene in the margins for the next one, drawn with the chosen reveal */
+const SCENE_INK = {
+  "christmas-vinyl": { lit: "#fff1c4", edge: "#f4c542", bg: "#0b140e" }, nightride: { lit: "#ffd6f6", edge: "#ff5ad7", bg: "#0d0716" },
+  "sleeping-pill": { lit: "#eef3ff", edge: "#a9bddc", bg: "#070a10" }, "the-fan": { lit: "#fff0b0", edge: "#ffb612", bg: "#0a0a0a" },
+};
+function sceneFacts(e, id) {
+  const deck = (window.SCENE_FACTS || {})[id]; if (!deck || !deck.length) return;
+  const sf = sceneFacts.s && sceneFacts.s.id === id ? sceneFacts.s : (sceneFacts.s = { id, n: cityClick.n, i: Math.floor(Math.random() * deck.length), shown: null });
+  const mx = cityMouse.x, my = cityMouse.y, inScene = mx >= 0 && e.outside(mx, my);
+  const want = inScene ? "pointer" : ""; if (cityClick.cursor !== want) { cityClick.cursor = want; document.body.style.cursor = want; }
+  if (cityClick.n !== sf.n) {
+    sf.n = cityClick.n;
+    if (inScene) { sf.i = (sf.i + 1) % deck.length; sf.shown = { m: { x: mx - 1, w: 2, top: Math.min(e.H - 4, my + 34), text: deck[sf.i] }, at: e.now, out: null }; }
+    else if (sf.shown && sf.shown.out === null) sf.shown.out = e.now;
+  }
+  if (sf.shown && sf.shown.out === null && e.now - sf.shown.at > 15) sf.shown.out = e.now;
+  if (sf.shown && sf.shown.out !== null && (e.still || e.now - sf.shown.out > .32)) sf.shown = null;
+  if (sf.shown) factCard(e.g, e, SCENE_INK[id] || { lit: e.hot, edge: e.hot, bg: "#000" }, sf.shown, sf.shown.m.text.toUpperCase());
+}
 const cityClick = { n: 0, cursor: "" };  // each click or tap on the scene, for the landmark facts (v0.166)
 addEventListener("click", ev => {
   const inMargin = ev.target === document.body || ev.target === document.documentElement, c = $("cityBand"), r = c && !c.hidden ? c.getBoundingClientRect() : null;
@@ -7569,6 +7598,8 @@ function drawStationTheme(t) {
   let topG = null; e.top = () => topG || (topG = themeTopCtx(u));
   if (cityOn) FX.city(e, themeState.city || (themeState.city = {}));
   if (want && want.draw) want.draw(e, themeState.own || (themeState.own = {}));
+  if (special && e.desktop) sceneFacts(e, id);
+  else if (!cityOn && cityClick.cursor) { cityClick.cursor = ""; document.body.style.cursor = ""; }  // no pointer hand left behind
   if (!topG && themeTop && themeTop.dirty) { themeTop.getContext("2d").clearRect(0, 0, themeTop.width, themeTop.height); themeTop.dirty = false; }
   if (cur) drawWeather(e, themeState.sky || (themeState.sky = {}), cur, (st.city || st.place || "").toUpperCase());
 }

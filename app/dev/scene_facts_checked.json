@@ -1,0 +1,48 @@
+{
+ "the-fan": [
+  {"verdict": "ok", "text": "The Steelers have won six Super Bowls, tied with the Patriots for the most.", "note": "Six each, Patriots lost Super Bowl LX; nbcsports.com, cbsnews.com"},
+  {"verdict": "ok", "text": "Broadcaster Myron Cope created the Terrible Towel for a 1975 playoff game.", "note": "Debuted 27 Dec 1975 vs Colts; steelers.com, wikipedia.org"},
+  {"verdict": "ok", "text": "Franco Harris made the Immaculate Reception against the Raiders on 23 December 1972.", "note": "nfl.com, profootballhof.com"},
+  {"verdict": "fix", "text": "Bill Mazeroski's home run won the 1960 World Series, the only Game 7 walk-off homer in its history.", "note": "Other Game 7 walk-off hits exist (1924 McNeely, 1991 Larkin, 1997 Renteria); only HR is Maz; mlb.com, sabr.org"},
+  {"verdict": "ok", "text": "The Penguins have won the Stanley Cup five times: 1991, 1992, 2009, 2016 and 2017.", "note": "nhl.com, britannica.com"},
+  {"verdict": "ok", "text": "Roberto Clemente's 3,000th hit, in 1972, was his last regular-season hit.", "note": "30 Sep 1972 double off Matlack, final regular-season at-bat; baseballhall.org, sabr.org"},
+  {"verdict": "ok", "text": "The Steelers, Pirates and Penguins all wear black and gold, the colours of the city flag.", "note": "Flag colours from William Pitt's arms; wikipedia.org, heinzhistorycenter.org"},
+  {"verdict": "ok", "text": "Mario Lemieux came out of retirement in 2000 as the Penguins' owner and their star.", "note": "Announced 11 Dec, returned 27 Dec 2000, first NHL owner-player; espn.com, nhl.com"},
+  {"verdict": "ok", "text": "PNC Park opened in 2001, looking across the Allegheny River at downtown.", "note": "First game 9 Apr 2001; mlb.com, sabr.org"},
+  {"verdict": "ok", "text": "KDKA aired the first live radio broadcast of a baseball game, from Forbes Field in 1921.", "note": "5 Aug 1921, Harold Arlin, Pirates vs Phillies; sabr.org, baseballhall.org"},
+  {"verdict": "ok", "text": "Pittsburgh's 1979 sweep: the Pirates won the World Series and the Steelers the Super Bowl that season.", "note": "1979 WS; Super Bowl XIV closed the 1979 NFL season (XIII also won in calendar 1979); wikipedia.org, si.com"},
+  {"verdict": "ok", "text": "Sidney Crosby was drafted first overall by the Penguins in 2005.", "note": "30 Jul 2005, Ottawa; nhl.com"}
+ ],
+ "christmas-vinyl": [
+  {"verdict": "fix", "text": "Guinness World Records lists Bing Crosby's White Christmas as the best-selling single of all time.", "note": "Guinness claim, est. 50M copies; early sales are estimates so attribute it; guinnessworldrecords.com"},
+  {"verdict": "ok", "text": "Jingle Bells was the first song played in space, by the Gemini 6 crew in 1965.", "note": "Schirra and Stafford, Dec 1965; airandspace.si.edu, guinnessworldrecords.com"},
+  {"verdict": "ok", "text": "Silent Night was first sung in Oberndorf, Austria, on Christmas Eve 1818.", "note": "St Nicholas church; wikipedia.org, historytoday.com"},
+  {"verdict": "ok", "text": "All I Want for Christmas Is You first topped the Billboard Hot 100 in 2019, 25 years after release.", "note": "Chart dated 21 Dec 2019; cbsnews.com, billboard.com"},
+  {"verdict": "ok", "text": "Rudolph first appeared in a 1939 Montgomery Ward booklet written by Robert L. May.", "note": "si.edu, npr.org"},
+  {"verdict": "ok", "text": "Mel Tormé and Bob Wells wrote The Christmas Song during a hot summer in 1945.", "note": "July 1945 heat wave, Toluca Lake; npr.org, cbsnews.com"},
+  {"verdict": "ok", "text": "Phil Spector's Christmas album came out on 22 November 1963, the day Kennedy was shot.", "note": "wikipedia.org, rollingstone.com"},
+  {"verdict": "ok", "text": "The first commercial Christmas card was commissioned by Henry Cole in London in 1843.", "note": "Designed by J.C. Horsley; vam.ac.uk, loc.gov"},
+  {"verdict": "ok", "text": "Jingle Bells was written by James Lord Pierpont and published in 1857 as One Horse Open Sleigh.", "note": "Published 16 Sep 1857, Oliver Ditson; wikipedia.org, history.com"},
+  {"verdict": "ok", "text": "Brenda Lee was 13 when she recorded Rockin' Around the Christmas Tree in 1958.", "note": "Born 11 Dec 1944; session July or Oct 1958, 13 either way; wikipedia.org, cbsnews.com"}
+ ],
+ "sleeping-pill": [
+  {"verdict": "fix", "text": "Brian Eno named ambient music in the 1978 liner notes of Music for Airports.", "note": "Notes dated Sep 1978 but LP release is given as 1978 or Feb 1979; wikipedia.org, udiscovermusic.com"},
+  {"verdict": "ok", "text": "Erik Satie wrote 'furniture music' in 1917, meant to be heard but not listened to.", "note": "First set 1917; wikipedia.org, openculture.com"},
+  {"verdict": "ok", "text": "Eno found the idea while laid up in 1975, listening to a record too quiet to hear over the rain.", "note": "Discreet Music liner notes, after Jan 1975 accident; wikipedia.org, kcrw.com"},
+  {"verdict": "ok", "text": "Max Richter's Sleep runs about eight and a half hours, written to be heard asleep.", "note": "8:24; wikipedia.org, npr.org"},
+  {"verdict": "ok", "text": "William Basinski's Disintegration Loops are old tapes crumbling as he digitised them in 2001.", "note": "1980s loops digitised summer 2001; npr.org, soundonsound.com"},
+  {"verdict": "ok", "text": "Hiroshi Yoshimura's Music for Nine Post Cards was made for Tokyo's Hara Museum in 1982.", "note": "Made as background music for Hara Museum; wikipedia.org, e-flux.com"},
+  {"verdict": "fix", "text": "Music for Airports was later installed at the Marine Air Terminal of New York's LaGuardia Airport.", "note": "LaGuardia install confirmed but not as the first; conceived at Cologne Bonn; wikipedia.org"},
+  {"verdict": "ok", "text": "Aphex Twin's Selected Ambient Works 85-92 was released in 1992.", "note": "9 Nov 1992 on Apollo; wikipedia.org"}
+ ],
+ "nightride": [
+  {"verdict": "ok", "text": "Synthwave borrows from 1980s film scores, with John Carpenter a key influence.", "note": "wikipedia.org, soundonsound.com"},
+  {"verdict": "ok", "text": "Kavinsky's Nightcall became a synthwave anthem after opening the film Drive in 2011.", "note": "2010 single, Drive title sequence; wikipedia.org, stereogum.com"},
+  {"verdict": "ok", "text": "Outrun, another name for the genre, comes from Sega's 1986 driving game Out Run.", "note": "wikipedia.org"},
+  {"verdict": "ok", "text": "The Yamaha DX7, from 1983, is one of the best-selling synthesisers ever made.", "note": "200,000+ units; wikipedia.org, yamaha.com"},
+  {"verdict": "ok", "text": "Vangelis made much of the Blade Runner score on a Yamaha CS-80.", "note": "musicradar.com, wikipedia.org"},
+  {"verdict": "ok", "text": "Tangerine Dream scored Thief and Risky Business, touchstones of the sound.", "note": "1981 and 1983; wikipedia.org, americansongwriter.com"},
+  {"verdict": "ok", "text": "Stranger Things' theme, by Kyle Dixon and Michael Stein of S U R V I V E, took synthwave to TV in 2016.", "note": "Emmy-winning theme; wikipedia.org, rollingstone.com"},
+  {"verdict": "ok", "text": "Jan Hammer's Miami Vice Theme reached number one on the Billboard Hot 100 in 1985.", "note": "Chart dated 9 Nov 1985; billboard.com"}
+ ]
+}

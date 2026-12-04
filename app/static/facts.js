@@ -490,3 +490,53 @@ window.CITY_FACTS = {
   "Paton Bridge": "Opened in 1953, it was among the first large all-welded bridges in the world."
  }
 };
+
+// Scene facts (v0.169): stations with a scene but no city. Click the scene's margins for the next one. Checked by web search.
+window.SCENE_FACTS = {
+ "the-fan": [
+  "The Steelers have won six Super Bowls, tied with the Patriots for the most.",
+  "Broadcaster Myron Cope created the Terrible Towel for a 1975 playoff game.",
+  "Franco Harris made the Immaculate Reception against the Raiders on 23 December 1972.",
+  "Bill Mazeroski's home run won the 1960 World Series, the only Game 7 walk-off homer in its history.",
+  "The Penguins have won the Stanley Cup five times: 1991, 1992, 2009, 2016 and 2017.",
+  "Roberto Clemente's 3,000th hit, in 1972, was his last regular-season hit.",
+  "The Steelers, Pirates and Penguins all wear black and gold, the colours of the city flag.",
+  "Mario Lemieux came out of retirement in 2000 as the Penguins' owner and their star.",
+  "PNC Park opened in 2001, looking across the Allegheny River at downtown.",
+  "KDKA aired the first live radio broadcast of a baseball game, from Forbes Field in 1921.",
+  "Pittsburgh's 1979 sweep: the Pirates won the World Series and the Steelers the Super Bowl that season.",
+  "Sidney Crosby was drafted first overall by the Penguins in 2005."
+ ],
+ "christmas-vinyl": [
+  "Guinness World Records lists Bing Crosby's White Christmas as the best-selling single of all time.",
+  "Jingle Bells was the first song played in space, by the Gemini 6 crew in 1965.",
+  "Silent Night was first sung in Oberndorf, Austria, on Christmas Eve 1818.",
+  "All I Want for Christmas Is You first topped the Billboard Hot 100 in 2019, 25 years after release.",
+  "Rudolph first appeared in a 1939 Montgomery Ward booklet written by Robert L. May.",
+  "Mel Tormé and Bob Wells wrote The Christmas Song during a hot summer in 1945.",
+  "Phil Spector's Christmas album came out on 22 November 1963, the day Kennedy was shot.",
+  "The first commercial Christmas card was commissioned by Henry Cole in London in 1843.",
+  "Jingle Bells was written by James Lord Pierpont and published in 1857 as One Horse Open Sleigh.",
+  "Brenda Lee was 13 when she recorded Rockin' Around the Christmas Tree in 1958."
+ ],
+ "sleeping-pill": [
+  "Brian Eno named ambient music in the 1978 liner notes of Music for Airports.",
+  "Erik Satie wrote 'furniture music' in 1917, meant to be heard but not listened to.",
+  "Eno found the idea while laid up in 1975, listening to a record too quiet to hear over the rain.",
+  "Max Richter's Sleep runs about eight and a half hours, written to be heard asleep.",
+  "William Basinski's Disintegration Loops are old tapes crumbling as he digitised them in 2001.",
+  "Hiroshi Yoshimura's Music for Nine Post Cards was made for Tokyo's Hara Museum in 1982.",
+  "Music for Airports was later installed at the Marine Air Terminal of New York's LaGuardia Airport.",
+  "Aphex Twin's Selected Ambient Works 85-92 was released in 1992."
+ ],
+ "nightride": [
+  "Synthwave borrows from 1980s film scores, with John Carpenter a key influence.",
+  "Kavinsky's Nightcall became a synthwave anthem after opening the film Drive in 2011.",
+  "Outrun, another name for the genre, comes from Sega's 1986 driving game Out Run.",
+  "The Yamaha DX7, from 1983, is one of the best-selling synthesisers ever made.",
+  "Vangelis made much of the Blade Runner score on a Yamaha CS-80.",
+  "Tangerine Dream scored Thief and Risky Business, touchstones of the sound.",
+  "Stranger Things' theme, by Kyle Dixon and Michael Stein of S U R V I V E, took synthwave to TV in 2016.",
+  "Jan Hammer's Miami Vice Theme reached number one on the Billboard Hot 100 in 1985."
+ ]
+};
