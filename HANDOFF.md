@@ -7,7 +7,7 @@ Start here (a paste-in restart prompt is in `NEXT_SESSION.md`). What the app doe
 | Field | Value |
 |---|---|
 | Product | Per Annum Sound (renamed from Pi Radio; folder stays `pi-radio`) |
-| Version | v0.149 |
+| Version | v0.150 |
 | Owner | Robert |
 | Live site | https://10skis.github.io/per-annum-sound/, published by GitHub Actions on every push to `main` (moved from perannum.netlify.app on 2026-11-22) |
 | Repo | `~/Documents/per-annum-sound`, public at https://github.com/10skis/per-annum-sound (personal account; split out of the work workspace repo on 2026-11-22) |
@@ -39,7 +39,7 @@ After any change: rebuild `web/`, check in the browser at 1371 or 1440 px and at
 | Dial (desktop) | No glyphs that read as a known symbol (⌘ was swapped out). A station can set `glyph:` for a drawn one from `GLYPH_ART` (Christmas Vinyl HD has a tree); drawn glyphs use currentColor, never emoji, and are absolutely centred in the slot (inline SVG sits on the baseline and rides high). Text glyphs go through `glyphFor()`, which wraps each in a `.gc` span nudged by `glyphNudge()` (ink measured on a canvas) so it centres; slots centre with flex, since text-align can't centre a glyph wider than its box. Rotating window: ring of katakana glyphs, about six either side of the current one, fading. Not the centerpiece (he rejected that mockup). ◀ turns the ring clockwise, ▶ anticlockwise; drag follows the hand; scroll down or right = next |
 | Tape tuner | Under the dial (desktop) and under the tuner (phones). Thin 1 px analog ticks, a number every fifth, group bands, needle. Swipe or drag left = higher stations |
 | Volume | Two-finger swipe right = louder |
-| Phones | Tuner strip instead of the dial; no clock in the header (status bar has it); ? in the header; brand shows P·A·S |
+| Phones | Tuner strip instead of the dial; no clock in the header (status bar has it), but the temperature (v0.150); ? in the header; brand shows P·A·S |
 | Level displays | Eight: Trace, Meter, Needle, Goniometer, Loudness, then eye candy (Phosphor, Fluid, Reels). Goniometer is the first version, a random dot cloud with LO and HI clouds; v0.49's trace lives on as Phosphor. Eye candy is welcome here; avoid repeating the spectrum screens' displays. Fluid is a 3D dot surface with spikes; Phosphor, Goniometer and Fluid all have LO and HI side versions |
 | Art shimmer | Breathing, not flashing (v0.50): a 5.2 s ring or 4.6 s sweep every 7 to 16 s, dots swelling by up to about 40%, no highlight colour. Cover art and sigils (v0.51). Since v0.49 halftone art swells its own dots (read back from the image onto `#artDots`, image hidden only during the ripple); logos keep the `.shimmer` overlay |
 | Hold | Tap the art to hold shimmer and sigil rotation; tap the title to stop its scroll. Tap again resumes; remembered per device. About opens from the line under the title and the description, not the title |

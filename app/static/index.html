@@ -317,6 +317,7 @@ const DISPLAY = (() => {
   .ro { color: var(--amber-mid); white-space: nowrap; }
   .roTemp { font: inherit; letter-spacing: inherit; padding: 0; cursor: pointer; }
   .roTemp:hover { color: var(--amber); }
+  .ph-temp { display: none; font: inherit; letter-spacing: inherit; color: var(--amber-mid); padding: 0; }  /* phones only: the readouts row is desktop's (v0.150) */
   .ro i { font: 600 10px var(--cond); font-style: normal; letter-spacing: .16em; color: var(--amber-dim); margin-right: 6px; }
 
   /* Level strip under the art (desktop): the last ~30 s of left and right level */
@@ -441,7 +442,8 @@ const DISPLAY = (() => {
     .strip .detail { display: block; order: 1; }
     .strip .detail > :not(.desc) { display: none !important; }
     .strip .desc { font-size: clamp(16px, 4.6vw, 19px); color: var(--amber-dim); margin-top: 6px; }
-    .head .sig { display: none; }  /* phones: the header is for the timers */
+    .head .sig { display: none; }  /* phones: the header is for the timers, and the temperature (v0.150) */
+    .head .ph-temp:not([hidden]) { display: inline; }
     .head .brand { margin-right: auto; }  /* brand on the left, status and keys to the right */
     .head .help-head { display: inline; }
     .help-btn { display: none; }
@@ -1088,6 +1090,7 @@ const DISPLAY = (() => {
   <div class="head">
     <span class="brand"><span class="full">PER ANNUM SOUND</span><span class="short" aria-hidden="true">P·A·S</span></span>
     <span class="sig" id="sig"></span>
+    <button class="ph-temp" id="phTemp" hidden title="Switch °C and °F"></button>
     <span class="clock ghost" id="clock" data-ghost="88:88"></span>
     <span id="status">--</span>
     <button class="sleep" id="sleepBtn" hidden aria-label="Sleep timer" title="Sleep timer: tap for 15, 30, 60, 90 min, off">ZZ</button>
@@ -1960,11 +1963,9 @@ const RO_SPEED = 28;
 let tempUnit = store.get("piRadioTempUnit", "C");
 const fmtTemp = c => tempUnit === "F" ? Math.round(c * 9 / 5 + 32) + "°F" : Math.round(c) + "°C";
 function tempAt(id, st) { const cur = id && st && st.geo ? weatherAt(id, st) : null; return cur && Number.isFinite(cur.temperature_2m) ? cur.temperature_2m : null; }
-$("sig").addEventListener("click", e => {
-  if (!e.target.closest("[data-temp]")) return;
-  tempUnit = tempUnit === "C" ? "F" : "C"; store.set("piRadioTempUnit", tempUnit); haptic();
-  if (S) drawSignal(S.signal || {}, S.playing);
-});
+function switchTempUnit() { tempUnit = tempUnit === "C" ? "F" : "C"; store.set("piRadioTempUnit", tempUnit); haptic(); if (S) drawSignal(S.signal || {}, S.playing); }
+$("sig").addEventListener("click", e => { if (e.target.closest("[data-temp]")) switchTempUnit(); });
+$("phTemp").addEventListener("click", switchTempUnit);
 function drawSignal(sig, playing) {
   const st = STN[selectedId()] || {}, cells = [];
   const cell = (k, v) => `<span class="ro"><i>${k}</i>${v}</span>`;
@@ -1972,6 +1973,7 @@ function drawSignal(sig, playing) {
   if (st.geo) cells.push(cell("Pos", geoText(st.geo)));
   if (st.tz) cells.push(cell("Local", `<b class="roTime" style="font-weight:400">--:--</b>`));
   const temp = tempAt(selectedId(), st);
+  $("phTemp").hidden = temp == null; if (temp != null) $("phTemp").textContent = fmtTemp(temp);  // the phone header's copy
   if (temp != null) cells.push(`<button class="ro roTemp" data-temp title="Switch °C and °F"><i>Temp</i>${fmtTemp(temp)}</button>`);
   if (st.geo) cells.push(cell("From " + HOME_NAME, Math.round(distKm(HOME, st.geo)).toLocaleString("en-US") + " KM"));
   const parts = [sig.codec, sig.kbps && sig.kbps + "K", sig.khz && sig.khz + "KHZ", sig.channels && (sig.channels > 1 ? "ST" : "MONO")].filter(Boolean);
