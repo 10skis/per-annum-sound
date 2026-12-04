@@ -625,12 +625,18 @@ const DISPLAY = (() => {
   .vis, .map { padding: 12px; display: grid; gap: 6px; align-content: start; }
   .vis { grid-template-rows: auto 64px auto 44px; }
   .vis-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .art { position: relative; }
+  .hold-mark { position: absolute; top: 10px; right: 12px; z-index: 3; font-family: var(--dot); font-size: 15px; letter-spacing: .1em; color: var(--amber-mid); pointer-events: none; }  /* the art's motion is held: tap to resume (v0.152) */
   .vis-src { font-family: var(--dot); font-size: 15px; color: var(--amber-dim); letter-spacing: .1em; }
   .vis canvas { width: 100%; height: 100%; min-height: 0; display: block; contain: size; cursor: pointer; }  /* no size feedback into the grid */
   .vis-name { cursor: pointer; }
   .vis-idx { font-family: var(--dot); font-size: 15px; color: var(--amber-dim); letter-spacing: .08em; }
   .map canvas { width: 100%; aspect-ratio: 2.4 / 1; display: block; cursor: crosshair; touch-action: pan-y; }
-  .map .seg { grid-template-columns: repeat(5, auto); }
+  .map .seg { grid-template-columns: repeat(4, auto); }
+  .map .vis-head { position: relative; }
+  .region-list { position: absolute; right: 0; top: 30px; z-index: 6; display: grid; min-width: 150px; background-color: var(--fill); border: 1px solid var(--amber-dim); }  /* the continents, picked directly (v0.152) */
+  .region-list button { height: 26px; padding: 0 10px; text-align: left; font: 17px var(--dot); color: var(--amber-mid); letter-spacing: .06em; }
+  .region-list button:hover, .region-list button.on { color: var(--bg); background-color: var(--amber); }
   .map .seg button { height: 24px; padding: 0 6px; font-size: 16px; }
   @media (max-width: 459px) {  /* four range keys need the row: the label gives way */
     .map .vis-head .label { display: none; }
@@ -1126,6 +1132,7 @@ const DISPLAY = (() => {
       <img id="art" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
       <canvas id="sigil" class="sigil" hidden aria-hidden="true"></canvas>
       <canvas id="artDots" class="sigil" hidden aria-hidden="true"></canvas>
+      <span class="hold-mark" id="holdMark" hidden>HOLD</span>
     </div>
     <div class="screen lvl cham">
       <div class="vis-head"><button class="label vis-name" id="lvlName">Trace</button><span class="vis-idx" id="lvlIdx"></span></div>
@@ -1192,8 +1199,9 @@ const DISPLAY = (() => {
       <div class="vis-head">
         <span class="label">Stations by city</span>
         <div class="seg" role="group" aria-label="Map range">
-          <button id="rngLocal">LOCAL</button><button id="rngRegion" title="A continent: tap again for the next">EUROPE</button><button id="rngWorld">TERRA</button><button id="rngGalaxy">GALAXY</button>
+          <button id="rngLocal">LOCAL</button><button id="rngRegion" aria-haspopup="true" aria-expanded="false" title="Pick a continent">EUROPE</button><button id="rngWorld">TERRA</button><button id="rngGalaxy">GALAXY</button>
         </div>
+        <div class="region-list" id="regionList" hidden role="menu" aria-label="Continents"></div>
       </div>
       <canvas id="navMap" role="img" aria-label="Map of station cities. Tap a city to list its stations."></canvas>
       <div class="map-foot" id="mapFoot"></div>
@@ -1621,16 +1629,22 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
   for (const r of m.rings) {
     // Each genre dresses its rings its own way: broadcast arcs (Talk), engraved fine lines (Classical), bubbles swelling
     // with the bass (Pop), hand-printed wobble (Indie), soft glow (Jazz), diamonds or flyer dots (Electronic, Hip-hop), a
-    // wreath with berries on the outer rings (Christmas). Under all of it, a soft wave of light travels outward through
-    // the rings (v0.149: the rings and their dots stay put and only brightness moves, so nothing shuffles or jitters),
-    // except where the motion is the design: the wreath, the record, and Ambient, whose rings breathe and shed mist
-    let rad = (60 + r.ring * 15) * S, edge = 1, wave = 0;
-    if (!SIGIL_STILL.has(kind)) { wave = .5 + .5 * Math.cos((r.ring - flow) / 4 * Math.PI * 2); edge = .5 + .5 * wave; }  // a crest every four rings
+    // wreath (Christmas). Under all of it the rings grow outward from the centre, except where the motion is the design:
+    // the wreath, the record, and Ambient, whose rings breathe and shed mist
+    // v0.152: real growth. Each ring expands slowly from the centre, fades out at the rim and is reborn small; it keeps the
+    // same dots its whole life (counted for the middle of its run), so the gaps widen as it grows and nothing reshuffles
+    let rad = (60 + r.ring * 15) * S, edge = 1, ringDots = 0;
+    const wave = 0;
+    if (!SIGIL_STILL.has(kind)) {
+      const span = NR * 15, p = ((r.ring + flow) * 15) % span;
+      rad = (60 + p) * S; edge = clamp01(p / 15) * clamp01((span - p) / 24);
+      ringDots = Math.floor((60 + span / 2) * Math.PI * 2 / ((kind === "classical" ? 4.5 : 9)));
+    }
     if (kind === "ambient") rad += Math.sin(T * .7 + r.ring * .9) * 4 * S;
     if (kind === "christmas" && r.ring >= NR - 5) continue;  // the wreath takes the outer rings' place (v0.149)
     const bk = clamp01((grow * (NR + 3) - r.ring) / 3); if (bk <= 0) continue;  // inner rings first, each easing out from the centre
     rad *= .45 + .55 * EASE.out(bk);
-    const fine = kind === "classical", dots = Math.floor(rad * Math.PI * 2 / ((fine ? 4.5 : 9) * S));
+    const fine = kind === "classical", dots = ringDots || Math.floor(rad * Math.PI * 2 / ((fine ? 4.5 : 9) * S));
     const fadeOut = edge * bk;
     if (kind === "jazz") { g.shadowColor = ON; g.shadowBlur = 6 * S; }
     for (let d = 0; d < dots; d++) {
@@ -1707,8 +1721,8 @@ function drawSigil(t) {
   const playing = !!(S && S.playing);  // a new station, or play after a stop: the rings bloom out again (v0.144)
   if (playing && !sigil.wasPlaying) sigil.bornAt = t; sigil.wasPlaying = playing;
   const grow = reduceMotion || sigil.bornAt == null ? 1 : EASE.out(clamp01((t - sigil.bornAt) / 1800));
-  // The wave moves outward while playing, calmly: about one ring every three seconds, a little quicker with the music,
-  // whose level is smoothed over a couple of seconds so the pace never twitches (v0.149)
+  // The rings grow outward while playing, calmly: one ring's spacing every three seconds or so, a little quicker with the
+  // music, whose level is smoothed over a couple of seconds so the pace never twitches (v0.149, v0.152)
   sigil.lv = (sigil.lv || 0) + (Math.min(1, avgOf(visLevels) * 2) - (sigil.lv || 0)) * (1 - Math.exp(-dt * .8));
   if (playing && !reduceMotion && !artHeld) sigil.flow = (sigil.flow || 0) + dt * (.3 + sigil.lv * .25);
   if (S && S.playing && !reduceMotion && !artHeld) for (const r of sigil.model.rings) r.rot += r.speed * dt;
@@ -2860,7 +2874,7 @@ const KEYS = [
   [["/"], "/", "Search stations; Enter plays the first match", () => $("stSearch").focus()],
   [["y"], "Y", "Your year and crate (or tap the name at the top)", () => $("wrap").hidden ? openWrap() : closeWrap()],
   [["?"], "?", "This panel", () => toggleHelp()],
-  [["Escape"], "ESC", "Close whatever is open", () => { toggleHelp(false); closeAbout(); toggleDisplay(false); toggleFilter(false); closeSync(); closeWrap(); closeTrackMenu(); }],
+  [["Escape"], "ESC", "Close whatever is open", () => { toggleHelp(false); closeAbout(); toggleDisplay(false); toggleFilter(false); closeSync(); closeWrap(); closeTrackMenu(); toggleRegionList(false); }],
 ];
 $("helpKeys").innerHTML = KEYS.map(([, k, does]) => `<dt>${esc(k)}</dt><dd>${esc(does)}</dd>`).join("");
 document.addEventListener("keydown", e => {
@@ -3144,6 +3158,7 @@ function toggleZoom(x, y) {
 }
 const MARK = "#e8c43a", MARK_HOT = "#ffe56e";  // station markers on the maps and the galaxy
 function drawMap(t) {
+  followRegion();
   if (mapRange === "galaxy") return drawGalaxy(t);
   const c = $("navMap");
   if (!c || !LAND) return;
@@ -3467,10 +3482,23 @@ $("navMap").addEventListener("wheel", e => {
   e.preventDefault();
   panMap(-e.deltaX, -e.deltaY);
 }, { passive: false });
-$("rngRegion").addEventListener("click", () => {  // the continent you last looked at; tapped again, the next one
-  const last = store.get("piRadioRegion", "europe");
-  setMapRange(REGIONS.includes(mapRange) ? REGIONS[(REGIONS.indexOf(mapRange) + 1) % REGIONS.length] : last);
-});
+// The continent key opens a list of the six (v0.152); the map also follows the station you tune to onto its continent
+function toggleRegionList(open = $("regionList").hidden) {
+  const box = $("regionList");
+  if (open) box.innerHTML = REGIONS.map(r => `<button role="menuitem" data-rg="${r}" class="${r === mapRange ? "on" : ""}">${REGION_LABEL[r]}</button>`).join("");
+  box.hidden = !open; $("rngRegion").setAttribute("aria-expanded", open);
+}
+$("rngRegion").addEventListener("click", e => { e.stopPropagation(); toggleRegionList(); });
+$("regionList").addEventListener("click", e => { const b = e.target.closest("[data-rg]"); if (!b) return; setMapRange(b.dataset.rg); toggleRegionList(false); });
+document.addEventListener("click", e => { if (!$("regionList").hidden && !e.target.closest("#regionList")) toggleRegionList(false); });
+const regionOf = st => st && st.geo ? ["europe", "usa", "oceania", "asia", "latam", "africa"].find(r => inRange(RANGES[r], { lat: st.geo[0], lon: st.geo[1] })) : null;  // tightest first
+let regionFor = null;
+function followRegion() {  // once per station: a continent view moves to the station's continent, and the key remembers it
+  const id = selectedId(); if (id === regionFor) return; regionFor = id;
+  const r = regionOf(STN[id]); if (!r) return;
+  if (REGIONS.includes(mapRange)) { if (r !== mapRange) setMapRange(r); }
+  else { store.set("piRadioRegion", r); $("rngRegion").textContent = REGION_LABEL[r]; }
+}
 $("rngGalaxy").addEventListener("click", () => setMapRange("galaxy"));
 
 /* Galaxy: the collection as a barred spiral, from mockups/galaxy-map.html (v0.70). NTS and the
@@ -3653,9 +3681,11 @@ $("art").addEventListener("load", () => $("artScreen").style.setProperty("--art"
 /* Tap the art or the title to hold its motion (shimmer and turning sigil; title scroll), tap again
    to resume. Remembered on this device. */
 let artHeld = store.get("piRadioArtHeld", false);
+$("holdMark").hidden = !artHeld;
 function holdArt(on) {
   artHeld = on;
   store.set("piRadioArtHeld", on);
+  $("holdMark").hidden = !on;  // a still sigil always says why
   if (on) { $("shimmer").className = "shimmer"; endDotRipple(); }  // stop a ripple mid-run
 }
 function holdTitle(on) {

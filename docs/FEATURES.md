@@ -42,7 +42,7 @@ ZZ in the header (or S), while playing: 15, 30, 60, 90 minutes, off. The header 
 |---|---|
 | Title line | Station, then the show or track, scrolling when long. Tap to hold the scroll |
 | Second line | The show's subtitle or the station's group; TUNING and NO SIGNAL here too |
-| Art | Cover art as an amber halftone, a station logo, or for stations without either, a sigil: dotted rings with the city code and name that bloom out when a station starts and carry a slow wave of light outward while it plays, dressed in the genre's look (Ambient's breathe instead and shed mist). Every so often a ripple or sweep runs through the dots. Tap the art to hold its motion |
+| Art | Cover art as an amber halftone, a station logo, or for stations without either, a sigil: dotted rings with the city code and name that bloom out when a station starts and keep growing outward from the middle while it plays, dressed in the genre's look (Ambient's breathe instead and shed mist). Every so often a ripple or sweep runs through the dots. Tap the art to hold its motion |
 | Detail (desktop) | Up to five genre tags, a scrolling description, and NTS show progress with time left |
 | Track line (phone) | The current track, with a heart to keep it |
 
@@ -126,7 +126,7 @@ Four keys over the map (LOCAL, a continent, TERRA, GALAXY), or M to step through
 | Range | What it shows |
 |---|---|
 | LOCAL | The current station's city as a street map from OpenStreetMap: roads, rivers, coast, water and parks. Every station city has one |
-| Continents | One key shows USA, EUROPE, ASIA, AFRICA, LATIN AMERICA or OCEANIA; tap it again for the next. Land, borders, state and province lines, rivers and lakes (wide screens; phones get plain dots) |
+| Continents | One key shows the continent; tap it for a list of USA, EUROPE, ASIA, AFRICA, LATIN AMERICA and OCEANIA. A continent view follows the station you tune to. Land, borders, state and province lines, rivers and lakes (wide screens; phones get plain dots) |
 | TERRA | The world, drifting slowly; tap the European or North American cluster to zoom to that range |
 | GALAXY | The whole collection as a turning barred spiral: NTS round the core, one arm per group. Tap a star to play |
 

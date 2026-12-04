@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.151: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.152: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.152 | 2026-12-04 | Sigil rings really grow from the middle (fixed dots); HOLD mark; continent list that follows the station | [link](updates/2026-12-04-growth-hold-continents.md) |
 | v0.151 | 2026-12-04 | Map hover as a loupe (no glow); The Fan's crowd out of the band | [link](updates/2026-12-04-map-loupe.md) |
 | v0.150 | 2026-12-04 | Temperature in the phone header, tap to switch °C and °F | [link](updates/2026-12-04-phone-temp.md) |
 | v0.149 | 2026-12-04 | Sigils: a calm wave of light instead of moving rings (no jitter); a real wreath for Christmas Vinyl HD | [link](updates/2026-12-04-calm-sigils-wreath.md) |
