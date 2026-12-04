@@ -5852,7 +5852,6 @@ function buildCity(e, name, hz, scale) {  // masks to dots, once per size and pl
     return line && hr(cx, cy) > depth * (lit ? .55 : .8) ? (lit ? "slope" : "dark") : "shade";
   };
   for (let y = p / 2; y < hz; y += p) for (let x = p / 2; x < e.W; x += p) {
-    if (!e.outside(x, y)) continue;
     const cx = Math.round(x / p), cy = Math.round(y / p);
     if (at(fd, x, y)) { cells.push({ x, y, kind: "front", r: hr(cx, cy), r2: hr(cy, cx) }); continue; }
     if (at(fd, x - p, y) || at(fd, x + p, y) || at(fd, x, y - p) || at(fd, x, y + p)) { if (at(bd, x, y) || at(ld, x, y)) continue; }  // a gap round anything in front
@@ -5888,7 +5887,8 @@ function buildCity(e, name, hz, scale) {  // masks to dots, once per size and pl
     const at1 = maskOf(mk), own = cells.filter(d => at1(d.x, d.y)), has = new Set(own.map(d => d.x + "," + d.y));
     mk.rim = own.filter(d => !has.has((d.x - p) + "," + d.y) || !has.has((d.x + p) + "," + d.y) || !has.has(d.x + "," + (d.y - p)) || !has.has(d.x + "," + (d.y + p)));
   }
-  return { name, cells, marks, movers, grown: !!plan.grown };
+  const byKind = k => cells.filter(d => k.includes(d.kind));
+  return { name, cells, marks, movers, grown: !!plan.grown, edge: byKind(["edge"]), win: byKind(["win"]), edgeWin: byKind(["edge", "win"]), edgeFront: byKind(["edge", "front"]), green: byKind(["tree", "ridge"]) };
 }
 // Things that move or light in particular cities, after dark unless noted; `s` carries time, night and level
 const CITY_LIFE = {
@@ -6075,7 +6075,7 @@ const HOL_MOVING = {
   diwali:      { 2026: "11-08", 2027: "10-29", 2028: "10-17", 2029: "11-05", 2030: "10-26" },
   midautumn:   { 2026: "09-25", 2027: "09-15", 2028: "10-03", 2029: "09-22", 2030: "09-12" },
   loykrathong: { 2026: "11-24", 2027: "11-13", 2028: "11-01", 2029: "11-20", 2030: "11-09" },
-  ramadan:     { 2026: "02-18", 2027: "02-08", 2028: "01-28", 2029: "01-16", 2030: "01-05" },
+  ramadan:     { 2026: "02-18", 2027: "02-08", 2028: "01-28", 2029: "01-16", 2030: ["01-05", "12-26"] },  // the Islamic year is 11 days short: 2030 has two
   eid:         { 2026: "03-20", 2027: "03-09", 2028: "02-26", 2029: "02-14", 2030: "02-04" },
   eidadha:     { 2026: "05-27", 2027: "05-16", 2028: "05-05", 2029: "04-24", 2030: "04-13" },
   matariki:    { 2026: "07-10", 2027: "06-25", 2028: "07-14", 2029: "07-06", 2030: "06-21" },
@@ -6092,7 +6092,7 @@ function nthNum(y, mo, wd, n) {  // the nth weekday of a month (0 = Sunday); n =
   const last = new Date(Date.UTC(y, mo, 0)); return dayNum(y, mo, last.getUTCDate() - (last.getUTCDay() - wd + 7) % 7 + (n + 1) * 7);
 }
 function holBase(rule, y) {  // a moving rule's day for a year, or null
-  if (rule.table) { const v = HOL_MOVING[rule.table][y]; return v ? dayNum(y, +v.slice(0, 2), +v.slice(3)) : null; }
+  if (rule.table) { const v = HOL_MOVING[rule.table][y]; return v ? [].concat(v).map(d => dayNum(y, +d.slice(0, 2), +d.slice(3))) : null; }  // one date or several (v0.161)
   if (rule.easter != null) return easterNum(y) + rule.easter;
   if (rule.orthodox != null) return orthodoxNum(y) + rule.orthodox;
   if (rule.nth) return nthNum(y, ...rule.nth) + (rule.off || 0);
@@ -6106,7 +6106,7 @@ function holOn(rule, y, mo, d) {  // is this local date inside the rule?
     return a <= b ? md >= a && md <= b : md >= a || md <= b;
   }
   const n = dayNum(y, mo, d), [s0, s1] = rule.span || (rule.oktoberfest ? [0, 15] : [0, 0]);
-  for (const yy of [y - 1, y, y + 1]) { const b = holBase(rule, yy); if (b != null && n >= b + s0 && n <= b + s1) return true; }
+  for (const yy of [y - 1, y, y + 1]) { const bs = holBase(rule, yy); if (bs != null) for (const b of [].concat(bs)) if (n >= b + s0 && n <= b + s1) return true; }
   return false;
 }
 // When in the day each effect shows, unless an entry sets `at`: hours [from, to], "all", or "night" (after dusk to 1 am)
@@ -6192,7 +6192,7 @@ const HOL_FX = {
   lights: { draw(e, C, P, s, o, k) {  // holiday strands along the rooflines, twinkling; garlands or street strings where a city hangs them
     if (s.night < .3 && !o.garlands) return;
     const n = (s.night > .3 ? clamp01((s.night - .3) / .3) : .5) * s.fade, cols = holCols(o, o.garlands ? ["red", "gold", "green", "blue", "pink"] : ["red", "green", "gold", "white"]);
-    for (const d of C.cells) if (d.kind === "edge" && d.r < .3 + .35 * k) {
+    for (const d of C.edge) if (d.r < .3 + .35 * k) {
       const tw = e.still ? 1 : .55 + .45 * Math.sin(s.t * (1.2 + d.r * 2) + d.r2 * 40);
       cityDot(e, d.x, d.y, 2.2, cols[Math.floor(d.r2 * 97) % cols.length], tw * n * .95);
     }
@@ -6215,10 +6215,10 @@ const HOL_FX = {
   } },
   lamps: { draw(e, C, P, s, o, k) {  // candles, diyas, warm windows, processions, bells, stars: small lights people set out
     const night = s.night > .3, n = s.fade;
-    if (o.warm || o.windows) for (const d of C.cells) if (d.kind === "win" && night) cityDot(e, d.x, d.y, 2.2, o.windows ? HOL_INK.gold : P.lit, (o.windows ? .9 : .7) * n);
-    if (o.colour) { const c = hink(o.colour); swagRows(e, s, 2, (a, b, y) => swag(e, a, b, y, 6, 5, (x, yy, q) => cityDot(e, x, yy + (Math.round(x / 5) % 2 ? 2 : 0), 2.4, c, .9 * n))); for (const d of C.cells) if (d.kind === "edge" && d.r < .4) cityDot(e, d.x, d.y, 2.2, c, .8 * n); }
+    if (o.warm || o.windows) for (const d of C.win) if (night) cityDot(e, d.x, d.y, 2.2, o.windows ? HOL_INK.gold : P.lit, (o.windows ? .9 : .7) * n);
+    if (o.colour) { const c = hink(o.colour); swagRows(e, s, 2, (a, b, y) => swag(e, a, b, y, 6, 5, (x, yy, q) => cityDot(e, x, yy + (Math.round(x / 5) % 2 ? 2 : 0), 2.4, c, .9 * n))); for (const d of C.edge) if (d.r < .4) cityDot(e, d.x, d.y, 2.2, c, .8 * n); }
     if (o.diyas || o.candles || o.marigold || o.torches || o.lanterns || (!o.warm && !o.windows && !o.colour && !o.bells && !o.stars && !o.procession && !o.water && !o.flowers)) {
-      let i = 0; for (const d of C.cells) if ((d.kind === "edge" || d.kind === "win") && d.r < .18 + .2 * k && night) flame(e, s, d.x, d.y, .9, i++);
+      let i = 0; for (const d of C.edgeWin) if (d.r < .18 + .2 * k && night) flame(e, s, d.x, d.y, .9, i++);
       for (let x = 6; x < e.W; x += o.diyas ? 7 : 11) if (e.outside(x, s.hz - 2)) { if (o.marigold) cityDot(e, x, s.hz - 1, 2.4, HOL_INK.orange, .9 * n); if (night) flame(e, s, x + 3, s.hz - 4, .8, x); }
     }
     if (o.procession && !e.still) { const L = e.W * .3, x0 = ((s.t * 6) % (e.W + L)) - L; for (let i = 0; i < 40; i++) flame(e, s, x0 + i * (L / 40), s.hz - 6 + (i % 3), .8, i); }
@@ -6251,7 +6251,7 @@ const HOL_FX = {
   } },
   pumpkins: { draw(e, C, P, s, o, k) {  // jack-o'-lanterns on the steps and in a few windows
     const n = s.fade; let i = 0;
-    for (const d of C.cells) if (d.kind === "win" && d.r < .12) flame(e, s, d.x, d.y, .8, i++);
+    for (const d of C.win) if (d.r < .12) flame(e, s, d.x, d.y, .8, i++);
     for (let x = 9; x < e.W; x += 23) if (e.outside(x, s.hz - 3) && hash1(x) < .6) { cityDot(e, x, s.hz - 3, 5, HOL_INK.orange, .95 * n); cityDot(e, x - 1, s.hz - 4, 1, "#000000", .9 * n); cityDot(e, x + 1, s.hz - 4, 1, "#000000", .9 * n); cityDot(e, x, s.hz - 6, 2, HOL_INK.green, .8 * n); }
   } },
   bonfire: { draw(e, C, P, s, o, k) {  // fires on the ground, sparks going up; a row on the levee, one big pyre in Bologna
@@ -6309,7 +6309,7 @@ const HOL_FX = {
   } },
   petals: { draw(e, C, P, s, o, k) {  // cherry blossom: petals drifting on the wind, and the trees gone pink
     const c = hink((o.colours || ["pink"])[0]), N = Math.round(70 * k);
-    for (const d of C.cells) if ((d.kind === "tree" || d.kind === "ridge") && d.r < .25) cityDot(e, d.x, d.y, 2.2, c, .8 * s.fade);
+    for (const d of C.green) if (d.r < .25) cityDot(e, d.x, d.y, 2.2, c, .8 * s.fade);
     if (e.still) return;
     for (let j = 0; j < N; j++) { const x = (hash1(j) * e.W + s.t * (10 + s.windX * 30) + Math.sin(s.t * .8 + j) * 8) % e.W, y = (hash1(j + 50) * s.hz + s.t * (6 + hash1(j) * 5)) % s.hz;
       cityDot(e, (x + e.W) % e.W, y, (j % 3) ? 1.6 : 2.2, c, .85 * s.fade); }
@@ -6318,6 +6318,7 @@ const HOL_FX = {
     const n = clamp01((s.night - .3) / .3) * s.fade * k; if (n <= 0) return;
     const t = e.still ? 0 : s.t;
     for (let x = 2; x < e.W; x += 4) {
+      if (!e.band && x > e.u.left && x < e.u.right) { x = e.u.right; continue; }  // the console hides the middle: skip it (v0.161)
       const v = .5 + .5 * Math.sin(x * .013 + t * .11) * Math.sin(x * .031 - t * .07), top = e.H * (.06 + .06 * Math.sin(x * .02 + t * .05)), L = e.H * (.12 + .22 * v);
       for (let y = top; y < top + L; y += 4) { const q = (y - top) / L; cityDot(e, x, y, 2, q > .82 ? HOL_INK.pink : HOL_INK.green, .55 * v * (1 - q * .6) * n); }
     }
@@ -6435,7 +6436,7 @@ function mastLights(e, C, P, s, name, from, to) {  // a pulse of light climbs a 
 }
 function runLights(e, C, P, s, name) {  // a run of light along a bridge's top: a bright head and a fading tail
   const m = C.marks.find(k => k.name === name); if (!m || s.night < .3) return;
-  for (const d of C.cells) if ((d.kind === "edge" || d.kind === "front") && d.x > m.x && d.x < m.x + m.w && d.y > m.top - 2) {
+  for (const d of C.edgeFront) if (d.x > m.x && d.x < m.x + m.w && d.y > m.top - 2) {
     const ph = ((((d.x - m.x) / m.w) - (e.still ? .5 : s.t * .22)) % 1 + 1) % 1, b = ph < .02 ? 1 : ph < .45 ? Math.exp(-(ph - .02) * 9) : 0;
     if (b > .03) cityDot(e, d.x, d.y, 2.6, P.light, .9 * b * s.fade);
   }
@@ -6464,9 +6465,15 @@ addEventListener("pointerdown", ev => {
 // switching to the music, lights on the tallest tops after dark, a plane now and then, each city's own life,
 // a grown city's name, and a landmark's name while the pointer is over it
 const TERRAIN_INK = { ridge: .74, snow: .4, slope: .42, dark: .26, tree: .34, shade: 0 };  // terrain cells' strength; shade only blocks
+// The city's colours: the display's ink with the city's own laid over (Pittsburgh's gold), built once per colour change.
+// Shared by the city, the band and the wings (v0.161: the slim band and the wings had a fallback without the city's own)
+function cityPal(name) {
+  const c = cityPal.c || (cityPal.c = {}), k = name + ":" + DISPLAY.ink.v;
+  return c[k] || (c[k] = Object.assign({ bg: DISPLAY.ink.bg, body: DISPLAY.ink["amber-dim"], edge: DISPLAY.ink["amber-mid"], lit: DISPLAY.ink.amber, light: "#ffffff" }, CITY_COLOURS[name] || {}));
+}
 FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   const name = cityName(e.st); if (!themeKinds.city || !e.desktop || !name || e.u.left < (e.cityMin || 110)) return;  // CITY off hides it in every scene
-  const key = name + e.W + "x" + e.H + ":" + Math.round(e.u.left) + ":" + Math.round(e.u.right) + ":" + Math.round(e.u.top) + ":" + Math.round(hz) + ":" + scale;
+  const key = name + e.W + "x" + e.H + ":" + Math.round(e.u.left) + ":" + Math.round(e.u.right) + ":" + Math.round(hz) + ":" + scale;  // not the console's top: scrolling doesn't rebuild (v0.161)
   if (st.key !== key) {
     const changed = !st.c || st.c.name !== name;
     if (changed && st.c && !e.still) { st.prev = st.c; st.prevWb = st.wb; st.prevAt = e.now; }  // the old city fades as the new one rises
@@ -6474,10 +6481,9 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
     st.top = st.c.cells.reduce((a, d) => Math.min(a, d.y), hz); st.bornAt = changed && !e.still ? e.now : -99;
   }
   const C = st.c, g = e.g, sun = localSun(e.st, st), t = e.still ? 0 : e.now, dt = Math.min(.1, e.dt || .03);
-  if (!st.pal || st.palV !== DISPLAY.ink.v) { st.palV = DISPLAY.ink.v; st.pal = Object.assign({ bg: DISPLAY.ink.bg, body: DISPLAY.ink["amber-dim"], edge: DISPLAY.ink["amber-mid"], lit: DISPLAY.ink.amber, light: "#ffffff" }, CITY_COLOURS[name] || {}); }
-  const P = st.pal, night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1;
+  const P = st.pal = cityPal(name), night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1;
   const lvl = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2);
-  const wx = (weatherCache[selectedId()] || {}).cur || {}, ws = Number.isFinite(wx.wind_speed_10m) ? wx.wind_speed_10m : 8, wd = Number.isFinite(wx.wind_direction_10m) ? wx.wind_direction_10m : 270;
+  const wx = (weatherCache[placeKey(STN[selectedId()])] || {}).cur || {}, ws = Number.isFinite(wx.wind_speed_10m) ? wx.wind_speed_10m : 8, wd = Number.isFinite(wx.wind_direction_10m) ? wx.wind_direction_10m : 270;
   const rise = EASE.out(clamp01((e.now - st.bornAt) / 1.2)), s = { t, h: sun.h, min: (sun.h % 1) * 60, night, fade: EASE.inOut(clamp01((e.now - st.bornAt - .5) / .8)),
     wind: clamp01(ws / 40), windX: Math.max(-1, Math.min(1, -Math.sin(wd * Math.PI / 180) * ws / 40)),  // km/h; the east-west part blows across the screen
     sinceSet: sun.len == null ? 0 : sun.day ? -(1 - sun.prog) * sun.len : sun.prog * (24 - sun.len), hz };
@@ -6487,10 +6493,12 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   const lit = sun.h < 5 ? .3 - sun.h * .04 : sun.h < 16 ? .06 : sun.h < 21 ? .06 + (sun.h - 16) / 5 * .6 : .66 - (sun.h - 21) * .12;
   const draw = (C, wb, mul, cut) => {  // the silhouette, then its cells; `cut` hides what hasn't risen yet, with a soft edge
     g.globalAlpha = mul; g.fillStyle = P.bg;
-    if (!e.band) { for (const d of C.cells) if (d.y > cut - 8) g.fillRect(d.x - 2, d.y - 2, 4, 4); }
+    // Cells behind the console are skipped as they're drawn (v0.161), so the city stays built while the page scrolls
+    if (!e.band) { for (const d of C.cells) if (d.y > cut - 8 && e.outside(d.x, d.y)) g.fillRect(d.x - 2, d.y - 2, 4, 4); }
     else for (const d of C.cells) if (d.y > cut - 6) g.clearRect(d.x - 1.5, d.y - 1.5, 3, 3);  // the band clears: the far row goes behind
     for (let i = 0; i < C.cells.length; i++) {
-      const d = C.cells[i], soft = clamp01((d.y - cut) / 14) * mul * (e.band ? 1.7 : 1); if (soft <= 0) continue;  // the band sits on lit glass: a touch stronger
+      const d = C.cells[i]; if (!e.band && !e.outside(d.x, d.y)) continue;
+      const soft = clamp01((d.y - cut) / 14) * mul * (e.band ? 1.7 : 1); if (soft <= 0) continue;  // the band sits on lit glass: a touch stronger
       const ta = TERRAIN_INK[d.kind]; if (ta === 0) continue;
       g.fillStyle = d.kind === "front" ? P.front || P.edge : d.kind === "edge" || d.kind === "ridge" || d.kind === "slope" ? P.edge : d.kind === "snow" ? P.light : P.body;
       g.globalAlpha = (ta || (d.kind === "front" ? .78 : d.kind === "edge" ? .6 : d.kind === "win" ? .2 : .32)) * soft;
@@ -6578,7 +6586,7 @@ function drawCityBand(t) {
   }
   const e = { g, W: w, H: h, now, dt, still: reduceMotion, u: { left: w / 2, right: w / 2, top: 0 }, st, desktop: true, band: true, bass, kick: 0, boxes: [], weather: false,
               mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k, outside: () => true };
-  const P = cityBandState.st.pal || { body: DISPLAY.ink["amber-dim"], edge: DISPLAY.ink["amber-mid"], lit: DISPLAY.ink.amber };
+  const P = cityPal(name);
   // A far row behind the landmarks, low and faint, grown from the city's name (v0.118)
   let hs = 2166136261; for (const ch of name + "far") hs = Math.imul(hs ^ ch.charCodeAt(0), 16777619);
   const rr = () => (hs = Math.imul(hs ^ (hs >>> 15), 2246822507) >>> 0) / 4294967296;
@@ -6610,7 +6618,7 @@ function drawCityWings(st, name, hy, k, u, P, T, dt) {
   const dpr = window.devicePixelRatio || 1;
   if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
   const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  const p = Math.max(3, Math.round(4 * k)), maxH = Math.min(H * .3, 150 * k), key = [name, W, H, Math.round(u.left), Math.round(u.right), Math.round(hy), p].join(":");
+  const p = Math.max(3, Math.round(4 * k)), maxH = Math.min(H * .3, 150 * k), key = [name, W, H, Math.round(u.left), Math.round(u.right), p].join(":");  // y is kept from the horizon, so scrolling doesn't rebuild (v0.161)
   if (S.wingKey !== key) {
     S.wingKey = key; S.wingCells = [];
     for (const side of ["L", "R"]) {
@@ -6620,24 +6628,25 @@ function drawCityWings(st, name, hy, k, u, P, T, dt) {
       for (let dist = 2; dist < span;) {
         const bw = Math.round((10 + rr() * 26) / p) * p, fall = 1 - dist / span, bh = Math.max(p * 2, Math.round(maxH * (.25 + .75 * rr()) * (.35 + .65 * fall) / p) * p);
         const x0 = side === "L" ? u.left - dist - bw : u.right + dist;
-        for (let x = x0; x < x0 + bw; x += p) for (let y = hy - bh; y < hy; y += p) {
+        for (let x = x0; x < x0 + bw; x += p) for (let y = -bh; y < 0; y += p) {
           const cx = Math.round(x / p), cy = Math.round(y / p), v = Math.sin(cx * 12.9898 + cy * 78.233) * 43758.5453;
-          S.wingCells.push({ x: Math.round(x), y: Math.round(y), top: y < hy - bh + p, win: cx % 2 === 1 && cy % 2 === 1, r: v - Math.floor(v), fade: clamp01(1 - Math.abs((x + bw / 2) - (side === "L" ? u.left : u.right)) / span) ** 1.3 });
+          S.wingCells.push({ x: Math.round(x), y, top: y < -bh + p, win: cx % 2 === 1 && cy % 2 === 1, r: v - Math.floor(v), fade: clamp01(1 - Math.abs((x + bw / 2) - (side === "L" ? u.left : u.right)) / span) ** 1.3 });
         }
-        if (!tallest || bh > tallest.h) tallest = { x: x0 + bw / 2, y: hy - bh, h: bh, fade: fall };
+        if (!tallest || bh > tallest.h) tallest = { x: x0 + bw / 2, y: -bh, h: bh, fade: fall };
         dist += bw + p;
       }
       if (tallest) S.wingCells.push({ beacon: true, ...tallest });
     }
   }
-  const sun = localSun(st, S.sunCache || (S.sunCache = {})), h = sun.h, night = sun.day ? 0 : 1;
+  const sun = localSun(st, S.sunCache || (S.sunCache = {})), h = sun.h, night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1;  // dusk fades, as on the city
   const lit = h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12, z = Math.max(1.6, p * .5);
   for (const d of S.wingCells) {
-    if (d.beacon) { if (night) { const ph = (T % 1.6) / 1.6, b = ph < .06 ? ph / .06 : Math.exp(-(ph - .06) * 8); g.globalAlpha = .9 * b * d.fade; g.fillStyle = "#ff5a4a"; g.fillRect(Math.round(d.x) - 1, Math.round(d.y) - 3, 3, 3); } continue; }
+    const dy = Math.round(hy + d.y);
+    if (d.beacon) { if (night > .3) { const ph = (T % 1.6) / 1.6, b = ph < .06 ? ph / .06 : Math.exp(-(ph - .06) * 8); g.globalAlpha = .9 * b * d.fade * night; g.fillStyle = "#ff5a4a"; g.fillRect(Math.round(d.x) - 1, dy - 3, 3, 3); } continue; }
     const on = d.win && d.r < lit / .7, a = d.fade;
-    g.fillStyle = on ? P.lit : d.top ? P.edge : P.body; g.globalAlpha = (on ? .75 : d.top ? .5 : .2) * a; g.fillRect(d.x, d.y, z, z);
+    g.fillStyle = on ? P.lit : d.top ? P.edge : P.body; g.globalAlpha = (on ? .75 : d.top ? .5 : .2) * a; g.fillRect(d.x, dy, z, z);
     // the reflection: mirrored below the horizon, fainter, rippling a pixel or two
-    const ry = Math.round(2 * hy - d.y + p), wob = Math.round(Math.sin(ry * .4 + T * 1.2) * 1.5);
+    const ry = Math.round(hy - d.y + p), wob = Math.round(Math.sin(ry * .4 + T * 1.2) * 1.5);
     if (ry < H) { g.globalAlpha = (on ? .25 : .07) * a * clamp01(1 - (ry - hy) / maxH); g.fillRect(d.x + wob, ry, z, z * .6); }
   }
   g.globalAlpha = .4; g.fillStyle = P.edge;
@@ -7063,8 +7072,11 @@ const THE_PIT = { name: "pit", dot: "xerox", draw(e, st) {
 // Live weather where the station is: fetched once a station has stayed tuned for a moment (turning
 // the dial past twenty stations doesn't ask twenty times), kept 15 minutes, retried after 2 on a failure
 const weatherCache = {}, weatherWait = { id: null, at: 0 };
+// Cached per place, not per station (v0.161): another station in the same city has its weather at once
+const placeKey = st => st && st.geo ? st.geo.map(v => (+v).toFixed(2)).join(",") : "";
 function weatherAt(id, st) {
   if (!st || !st.geo || !st.tz || st.tz === "UTC") return null;  // made-up places have no weather
+  id = placeKey(st);
   const w = weatherCache[id], now = Date.now();
   if (weatherWait.id !== id) { weatherWait.id = id; weatherWait.at = now; }
   if (now - weatherWait.at < 1500) return w ? w.cur || null : null;
@@ -7171,11 +7183,11 @@ function drawStationTheme(t) {
   const g = themeFx.getContext("2d");
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const u = document.querySelector(".unit").getBoundingClientRect(), l = document.querySelector(".list").getBoundingClientRect();
-  const boxes = [u, l].map(r => ({ l: r.left - 6, r: r.right + 6, t: r.top - 6, b: r.bottom + 6 }));
+  const boxes = [u, l].map(r => ({ l: r.left - 6, r: r.right + 6, t: r.top - 6, b: r.bottom + 6 })), [b0, b1] = boxes;
   const avg = avgOf, bass = Math.min(1, avg(visLevels.slice(0, 6)) * 1.2);
   themeState.bassSm = (themeState.bassSm || 0) + (bass - (themeState.bassSm || 0)) * .15;
   const e = { g, W, H, now, dt, still: reduceMotion, u, st: st.kind === "nts_mixtape" ? ownClock(st) : st, weather: !!cur, desktop: !phoneLayout.matches, bass, kick: Math.min(1, Math.max(0, bass - themeState.bassSm) * 4),
-              ink: DISPLAY.ink["amber-dim"], hot: DISPLAY.ink.amber, outside: (x, y) => !boxes.some(b => x > b.l && x < b.r && y > b.t && y < b.b) };
+              ink: DISPLAY.ink["amber-dim"], hot: DISPLAY.ink.amber, outside: (x, y) => !((x > b0.l && x < b0.r && y > b0.t && y < b0.b) || (x > b1.l && x < b1.r && y > b1.t && y < b1.b)) };  // the console and the list, unrolled (v0.161)
   e.boxes = boxes;
   if (cityOn) FX.city(e, themeState.city || (themeState.city = {}));
   if (want && want.draw) want.draw(e, themeState.own || (themeState.own = {}));
