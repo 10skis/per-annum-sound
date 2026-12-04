@@ -3435,7 +3435,7 @@ function mapField(g, w, h, z, tx, ty, t, offs) {
   if (!mapField.F || mapField.F.n !== N) mapField.F = { n: N, dx: new Float32Array(N), dy: new Float32Array(N), max: 0 };
   const F = mapField.F;
   if (!lens && !pins.rip.length && F.max < .02) { if (F.max) { F.dx.fill(0); F.dy.fill(0); F.max = 0; } return false; }
-  const ease = 1 - Math.exp(-pins.dt * 12), R = 28, R2 = R * R, k = EASE.inOut(mapLens.k), pull = mode === "magnet" ? .55 : -.3;
+  const ease = 1 - Math.exp(-pins.dt * 12), R = mode === "loupe" ? 18 : 28 /* the loupe a smaller glass, v0.158 */, R2 = R * R, k = EASE.inOut(mapLens.k), pull = mode === "magnet" ? .55 : -.3;
   let max = 0, col = "";
   offs.forEach((o, ci) => {
     for (let i = 0; i < D.n; i++) {

@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.157: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.158: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.158 | 2026-12-04 | A smaller loupe | [link](updates/2026-12-04-smaller-loupe.md) |
 | v0.157 | 2026-12-04 | Map dots kept as data and redrawn as one field: the magnet has no box | [link](updates/2026-12-04-map-field.md) |
 | v0.156 | 2026-12-04 | Map hover MAGNET: dots pulled in toward the pointer like filings (the new default) | [link](updates/2026-12-04-map-magnet.md) |
 | v0.155 | 2026-12-04 | The sigil's matrix maps the land round the station, with the city marked | [link](updates/2026-12-04-sigil-land.md) |
