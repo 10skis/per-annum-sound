@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false  # GitHub's advice for Pages: let a running deploy finish
 
 jobs:
   build:

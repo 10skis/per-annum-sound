@@ -2,7 +2,8 @@
 // last NTS data so the app still opens with no signal. Network first, so updates show
 // straight away; the cached copy is only used offline. Streams are never touched. NTS cover
 // art goes in its own cache, kept to the newest 60 images so it can't grow without end.
-const CACHE = "pi-radio-v3", ART = "pi-radio-art-v1", ART_MAX = 60;
+const BUILD = "dev";  // build_static.py writes the build's stamp here, so each deploy gets a fresh cache (v0.160)
+const CACHE = "pas-" + BUILD, ART = "pi-radio-art-v1", ART_MAX = 60;
 const SHELL = ["./", "index.html", "stations.json", "manifest.webmanifest",
                "static/worldmap.js", "static/geo.js", "static/icon-180.png", "static/icon-512.png"];
 
@@ -26,10 +27,10 @@ self.addEventListener("fetch", e => {
   const art = url.origin !== location.origin && (req.destination === "image" || /\.(jpe?g|png|webp|gif)$/i.test(url.pathname));
   const store = art ? ART : CACHE;
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, url.origin === location.origin ? { cache: "no-cache" } : {}).then(res => {  // our own files: always check with the server
       if (res.ok || res.type === "opaque") {
         const copy = res.clone();
-        caches.open(store).then(c => c.put(req, copy).then(() => art && trim(c)));
+        e.waitUntil(caches.open(store).then(c => c.put(req, copy).then(() => art && trim(c))));  // let the write finish
       }
       return res;
     }).catch(() => caches.match(req).then(hit => hit || (req.mode === "navigate" ? caches.match("index.html") : Response.error())))

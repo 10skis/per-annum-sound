@@ -12,7 +12,7 @@ Control service and web app for Per Annum Sound (the Pi Radio project; renamed 2
 | `art.py` | Renders art as an amber halftone (show and mixtape art) or 1-bit (station logos); 512px for the web, 128px for the OLED |
 | `vis.py` | Spectrum analyser reading MPD's FIFO output |
 | `stations.yaml` | The station list, in groups |
-| `catalog.py` | Loads `stations.yaml`, fills in each station's place and map position, and sorts each group by place (then name, Online last), which is also the dial order |
+| `catalog.py` | Loads `stations.yaml`, fills in each station's place, map position, code and genre family, groups radio by sound for the board, and sorts each group by place (then name, Online last), which is also the dial order |
 | `make_map.py` | Builds `static/worldmap.js`, the land mask for the map, from Natural Earth data in `dev/` |
 | `build_static.py` | Builds the no-server version into `web/` |
 | `static/` | The web app; `static/sw.js` keeps the no-server version usable offline |

@@ -61,6 +61,9 @@ def load(path: Path) -> dict:
     nts = [g for g in data["groups"] if all(st.get("kind", "radio") != "radio" for st in g["stations"])]
     radio = [st for g in data["groups"] if g not in nts for st in g["stations"]]
     data["groups"] = nts + [{"name": name, "stations": [st for st in radio if st["family"] in fams]} for name, fams in BOARD]
+    ids = [st["id"] for g in data["groups"] for st in g["stations"]]
+    assert len(ids) == len(set(ids)), "duplicate station ids"
+    assert len(ids) == len(radio) + sum(len(g["stations"]) for g in nts), "a station's family isn't in BOARD"
     for g in data["groups"]:
         # Each group's list (and the dial) runs by place A to Z, then name; Online stations last
         g["stations"].sort(key=lambda st: (st["place"] == "Online", st["place"].lower(), st["name"].lower()))

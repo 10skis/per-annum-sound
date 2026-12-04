@@ -1321,7 +1321,7 @@ let order = [];          // flat station ids in dial order
 let volDragging = false;
 let schedule = {};
 const pad = (n) => String(n).padStart(2, "0");
-const hhmm = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+const hhmm = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });  // h23: midnight is 00:00, never 24:00
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* No-server mode. The static build (build_static.py) sets PI_RADIO_STATIC: the page reads
@@ -1421,8 +1421,10 @@ const DATA = {
     if (!STATIC) groups = await (await fetch("/api/stations")).json();
     else {
       ({ groups } = await (await fetch("stations.json")).json());
+      // The mixtapes' subtitles come from NTS; a slow or failing feed waits at most 3 s, once, then the board builds anyway (v0.160)
+      const nts = await Promise.race([Promise.resolve(ntsFeed.mixtape("poolside")).then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 3000))]);
       for (const g of groups) for (const st of g.stations)
-        st.sub = st.kind === "radio" ? [st.genre, st.place].filter(Boolean).join(" · ") : st.kind === "nts_mixtape" ? (await ntsFeed.mixtape(st.id)).subtitle || "" : "";
+        st.sub = st.kind === "radio" ? [st.genre, st.place].filter(Boolean).join(" · ") : st.kind === "nts_mixtape" && nts ? (await ntsFeed.mixtape(st.id)).subtitle || "" : "";
     }
     for (const g of groups) for (const st of g.stations) STN[st.id] = { ...st, group: g.name };
     return groups;
@@ -1772,7 +1774,7 @@ if (STATIC) mode = "phone";
 const URLS = {}, NAMES = {};   // station id -> stream URL, display name
 const audio = new Audio();
 audio.preload = "none";
-const local = { id: null, playing: false, volume: 80, desc: null };
+const local = { id: null, playing: false, volume: store.get("piRadioVolume", 80), desc: null };  // volume remembered (v0.160)
 let hls = null;
 /* Tuning: from the tap until sound starts, the line under the title blinks TUNING. A stream that
    hasn't started after 15 s, or whose playlist the host refuses, says NO SIGNAL instead (a
@@ -1800,7 +1802,7 @@ function loadHlsJs() {
   return hlsLoading ||= new Promise((ok, fail) => {
     const s = document.createElement("script");
     s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js";
-    s.onload = ok; s.onerror = fail;
+    s.onload = ok; s.onerror = () => { hlsLoading = null; fail(); };  // a failed load can be tried again (v0.160)
     document.head.appendChild(s);
   });
 }
@@ -1817,6 +1819,7 @@ async function phoneDescribe() {
 }
 
 async function phonePlay(id) {
+  if (id === local.id && local.playing && !audio.paused && !tuning) return;  // already playing: a second tap doesn't restart it (v0.160)
   clearTimeout(phoneIdle);
   if (hls) { hls.destroy(); hls = null; }
   local.id = id;
@@ -1826,9 +1829,15 @@ async function phonePlay(id) {
   const url = URLS[id];
   // Start playback inside the tap: iPhones block audio that starts later.
   if (url.includes(".m3u8") && needsHlsJs) {
-    await loadHlsJs();
+    try { await loadHlsJs(); } catch (_) { return noSignal(id); }
+    if (local.id !== id) return;  // another station was tuned while hls.js loaded (v0.160)
     hls = new Hls();
-    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) noSignal(id); });
+    hls.on(Hls.Events.ERROR, (_, d) => {  // after the start: try to recover, else stop honestly instead of showing ON AIR in silence
+      if (!d.fatal) return;
+      if (tuning) return noSignal(id);
+      if (d.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad(); else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+      else { local.playing = false; setNote("STREAM FAILED ON THIS DEVICE. TRY ANOTHER STATION."); phoneRender(); }
+    });
     hls.loadSource(url);
     hls.attachMedia(audio);
   } else {
@@ -1863,6 +1872,7 @@ function releaseStream() {
   audio.load();  // stops the download, not just the sound
 }
 
+audio.addEventListener("pause", () => { if (local.playing && !tuning) { local.playing = false; phoneRender(); } });  // paused by the system: show stopped, so play works first time (v0.160)
 audio.addEventListener("playing", () => { setNote(""); if (tuning) { stopTuning(); phoneRender(); } });
 audio.addEventListener("error", () => {
   if (!local.playing || (audio.error && audio.error.code === 1)) return;  // 1: aborted by the next station
@@ -1888,6 +1898,8 @@ if ("mediaSession" in navigator) {
 }
 function mediaMeta(s) {
   if (!("mediaSession" in navigator) || s.player !== "phone") return;
+  navigator.mediaSession.playbackState = s.playing ? "playing" : "paused";
+  const key = [s.now.title, s.station.name, s.artSrc, s.art].join("|"); if (key === mediaMeta.key) return; mediaMeta.key = key;  // the lock screen redraws only on a change (v0.160)
   navigator.mediaSession.metadata = new MediaMetadata({
     title: s.now.title || s.station.name, artist: s.station.name, album: "Per Annum Sound",
     artwork: STATIC ? (s.artSrc ? [{ src: s.artSrc, sizes: "400x400" }] : [])
@@ -1905,7 +1917,7 @@ const act = {
   stop: () => mode === "phone" ? phoneStop() : api("/api/stop").then(render),
   volume: (v) => {
     if (mode !== "phone") return api("/api/volume", { value: v }).then(render);
-    local.volume = v; audio.volume = v / 100; phoneRender();
+    local.volume = v; audio.volume = v / 100; store.set("piRadioVolume", v); phoneRender();
   },
 };
 
@@ -2427,9 +2439,11 @@ function buildPresets() {
   $("presets").innerHTML = presets.map((_, i) => `<button class="preset cham" data-slot="${i}"><b>${i + 1}</b><small></small></button>`).join("");
   [...$("presets").children].forEach((b, i) => {
     let hold = null;
-    b.addEventListener("pointerdown", () => {
+    b.addEventListener("pointerdown", e => {
+      if (e.button > 0) return;  // a right or middle click never saves over a preset (v0.160)
       hold = setTimeout(() => { hold = "fired"; savePreset(i); }, HOLD_MS);
     });
+    b.addEventListener("pointerup", () => setTimeout(() => { if (hold === "fired") hold = null; }, 50));  // a hold released off the key doesn't swallow the next click
     // Touch fires pointerleave before click, so cancel only stops a pending hold; click reads "fired".
     const cancel = () => { if (hold && hold !== "fired") { clearTimeout(hold); hold = null; } };
     b.addEventListener("pointerleave", cancel);
@@ -2889,7 +2903,7 @@ const KEYS = [
 $("helpKeys").innerHTML = KEYS.map(([, k, does]) => `<dt>${esc(k)}</dt><dd>${esc(does)}</dd>`).join("");
 document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-  if (!$("syncAsk").hidden && e.key !== "Escape") return;  // no playing stations behind the load dialog
+  if (["syncAsk", "help", "about", "wrap"].some(id => $(id) && !$(id).hidden) && e.key !== "Escape") return;  // with a dialog open, only Esc acts (v0.160)
   const t = e.target;
   if (t.matches && t.matches("input:not([type=range]), textarea, select")) return;
   if (t.matches && t.matches("input[type=range]") && /^(Arrow|Page|Home|End)/.test(e.key)) return;  // sliders (volume, tint, brightness) keep their arrows
@@ -3116,7 +3130,7 @@ function mapBaseLayer(c, w, h, dpr) {
   const done = lines => {
     delete g.fillRect;
     const px = g.getImageData(0, 0, off.width, off.height).data, keep = [];  // lakes and rivers etched a dot away: leave it out
-    for (let i = 0; i < rec.x.length; i++) { const cx = Math.min(off.width - 1, Math.round((rec.x[i] + rec.w[i] / 2) * dpr)), cy = Math.min(off.height - 1, Math.round((rec.y[i] + rec.h[i] / 2) * dpr)); if (px[(cy * off.width + cx) * 4 + 3] > 40) keep.push(i); }
+    for (let i = 0; i < rec.x.length; i++) { const cx = Math.min(off.width - 1, Math.floor((rec.x[i] + rec.w[i] / 2) * dpr)), cy = Math.min(off.height - 1, Math.floor((rec.y[i] + rec.h[i] / 2) * dpr)); if (px[(cy * off.width + cx) * 4 + 3] > 40) keep.push(i); }
     const pick = a => keep.map(i => a[i]);
     mapBase.dots = { n: keep.length, x: Float32Array.from(pick(rec.x)), y: Float32Array.from(pick(rec.y)), w: Float32Array.from(pick(rec.w)), h: Float32Array.from(pick(rec.h)), c: pick(rec.c) };
     mapBase.lines = lines; mapField.F = null;
@@ -3337,6 +3351,7 @@ function drawLocalBase(g, w, h) {
 }
 function setMapRange(rng) {
   mapRange = rng;
+  if (!$("regionList").hidden) toggleRegionList(false);  // M or a key change closes the continent list (v0.160)
   mapZ = { z: 1, target: 1, fx: 0, fy: 0, px: 0, py: 0 };
   $("navMap").style.touchAction = "pan-y";
   store.set("piRadioMapRange", rng);
@@ -3380,7 +3395,7 @@ for (const ev of ["pointerup", "pointercancel"]) $("navMap").addEventListener(ev
 const PIN_R = 34, pins = { m: new Map(), rip: [], last: 0, dt: 0, bass: 0, ripAt: 0 };
 function pinsTick(t, src) {  // once a frame: ease the pointer's pull in and out, age the ripples, maybe start one
   const dt = pins.dt = Math.min(.05, Math.max(0, (t - pins.last) / 1000)); pins.last = t;
-  const want = mapLens.on && !reduceMotion && !mapDrag ? 1 : 0;
+  const want = mapLens.on && !reduceMotion && !(mapDrag && mapDrag.moved) ? 1 : 0;  // a finger held still gets the loupe; a drag pans (v0.160)
   mapLens.k += (want - mapLens.k) * (1 - Math.exp(-dt * 7));
   const f = 1 - Math.exp(-dt * 9); mapLens.x += (mapLens.tx - mapLens.x) * f; mapLens.y += (mapLens.ty - mapLens.y) * f;  // the glass has a little weight (v0.151)
   pins.rip = pins.rip.filter(r => (r.age += dt) < 1.8); pins.rip.forEach(r => r.r += dt * 62);
@@ -3412,7 +3427,8 @@ function mapField(g, w, h, z, tx, ty, t, offs) {
   const N = D.n * offs.length;
   if (!mapField.F || mapField.F.n !== N) mapField.F = { n: N, dx: new Float32Array(N), dy: new Float32Array(N), max: 0 };
   const F = mapField.F;
-  if (!lens && !pins.rip.length && F.max < .02) { if (F.max) { F.dx.fill(0); F.dy.fill(0); F.max = 0; } return false; }
+  // Zoomed in, the dots are always drawn crisp from the field, so the loupe engaging doesn't make them pop (v0.160)
+  if (!lens && !pins.rip.length && F.max < .02 && z < 1.01) { if (F.max) { F.dx.fill(0); F.dy.fill(0); F.max = 0; } return false; }
   const ease = 1 - Math.exp(-pins.dt * 12), R = 18, R2 = R * R, k = EASE.inOut(mapLens.k), pull = -.3;  // the glass: 18 px (v0.158), pushing the dots out
   let max = 0, col = "";
   offs.forEach((o, ci) => {
@@ -3445,9 +3461,10 @@ $("navMap").addEventListener("click", e => {
     return;
   }
   if (best.cities.length > 1 && mapRange === "world") {
-    const zoomTo = ["europe", "usa", "oceania", "asia", "latam", "africa"].find(r => best.cities.every(ci => inRange(RANGES[r], ci)));  // the tightest continent first
+    const c0 = best.cities[0], zoomTo = nearestRegion(c0.lat, c0.lon, REGIONS.filter(r => best.cities.every(ci => inRange(RANGES[r], ci))));
     if (zoomTo) { setMapRange(zoomTo); return; }
   }
+  if (best.cities.length > 1 && mapZ.target <= 1) { toggleZoom(x, y); return; }  // close cities merged into one marker: zoom in so each can be picked (v0.160)
   mapSel = best.cities[0].name; blinkAt(best.x, best.y);
   drawMapFoot();
 });
@@ -3483,7 +3500,7 @@ $("navMap").addEventListener("pointermove", e => {
   mapDrag.moved = true; mapDrag.x = e.clientX; mapDrag.y = e.clientY;
   panMap(dx, dy);
 });
-$("navMap").addEventListener("pointerup", () => { mapDragMoved = !!(mapDrag && mapDrag.moved); mapDrag = null; });
+$("navMap").addEventListener("pointerup", () => { mapDragMoved = !!(mapDrag && mapDrag.moved); mapDrag = null; setTimeout(() => { mapDragMoved = false; }, 0); });  // touch fires no click after a drag: the flag mustn't outlive it (v0.160)
 $("navMap").addEventListener("pointercancel", () => { mapDrag = null; });
 $("navMap").addEventListener("wheel", e => {
   // Not zoomed: only a sideways swipe moves the map; up and down still scroll the page
@@ -3500,7 +3517,12 @@ function toggleRegionList(open = $("regionList").hidden) {
 $("rngRegion").addEventListener("click", e => { e.stopPropagation(); toggleRegionList(); });
 $("regionList").addEventListener("click", e => { const b = e.target.closest("[data-rg]"); if (!b) return; setMapRange(b.dataset.rg); toggleRegionList(false); });
 document.addEventListener("click", e => { if (!$("regionList").hidden && !e.target.closest("#regionList")) toggleRegionList(false); });
-const regionOf = st => st && st.geo ? ["europe", "usa", "oceania", "asia", "latam", "africa"].find(r => inRange(RANGES[r], { lat: st.geo[0], lon: st.geo[1] })) : null;  // tightest first
+const regionOf = st => st && st.geo ? nearestRegion(st.geo[0], st.geo[1], REGIONS.filter(r => inRange(RANGES[r], { lat: st.geo[0], lon: st.geo[1] }))) : null;
+function nearestRegion(lat, lon, list) {  // of the continents whose range holds a point, the one it sits nearest the middle of
+  let best = null, bd = Infinity;
+  for (const r of list) { const R = RANGES[r], d = Math.hypot((lon - (R.lon0 + R.lon1) / 2) / (R.lon1 - R.lon0), (lat - (R.lat0 + R.lat1) / 2) / (R.lat0 - R.lat1)); if (d < bd) { bd = d; best = r; } }
+  return best;
+}
 let regionFor = null;
 function followRegion() {  // once per station: a continent view moves to the station's continent, and the key remembers it
   const id = selectedId(); if (id === regionFor) return; regionFor = id;
@@ -3868,9 +3890,9 @@ function drawArtDots(t) {
 
 /* Keys and gestures panel */
 function toggleHelp(show) {
-  const open = show === undefined ? $("help").hidden : show;
+  const open = show === undefined ? $("help").hidden : show, was = !$("help").hidden;
   $("help").hidden = !open;
-  if (open) $("helpClose").focus(); else $("helpBtn").focus({ preventScroll: true });
+  if (open) $("helpClose").focus(); else if (was) $("helpBtn").focus({ preventScroll: true });  // only back to ? if help was open
 }
 $("helpBtn").addEventListener("click", () => toggleHelp(true));
 $("helpBtn2").addEventListener("click", () => toggleHelp(true));
@@ -3950,6 +3972,7 @@ function fitDesktop() {
     z = Math.max(.7, Math.min(1, z * room / h));
   }
   root.style.setProperty("--fit", z.toFixed(3));
+  fitTrkRow(); fitNext();  // the panel's running rows refit at the console's final size (v0.160)
 }
 // On-screen size over layout size: 1 normally, less while fitDesktop() has scaled the console
 const scaleOf = el => el.getBoundingClientRect().width / (el.offsetWidth || 1) || 1;
@@ -4423,9 +4446,10 @@ function dayNight(st) {
 /* Listening history per station, kept on this device: total time, sessions, last visit. */
 const listenStats = store.get("piRadioListen", {});
 function statFor(id) { return (listenStats[id] = listenStats[id] || { ms: 0, sessions: 0, last: null, prevLast: null }); }
+const localDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;  // the listener's own date (v0.160): UTC split evenings in two
 function flushListen() {
   if (!listen) return;
-  const now = Date.now(), add = now - (listen.saved || listen.since);
+  const now = Date.now(), add = Math.min(now - (listen.saved || listen.since), 120e3);  // at most two minutes a flush: a laptop asleep isn't listening (v0.160)
   logYear(listen.id, add);  // the dated log is the one record of time listened (v0.128); totals are summed from it
   listen.saved = now;
   store.set("piRadioListen", listenStats);
@@ -4491,7 +4515,7 @@ function totalMs(id) { const Y = allYears(); let m = 0; for (const y in Y) m += 
 function logYear(id, ms) {
   if (!(ms > 0) || ms > 864e5) return;
   const Y = getYears(), d = new Date(), y = Y[d.getFullYear()] = Y[d.getFullYear()] || { ms: {}, hours: Array(24).fill(0), days: {} };
-  y.ms[id] = (y.ms[id] || 0) + ms; y.hours[d.getHours()] += ms; y.days[d.toISOString().slice(0, 10)] = 1;
+  y.ms[id] = (y.ms[id] || 0) + ms; y.hours[d.getHours()] += ms; y.days[localDate(d)] = 1;
   store.set("piRadioYears", Y);
 }
 const hrs = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}H ${m % 60}M` : `${m}M`; };
@@ -4505,7 +4529,7 @@ function openWrap(year) {
   const bar = ms => `<span class="wbar">${Array.from({ length: 24 }, (_, i) => `<i class="${i < Math.max(1, Math.round(ms / top * 24)) ? "on" : ""}"></i>`).join("")}</span>`;
   const hmax = Math.max(1, ...(y.hours || [])), peak = (y.hours || []).indexOf(hmax);
   const days = Object.keys(y.days || {}).length;
-  const crateRows = crate.filter(c => (c.at || "").startsWith(yr));
+  const crateRows = crate.filter(c => c.at && String(new Date(c.at).getFullYear()) === String(yr));  // the year where you were, not UTC (v0.160)
   $("wrapBody").innerHTML =
     `<div><h3>PER ANNUM ${esc(yr)}</h3><div class="sub">${Object.keys(store.get("piRadioYearsFrom", {})).length ? "YOUR YEAR ACROSS YOUR DEVICES" : "YOUR YEAR ON THIS DEVICE"}</div></div>` +
     (years.length > 1 ? `<div class="trk-keys">${years.map(v => `<button class="key cham${v === yr ? " on" : ""}" data-year="${v}">${v}</button>`).join("")}</div>` : "") +
@@ -5105,8 +5129,9 @@ function drawBackdrop(t) {
   needle(xr - 10, bd.needle, 40 + bass * 8);
   // Left: the station's day, sunrise to sunset brighter
   if (!bd.sun && st) {
-    const d = new Date(), su = st.geo ? sunTimes(st.geo[0], st.geo[1], d) : {};
-    bd.sun = { now: localHours(d, st), rise: su.rise ? localHours(su.rise, st) : null, set: su.set ? localHours(su.set, st) : null, polar: su.polar || null, at: now };
+    const cl = st.kind === "nts_mixtape" ? ownClock(st) : st;  // a mixtape has no place: the listener's own day (v0.160)
+    const d = new Date(), su = cl.geo ? sunTimes(cl.geo[0], cl.geo[1], d) : {};
+    bd.sun = { now: localHours(d, cl), rise: su.rise ? localHours(su.rise, cl) : null, set: su.set ? localHours(su.set, cl) : null, polar: su.polar || null, at: now };
   }
   if (bd.sun && now - bd.sun.at > 60) bd.sun = null;  // the clock moves on
   const sun = bd.sun || { now: 12 }, xl = lane;
@@ -5259,7 +5284,7 @@ const FX = {  // effects, shared by the themes and the weather; each keeps its o
     e.g.fillStyle = "#cfe6ff";
     for (const d of st.drops) {
       const v = 380 + d.z * 420, len = 3 + Math.round(d.z * 4 + Math.abs(wind) * .05), size = .9 + d.z * .8;
-      if (!e.still) { d.y += v * e.dt; d.x += v * lean * e.dt; if (d.y > e.H) { d.y = -10; d.x = Math.random() * e.W; } }
+      if (!e.still) { d.y += v * e.dt; d.x += v * lean * e.dt; if (d.y > e.H) { d.y = -10; d.x = Math.random() * e.W; } if (d.x > e.W + 20) d.x -= e.W + 40; else if (d.x < -20) d.x += e.W + 40; }
       for (let k = 0; k < len; k++) { e.g.globalAlpha = (.1 + d.z * .28) * (1 - k / len); e.g.fillRect(d.x - k * 3.5 * lean, d.y - k * 3.5, size, size); }
     }
     e.g.globalAlpha = 1;
@@ -5341,7 +5366,7 @@ const FX = {  // effects, shared by the themes and the weather; each keeps its o
   // building from 22:00, full from 01:00 to 04:00, gone by 07:00
   club(e, st) {
     if (!e.desktop) return;
-    const h = e.st ? localHours(new Date(), e.st) : 23, hh = h < 12 ? h + 24 : h;
+    const h = e.st ? localSun(e.st, st).h : 23, hh = h < 12 ? h + 24 : h;
     const I = hh < 22 ? .2 : hh < 25 ? .2 + (hh - 22) / 3 * .8 : hh < 28 ? 1 : hh < 31 ? 1 - (hh - 28) / 3 * .8 : .2, g = e.g, t = e.still ? 0 : e.now;
     if (!st.haze || st.W !== e.W || st.H !== e.H) { st.W = e.W; st.H = e.H; st.haze = Array.from({ length: Math.round(e.W * e.H / 8000) }, () => ({ x: Math.random() * e.W, y: Math.random() * e.H, z: [0, .5, 1][Math.floor(Math.random() * 3)], p: Math.random() * 6 })); }
     st.haze.forEach((p, i) => {
@@ -5423,12 +5448,13 @@ const FX = {  // effects, shared by the themes and the weather; each keeps its o
 // Where the sun is in a station's day, refreshed each minute: the local hour, whether it's up, and
 // how far through the day (or the night) it is, 0 to 1
 function localSun(st, cache) {
-  if (cache.sun && Date.now() - cache.sun.at < 60e3) return cache.sun;
+  const who = st ? (st.id || "") + "|" + (st.tz || "") : "";  // keyed by station (v0.160): a new city never borrows the last one's day
+  if (cache.sun && cache.sun.who === who && Date.now() - cache.sun.at < 60e3) return cache.sun;
   const d = new Date(), h = st ? localHours(d, st) : 12, su = st && st.geo ? sunTimes(st.geo[0], st.geo[1], d) : {};
   let rise = su.rise ? localHours(su.rise, st) : 6, set = su.set ? localHours(su.set, st) : 18;
   if (su.polar) { rise = 0; set = su.polar === "day" ? 24 : 0; }
   const len = ((set - rise) % 24 + 24) % 24 || (su.polar === "day" ? 24 : 0), since = ((h - rise) % 24 + 24) % 24, day = since < len;
-  return cache.sun = { at: Date.now(), h, day, len, prog: day ? since / len : (since - len) / Math.max(1e-6, 24 - len) };
+  return cache.sun = { who, at: Date.now(), h, day, len, prog: day ? since / len : (since - len) / Math.max(1e-6, 24 - len) };
 }
 // A strip of ground under the margin scenes, in dots
 function ground(e, colour, alpha) {
@@ -5963,6 +5989,11 @@ function localDay(st) {  // month and day where the station is, cached a minute
   if (!c[k] || Date.now() - c[k].at > 60e3) { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: k, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date()).map(x => [x.type, x.value])); c[k] = { at: Date.now(), y: +p.year, mo: +p.month, d: +p.day }; }
   return c[k];
 }
+function localNow(st) {  // the station's local date and hour from one reading (v0.160)
+  const tz = st && st.tz || "UTC", f = (localNow.f || (localNow.f = {}))[tz] || (localNow.f[tz] = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }));
+  const p = Object.fromEntries(f.formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { y: +p.year, mo: +p.month, d: +p.day, h: +p.hour + p.minute / 60 };
+}
 const hash1 = n => { const v = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 const hash2 = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };  // a steady 0-1 per grid cell
 // Shapes that move (v0.136): each returns its offset this frame, whole pixels once drawn. `o.sway` bends the top
@@ -6082,21 +6113,21 @@ function holOn(rule, y, mo, d) {  // is this local date inside the rule?
 const HOL_WHEN = { parade: [10, 17], kites: [8, 18], balloons: [9, 12], petals: "all", river: [9, 17], aurora: "dark", tree: "all", lanterns: "all" };
 function holActive(st, s) {  // today's holidays for a station's city, worked out once a minute
   const city = cityName(st), list = HOLIDAYS[city]; if (!list) return [];
-  const c = holActive.c || (holActive.c = {}), key = city + Math.floor(Date.now() / 60e3);
+  const t = localNow(st), c = holActive.c || (holActive.c = {}), key = city + t.y + t.mo + "-" + t.d;  // the list per city and local day
   if (c.key !== key) {
-    const t = localDay(st), y = t.y, prev = new Date((dayNum(y, t.mo, t.d) - 1) * DAY_MS);
+    const y = t.y, prev = new Date((dayNum(y, t.mo, t.d) - 1) * DAY_MS);
     c.key = key;
     c.list = list.filter(([, rule]) => holOn(rule, y, t.mo, t.d) || holOn(rule, prev.getUTCFullYear(), prev.getUTCMonth() + 1, prev.getUTCDate()))
       .map(([name, rule, fx, o = {}]) => ({ name, fx, o, today: holOn(rule, y, t.mo, t.d), yday: holOn(rule, prev.getUTCFullYear(), prev.getUTCMonth() + 1, prev.getUTCDate()) }));
   }
-  const h = s.h;
+  const h = t.h;  // the same clock as the date (v0.160): at midnight the two can't disagree and drop the show
   return c.list.filter(({ fx, o, today, yday }) => {
     if (o.midnight) return (today && h >= 23.8) || (yday && h < .6);  // the midnight that ends the holiday's day
-    if (!today) return false;
     const when = o.at || HOL_WHEN[fx] || "night";
+    if (when === "night") return s.night > .3 && ((today && h >= 12) || (yday && h < 1));  // an evening runs on past midnight
+    if (!today) return false;
     if (when === "all") return true;
     if (when === "dark") return s.night > .3;
-    if (when === "night") return s.night > .3 && (h >= 12 || h < 1);
     return h >= when[0] && h < when[1];
   });
 }
@@ -6194,10 +6225,12 @@ const HOL_FX = {
     if (o.flowers) for (let x = 4; x < e.W; x += 5) cityDot(e, x, s.hz - 1 - (x % 3), 2.2, hink(["red", "gold", "pink", "orange", "white"][Math.round(x / 5) % 5]), .85 * n);
     if (o.water && !e.still) for (let j = 0; j < 14; j++) { const ph = (s.t * .7 + j / 14) % 1, x = holSide(e, hash1(j)) , h = 20 * Math.sin(ph * Math.PI); cityDot(e, x + ph * 10, s.hz - 4 - h, 2, j % 2 ? HOL_INK.blue : "#ffffff", .8 * (1 - ph) * n); }
     if (o.bells) {  // Joya no Kane: the temple bell's 108 strokes, a ring of sound spreading from the pagoda
-      const m = holMarks(C, o.from || "Sensō-ji pagoda")[0] || C.marks[0]; if (!m || e.still) return;
-      const a = s.t % 6, cx = m.x + m.w * .5, cy = m.f - m.h * .4, R = a * 18;
-      for (let i = 0; i < 28; i++) { const t = i / 28 * Math.PI * 2; cityDot(e, cx + Math.cos(t) * R, cy + Math.sin(t) * R * .5, 2, P.light, .6 * (1 - a / 6) * n); }
-      flame(e, s, cx, m.f - 3, 1, 1);
+      const m = holMarks(C, o.from || "Sensō-ji pagoda")[0] || C.marks[0];
+      if (m && !e.still) {
+        const a = s.t % 6, cx = m.x + m.w * .5, cy = m.f - m.h * .4, R = a * 18;
+        for (let i = 0; i < 28; i++) { const t = i / 28 * Math.PI * 2; cityDot(e, cx + Math.cos(t) * R, cy + Math.sin(t) * R * .5, 2, P.light, .6 * (1 - a / 6) * n); }
+        flame(e, s, cx, m.f - 3, 1, 1);
+      }
     }
     if (o.stars) {  // Matariki: the cluster rises in the east before dawn
       const cx = e.u.right + (e.W - e.u.right) * .7, cy = e.H * .2;
@@ -6320,14 +6353,14 @@ const XMAS = (o = {}) => ["Christmas", "12-01..01-06", "lights", o];
 const LNY = (k, o = {}) => [["Lunar New Year", { table: "lny", span: [-1, 3] }, "lanterns", { k, ...o }], ...(k > .6 ? [["Lunar New Year", { table: "lny", span: [-1, -1] }, "fireworks", { midnight: 1, k }]] : [])];
 const US = [["July 4th", "07-04", "fireworks", { k: .8 }], ["Halloween", "10-31", "pumpkins", { at: [17, 23.5] }], ["Thanksgiving", { nth: [11, 4, 4] }, "lamps", { warm: 1 }], XMAS(), NYE(.6)];
 const HOLIDAYS = {
-  "New York": [...US, ["Thanksgiving parade", { nth: [11, 4, 4] }, "balloons", { at: [9, 12] }], ["Rockefeller tree", "12-03..01-06", "tree", { on: "Rockefeller Center", big: 1 }], NYE(.9, { from: "One World Trade Center" }), ...LNY(.3)],
+  "New York": [...US.slice(0, -1), ["Thanksgiving parade", { nth: [11, 4, 4] }, "balloons", { at: [9, 12] }], ["Rockefeller tree", "12-03..01-06", "tree", { on: "Rockefeller Center", big: 1 }], NYE(.9, { from: "One World Trade Center" }), ...LNY(.3)],
   Chicago: [...US, ["St Patrick's", { before: ["03-17", 6] }, "river", {}], ["Christkindlmarket", "11-20..12-24", "lamps", { torches: 1, k: .4 }]],
   Detroit: [...US, ["Thanksgiving parade", { nth: [11, 4, 4] }, "parade", { at: [9, 12] }], ["Ford Fireworks", { nth: [6, 1, -1] }, "fireworks", { from: "Renaissance Center", k: .9 }]],
   "New Orleans": [...US, ["Mardi Gras", { easter: -47, span: [-12, 0] }, "parade", { floats: 1, at: [11, 22] }], ["Bonfires on the levee", "12-24", "bonfire", { row: 1 }]],
   Lafayette: [...US, ["Mardi Gras", { easter: -47, span: [-3, 0] }, "parade", { floats: 1, at: [11, 20] }]],
   Opelousas: [...US, ["Courir de Mardi Gras", { easter: -47 }, "parade", { riders: 1, at: [8, 16] }]],
-  Nashville: [...US, NYE(.8, { from: "Music City" })],
-  Memphis: [...US, ["Elvis candlelight vigil", "08-15", "lamps", { procession: 1, at: [20, 24] }], NYE(.7, { from: "Beale Street" })],
+  Nashville: [...US.slice(0, -1), NYE(.8, { from: "Music City" })],
+  Memphis: [...US.slice(0, -1), ["Elvis candlelight vigil", "08-15", "lamps", { procession: 1, at: [20, 24] }], NYE(.7, { from: "Beale Street" })],
   Austin: [...US],  // the Zilker tree, grackles and bats live in CITY_LIFE (v0.137)
   Seattle: [...US.slice(0, -1), NYE(.9, { from: "Space Needle" }), ...LNY(.25)],
   "Los Angeles": [...US, ["Día de Muertos", "11-01..11-02", "lamps", { marigold: 1 }], ...LNY(.3)],
@@ -6417,6 +6450,7 @@ function wheelTurn(e, C, P, s, name) {  // capsules round a wheel, turning slowl
 const CITY_COLOURS = { Pittsburgh: { lit: "#ffb81c", edge: "#d9a017", body: "#6b5520", light: "#ffd56a", front: "#ffb81c" } };
 const cityMouse = { x: -1, y: -1 };
 addEventListener("mousemove", ev => { cityMouse.x = ev.clientX; cityMouse.y = ev.clientY; }, { passive: true });
+document.addEventListener("mouseout", ev => { if (!ev.relatedTarget) cityMouse.x = cityMouse.y = -1; });  // the pointer left the window: no name stays up (v0.160)
 // Touch has no hover: tapping the city band (v0.122) or a margin's city (v0.130) names the landmark there for a few seconds
 addEventListener("pointerdown", ev => {
   if (ev.pointerType === "mouse") return;
@@ -6588,7 +6622,7 @@ function drawCityWings(st, name, hy, k, u, P, T, dt) {
         const x0 = side === "L" ? u.left - dist - bw : u.right + dist;
         for (let x = x0; x < x0 + bw; x += p) for (let y = hy - bh; y < hy; y += p) {
           const cx = Math.round(x / p), cy = Math.round(y / p), v = Math.sin(cx * 12.9898 + cy * 78.233) * 43758.5453;
-          S.wingCells.push({ x: Math.round(x), y: Math.round(y), top: y < hy - bh + p, win: cx % 2 === 1 && cy % 2 === 1, r: v - Math.floor(v), fade: (1 - Math.abs((x + bw / 2) - (side === "L" ? u.left : u.right)) / span) ** 1.3 });
+          S.wingCells.push({ x: Math.round(x), y: Math.round(y), top: y < hy - bh + p, win: cx % 2 === 1 && cy % 2 === 1, r: v - Math.floor(v), fade: clamp01(1 - Math.abs((x + bw / 2) - (side === "L" ? u.left : u.right)) / span) ** 1.3 });
         }
         if (!tallest || bh > tallest.h) tallest = { x: x0 + bw / 2, y: hy - bh, h: bh, fade: fall };
         dist += bw + p;
@@ -6604,7 +6638,7 @@ function drawCityWings(st, name, hy, k, u, P, T, dt) {
     g.fillStyle = on ? P.lit : d.top ? P.edge : P.body; g.globalAlpha = (on ? .75 : d.top ? .5 : .2) * a; g.fillRect(d.x, d.y, z, z);
     // the reflection: mirrored below the horizon, fainter, rippling a pixel or two
     const ry = Math.round(2 * hy - d.y + p), wob = Math.round(Math.sin(ry * .4 + T * 1.2) * 1.5);
-    if (ry < H) { g.globalAlpha = (on ? .25 : .07) * a * (1 - (ry - hy) / maxH); g.fillRect(d.x + wob, ry, z, z * .6); }
+    if (ry < H) { g.globalAlpha = (on ? .25 : .07) * a * clamp01(1 - (ry - hy) / maxH); g.fillRect(d.x + wob, ry, z, z * .6); }
   }
   g.globalAlpha = .4; g.fillStyle = P.edge;
   for (let x = 0; x < u.left; x += p) { g.globalAlpha = .4 * (x / u.left) ** 1.3; g.fillRect(x, Math.round(hy), z, 1); }
@@ -6954,7 +6988,7 @@ function fanScene(e, st) {
   const g = e.g, t = e.still ? 0 : e.now, floor = e.band ? Math.round(e.H * .8) : e.H - 16, m = e.u.left, mr = e.W - e.u.right;
   const sun = localSun(e.st, st), night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1, lv = Math.min(1, avgOf(visLevels) * 2);
   FX.city(e, st.city || (st.city = {}), e.band ? floor : floor - 2, e.band ? .72 : .42);
-  if (!e.band && m < 60) return;
+  if (!e.band && m < 110) return;  // under 110 px the band carries the scene (v0.160)
   // Stadium light rigs, one in each margin: a mast and a grid of lamps, lit from dusk with a soft spill
   for (const [x0, w0] of [[m * .12, m], [e.u.right + mr * .82, mr]]) {
     const top = floor - Math.min(e.H * .42, w0 * 1.1), x = Math.round(x0);
@@ -7164,7 +7198,7 @@ async function poll() {
 build().then(async () => {
   buildPresets();
   setView(view, false);
-  syncFromAddress();
+  if (!/^#st=/.test(location.hash)) syncFromAddress();  // a station link is read below and opens stopped (v0.160)
   buildTapes();
   LAND = decodeLand();
   buildCities();
@@ -7174,6 +7208,7 @@ build().then(async () => {
   drawMapFoot();
   offlineNote();
   drawMode();
+  requestAnimationFrame(visLoop);  // the displays start now, not after the first station's data (a slow feed left them dead, v0.160)
   if (STATIC) {
     // Start on the last station played here, stopped, until a station is tapped.
     local.id = store.get("piRadioLast", order[0]);
@@ -7188,7 +7223,7 @@ build().then(async () => {
     const s = await api("/api/state");
     if (s) { local.id = s.station.id; local.desc = s; phoneRender(); }
   } else poll();
-  loadSchedule(); loadRecent(); requestAnimationFrame(visLoop);
+  loadSchedule(); loadRecent();
 });
 tick();
 setInterval(tick, 1000);

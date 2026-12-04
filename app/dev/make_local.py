@@ -44,7 +44,7 @@ def cities():
     for place, v in data["places"].items():
         lat, lon = v[0], v[1]
         city = v[2] if len(v) > 2 else place
-        if city in ("North Pole",) or city in out:
+        if city in ("North Pole",) or (city in out and place != city):  # the city's own place wins over a neighbourhood
             continue
         out[city] = (lat, lon)
     return out

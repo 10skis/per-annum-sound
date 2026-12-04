@@ -159,9 +159,10 @@ def stations():
         if s["kind"] == "radio":
             return " · ".join(x for x in (s.get("genre"), s.get("place")) if x)
         return ""  # NTS live: the page fills this from the schedule
-    keep = ("id", "name", "url", "kind", "place", "geo", "city", "code", "info", "tz", "group", "genre", "about", "art",
-            "profile", "founded", "notable", "site", "glyph")
-    return [{"name": g["name"], "stations": [{**{k: s[k] for k in keep if k in s}, "sub": sub(s)}
+    # Everything the catalog gives a station goes to the page (a hand-kept list of fields dropped `family`, v0.160);
+    # only the server's own fields stay behind
+    skip = ("channel",)
+    return [{"name": g["name"], "stations": [{**{k: v for k, v in s.items() if k not in skip}, "sub": sub(s)}
                                              for s in g["stations"]]}
             for g in GROUPS]
 

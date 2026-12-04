@@ -3,6 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
+- [ ] From the v0.160 review, Robert's call or a bigger job: continent-follow vs a hand-picked continent; weather cached per place; per-frame scene costs; city rebuild on scroll; band and wing palette; a second Ramadan in late 2030 (see `updates/2026-12-04-deep-review.md`). Added 2026-12-04
 - [ ] Someday (a light want, not a need): live Steelers, Penguins and Pirates scores on The Fan's ticker, through a small Cloudflare Worker that relays ESPN's scoreboard (browsers can't read it directly). About an hour; Robert sets up the free account. Chants stay as the fallback. Added 2026-12-04
 - [ ] Before 2031: extend `HOL_MOVING` (Lunar New Year, Diwali, Mid-Autumn, Loy Krathong, Ramadan, Eid, Matariki). Check Loy Krathong's dates, the least certain. Added 2026-12-03
 - [ ] Bogotá has holidays (Día de las Velitas, alumbrados) but no station since Radiónica failed; they show if a Bogotá station is added. Added 2026-12-03

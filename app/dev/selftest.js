@@ -59,6 +59,16 @@ window.selfTest = {
     presets.splice(0, presets.length, ...savedPresets); store.set("piRadioPresets", presets); drawPresets(local.id, local.playing);
     lvlMode = savedLevel; visMode.splice(0, visMode.length, ...savedVis); drawLevelLabel();
     const failedControls = Object.entries(controls).filter(([, ok]) => !ok).map(([k]) => k);
+    // v0.160: the newer features. Every sort view holds every station once; genre families came through from the catalog;
+    // units switch and switch back; the hold mark follows the hold; every station on a continent maps to one
+    for (const v of ["genre", "place", "az", "recent", "time"]) {
+      try { const ids = (await viewBuckets(v)).flatMap(([, l]) => l); if (ids.length !== order.length || new Set(ids).size !== order.length) errs.push(`sort ${v}: ${ids.length} of ${order.length}`); }
+      catch (e) { errs.push(`sort ${v}: ${e.message}`); }
+    }
+    tryit("families", () => { if (order.some(id => STN[id].kind === "radio" && !STN[id].family)) throw new Error("a radio station has no family (server mode?)"); });
+    tryit("units", () => { const t0 = tempUnit, d0 = distUnit; switchTempUnit(); switchTempUnit(); switchDistUnit(); switchDistUnit(); if (tempUnit !== t0 || distUnit !== d0) throw new Error("didn't switch back"); });
+    tryit("hold mark", () => { const h0 = artHeld; holdArt(true); const on = !$("holdMark").hidden; holdArt(false); const off = $("holdMark").hidden; holdArt(h0); if (!on || !off) throw new Error("mark doesn't follow the hold"); });
+    tryit("continents", () => { const bad = ["Accra", "Dakar", "Pointe-à-Pitre", "Havana", "Sydney", "Tokyo", "Lisbon"].filter(c => { const id = order.find(i => cityName(STN[i]) === c); const want = { Accra: "africa", Dakar: "africa", "Pointe-à-Pitre": "latam", Havana: "latam", Sydney: "oceania", Tokyo: "asia", Lisbon: "europe" }[c]; return id && regionOf(STN[id]) !== want; }); if (bad.length) throw new Error("wrong continent: " + bad.join(", ")); });
     return { errors: errs, aboutFails, failedControls, displays: VIS_MODES.length + LEVEL_MODES.length, stations: order.length };
   },
 
