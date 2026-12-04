@@ -3,6 +3,8 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
+- [ ] On the iPhone: scroll on Christmas Vinyl HD (lights should ride with the console), flick the tuner tape, tap the station number and type one, tap the continent key through the six. Added 2026-12-04
+- [ ] Pick from the phone app-comforts proposal (v0.164 session). Added 2026-12-04
 - [ ] Someday (a light want, not a need): live Steelers, Penguins and Pirates scores on The Fan's ticker, through a small Cloudflare Worker that relays ESPN's scoreboard (browsers can't read it directly). About an hour; Robert sets up the free account. Chants stay as the fallback. Added 2026-12-04
 - [ ] Before 2031: extend `HOL_MOVING` (Lunar New Year, Diwali, Mid-Autumn, Loy Krathong, Ramadan, Eid, Matariki). Check Loy Krathong's dates, the least certain. Added 2026-12-03
 - [ ] Bogotá has holidays (Día de las Velitas, alumbrados) but no station since Radiónica failed; they show if a Bogotá station is added. Added 2026-12-03

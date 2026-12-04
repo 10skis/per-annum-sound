@@ -246,6 +246,7 @@ const DISPLAY = (() => {
   /* Station themes' palettes live in the Display script at the top (v0.129) */
   .theme-fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8;  /* over the console, under the scanlines */
               transition: opacity .9s cubic-bezier(.3, .7, .3, 1); }
+  .theme-fx.theme-top { position: absolute; inset: auto; }  /* what hangs on the console (garland, snow on its lid) scrolls with it (v0.164) */
   /* A theme coming or going cross-fades the whole console (the browser's view transition), on the power curves' timing */
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .9s; animation-timing-function: cubic-bezier(.3, .7, .3, 1); }
   ::view-transition { pointer-events: none; }  /* clicks reach the controls while it fades */
@@ -485,7 +486,13 @@ const DISPLAY = (() => {
   .art { touch-action: pan-y; }       /* horizontal swipes on the art change station */
 
   /* Tuner (phones): step back, readout (tap to play/stop), step forward */
-  .tuner { display: grid; grid-template-columns: 64px 1fr 64px; gap: 10px; }
+  .tuner { display: grid; grid-template-columns: 64px 1fr 64px; gap: 10px; position: relative; }
+  /* Typing a station number (v0.164): the keyboard writes into a field you can't see; the digits show in the LED readout */
+  .tune-in { position: absolute; left: 74px; right: 74px; top: 0; height: 48px; opacity: 0; font-size: 16px; border: 0; padding: 0; caret-color: transparent; }
+  .tuner-read.editing { --edge: var(--amber); border-color: var(--amber); }
+  .tuner-read.editing b::after { content: "_"; animation: caret 1s steps(1) infinite; }
+  .tuner-read.editing.full b::after { content: none; }
+  @keyframes caret { 50% { opacity: 0; } }
   .tuner .key { font-size: 26px; }
   .tuner-read {
     height: 48px; border: 1px solid var(--line); display: flex; align-items: baseline; justify-content: center; gap: 4px;
@@ -956,7 +963,8 @@ const DISPLAY = (() => {
                   mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
   .tape::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px;
                  background: var(--amber); box-shadow: 0 0 8px var(--amber); opacity: .85; }
-  .tape-run { position: absolute; left: 50%; top: 0; height: 100%; transition: transform .35s cubic-bezier(.3, .7, .3, 1); }
+  .tape-run { position: absolute; left: 50%; top: 0; height: 100%; transition: transform .35s cubic-bezier(.3, .7, .3, 1); will-change: transform; }
+  .tape-run.live { transition: none; }
   .tape-run .t { position: absolute; top: 0; width: 16px; margin-left: -8px; height: 100%; text-align: center; }
   .tape-run .gl { display: flex; justify-content: center; align-items: center; margin-top: 6px; height: 15px; font: 13px/15px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "MS Gothic", "Apple Symbols", monospace; color: var(--amber-dim); }
   .tape-run .tk { display: block; margin: 3px auto 0; width: 1px; height: 11px; background: var(--line); }
@@ -1152,7 +1160,8 @@ const DISPLAY = (() => {
     </div>
     <div class="tuner">
       <button class="key mirror" id="tunePrev" aria-label="Previous station">◀</button>
-      <button class="tuner-read top-cut" id="tuneRead" aria-label="Play or stop"><b class="glow ghost" id="tuneNum" data-ghost="88">--</b><span id="tuneOf">/--</span></button>
+      <button class="tuner-read top-cut" id="tuneRead" aria-label="Type a station number"><b class="glow ghost" id="tuneNum" data-ghost="88">--</b><span id="tuneOf">/--</span></button>
+      <input class="tune-in" id="tuneIn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="go" aria-label="Station number" hidden>
       <button class="key cham" id="tuneNext" aria-label="Next station">▶</button>
     </div>
     <div class="tape tuner-tape" title="Tap or drag to tune"><div class="tape-run" aria-hidden="true"></div></div>
@@ -1199,7 +1208,7 @@ const DISPLAY = (() => {
       <div class="vis-head">
         <span class="label">Stations by city</span>
         <div class="seg" role="group" aria-label="Map range">
-          <button id="rngLocal">LOCAL</button><button id="rngRegion" aria-haspopup="true" aria-expanded="false" title="Pick a continent">EUROPE</button><button id="rngWorld">TERRA</button><button id="rngGalaxy">GALAXY</button>
+          <button id="rngLocal">LOCAL</button><button id="rngRegion" aria-haspopup="true" aria-expanded="false" title="Pick a continent (on a phone, tap for the next)">EUROPE</button><button id="rngWorld">TERRA</button><button id="rngGalaxy">GALAXY</button>
         </div>
         <div class="region-list" id="regionList" hidden role="menu" aria-label="Continents"></div>
       </div>
@@ -2055,7 +2064,7 @@ function drawProgress(now) {
 function render(s) {
   if (!s) return;
   S = s;
-  if (drag || tapeDrag) return;  // mid-turn on the dial or tape; release repaints
+  if (drag || tapeDrag || tuneEdit) return;  // mid-turn on the dial or tape, or typing a number; release repaints
   if (s.player !== "phone") setNote(s.player === "mock" ? "MOCK PLAYER: NO SOUND. START MPD OR RUN ON THE PI." : "");
   mediaMeta(s);
 
@@ -2343,11 +2352,11 @@ function haptic() {
   }
   hapticSwitch.click();
 }
-function previewDial(idx) {
+function previewDial(idx, tapeLive = false) {
   haptic();
   $("dialNum").textContent = $("tuneNum").textContent = pad(idx + 1);
   drawRing(idx);
-  drawTapes(idx);
+  if (!tapeLive) drawTapes(idx);
   setLine($("line1"), (NAMES[order[idx]] || order[idx]).toUpperCase());
   setLine($("line2"), "RELEASE TO TUNE");
 }
@@ -2431,7 +2440,46 @@ $("tunePrev").addEventListener("click", () => stepPlay(-1));
 $("dialPrev").addEventListener("click", () => stepPlay(-1));
 $("dialNext").addEventListener("click", () => stepPlay(1));
 $("tuneNext").addEventListener("click", () => stepPlay(1));
-$("tuneRead").addEventListener("click", () => act.toggle());
+// Tap the readout to type a station number (v0.164), like a remote: it tunes when you pause, or at once when no
+// further digit could make a station; Go tunes, Esc or tapping away with nothing typed leaves it. PLAY/STOP is above
+var tuneEdit = null;  // var: render() checks it
+function tuneEditStop(commit) {
+  const ed = tuneEdit; if (!ed) return;
+  tuneEdit = null; clearTimeout(ed.timer);
+  const inp = $("tuneIn"); inp.hidden = true; if (document.activeElement === inp) inp.blur();
+  $("tuneRead").classList.remove("editing", "full");
+  const n = parseInt(ed.digits, 10), ok = commit && n >= 1 && n <= order.length;
+  if (ok && order[n - 1] !== selectedId()) act.play(order[n - 1]);
+  else if (S) render(S);
+}
+$("tuneRead").addEventListener("click", () => {
+  if (tuneEdit) return tuneEditStop(true);
+  const inp = $("tuneIn");
+  tuneEdit = { digits: "", timer: 0 };
+  inp.value = ""; inp.hidden = false; inp.focus();  // in the tap itself, or iOS won't raise the keyboard
+  $("tuneRead").classList.add("editing"); $("tuneNum").textContent = "";
+  setLine($("line2"), "TYPE A STATION NUMBER");
+  haptic();
+});
+$("tuneIn").addEventListener("input", () => {
+  const ed = tuneEdit, inp = $("tuneIn"); if (!ed) return;
+  const max = String(order.length).length, digits = inp.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, max);
+  inp.value = ed.digits = digits; clearTimeout(ed.timer);
+  const n = parseInt(digits, 10), full = !digits ? false : n * 10 > order.length;
+  $("tuneRead").classList.toggle("full", full);
+  if (!digits) { $("tuneNum").textContent = ""; setLine($("line2"), "TYPE A STATION NUMBER"); return; }
+  if (n > order.length) { $("tuneNum").textContent = digits; setLine($("line1"), "NO STATION " + digits); setLine($("line2"), "1 TO " + order.length); return; }
+  previewDial(n - 1);
+  $("tuneNum").textContent = digits;  // what was typed, not padded, while typing
+  setLine($("line2"), full ? "TUNING" : "TUNES WHEN YOU PAUSE");
+  ed.timer = setTimeout(() => tuneEditStop(true), full ? 350 : 1200);
+});
+$("tuneRead").addEventListener("pointerdown", e => { if (tuneEdit) e.preventDefault(); });  // keep the field focused so this tap tunes
+$("tuneIn").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); tuneEditStop(true); }
+  else if (e.key === "Escape") { e.preventDefault(); tuneEditStop(false); }
+});
+$("tuneIn").addEventListener("blur", () => { if (tuneEdit) tuneEditStop(!!tuneEdit.digits); });  // the keyboard's Done, or a tap elsewhere
 let swipe = null;
 $("artScreen").addEventListener("pointerdown", e => { swipe = { x: e.clientX, y: e.clientY }; });
 $("artScreen").addEventListener("pointerup", e => {
@@ -2979,6 +3027,7 @@ function buildTapes() {
     if (!tapeSegs.length || tapeSegs[tapeSegs.length - 1].name !== grp) tapeSegs.push({ name: grp, from: i, to: i + 1 });
     else tapeSegs[tapeSegs.length - 1].to = i + 1;
   });
+  drawTapes.lit = -1;  // new ticks: mark the current one afresh
   document.querySelectorAll(".tape-run").forEach(run => {
     run.innerHTML = order.map((_, i) => {
       const maj = (i + 1) % 5 === 0 || i === 0;
@@ -2992,34 +3041,61 @@ function buildTapes() {
   });
 }
 var tapeDrag = null;  // var: render() checks it
+// v0.164: the tape follows the finger to the pixel (it used to jump a station at a time behind a .35 s ease), keeps going
+// when flicked, slows like a weighted wheel, and settles on a station; each station it passes ticks the haptic
+let tapeFling = 0;
+const tapeMax = () => (order.length - 1) * TAPE_STEP;
+const tapeRubber = x => { const m = tapeMax(); return x < 0 ? x / 3 : x > m ? m + (x - m) / 3 : x; };  // past either end it gives, then springs back
+function tapeTo(px, live) {  // px: the tape's offset; marks and previews the station nearest the needle
+  const idx = Math.max(0, Math.min(order.length - 1, Math.round(px / TAPE_STEP)));
+  drawTapes(idx, px, live);
+  if (tapeDrag && idx !== tapeDrag.idx) { tapeDrag.idx = idx; previewDial(idx, true); }
+}
 document.querySelectorAll(".tape").forEach(tape => {
   tape.addEventListener("pointerdown", e => {
     if (e.button > 0) return;
-    const i = currentIndex();
-    tapeDrag = { x: e.clientX, start: i < 0 ? 0 : i, idx: i < 0 ? 0 : i, moved: false };
+    cancelAnimationFrame(tapeFling);
+    const i = tapeDrag && tapeDrag.flinging ? tapeDrag.idx : currentIndex(), base = tapeDrag && tapeDrag.flinging ? tapeDrag.px : (i < 0 ? 0 : i) * TAPE_STEP;
+    const start = tapeDrag && tapeDrag.flinging ? tapeDrag.start : (i < 0 ? 0 : i);
+    tapeDrag = { x: e.clientX, base, px: base, start, idx: i < 0 ? 0 : i, moved: !!(tapeDrag && tapeDrag.flinging), trail: [[e.timeStamp, e.clientX]] };
     try { tape.setPointerCapture(e.pointerId); } catch (_) {}
   });
   tape.addEventListener("pointermove", e => {
-    if (!tapeDrag) return;
+    if (!tapeDrag || tapeDrag.wheel) return;
     const dx = (e.clientX - tapeDrag.x) / scaleOf(tape);
     if (Math.abs(dx) > 4) tapeDrag.moved = true;
     if (!tapeDrag.moved) return;
-    const idx = Math.max(0, Math.min(order.length - 1, tapeDrag.start - Math.round(dx / TAPE_STEP)));  // drag left = higher
-    if (idx !== tapeDrag.idx) { tapeDrag.idx = idx; drawTapes(idx); previewDial(idx); }
+    tapeDrag.trail.push([e.timeStamp, e.clientX]); if (tapeDrag.trail.length > 6) tapeDrag.trail.shift();
+    tapeDrag.px = tapeRubber(tapeDrag.base - dx);  // drag left = higher
+    tapeTo(tapeDrag.px, true);
   });
   tape.addEventListener("pointerup", e => {
-    if (!tapeDrag) return;
+    if (!tapeDrag || tapeDrag.wheel) return;
     const d = tapeDrag;
-    tapeDrag = null;
-    let idx = d.idx;
     if (!d.moved) {  // a tap: tune to the tick under the pointer
+      tapeDrag = null;
       const b = tape.getBoundingClientRect();
-      idx = Math.max(0, Math.min(order.length - 1, d.start + Math.round((e.clientX - (b.left + b.width / 2)) / scaleOf(tape) / TAPE_STEP)));
+      const idx = Math.max(0, Math.min(order.length - 1, d.start + Math.round((e.clientX - (b.left + b.width / 2)) / scaleOf(tape) / TAPE_STEP)));
+      if (idx !== d.start) act.play(order[idx]); else if (S) render(S);
+      return;
     }
-    if (idx !== d.start) act.play(order[idx]);
-    else if (S) render(S);
+    // The flick's speed over the last ~80 ms decides how far it runs on; it lands on the nearest station to where it would stop
+    const tr = d.trail.filter(p => e.timeStamp - p[0] < 90), k = scaleOf(tape);
+    const v = tr.length > 1 ? -(tr[tr.length - 1][1] - tr[0][1]) / k / Math.max(8, tr[tr.length - 1][0] - tr[0][0]) : 0;  // px per ms, + = higher
+    const from = d.px, goal = Math.max(0, Math.min(tapeMax(), Math.round((from + v * 260) / TAPE_STEP) * TAPE_STEP));
+    const dur = reduceMotion ? 0 : Math.min(900, 260 + Math.sqrt(Math.abs(goal - from)) * 22), t0 = performance.now();
+    d.flinging = true;
+    const step = now => {
+      if (tapeDrag !== d) return;
+      const f = dur ? Math.min(1, (now - t0) / dur) : 1, ease = 1 - Math.pow(1 - f, 3);  // fast then settling, like the dial
+      d.px = from + (goal - from) * ease; tapeTo(d.px, true);
+      if (f < 1) { tapeFling = requestAnimationFrame(step); return; }
+      tapeDrag = null; drawTapes(d.idx);
+      if (d.idx !== d.start) act.play(order[d.idx]); else if (S) render(S);
+    };
+    tapeFling = requestAnimationFrame(step);
   });
-  tape.addEventListener("pointercancel", () => { tapeDrag = null; if (S) render(S); });
+  tape.addEventListener("pointercancel", () => { if (tapeDrag && tapeDrag.flinging) return; tapeDrag = null; if (S) render(S); });
   // Two-finger horizontal swipe (trackpad) scrubs the tape; it tunes once the swipe settles.
   // Vertical scrolling is left alone so the page still scrolls.
   let wheelAcc = 0, wheelTimer = null;
@@ -3043,10 +3119,13 @@ document.querySelectorAll(".tape").forEach(tape => {
     }, 380);
   }, { passive: false });
 });
-function drawTapes(idx) {
-  const grp = tapeSegs.findIndex(g => idx >= g.from && idx < g.to);
+function drawTapes(idx, px = idx * TAPE_STEP, live = false) {
+  const grp = tapeSegs.findIndex(g => idx >= g.from && idx < g.to), lit = drawTapes.lit !== idx || drawTapes.n !== order.length;
+  drawTapes.lit = idx; drawTapes.n = order.length;
   document.querySelectorAll(".tape-run").forEach(run => {
-    run.style.transform = `translateX(${-idx * TAPE_STEP}px)`;
+    run.classList.toggle("live", live);  // under the finger: no easing, whole pixels so the 1 px ticks don't shimmer
+    run.style.transform = `translateX(${-Math.round(px)}px)`;
+    if (!lit) return;
     run.querySelectorAll(".t").forEach((t, i) => t.classList.toggle("cur", i === idx));
     run.querySelectorAll(".tband").forEach((s, i) => s.classList.toggle("on", i === grp));
   });
@@ -3539,7 +3618,13 @@ function toggleRegionList(open = $("regionList").hidden) {
   if (open) box.innerHTML = REGIONS.map(r => `<button role="menuitem" data-rg="${r}" class="${r === mapRange ? "on" : ""}">${REGION_LABEL[r]}</button>`).join("");
   box.hidden = !open; $("rngRegion").setAttribute("aria-expanded", open);
 }
-$("rngRegion").addEventListener("click", e => { e.stopPropagation(); toggleRegionList(); });
+$("rngRegion").addEventListener("click", e => {
+  e.stopPropagation();
+  if (!phoneLayout.matches) return toggleRegionList();
+  // A phone (v0.164): each tap moves on to the next continent, like a band switch; the first tap opens the one it names
+  const i = REGIONS.indexOf(mapRange);
+  setMapRange(i < 0 ? store.get("piRadioRegion", "europe") : REGIONS[(i + 1) % REGIONS.length]); haptic();
+});
 $("regionList").addEventListener("click", e => { const b = e.target.closest("[data-rg]"); if (!b) return; setMapRange(b.dataset.rg); toggleRegionList(false); });
 document.addEventListener("click", e => { if (!$("regionList").hidden && !e.target.closest("#regionList")) toggleRegionList(false); });
 const regionOf = st => st && st.geo ? nearestRegion(st.geo[0], st.geo[1], REGIONS.filter(r => inRange(RANGES[r], { lat: st.geo[0], lon: st.geo[1] }))) : null;
@@ -5295,11 +5380,13 @@ const FX = {  // effects, shared by the themes and the weather; each keeps its o
       }
       e.g.globalAlpha = .18 + f.z * .6; e.g.fillStyle = "#ffffff"; e.g.fillRect(f.x, f.y, r, r);
     }
-    e.g.fillStyle = "#ffffff";
+    const cg = e.top && st.cap.some(c => c > .2) ? e.top() : e.g;  // the snow on the lid rides with the console (v0.164)
+    cg.fillStyle = "#ffffff";
     for (let i = 0; i < bins; i++) {
       if (!e.still) st.cap[i] = Math.max(0, st.cap[i] - e.dt * .05);
-      for (let k = 0; k < st.cap[i] - .2; k++) { e.g.globalAlpha = .55 - k * .12; e.g.fillRect(u.left + i * 4, u.top - 3 - k * 2.2, 2.2, 2.2); }
+      for (let k = 0; k < st.cap[i] - .2; k++) { cg.globalAlpha = .55 - k * .12; cg.fillRect(u.left + i * 4, u.top - 3 - k * 2.2, 2.2, 2.2); }
     }
+    cg.globalAlpha = 1;
     e.g.globalAlpha = 1;
   },
   // Rain in three depths; the streaks lean and lengthen with the wind
@@ -6587,7 +6674,7 @@ function drawCityBand(t) {
   const on = ownBand || (themeKinds.city && !!cityName(st) && !special && !marginCity);
   if (!on) { if (cityBandState.on) { cityBandState.on = false; c.hidden = true; $("strip").classList.remove("has-band"); $("strip").style.paddingBottom = ""; if (cityBandState.wings) cityBandState.wings.hidden = true; } return; }
   if (!cityBandState.on) { cityBandState.on = true; c.hidden = false; $("strip").classList.add("has-band"); }  // on a phone the strip grows a floor for it
-  if (t - cityBandState.last < 33) return;
+  if (t - cityBandState.last < 30) return;  // 30 fps with room for frame jitter (33 skipped every other frame at 120 Hz)
   const now = t / 1000, dt = Math.min(.1, Math.max(0, now - (cityBandState.at || now))); cityBandState.last = t; cityBandState.at = now;
   // Fit the band to the space under the panel's lettering (v0.120): it never sits behind text. NTS fills the panel
   // with its schedule, so there the band shrinks to a slim horizon and the wings carry the city
@@ -6719,20 +6806,20 @@ const SPECIAL_THEMES = {
     draw(e, st) {
       FX.snow(e, st, Math.round(Math.min(220, e.W * e.H / 9000)));
       // Garland hung just above the console, bulbs twinkling in turn
-      const u = e.u;
+      const u = e.u, tg = e.top ? e.top() : e.g;
       if (u.bottom > 0 && u.top < e.H) {
         const span = Math.max(90, Math.min(160, (u.right - u.left) / 8)), n = Math.round((u.right - u.left) / span), sw = (u.right - u.left) / n;
         const sag = Math.min(12, sw * .1), hook = u.top - 15;
         for (let k = 0; k < n; k++) {
           const x0 = u.left + k * sw;
-          for (let i = 0; i <= sw; i += 3) { const y = hook + Math.sin(i / sw * Math.PI) * sag; e.g.fillStyle = (i / 3) % 2 ? "#2a7a3e" : "#3a9c54"; e.g.fillRect(x0 + i - 1.2, y - 1.2, 2.4, 2.4); }
+          for (let i = 0; i <= sw; i += 3) { const y = hook + Math.sin(i / sw * Math.PI) * sag; tg.fillStyle = (i / 3) % 2 ? "#2a7a3e" : "#3a9c54"; tg.fillRect(x0 + i - 1.2, y - 1.2, 2.4, 2.4); }
           [.2, .5, .8].forEach((f, j) => {
             const x = x0 + f * sw, y = hook + Math.sin(f * Math.PI) * sag + 5, on = e.still || Math.floor(e.now * 2 + k + j * 1.7) % 3 !== 0;
             const col = ["#e2333b", "#f4c542", "#74f08a"][(k + j) % 3];
-            e.g.fillStyle = on ? col : "#4a1a1a"; if (on) { e.g.shadowColor = col; e.g.shadowBlur = 8; }
-            e.g.fillRect(x - 2, y - 2, 4, 4); e.g.shadowBlur = 0;
+            tg.fillStyle = on ? col : "#4a1a1a"; if (on) { tg.shadowColor = col; tg.shadowBlur = 8; }
+            tg.fillRect(x - 2, y - 2, 4, 4); tg.shadowBlur = 0;
           });
-          e.g.fillStyle = "#e2333b"; e.g.fillRect(x0 - 2, hook - 2, 4, 4);
+          tg.fillStyle = "#e2333b"; tg.fillRect(x0 - 2, hook - 2, 4, 4);
         }
       }
       // The margins: a tree and a snowman on the left; a terrier in a scarf by a gift with a robin on it, and a tree, on the right
@@ -7199,6 +7286,7 @@ function drawStationTheme(t) {
       else if (t - themeFxOff > 1000 || reduceMotion) { themeFx.hidden = true; themeFxOff = 0; if (phoneLayout.matches) themeFx.width = themeFx.height = 0; }  // desktop keeps the canvas: weather coming and going no longer reallocates a full-screen layer
     }
   }
+  if (themeTop) { const off = !themeFx || themeFx.hidden; if (themeTop.hidden !== off) themeTop.hidden = off; if (themeFx && themeTop.style.opacity !== themeFx.style.opacity) themeTop.style.opacity = themeFx.style.opacity; }
   if (!show || t - themeLast < 30) return;
   const now = t / 1000, dt = Math.min(.1, Math.max(0, now - (themeNowLast || now)));
   themeLast = t; themeNowLast = now;
@@ -7214,9 +7302,26 @@ function drawStationTheme(t) {
   const e = { g, W, H, now, dt, still: reduceMotion, u, st: st.kind === "nts_mixtape" ? ownClock(st) : st, weather: !!cur, desktop: !phoneLayout.matches, bass, kick: Math.min(1, Math.max(0, bass - themeState.bassSm) * 4),
               ink: DISPLAY.ink["amber-dim"], hot: DISPLAY.ink.amber, outside: (x, y) => !((x > b0.l && x < b0.r && y > b0.t && y < b0.b) || (x > b1.l && x < b1.r && y > b1.t && y < b1.b)) };  // the console and the list, unrolled (v0.161)
   e.boxes = boxes;
+  let topG = null; e.top = () => topG || (topG = themeTopCtx(u));
   if (cityOn) FX.city(e, themeState.city || (themeState.city = {}));
   if (want && want.draw) want.draw(e, themeState.own || (themeState.own = {}));
+  if (!topG && themeTop && themeTop.dirty) { themeTop.getContext("2d").clearRect(0, 0, themeTop.width, themeTop.height); themeTop.dirty = false; }
   if (cur) drawWeather(e, themeState.sky || (themeState.sky = {}), cur, (st.city || st.place || "").toUpperCase());
+}
+// The layer for what hangs on the console (v0.164): drawn in the same screen coordinates as the scene, but it sits in the
+// page over the console's top edge, so scrolling moves it with the console instead of a frame behind (the garland stuttered)
+let themeTop = null;
+function themeTopCtx(u) {
+  if (!themeTop) { themeTop = document.createElement("canvas"); themeTop.className = "theme-fx theme-top"; themeTop.setAttribute("aria-hidden", "true"); document.body.appendChild(themeTop); }
+  const dpr = window.devicePixelRatio || 1, sx = scrollX, sy = scrollY, UP = 48, DOWN = 16;
+  const L = Math.round(u.left + sx) - 12, T = Math.round(u.top + sy) - UP, w = Math.round(u.width) + 24, h = UP + DOWN, st = themeTop.style;
+  if (st.left !== L + "px") st.left = L + "px"; if (st.top !== T + "px") st.top = T + "px";
+  if (st.width !== w + "px") st.width = w + "px"; if (st.height !== h + "px") st.height = h + "px";
+  if (themeTop.width !== Math.round(w * dpr) || themeTop.height !== Math.round(h * dpr)) { themeTop.width = Math.round(w * dpr); themeTop.height = Math.round(h * dpr); }
+  const g = themeTop.getContext("2d");
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, themeTop.width, themeTop.height);
+  g.setTransform(dpr, 0, 0, dpr, (sx - L) * dpr, (sy - T) * dpr);  // screen coordinates, as on the scene layer
+  themeTop.dirty = true; return g;
 }
 // A mixtape has no place: its scene keeps the listener's own time of day (v0.144)
 const ownClock = st => ownClock.c && ownClock.c.id === st.id ? ownClock.c : (ownClock.c = { ...st, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
