@@ -7,7 +7,7 @@ Start here (a paste-in restart prompt is in `NEXT_SESSION.md`). What the app doe
 | Field | Value |
 |---|---|
 | Product | Per Annum Sound (renamed from Pi Radio; folder stays `pi-radio`) |
-| Version | v0.143 |
+| Version | v0.144 |
 | Owner | Robert |
 | Live site | https://10skis.github.io/per-annum-sound/, published by GitHub Actions on every push to `main` (moved from perannum.netlify.app on 2026-11-22) |
 | Repo | `~/Documents/per-annum-sound`, public at https://github.com/10skis/per-annum-sound (personal account; split out of the work workspace repo on 2026-11-22) |

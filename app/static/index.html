@@ -107,6 +107,8 @@ const DISPLAY = (() => {
     pop: ["#08201f", "#031211", "#ff8fb8", "#d8749a", "#8a4c66", "#143230", "#0c2221", "#2a5a56"].concat(301),
     classical: ["#1e0c08", "#120604", "#e8c27a", "#c49e5e", "#84683c", "#33180f", "#220f09", "#5a3a22"].concat(2),
     ambient: ["#041416", "#020b0c", "#6ff0e0", "#55c8ba", "#36857c", "#0f2a2a", "#08191a", "#1f4a48"].concat(135),
+    poolside: ["#0a1a1e", "#05100f", "#ffc89a", "#e0a67c", "#8f6a52", "#14302f", "#0c2120", "#4fd6d0"].concat(350),
+    pit: ["#0e0e0e", "#060606", "#ececec", "#c4c4c4", "#767676", "#222222", "#151515", "#d8322c"].concat(175),
     talk: ["#10141a", "#080b10", "#e8eef5", "#b9c3cf", "#75808c", "#1e252e", "#131820", "#3a4552"].concat(175),
   };
   // A city's own colours over any theme (v0.118): Pittsburgh's near-black chassis and gold lines
@@ -173,7 +175,7 @@ const DISPLAY = (() => {
     if (next.station !== undefined) state.station = STATION_PAL[next.station] ? next.station : null;
     if (next.city !== undefined) state.city = next.city || null;
     const th = state.station, pal = th ? themed(m, state.tint, th) : palette(m, state.tint), cp = CITY_PAL[state.city];
-    if (cp) Object.assign(pal, m === "solar" ? { line: mix(cp.line, pal.bg, .3) } : { bg: cp.bg, scrim: cp.bg + "eb", line: cp.line });
+    if (cp) Object.assign(pal, m === "solar" ? { line: mix(cp.line, pal.bg, .3) } : { line: cp.line });  // gold lines over the genre's chassis (v0.144)
     // The colour setting turns amber toward green; a theme with lights of its own keeps them
     const amberish = !th || turn(STATION_PAL[th][2], 1) !== STATION_PAL[th][2];
     const deg = (th ? STATION_PAL[th][8] : 0) + (amberish ? state.hue * HUE_ROT[m] : 0);
@@ -1538,7 +1540,7 @@ function sigilModel(name) {
   return { rings, city, code: st.code || city.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() };
 }
 const FIXED_SIGIL = new Set(["christmas", "yumi"]);  // sigils whose colours are part of the scene, not the theme
-function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = null) {  // swell(x, y) in 0-1 units: how much the dot there grows, during a ripple
+function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = null, grow = 1) {  // grow: 0-1, the rings blooming out from the centre (v0.144)  // swell(x, y) in 0-1 units: how much the dot there grows, during a ripple
   const S = size / 440, cx = size / 2, cy = size / 2, T = reduceMotion ? 0 : t / 1000, lv = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.4);
   const ON = pal ? pal.lit : "#ffb02e", ON2 = pal ? pal.light : "#ffd27a", OFF = pal ? pal.off : "#3a2a10", INK = pal ? pal.edge : "#9c6c22";
   // A genre's dot style (most genre stations show a sigil, not art): ring dots become rave diamonds that
@@ -1588,8 +1590,10 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
     // with berries on the outer rings (Christmas)
     let rad = (60 + r.ring * 15) * S;
     if (kind === "ambient") rad = (60 + ((r.ring * 15 + T * 6) % (NR * 15))) * S;
+    const bk = clamp01((grow * (NR + 3) - r.ring) / 3); if (bk <= 0) continue;  // inner rings first, each easing out from the centre
+    rad *= .45 + .55 * EASE.out(bk);
     const fine = kind === "classical", dots = Math.floor(rad * Math.PI * 2 / ((fine ? 4.5 : 9) * S));
-    const fadeOut = kind === "ambient" ? Math.min(1, (1 - ((rad / S - 60) / (NR * 15))) * 3) : 1;
+    const fadeOut = (kind === "ambient" ? Math.min(1, (1 - ((rad / S - 60) / (NR * 15))) * 3) : 1) * bk;
     if (kind === "jazz") { g.shadowColor = ON; g.shadowBlur = 6 * S; }
     for (let d = 0; d < dots; d++) {
       const a = r.rot + d / dots * Math.PI * 2;
@@ -1603,6 +1607,9 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
       if (fine) rr *= .55;
       if (kind === "pop" && on) rr *= 1 + .5 * Math.max(0, Math.sin(a * 6 + T * 2)) * (.4 + lv);
       if (kind === "christmas" && r.ring >= NR - 3) { const h = Math.sin(r.ring * 33.1 + d * 7.7) * 43758.5453, q = h - Math.floor(h); col = q < .12 ? "#e2333b" : q < .55 ? "#3a9c54" : "#2a7a3e"; rr = (q < .12 ? 3.2 : 2.6) * S; on = true; }
+      // Depth (v0.144): each dot casts a soft shadow down and right, and lit dots glow a little, so the rings stand off the plate
+      g.globalAlpha = fadeOut * .45; g.fillStyle = "#000"; g.beginPath(); g.arc(x + 2.2 * S, y + 3 * S, rr * 1.05, 0, Math.PI * 2); g.fill();
+      if (on) { g.globalAlpha = fadeOut * .1; g.fillStyle = col; g.beginPath(); g.arc(x, y, rr * 2.4, 0, Math.PI * 2); g.fill(); }
       g.globalAlpha = fadeOut;
       if (style) mark(x, y, rr, col, on); else { g.fillStyle = col; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); }
     }
@@ -1653,10 +1660,13 @@ function drawSigil(t) {
   if (!fit) return;
   const [g, w] = fit, dt = Math.min(100, t - (sigil.t || t)) / 1000;
   sigil.t = t;
+  const playing = !!(S && S.playing);  // a new station, or play after a stop: the rings bloom out again (v0.144)
+  if (playing && !sigil.wasPlaying) sigil.bornAt = t; sigil.wasPlaying = playing;
+  const grow = reduceMotion || sigil.bornAt == null ? 1 : EASE.out(clamp01((t - sigil.bornAt) / 1800));
   if (S && S.playing && !reduceMotion && !artHeld) for (const r of sigil.model.rings) r.rot += r.speed * dt;
   const R = dotRipple && dotRipple.sigil ? dotRipple : null;  // the art's breathing ripple, on the sigil's dots
   // The genre's (or special station's) kind shapes the rings; a city with its own colours draws in them, unfiltered
-  const st = STN[sigil.id] || {}, city = st.city || st.place || "", cc = CITY_COLOURS[city];
+  const st = STN[sigil.id] || {}, city = st.city || st.place || "", cc = !stationTheme && CITY_COLOURS[city];  // a genre theme dresses the sigil; gold only without one (v0.144)
   // Only fixed palettes draw unfiltered (a wreath's red stays red, Pittsburgh stays black and gold); every other theme
   // goes through the canvases' colour filter like the rest of the console, so it follows the theme and the display (v0.125)
   const themed = !!cc || (!!stationTheme && FIXED_SIGIL.has(stationTheme.name)), want = themed ? "none" : ""; if (c.style.filter !== want) c.style.filter = want;
@@ -1665,7 +1675,7 @@ function drawSigil(t) {
     sigil.pal = Object.assign({ lit: DISPLAY.ink.amber, light: DISPLAY.ink.amber, off: DISPLAY.ink["amber-ghost"], edge: DISPLAY.ink["amber-dim"] }, cc ? { lit: cc.lit, light: cc.light, off: "#2a2108", edge: cc.edge } : {});
   }
   const pal = themed ? sigil.pal : null;
-  drawSigilOn(g, w, sigil.model, R ? (x, y) => rippleSwell(R, x * ART_OUT, y * ART_OUT) : null, dotStyle(), t, (stationTheme && stationTheme.name) || "", pal);
+  drawSigilOn(g, w, sigil.model, R ? (x, y) => rippleSwell(R, x * ART_OUT, y * ART_OUT) : null, dotStyle(), t, (stationTheme && stationTheme.name) || "", pal, grow);
 }
 
 function setArt(img, s) {
@@ -6854,6 +6864,39 @@ const GENRE_THEMES = {  // families from the Genre sort; Freeform and community 
   "Ambient and experimental": { name: "ambient", ownCity: true, draw: (e, st) => FX.ambient(e, st) },
   "Talk and news": { name: "talk" },
 };
+// NTS's Infinite Mixtapes (v0.144): each channel takes the scene of its sound. They have no place, so the scenes run on the
+// listener's own clock. Island Time is Irie's, Otaku Yumi's city pop; Poolside and The Pit have their own
+const MIXTAPE_THEMES = {
+  "slow-focus": () => GENRE_THEMES["Ambient and experimental"], "field-recordings": () => GENRE_THEMES["Ambient and experimental"],
+  expansions: () => GENRE_THEMES["Jazz, soul and global"], feelings: () => GENRE_THEMES["Jazz, soul and global"], "memory-lane": () => GENRE_THEMES["Jazz, soul and global"],
+  "4-to-the-floor": () => GENRE_THEMES["Electronic and club"], labyrinth: () => GENRE_THEMES["Electronic and club"], sweat: () => GENRE_THEMES["Electronic and club"],
+  "100-percent-hip-hop": () => GENRE_THEMES["Hip-hop and grime"], "rap-house": () => GENRE_THEMES["Hip-hop and grime"],
+  "the-tube": () => GENRE_THEMES["Indie and folk"], "sheet-music": () => GENRE_THEMES["Classical"],
+  "island-time": () => SPECIAL_THEMES.irie, otaku: () => SPECIAL_THEMES["yumi-co"],
+  poolside: () => POOLSIDE, "the-pit": () => THE_PIT,
+};
+// Poolside: Irie's sun and palms, with a pool along the floor catching the light
+const POOLSIDE = { name: "poolside", draw(e, st) {
+  SPECIAL_THEMES.irie.draw(e, st);
+  if (!e.desktop || e.u.left < 60) return;
+  const y0 = e.H - 34, t = e.still ? 0 : e.now;
+  for (let y = y0; y < e.H - 18; y += 4) for (let x = 2; x < e.W; x += 4) {
+    if (!e.outside(x, y)) continue; const w = .5 + .5 * Math.sin(x * .05 + y * .4 + t * 1.3) * Math.sin(x * .013 - t * .7);
+    e.g.globalAlpha = .1 + .35 * w * w; e.g.fillStyle = w > .85 ? "#ffffff" : "#4fd6d0"; e.g.fillRect(x, y, 2, 2);
+  }
+  e.g.globalAlpha = 1;
+} };
+// The Pit: a photocopied flyer for a hardcore show: coarse toner specks re-shuffled on the copier's beat, a dark streak
+// down the glass, and a red misprint on the bass
+const THE_PIT = { name: "pit", dot: "xerox", draw(e, st) {
+  if (!e.desktop) return;
+  const step = e.still ? 0 : Math.floor(e.now * 8), n = Math.round(260 + e.bass * 500);
+  for (let i = 0; i < n; i++) { const x = hash1(i * 3 + step * 977) * e.W, y = hash1(i * 7 + step * 131) * e.H; if (!e.outside(x, y)) continue;
+    e.g.globalAlpha = .25 + .4 * hash1(i + step); e.g.fillStyle = i % 9 === 0 ? "#d8322c" : "#e8e8e8"; e.g.fillRect(Math.round(x), Math.round(y), i % 5 ? 2 : 3, 2); }
+  const sx = (hash1(Math.floor(e.now / 6)) * .3 + .05) * e.W;  // the streak moves when the page is re-copied
+  for (let y = 0; y < e.H; y += 3) if (e.outside(sx, y)) { e.g.globalAlpha = .08 + .06 * hash1(y + step); e.g.fillStyle = "#e8e8e8"; e.g.fillRect(sx, y, 3, 2); }
+  e.g.globalAlpha = 1;
+} };
 // Live weather where the station is: fetched once a station has stayed tuned for a moment (turning
 // the dial past twenty stations doesn't ask twenty times), kept 15 minutes, retried after 2 on a failure
 const weatherCache = {}, weatherWait = { id: null, at: 0 };
@@ -6920,6 +6963,7 @@ function themeOf(id) {
   const st = STATION[id] && STATION[id].st;
   if (!st) return null;
   if (themeKinds.special && SPECIAL_THEMES[id]) return SPECIAL_THEMES[id];
+  if (themeKinds.genre && MIXTAPE_THEMES[id]) return MIXTAPE_THEMES[id]();
   if (themeKinds.genre) return GENRE_THEMES[family(st)] || null;
   return null;
 }
@@ -6967,13 +7011,15 @@ function drawStationTheme(t) {
   const boxes = [u, l].map(r => ({ l: r.left - 6, r: r.right + 6, t: r.top - 6, b: r.bottom + 6 }));
   const avg = avgOf, bass = Math.min(1, avg(visLevels.slice(0, 6)) * 1.2);
   themeState.bassSm = (themeState.bassSm || 0) + (bass - (themeState.bassSm || 0)) * .15;
-  const e = { g, W, H, now, dt, still: reduceMotion, u, st, weather: !!cur, desktop: !phoneLayout.matches, bass, kick: Math.min(1, Math.max(0, bass - themeState.bassSm) * 4),
+  const e = { g, W, H, now, dt, still: reduceMotion, u, st: st.kind === "nts_mixtape" ? ownClock(st) : st, weather: !!cur, desktop: !phoneLayout.matches, bass, kick: Math.min(1, Math.max(0, bass - themeState.bassSm) * 4),
               ink: DISPLAY.ink["amber-dim"], hot: DISPLAY.ink.amber, outside: (x, y) => !boxes.some(b => x > b.l && x < b.r && y > b.t && y < b.b) };
   e.boxes = boxes;
   if (cityOn) FX.city(e, themeState.city || (themeState.city = {}));
   if (want && want.draw) want.draw(e, themeState.own || (themeState.own = {}));
   if (cur) drawWeather(e, themeState.sky || (themeState.sky = {}), cur, (st.city || st.place || "").toUpperCase());
 }
+// A mixtape has no place: its scene keeps the listener's own time of day (v0.144)
+const ownClock = st => ownClock.c && ownClock.c.id === st.id ? ownClock.c : (ownClock.c = { ...st, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
 function setThemeKind(kind, on) {
   themeKinds[kind] = on; store.set("piRadioThemeKinds", themeKinds);
   document.querySelectorAll("#dpanel [data-thk]").forEach(b => { const v = !!themeKinds[b.dataset.thk]; b.classList.toggle("on", v); b.setAttribute("aria-pressed", v); });
