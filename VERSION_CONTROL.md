@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.161: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.162: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.162 | 2026-12-04 | The board's columns balance by height as groups open and close | [link](updates/2026-12-04-board-balance.md) |
 | v0.161 | 2026-12-04 | Review leftovers: weather per place, no city rebuild on scroll, one city palette, lighter per-frame work, two lunar dates a year | [link](updates/2026-12-04-review-leftovers.md) |
 | v0.160 | 2026-12-04 | Deep review: about 45 fixes across playback, keys, map, listening record, holidays, scenes, server mode, offline cache and build | [link](updates/2026-12-04-deep-review.md) |
 | v0.159 | 2026-12-04 | The loupe is the map's hover; the try-out removed | [link](updates/2026-12-04-loupe-chosen.md) |

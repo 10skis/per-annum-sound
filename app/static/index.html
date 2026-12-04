@@ -2121,7 +2121,23 @@ const setPower = on => document.querySelector(".unit").classList.toggle("idle", 
 /* Station board: collapsible groups (open state kept on this device), rows numbered in dial order. */
 const STATION = {};  // id -> { st, group, el (its row with the heart) }
 let SCHED = null;  // the NTS schedule section, which moves with NTS 1 between views
-const GROUP_COL = { "NTS Live": "colA", "Infinite Mixtapes": "colA", "Electronic": "colA", "Talk": "colA", "Community": "colB", "Oldies and classical": "colB" };  // the rest: colC (v0.145: about 43 rows each)
+// The groups fill the three columns in order, balanced by their real height (v0.162): collapsed that's 3, 3 and 2 headers;
+// open, about the same length each. Rebalanced whenever a group opens or closes, the schedule fills in, or the width changes
+function balanceGroups() {
+  const secs = [...document.querySelectorAll("#colsMain .group")].sort((a, b) => a._n - b._n);
+  if (!secs.length) return;
+  const h = secs.map(sec => sec.querySelector(".g-head").offsetHeight + (sec.classList.contains("open") ? sec.querySelector(".g-inner").scrollHeight : 0));
+  // Two cut points, each column holding at least one group; the tallest column as short as it can be, then the evenest
+  const n = h.length, sum = (a, b) => h.slice(a, b).reduce((x, y) => x + y, 0); let cut = [Math.min(1, n), Math.min(2, n)], best = [Infinity, Infinity];
+  for (let i = 1; i < n - 1; i++) for (let j = i + 1; j < n; j++) {
+    const parts = [sum(0, i), sum(i, j), sum(j, n)], score = [Math.max(...parts), parts.reduce((x, p) => x + p * p, 0)];
+    if (score[0] < best[0] - .5 || (Math.abs(score[0] - best[0]) <= .5 && score[1] < best[1])) { best = score; cut = [i, j]; }
+  }
+  const cols = h.map((_, k) => k < cut[0] ? 0 : k < cut[1] ? 1 : 2), had = document.activeElement;
+  secs.forEach((sec, i) => $(["colA", "colB", "colC"][cols[i]]).appendChild(sec));  // in order, so each column keeps the board's order
+  if (had && had !== document.activeElement && had.focus) had.focus({ preventScroll: true });  // a moved header keeps its focus
+}
+addEventListener("resize", () => { clearTimeout(balanceGroups.t); balanceGroups.t = setTimeout(balanceGroups, 120); });
 const openGroups = store.get("piRadioOpen", { "NTS Live": true, "Community": true });
 function stationGroup(g, startN) {
   const sec = document.createElement("section");
@@ -2136,6 +2152,7 @@ function stationGroup(g, startN) {
     head.setAttribute("aria-expanded", open);
     openGroups[g.name] = open;
     store.set("piRadioOpen", openGroups);
+    balanceGroups();
   };
   g.stations.forEach((st, i) => {
     order.push(st.id);
@@ -2190,8 +2207,8 @@ $("stClear").addEventListener("click", () => { clearSearch(); $("stSearch").focu
 async function build() {
   const groups = await DATA.stations();
   let n = 1;
-  groups.forEach(g => {
-    $(GROUP_COL[g.name] || "colC").appendChild(stationGroup(g, n));
+  groups.forEach((g, k) => {
+    const sec = stationGroup(g, n); sec._n = k; $("colA").appendChild(sec);  // balanced across the columns below
     n += g.stations.length;
   });
   // NTS schedule sits under the NTS Live group.
@@ -2202,6 +2219,7 @@ async function build() {
   sch._home.appendChild(sch);
   SCHED = sch;
 
+  balanceGroups();
   $("dialOf").textContent = $("tuneOf").textContent = "/" + pad(order.length);
   $("listCount").textContent = pad(order.length);
 
@@ -2233,6 +2251,7 @@ async function loadSchedule() {
   }
   if (document.querySelector(".list.searching")) searchStations();  // what's on now is searchable
   $("sched").innerHTML = html || `<div class="empty">NO SCHEDULE</div>`;
+  balanceGroups();  // the schedule changes NTS Live's height
   drawNext();
   $("sched").querySelectorAll("[data-ch]").forEach(b => b.onclick = () => act.play(b.dataset.ch));
   $("sched").querySelectorAll("[data-cal]").forEach(b => b.onclick = () => {
