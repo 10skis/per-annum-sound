@@ -7,7 +7,7 @@ Start here (a paste-in restart prompt is in `NEXT_SESSION.md`). What the app doe
 | Field | Value |
 |---|---|
 | Product | Per Annum Sound (renamed from Pi Radio; folder stays `pi-radio`) |
-| Version | v0.142 |
+| Version | v0.143 |
 | Owner | Robert |
 | Live site | https://10skis.github.io/per-annum-sound/, published by GitHub Actions on every push to `main` (moved from perannum.netlify.app on 2026-11-22) |
 | Repo | `~/Documents/per-annum-sound`, public at https://github.com/10skis/per-annum-sound (personal account; split out of the work workspace repo on 2026-11-22) |
@@ -77,6 +77,7 @@ After any change: rebuild `web/`, check in the browser at 1371 or 1440 px and at
 | Desktop fit | `fitDesktop()` scales `.note`, `.unit` and `.list` with CSS zoom (floor 70%) until the console fits the window height. Pointer code measuring distances must divide by `scaleOf(el)` |
 | Level on phones | Shares Spectrum's spot in `#swipe`: native scroll-snap, dots under it. `placeLevel()` moves the panel there below 960 px and back under the art above. Robert chose this over a separate panel |
 | Spectrum screens (03) | New displays go at the end of `VIS_MODES`: the saved choice is an index |
+| Self-copies | Never draw a canvas onto itself in a loop (the Ambient reflection did, 80 times a frame, and halved the frame rate): copy the region once to an offscreen canvas and draw from that (v0.143) |
 | Canvas glass | Where a display cuts through what it drew (lakes and rivers, map label backings, NO CARRIER, the spectrogram's label column, Ridges' hidden lines) it erases with `knock()` or `clearRect`, never paints `--screen`: Solar's filter turned painted glass near white (v0.88). The map base layer's cache key no longer needs the theme |
 | Brightness and glows | `--glow` and `--glow-soft` fade with brightness below 100 (their alpha times the setting, v0.88), or the halos outshine dimmed lettering |
 | iPhone status bar | The installed app uses black-translucent (white status-bar text over the page). In Solar a `--status-bar` strip (#073642) fills the safe area at the top in standalone mode only. Untested on a real iPhone as of v0.88 |

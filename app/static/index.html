@@ -312,6 +312,8 @@ const DISPLAY = (() => {
             mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
   .head .sig.scroll .ro-run { animation: marquee var(--ro-dur, 30s) linear infinite; }
   .ro { color: var(--amber-mid); white-space: nowrap; }
+  .roTemp { font: inherit; letter-spacing: inherit; padding: 0; cursor: pointer; }
+  .roTemp:hover { color: var(--amber); }
   .ro i { font: 600 10px var(--cond); font-style: normal; letter-spacing: .16em; color: var(--amber-dim); margin-right: 6px; }
 
   /* Level strip under the art (desktop): the last ~30 s of left and right level */
@@ -633,7 +635,7 @@ const DISPLAY = (() => {
   .map-foot { min-height: 30px; display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none;
               font-family: var(--dot); font-size: 17px; color: var(--amber-mid); white-space: nowrap; }
   .map-foot::-webkit-scrollbar { display: none; }
-  .map-foot .city { color: var(--bg); background: var(--amber); padding: 0 6px; }
+  .map-foot .city { color: var(--amber); padding: 0 4px 0 0; }  /* a label, not a key: it names the city whose stations follow */
   .map-foot .geo { color: var(--amber-dim); }
   .map-foot button { flex: none; border: 1px solid var(--amber-dim); padding: 1px 7px; font-family: var(--dot); font-size: 17px; color: var(--amber-mid); }
   .map-foot button.on { background: var(--amber); color: var(--bg); border-color: var(--amber); }
@@ -1742,6 +1744,7 @@ async function phoneDescribe() {
 }
 
 async function phonePlay(id) {
+  clearTimeout(phoneIdle);
   if (hls) { hls.destroy(); hls = null; }
   local.id = id;
   startTuning(id);
@@ -1769,14 +1772,22 @@ async function phonePlay(id) {
   phoneDescribe();
 }
 
+// Stopping pauses and keeps the stream loaded for a while (v0.143): an empty audio element ends the page's media
+// session, and headphone and lock-screen buttons then have nothing to talk to. Play reloads, so it's always live
+let phoneIdle = 0;
 function phoneStop() {
   stopTuning();
-  if (hls) { hls.destroy(); hls = null; }
+  if (hls) hls.stopLoad();
   audio.pause();
+  local.playing = false;
+  clearTimeout(phoneIdle); phoneIdle = setTimeout(releaseStream, 10 * 60e3);  // after ten minutes stopped, let the stream go
+  phoneRender();
+}
+function releaseStream() {
+  if (local.playing) return;
+  if (hls) { hls.destroy(); hls = null; }
   audio.removeAttribute("src");
   audio.load();  // stops the download, not just the sound
-  local.playing = false;
-  phoneRender();
 }
 
 audio.addEventListener("playing", () => { setNote(""); if (tuning) { stopTuning(); phoneRender(); } });
@@ -1791,11 +1802,16 @@ audio.addEventListener("error", () => {
 // Lock-screen and headphone controls.
 if ("mediaSession" in navigator) {
   const ms = navigator.mediaSession;
-  ms.setActionHandler("play", () => { if (mode === "phone" && !local.playing) act.toggle(); });
-  ms.setActionHandler("pause", () => { if (mode === "phone") act.stop(); });
-  ms.setActionHandler("stop", () => { if (mode === "phone") act.stop(); });
-  ms.setActionHandler("nexttrack", () => { if (mode === "phone") act.step(1); });
-  ms.setActionHandler("previoustrack", () => { if (mode === "phone") act.step(-1); });
+  // Headphones and the lock screen: the same paths as the on-screen keys (v0.143). Some earbuds send seek
+  // instead of next/previous, so those step stations too
+  const on = (action, fn) => { try { ms.setActionHandler(action, () => { if (mode === "phone") fn(); }); } catch (_) { /* an action this browser doesn't know */ } };
+  on("play", () => { if (!local.playing) act.toggle(); });
+  on("pause", () => act.stop());
+  on("stop", () => act.stop());
+  on("nexttrack", () => stepPlay(1));
+  on("previoustrack", () => stepPlay(-1));
+  on("seekforward", () => stepPlay(1));
+  on("seekbackward", () => stepPlay(-1));
 }
 function mediaMeta(s) {
   if (!("mediaSession" in navigator) || s.player !== "phone") return;
@@ -1814,11 +1830,6 @@ const act = {
     ? (local.playing ? phoneStop() : phonePlay(local.id || (S && S.station.id) || order[0]))
     : api("/api/toggle").then(render),
   stop: () => mode === "phone" ? phoneStop() : api("/api/stop").then(render),
-  step: (dir) => {
-    if (mode !== "phone") return api(`/api/step/${dir}`).then(render);
-    const cur = order.indexOf(local.id || (S && S.station.id));
-    return phonePlay(order[(cur + dir + order.length) % order.length]);
-  },
   volume: (v) => {
     if (mode !== "phone") return api("/api/volume", { value: v }).then(render);
     local.volume = v; audio.volume = v / 100; phoneRender();
@@ -1890,12 +1901,23 @@ function localTime(tz) {
 // minute ticking over doesn't restart the scroll.
 let roKey = "";
 const RO_SPEED = 28;
+// The temperature where the station is (v0.143), from the same reading as the weather scene. Tap to switch °C and °F
+let tempUnit = store.get("piRadioTempUnit", "C");
+const fmtTemp = c => tempUnit === "F" ? Math.round(c * 9 / 5 + 32) + "°F" : Math.round(c) + "°C";
+function tempAt(id, st) { const cur = id && st && st.geo ? weatherAt(id, st) : null; return cur && Number.isFinite(cur.temperature_2m) ? cur.temperature_2m : null; }
+$("sig").addEventListener("click", e => {
+  if (!e.target.closest("[data-temp]")) return;
+  tempUnit = tempUnit === "C" ? "F" : "C"; store.set("piRadioTempUnit", tempUnit); haptic();
+  if (S) drawSignal(S.signal || {}, S.playing);
+});
 function drawSignal(sig, playing) {
   const st = STN[selectedId()] || {}, cells = [];
   const cell = (k, v) => `<span class="ro"><i>${k}</i>${v}</span>`;
   if (st.city || st.place) cells.push(cell("City", esc((st.city || st.place).toUpperCase())));
   if (st.geo) cells.push(cell("Pos", geoText(st.geo)));
   if (st.tz) cells.push(cell("Local", `<b class="roTime" style="font-weight:400">--:--</b>`));
+  const temp = tempAt(selectedId(), st);
+  if (temp != null) cells.push(`<button class="ro roTemp" data-temp title="Switch °C and °F"><i>Temp</i>${fmtTemp(temp)}</button>`);
   if (st.geo) cells.push(cell("From " + HOME_NAME, Math.round(distKm(HOME, st.geo)).toLocaleString("en-US") + " KM"));
   const parts = [sig.codec, sig.kbps && sig.kbps + "K", sig.khz && sig.khz + "KHZ", sig.channels && (sig.channels > 1 ? "ST" : "MONO")].filter(Boolean);
   if (playing && parts.length) cells.push(cell("Signal", parts.join(" ")));
@@ -2167,6 +2189,7 @@ function tick() {
   if (d.getSeconds() === 0 && view === "time" && timeSlots() !== timeKey) setView("time", false);
   if (d.getSeconds() === 0) { const st = STN[selectedId()]; if (st && st.tz) document.querySelectorAll(".roTime").forEach(e => e.textContent = localTime(st.tz)); }
   if (d.getSeconds() % 15 === 0) drawNext();
+  if (d.getSeconds() % 5 === 0 && S) drawSignal(S.signal || {}, S.playing);  // picks up the temperature once the weather has come in
   if (d.getSeconds() % 30 === 0) flushListen();
   if (sleep) sleepTick();
   $("clock").innerHTML = `${pad(d.getHours())}<i>:</i>${pad(d.getMinutes())}`;
@@ -3091,6 +3114,7 @@ function drawMap(t) {
   } else g.drawImage(base, 0, 0, w, h);
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   mapPins(g, w, h, z, tx, ty, dpr, t);  // the dots under the pointer and the beat, raised like pins (v0.131)
+  const bare = mapRange === "local" && !localState().data;  // LOCAL with no map: just the message (v0.143)
   // Corner coordinates, like a plotter's frame (they follow the drift)
   const fmt = (v, pos, neg) => Math.abs(Math.round(v)) + (v >= 0 ? pos : neg);
   const wrap = v => ((v + 540) % 360) - 180;
@@ -3098,24 +3122,15 @@ function drawMap(t) {
   const unLat = y => r.lat0 - y / h * (r.lat0 - r.lat1);
   const left = wrap(unLon(-tx / z)), right = wrap(unLon((w - tx) / z) - .01);
   const top = unLat(-ty / z), bottom = unLat((h - ty) / z);
-  g.font = "12px VT323, monospace"; g.fillStyle = "#9c6c22"; g.textAlign = "left"; g.textBaseline = "top";
+  g.font = "12px VT323, monospace"; g.fillStyle = bare ? "#9c6c2200" : "#9c6c22"; g.textAlign = "left"; g.textBaseline = "top";
   g.fillText(`${fmt(top, "N", "S")} ${fmt(left, "E", "W")}${z > 1.01 ? `  ×${z.toFixed(1)}` : ""}`, 2, 1);
   g.textAlign = "right"; g.textBaseline = "bottom";
   g.fillText(`${fmt(bottom, "N", "S")} ${fmt(right, "E", "W")}`, w - 2, h - 1);
   g.textAlign = "left";
 
-  // Sweep: a slow scan line with a fading wake
-  if (!reduceMotion) {
-    const sx = ((t / 9000) % 1) * (w + 60) - 30;
-    const grad = g.createLinearGradient(sx - 60, 0, sx, 0);
-    grad.addColorStop(0, "#ffb02e00"); grad.addColorStop(1, "#ffb02e1f");
-    g.fillStyle = grad; g.fillRect(sx - 60, 0, 60, h);
-    g.fillStyle = "#ffb02e55"; g.fillRect(sx, 0, 1, h);
-  }
-
   // Cities, clustered where they'd overlap at this range
   const cur = selectedId(), playing = S && S.playing;
-  const pts = CITIES.map(ci => {
+  const pts = bare ? [] : CITIES.map(ci => {
       const p = project(r, ci.lat, ci.lon, w, h);
       if (mapRange === "world") p[1] = Math.max(6, Math.min(h - 6, p[1]));
       p[0] = zx(p[0]); p[1] = zy(p[1]);
@@ -3275,18 +3290,20 @@ function pinsTick(t, src) {  // once a frame: ease the pointer's pull in and out
   const f = 1 - Math.exp(-dt * 26); mapLens.x += (mapLens.tx - mapLens.x) * f; mapLens.y += (mapLens.ty - mapLens.y) * f;
   pins.rip = pins.rip.filter(r => (r.age += dt) < 1.8); pins.rip.forEach(r => r.r += dt * 62);
   const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2); pins.bass += (bass - pins.bass) * .12;
-  if (src && !reduceMotion && S && S.playing && bass - pins.bass > .16 && t - pins.ripAt > 700) { pins.ripAt = t; pins.rip.push({ x: src[0], y: src[1], r: 3, age: 0, a: .55 + Math.min(.4, (bass - pins.bass) * 1.5) }); }
+  if (src && !reduceMotion && S && S.playing && bass - pins.bass > .24 && t - pins.ripAt > 3000) { pins.ripAt = t; pins.rip.push({ x: src[0], y: src[1], r: 3, age: 0, a: .55 + Math.min(.4, (bass - pins.bass) * 1.5) }); }
 }
+let pinBox = { w: 1e9, h: 1e9 };  // the map's size, so the pull can fade out before the panel's edge cuts it square
+const pinEdge = (x, y) => clamp01(Math.min(x, y, pinBox.w - x, pinBox.h - y) / 18);
 function pinTarget(x, y) {
   let L = 0;
-  if (mapLens.k > .005) { const d = Math.hypot(x - mapLens.x, y - mapLens.y) / PIN_R; if (d < 1) L += (1 - d * d) ** 2 * EASE.inOut(mapLens.k); }
+  if (mapLens.k > .005) { const d = Math.hypot(x - mapLens.x, y - mapLens.y) / PIN_R; if (d < 1) L += (1 - d * d) ** 2 * EASE.inOut(mapLens.k) * pinEdge(x, y); }
   for (const r of pins.rip) { const d = Math.hypot(x - r.x, y - r.y) - r.r; if (Math.abs(d) < 14) L += r.a * (1 - r.age / 1.8) ** 1.5 * Math.exp(-((d / 5) ** 2)); }
   return L;
 }
-function pinH(key, x, y) {  // a damped spring per pin: k 170, c 12 (slightly under-damped, so it overshoots once)
+function pinH(key, x, y) {  // a spring per pin, k 170, critically damped
   const target = pinTarget(x, y); let p = pins.m.get(key);
   if (!p) { if (target < .01) return 0; p = { h: 0, v: 0 }; pins.m.set(key, p); }
-  const dt = pins.dt; p.v += ((target - p.h) * 170 - p.v * 12) * dt; p.h += p.v * dt;
+  const dt = pins.dt; p.v += ((target - p.h) * 170 - p.v * 26) * dt; p.h += p.v * dt;  // critically damped (v0.143): settles without ringing
   if (target < .01 && Math.abs(p.h) < .004 && Math.abs(p.v) < .02) { pins.m.delete(key); return 0; }
   return p.h;
 }
@@ -3307,7 +3324,8 @@ function mapPins(g, w, h, z, tx, ty, dpr, t) {
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) cells.add(i + "," + j);
     }
   };
-  if (mapLens.k > .005) addBox(mapLens.x - PIN_R, mapLens.y - PIN_R, mapLens.x + PIN_R, mapLens.y + PIN_R);
+  pinBox = { w, h };
+  if (mapLens.k > .005) addBox(mapLens.x - PIN_R - 8, mapLens.y - PIN_R - 8, mapLens.x + PIN_R + 8, mapLens.y + PIN_R + 8);
   for (const r of pins.rip) addBox(r.x - r.r - 14, r.y - r.r - 14, r.x + r.r + 14, r.y + r.r + 14);
   for (const k of pins.m.keys()) cells.add(k);
   const up = [];
@@ -4152,13 +4170,16 @@ function drawNext() {
   if (st.geo) parts.push(dayNight(st));
   if (st.kind !== "nts_live") parts.push(nearbyChips(id, st));
   parts.push(`<div class="stats">${listenSummary(id)}</div>`);  // no heading: the stats name themselves
-  box.innerHTML = parts.filter(Boolean).map(x => `<div class="nsec">${x}</div>`).join("");
+  // Replace only the sections that changed (v0.143): rebuilding all of them every 15 s restarted the running rows
+  const html = parts.filter(Boolean).map(x => `<div class="nsec">${x}</div>`);
+  if (box.children.length !== html.length) { box.innerHTML = html.join(""); [...box.children].forEach((k, i) => k._src = html[i]); }
+  else html.forEach((h, i) => { const k = box.children[i]; if (k._src === h) return; const tmp = document.createElement("div"); tmp.innerHTML = h; const n = tmp.firstElementChild; n._src = h; k.replaceWith(n); });
   box.querySelectorAll("[data-cal]").forEach(b => b.onclick = () => { const [ch, i] = b.dataset.cal.split("|"); downloadReminder(ch, schedule[ch][+i]); });
   box.querySelectorAll("[data-play]").forEach(b => b.onclick = () => act.play(b.dataset.play));
   box.hidden = false;
   // The day's NTS schedule already says NOW · N MIN LEFT, so the line under the progress bar goes
   $("progLeft").hidden = st.kind === "nts_live" && (schedule[st.name] || []).length > 0;
-  fitTrkRow();
+  fitTrkRow(false);
   fitNext();
 }
 addEventListener("resize", () => fitTrkRow());
@@ -4207,8 +4228,10 @@ function drawTrkLine(track, id) {
   $("trkHeart").setAttribute("aria-label", kept ? "Remove from your crate" : "Keep in your crate");
   $("trkHeart").onclick = e => { e.stopPropagation(); toggleCrate(track, id); drawTrkLine(track, id); drawNext(); };
 }
-function fitTrkRow() {  // one-line rows (recent tracks, nearby & similar) run only when they don't fit; a copy makes the loop seamless
+function fitTrkRow(all = true) {  // one-line rows (recent tracks, nearby & similar) run only when they don't fit; a copy makes the loop seamless
   for (const w of $("next").querySelectorAll(".fitrow")) {
+    if (!all && w.dataset.fitted) continue;  // a row already running is left alone; a resize refits them all
+    if (w.clientWidth) w.dataset.fitted = "1";  // not yet laid out: try again next time
     const run = w.firstElementChild, half = run.firstElementChild;
     while (run.children.length > 1) run.lastElementChild.remove();
     w.classList.remove("scroll");
@@ -6509,11 +6532,16 @@ FX.ambient = function (e, st) {
   }
   FX.city(e, st.city || (st.city = {}), hz, .3);
   // The water: everything above the horizon mirrored and squashed into slow ripples, in the margins only
-  const c = e.g.canvas, d = c.width / e.W;
+  // One copy of the sky above the horizon into a strip, then the rows ripple from the strip (v0.143): drawing the
+  // canvas onto itself row by row made the GPU wait on every row and halved the frame rate
+  const c = e.g.canvas, d = c.width / e.W, top = Math.max(0, hz - (e.H - hz) / .55), sh = Math.max(1, Math.round((hz - top) * d));
+  const strip = st.strip || (st.strip = document.createElement("canvas"));
+  if (strip.width !== c.width || strip.height !== sh) { strip.width = c.width; strip.height = sh; }
+  const sg = strip.getContext("2d"); sg.clearRect(0, 0, strip.width, sh); sg.drawImage(c, 0, Math.round(top * d), c.width, sh, 0, 0, c.width, sh);
   e.g.save(); e.g.beginPath(); e.g.rect(0, 0, e.W, e.H); for (const b of e.boxes) e.g.rect(b.l, b.t, b.r - b.l, b.b - b.t); e.g.clip("evenodd");
   for (let y = hz + 2; y < e.H; y += 3) {
     const k = (y - hz) / (e.H - hz), src = hz - (y - hz) / .55, wob = Math.sin(y * .25 + t * .8) * (2 + k * 6);
-    if (src < 0) break; e.g.globalAlpha = .38 * (1 - k * .7); e.g.drawImage(c, 0, Math.round(src * d), c.width, Math.max(1, Math.round(d)), wob, y, e.W, 1.2);
+    if (src < top) break; e.g.globalAlpha = .38 * (1 - k * .7); e.g.drawImage(strip, 0, Math.round((src - top) * d), c.width, Math.max(1, Math.round(d)), wob, y, e.W, 1.2);
   }
   e.g.restore();
   const rr = hash2;
@@ -6866,10 +6894,11 @@ function drawWeather(e, st, cur, place) {
   // A small readout in the corner of the left margin
   if (e.desktop && e.u.left >= 150) {
     e.g.font = "14px VT323, monospace"; e.g.textAlign = "left"; e.g.textBaseline = "top"; e.g.fillStyle = e.ink; e.g.globalAlpha = .9;
-    e.g.fillText(`${place} · ${SKY_WORDS[sky] || ""} · ${Math.round(cur.temperature_2m)}°C`, 14, 12); e.g.globalAlpha = 1;
+    e.g.fillText(`${place} · ${SKY_WORDS[sky] || ""} · ${fmtTemp(cur.temperature_2m)}`, 14, 12); e.g.globalAlpha = 1;
   }
 }
 var themeScene = false, themeCity = false;  // var: the backdrop reads them a frame before the theme layer first runs
+var themeChangeAt = -1e9;
 var stationTheme = null, themeFx = null, themeState = {}, themeLast = 0, themeNowLast = 0, themeSeen = false, themeFxOff = 0;  // var: setDisplay reads stationTheme from the start
 // The weather's colour wash: the sky's hue, stronger in rain and at night, warm on a clear day
 // See-through colours outside the DISPLAY tokens: the one agreed exception (HANDOFF, Visual guidelines; v0.141)
@@ -6908,7 +6937,8 @@ function drawStationTheme(t) {
       $("themeNote").hidden = !want;
     };
     const guarded = () => { if (stationTheme === want) apply(); };  // never an older change over a newer one
-    if (first) guarded(); else crossFade(guarded);
+    if (first || t - themeChangeAt < 1500) guarded(); else crossFade(guarded);  // stepping through stations: no cross-fade each time (v0.143)
+    themeChangeAt = t;
   }
   tintFor(cur);
   const special = want && SPECIAL_THEMES[id] === want, cityOn = themeKinds.city && !special && !(want && want.ownCity) && !!cityName(st) && !phoneLayout.matches;
@@ -6922,7 +6952,7 @@ function drawStationTheme(t) {
     }
     else if (!themeFx.hidden) {
       if (!themeFxOff) { themeFxOff = t; themeFx.style.opacity = "0"; }
-      else if (t - themeFxOff > 1000 || reduceMotion) { themeFx.hidden = true; themeFx.width = themeFx.height = 0; themeFxOff = 0; }
+      else if (t - themeFxOff > 1000 || reduceMotion) { themeFx.hidden = true; themeFxOff = 0; if (phoneLayout.matches) themeFx.width = themeFx.height = 0; }  // desktop keeps the canvas: weather coming and going no longer reallocates a full-screen layer
     }
   }
   if (!show || t - themeLast < 30) return;
