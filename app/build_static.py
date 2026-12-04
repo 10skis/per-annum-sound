@@ -42,7 +42,7 @@ assert "<!-- static-flag -->" in page
 page = page.replace("<!-- static-flag -->", "<script>window.PI_RADIO_STATIC = true;</script>")
 (OUT / "index.html").write_text(page)
 
-for name in ("icon-180.png", "icon-512.png", "worldmap.js", "geo.js"):
+for name in ("icon-180.png", "icon-512.png", "worldmap.js", "geo.js", "facts.js"):
     shutil.copy(HERE / "static" / name, OUT / "static" / name)
 if (HERE / "static" / "local").exists():  # LOCAL map cities (dev/make_local.py), loaded on demand
     shutil.copytree(HERE / "static" / "local", OUT / "static" / "local")

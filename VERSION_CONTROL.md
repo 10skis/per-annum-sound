@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.165: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.166: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.166 | 2026-12-04 | Click a landmark in the city scene for a fact: 202 checked facts across the cities, 140 more waiting on a check | [link](updates/2026-12-04-landmark-facts.md) |
 | v0.165 | 2026-12-04 | Phone comforts: docked player, hold-a-row sheet, keep screen on, press feel, landscape layout; panel no longer widens the phone page | [link](updates/2026-12-04-phone-comforts.md) |
 | v0.164 | 2026-12-04 | Phone: Christmas lights scroll with the console, a fluid tuner tape with fling, type a station number, continent key steps on tap | [link](updates/2026-12-04-phone-housekeeping.md) |
 | v0.163 | 2026-12-04 | Rivers and lakes cut the moving map dots as they cut the still picture | [link](updates/2026-12-04-river-etch.md) |

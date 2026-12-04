@@ -5,7 +5,7 @@
 const BUILD = "dev";  // build_static.py writes the build's stamp here, so each deploy gets a fresh cache (v0.160)
 const CACHE = "pas-" + BUILD, ART = "pi-radio-art-v1", ART_MAX = 60;
 const SHELL = ["./", "index.html", "stations.json", "manifest.webmanifest",
-               "static/worldmap.js", "static/geo.js", "static/icon-180.png", "static/icon-512.png"];
+               "static/worldmap.js", "static/geo.js", "static/facts.js", "static/icon-180.png", "static/icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

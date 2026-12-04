@@ -1380,6 +1380,7 @@ const DISPLAY = (() => {
 
 <script src="static/worldmap.js"></script>
 <script src="static/geo.js"></script>
+<script src="static/facts.js"></script>
 <!-- static-flag -->
 <script>
 const $ = (id) => document.getElementById(id);
@@ -6706,6 +6707,11 @@ function wheelTurn(e, C, P, s, name) {  // capsules round a wheel, turning slowl
 // Sisters in their real gold; the page round the console goes near-black with gold lines (CSS on [data-city])
 const CITY_COLOURS = { Pittsburgh: { lit: "#ffb81c", edge: "#d9a017", body: "#6b5520", light: "#ffd56a", front: "#ffb81c" } };
 const cityMouse = { x: -1, y: -1 };
+const cityClick = { n: 0, cursor: "" };  // each click or tap on the scene, for the landmark facts (v0.166)
+addEventListener("click", ev => {
+  const inMargin = ev.target === document.body || ev.target === document.documentElement, c = $("cityBand"), r = c && !c.hidden ? c.getBoundingClientRect() : null;
+  if (inMargin || (r && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top - 10 && ev.clientY <= r.bottom)) { cityMouse.x = ev.clientX; cityMouse.y = ev.clientY; cityClick.n++; }
+});
 addEventListener("mousemove", ev => { cityMouse.x = ev.clientX; cityMouse.y = ev.clientY; }, { passive: true });
 document.addEventListener("mouseout", ev => { if (!ev.relatedTarget) cityMouse.x = cityMouse.y = -1; });  // the pointer left the window: no name stays up (v0.160)
 // Touch has no hover: tapping the city band (v0.122) or a margin's city (v0.130) names the landmark there for a few seconds
@@ -6801,8 +6807,29 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
     g.save(); g.beginPath(); g.rect(lx - 3, ly - 18, (tw + 6) * wipe, 20); g.clip();
     g.globalAlpha = .85 * a; g.fillStyle = P.bg; g.fillRect(lx - 3, ly - 17, tw + 6, 18); g.globalAlpha = a; g.fillStyle = P.lit; g.fillText(txt, lx, ly); g.restore();
   };
-  if (st.gone && st.gone !== over) { const k = clamp01((e.now - st.goneAt) / .25); if (k >= 1) st.gone = null; else label(st.gone, 1, 1 - k); }
+  if (st.gone && st.gone !== over && st.gone !== st.pick) { const k = clamp01((e.now - st.goneAt) / .25); if (k >= 1) st.gone = null; else label(st.gone, 1, 1 - k); }
+  // Click a named landmark for a fact about it (v0.166): typed out above its name like a teleprinter, it stays a while
+  // after the pointer moves on; another click on it, a click elsewhere, or 15 s puts it away
+  const facts = (window.CITY_FACTS || {})[name] || {}, fact = m => m && facts[m.name];
+  if (cityClick.n !== st.clickN) { st.clickN = cityClick.n; if (over && fact(over)) { st.pick = st.pick === over ? null : over; st.pickAt = e.now; } else st.pick = null; }
+  if (st.pick && (e.now - st.pickAt > 15 || !C.marks.includes(st.pick))) st.pick = null;
+  if (!e.band) { const want = over && fact(over) ? "pointer" : ""; if (cityClick.cursor !== want) { cityClick.cursor = want; document.body.style.cursor = want; } }
+  if (st.pick && st.pick !== over) label(st.pick, 1, 1);
   if (over) label(over, e.still ? 1 : EASE.out(clamp01((e.now - st.overAt) / .4)), 1);
+  if (st.pick) {
+    const m = st.pick, txt = fact(m).toUpperCase(), left = m.x + m.w / 2 < (e.u.left + e.u.right) / 2;
+    const x0 = e.band ? 4 : left ? 6 : e.u.right + 10, x1 = e.band ? e.W - 6 : left ? e.u.left - 10 : e.W - 6, maxW = Math.min(250, x1 - x0);
+    g.font = "15px VT323, monospace"; g.textBaseline = "bottom";
+    const lines = []; let ln = "";
+    for (const w of txt.split(" ")) { const t = ln ? ln + " " + w : w; if (g.measureText(t).width > maxW && ln) { lines.push(ln); ln = w; } else ln = t; }
+    if (ln) lines.push(ln);
+    const lh = 15, bw = Math.max(...lines.map(l => g.measureText(l).width)), lx = Math.round(Math.max(x0, Math.min(x1 - bw, m.x + m.w / 2 - bw / 2)));
+    const ly = Math.round(Math.max(e.band ? 18 : 20, m.top - 8) - 22), top = ly - lines.length * lh;
+    const shown = e.still ? Infinity : Math.floor((e.now - st.pickAt) * 70);  // about 70 characters a second
+    g.globalAlpha = .85; g.fillStyle = P.bg; g.fillRect(lx - 3, top - 1, bw + 6, lines.length * lh + 3);
+    g.globalAlpha = 1; g.fillStyle = P.edge; let left0 = shown;
+    lines.forEach((l, i) => { if (left0 <= 0) return; g.fillText(l.slice(0, left0), lx, top + (i + 1) * lh + 1); left0 -= l.length + 1; });
+  }
   g.globalAlpha = 1;
 };
 // The city band: when the margins can't hold the city, it draws along the bottom of the now-playing panel,

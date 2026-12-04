@@ -3,6 +3,8 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
+- [ ] Check the 140 landmark facts in `app/dev/facts_pending.json` by web search (the search allowance ran out in the v0.166 session), then move the confirmed ones into `static/facts.js`. Added 2026-12-04
+- [ ] On the Mac, click landmarks in a few cities' scenes and say whether the facts read right (wording, pace, how long they stay). Added 2026-12-04
 - [ ] On the iPhone: scroll on Christmas Vinyl HD (lights should ride with the console), flick the tuner tape, tap the station number and type one, tap the continent key through the six. Added 2026-12-04
 - [ ] On the iPhone: scroll the board to see the docked player, hold a station row for its sheet, try Display → Keep the screen on, and turn the phone sideways. Added 2026-12-04
 - [ ] Someday (a light want, not a need): live Steelers, Penguins and Pirates scores on The Fan's ticker, through a small Cloudflare Worker that relays ESPN's scoreboard (browsers can't read it directly). About an hour; Robert sets up the free account. Chants stay as the fallback. Added 2026-12-04
