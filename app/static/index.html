@@ -513,7 +513,14 @@ const DISPLAY = (() => {
   .mini-go span span { font-size: 20px; line-height: 1.05; }
   .mini-go small { font-size: 15px; color: var(--amber-dim); }
   @media (max-width: 959px) { body { padding-bottom: calc(max(28px, env(safe-area-inset-bottom)) + 72px); } }
-  @media (min-width: 960px) { #mini { display: none; } }
+  /* Phones (v0.170): no volume (the phone's own buttons do it, and iOS ignores a page's volume); the header's Display and
+     help keys drawn as keys, so they read as something to tap; the help card drops the keyboard list */
+  @media (max-width: 959px) {
+    .unit > .vol { display: none; }
+    .head .mode, .head .help-head { border: 1px solid var(--amber-dim); color: var(--amber); padding: 1px 7px; min-width: 30px; }
+    #helpKeys { display: none; }
+  }
+  @media (min-width: 960px) { #mini { display: none; } .d-sb { display: none; } }
   /* Station sheet (v0.165): hold a row (right-click on a computer) for its actions; a sheet from the bottom on phones */
   .sheet { max-width: 420px; }
   .sheet h3 { margin: 0; font: 400 32px/1 var(--dot); color: var(--amber); }
@@ -539,6 +546,42 @@ const DISPLAY = (() => {
     .deck > .swipe { grid-column: 1; grid-row: 1; } .deck > .swipe-dots { grid-column: 1; grid-row: 2; } .deck > .swipe-dots ~ * { grid-column: 2; grid-row: 1 / span 2; }
     #mini { left: 50%; right: auto; width: min(520px, calc(100vw - 32px)); margin-left: max(-260px, calc(-50vw + 16px)); }
   }
+
+  /* StandBy (v0.170): a phone on its side becomes a glance screen, like the iPhone's StandBy. Three views, CLOCK, STATION and
+     SCENE: swipe sideways to change view, tap to go back to the console (it returns next time the phone turns) */
+  .standby { position: fixed; inset: 0; z-index: 40; display: none; background: var(--bg); color: var(--amber); font-family: var(--dot);
+    padding: max(14px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
+    touch-action: none; -webkit-user-select: none; user-select: none; overflow: hidden; }
+  .standby.on { display: grid; animation: sbIn .5s cubic-bezier(.3, .7, .3, 1); }
+  @keyframes sbIn { from { opacity: 0; } }
+  .standby canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .standby > div { position: relative; min-width: 0; }
+  .sb-time { line-height: .82; text-shadow: 0 0 14px var(--glow); white-space: nowrap; }
+  .sb-time i { font-style: normal; animation: sbBlink 2s steps(1) infinite; }
+  @keyframes sbBlink { 50% { opacity: .25; } }
+  .sb-date, .sb-meta { color: var(--amber-dim); font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sb-st b { display: block; font-weight: 400; color: var(--amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sb-st span { display: block; color: var(--amber-mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .standby > .sb-dots { position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; display: flex; gap: 6px; }
+  .sb-dots i { width: 5px; height: 5px; background: var(--amber-ghost); } .sb-dots i.on { background: var(--amber); }
+  /* CLOCK: the time fills the screen; station and weather along the foot over a live spectrum */
+  .standby.v-clock { grid-template-rows: 1fr auto auto; align-items: center; justify-items: center; text-align: center; }
+  .v-clock .sb-time { font-size: min(52vh, 25vw); align-self: end; }
+  .v-clock .sb-date { margin-top: 2px; }
+  .v-clock .sb-st { display: flex; gap: 14px; align-items: baseline; justify-content: center; max-width: 90vw; margin: 6px 0 14px; font-size: 24px; }
+  .v-clock .sb-st b { font-size: 28px; }
+  .v-clock .sb-meta { display: none; }
+  /* STATION: the art on the left, the station and the time on the right */
+  .standby.v-station { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; column-gap: 28px; }
+  .v-station .sb-art { aspect-ratio: 1; height: min(78vh, 42vw); justify-self: end; align-self: center; grid-row: 1 / span 4; }
+  .v-station .sb-st { grid-column: 2; align-self: end; } .v-station .sb-st b { font-size: min(13vh, 52px); } .v-station .sb-st span { font-size: 24px; }
+  .v-station .sb-time { grid-column: 2; font-size: min(30vh, 15vw); margin-top: 10px; }
+  .v-station .sb-date, .v-station .sb-meta { grid-column: 2; }
+  /* SCENE: the city (or the station's scene) across the whole screen, the time over it */
+  .standby.v-scene { grid-template-rows: auto auto auto 1fr; align-content: start; }
+  .v-scene .sb-time { font-size: min(34vh, 17vw); } .v-scene .sb-st { align-self: start; margin-top: 8px; font-size: 22px; text-shadow: 0 0 6px var(--bg); } .v-scene .sb-st b { font-size: 30px; }
+  .v-scene .sb-meta { display: none; }
+  .standby .sb-art { display: none; } .v-station .sb-art { display: block; position: relative; }
   @media (prefers-reduced-motion: reduce) { #mini { transition: none; } .sheet-wrap .sheet { animation: none; } }
   .tuner .key { font-size: 26px; }
   .tuner-read {
@@ -1291,6 +1334,8 @@ const DISPLAY = (() => {
     <div class="seg thk" role="group" aria-label="Station themes: special stations, live weather, the city, genre"><button data-thk="special" aria-pressed="true">SPECIAL</button><button data-thk="weather" aria-pressed="true">WEATHER</button><button data-thk="city" aria-pressed="true">CITY</button><button data-thk="genre" aria-pressed="true">GENRE</button></div>
     <span class="label d-awake">Keep the screen on while playing</span>
     <div class="seg d-awake" role="group" aria-label="Keep the screen on while playing"><button data-awake="1">ON</button><button data-awake="0">OFF</button></div>
+    <span class="label d-sb">Phone on its side</span>
+    <div class="seg d-sb" role="group" aria-label="StandBy view with the phone on its side"><button data-sb="clock">CLOCK</button><button data-sb="station">STATION</button><button data-sb="scene">SCENE</button></div>
     <span class="label">Landmark facts</span>
     <div class="seg" role="group" aria-label="How landmark facts appear"><button data-fact="trace">TRACE</button><button data-fact="beam">BEAM</button><button data-fact="flap">FLAP</button></div>
     <span class="label d-bd">Backdrop</span>
@@ -1346,6 +1391,16 @@ const DISPLAY = (() => {
 
 <div class="help sheet-wrap" id="rowSheet" hidden role="dialog" aria-modal="true" aria-label="Station actions">
   <div class="help-card sheet screen cham" id="sheetCard"></div>
+</div>
+
+<div class="standby" id="standby" aria-label="StandBy: swipe for another view, tap to go back">
+  <canvas id="sbBack"></canvas>
+  <div class="sb-art"><canvas id="sbArt"></canvas></div>
+  <div class="sb-time" id="sbTime"></div>
+  <div class="sb-date" id="sbDate"></div>
+  <div class="sb-st"><b id="sbName"></b><span id="sbNow"></span></div>
+  <div class="sb-meta" id="sbMeta"></div>
+  <div class="sb-dots" id="sbDots"><i></i><i></i><i></i></div>
 </div>
 
 <div class="mini screen cham" id="mini" inert aria-label="Now playing">
@@ -2726,7 +2781,8 @@ function showMini(on) {
   if ($("mini").classList.contains("show") === on) return;
   $("mini").classList.toggle("show", on); $("mini").inert = !on;
 }
-new IntersectionObserver(([en]) => { miniWanted = !en.isIntersecting && en.boundingClientRect.bottom < 0; showMini(miniWanted); }).observe($("strip"));
+// Watch PLAY/STOP itself (v0.170): the bar comes up as soon as the controls leave, not once the whole panel has gone
+new IntersectionObserver(([en]) => { miniWanted = !en.isIntersecting && en.boundingClientRect.bottom < 0; showMini(miniWanted); }).observe($("btnPlayStop"));
 addEventListener("resize", () => showMini(miniWanted));
 $("miniGo").addEventListener("click", () => { haptic(); scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); });
 /* Swipe the docked player sideways to change station (v0.168): the name slides out the way you flicked and the next one in */
@@ -2737,6 +2793,77 @@ gestures($("mini"), { swipe: d => {
 $("miniPrev").addEventListener("click", () => stepPlay(-1));
 $("miniNext").addEventListener("click", () => stepPlay(1));
 $("miniPlay").addEventListener("click", () => { haptic(); act.toggle(); });
+
+
+/* StandBy (v0.170): a phone on its side becomes a glance screen. CLOCK: the time large over a live spectrum. STATION: the art
+   and what's on. SCENE: the city band (or the station's scene) across the screen, the time over it. Swipe to change view,
+   tap to go back to the console until the phone next turns; the view is remembered */
+const SB_VIEWS = ["clock", "station", "scene"], sbQuery = matchMedia("(max-width: 959px) and (orientation: landscape) and (max-height: 540px)");
+let sbView = store.get("piRadioStandby", "clock"), sbAway = false, sbRaf = 0, sbTick = 0;
+function sbSet(v) {
+  sbView = v; store.set("piRadioStandby", v);
+  $("standby").className = "standby" + ($("standby").classList.contains("on") ? " on" : "") + " v-" + v;
+  [...$("sbDots").children].forEach((d, i) => d.classList.toggle("on", SB_VIEWS[i] === v));
+  document.querySelectorAll("#dpanel [data-sb]").forEach(b => b.classList.toggle("on", b.dataset.sb === v));
+  sbText();
+}
+function sbText() {
+  const d = new Date(), hh = pad(d.getHours()), mm = pad(d.getMinutes());
+  $("sbTime").innerHTML = `${hh}<i>:</i>${mm}`;
+  $("sbDate").textContent = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }).toUpperCase();
+  const id = S && S.station && S.station.id, st = STN[id] || {}, idx = order.indexOf(id);
+  $("sbName").textContent = (idx >= 0 ? pad(idx + 1) + " " : "") + (NAMES[id] || st.name || "").toUpperCase();
+  const now = S && S.now ? (S.now.title || S.now.subtitle || "") : "";
+  $("sbNow").textContent = (S && S.playing ? now : "STANDBY").toUpperCase();
+  const temp = $("phTemp") && !$("phTemp").hidden ? $("phTemp").textContent : "";
+  $("sbMeta").textContent = [(st.city || st.place || "").toUpperCase(), st.tz ? localTime(st.tz) + " THERE" : "", temp].filter(Boolean).join("  ·  ");
+}
+function sbFrame(t) {
+  sbRaf = requestAnimationFrame(sbFrame);
+  if (t - sbTick > 1000) { sbTick = t; sbText(); }
+  const fit = fitCanvas($("sbBack")); if (!fit) return;
+  const [g, w, h] = fit, ink = DISPLAY.ink.amber, dim = DISPLAY.ink["amber-dim"];
+  // an unlit dot field, as on the console's glass
+  g.fillStyle = dim; g.globalAlpha = .12; for (let y = 6; y < h; y += 8) for (let x = 6; x < w; x += 8) g.fillRect(x, y, 1.5, 1.5);
+  if (sbView === "scene") {
+    const src = !$("cityBand").hidden && $("cityBand").width ? $("cityBand") : !$("sigil").hidden ? $("sigil") : null;
+    if (src) {
+      g.globalAlpha = 1; g.imageSmoothingEnabled = false;
+      const ar = src.width / src.height, bw = src === $("sigil") ? h * .9 : w, bh = bw / ar;
+      g.drawImage(src, src === $("sigil") ? w - bw - 20 : 0, h - bh - (src === $("sigil") ? h * .05 : 0), bw, bh);
+    }
+  } else {
+    // CLOCK and STATION: the spectrum, live, as a low row of dot columns along the foot
+    const n = 48, cw = w / n, base = h - 6, top = sbView === "clock" ? h * .22 : h * .12;
+    for (let i = 0; i < n; i++) {
+      const v = (visLevels[Math.floor(i / n * visLevels.length)] || 0) * (S && S.playing ? 1 : .15), cells = Math.round(v * top / 6);
+      for (let k = 0; k < cells; k++) { g.globalAlpha = .18 + .5 * (k / Math.max(1, cells)); g.fillStyle = k === cells - 1 ? ink : dim; g.fillRect(i * cw + 2, base - k * 6, cw - 4, 3); }
+    }
+  }
+  if (sbView === "station") {
+    const af = fitCanvas($("sbArt")); if (!af) return;
+    const [ga, aw, ah] = af, src = !$("sigil").hidden ? $("sigil") : !$("artDots").hidden ? $("artDots") : $("art");
+    try { ga.imageSmoothingEnabled = false; ga.drawImage(src, 0, 0, aw, ah); } catch (_) {}
+  }
+  g.globalAlpha = 1;
+}
+let sbScroll = 0;
+function sbSync() {
+  const on = sbQuery.matches && !sbAway;
+  if (!sbQuery.matches) sbAway = false;  // back upright: the next turn shows StandBy again
+  const el = $("standby");
+  if (el.classList.contains("on") === on) return;
+  el.classList.toggle("on", on); el.inert = !on;
+  if (on) { sbScroll = scrollY; scrollTo(0, 0); sbSet(sbView); sbTick = 0; sbRaf = requestAnimationFrame(sbFrame); }  // the console at the top keeps the art and band drawing behind
+  else { cancelAnimationFrame(sbRaf); if (sbScroll) scrollTo(0, sbScroll); }
+}
+gestures($("standby"), {
+  swipe: d => { haptic(); sbSet(SB_VIEWS[(SB_VIEWS.indexOf(sbView) + d + 3) % 3]); },
+  tap: () => { sbAway = true; sbSync(); },
+});
+sbQuery.addEventListener("change", sbSync);
+document.querySelectorAll("#dpanel [data-sb]").forEach(b => b.addEventListener("click", () => sbSet(b.dataset.sb)));
+sbSet(SB_VIEWS.includes(sbView) ? sbView : "clock"); sbSync();
 
 /* Keep the screen on (v0.165): an option in the display panel; holds a wake lock only while something plays */
 let wakeOn = !!store.get("piRadioAwake", false), wakeLock = null, wakePlaying = false;
@@ -6768,15 +6895,20 @@ const FACT_GLYPHS = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789#%&*+=/<>";
 function factCard(g, e, P, sh, txt) {
   const m = sh.m, age = e.still ? 99 : e.now - sh.at, out = sh.out === null ? 0 : e.still ? 1 : clamp01((e.now - sh.out) / .32);
   const left = m.x + m.w / 2 < (e.u.left + e.u.right) / 2;
-  const x0 = e.band ? 4 : left ? 6 : e.u.right + 10, x1 = e.band ? e.W - 6 : left ? e.u.left - 10 : e.W - 6, maxW = Math.min(250, x1 - x0);
+  // In the band (short, under the panel's lettering) the card takes the other half, from the top, so it is never above the
+  // band's edge and never over the landmark's name (v0.170); in the margins it sits above the landmark
+  const half = e.band && e.W / 2 >= 230;  // a narrow band (phones) gives the card its full width
+  const x0 = e.band ? (!half ? 6 : left ? e.W / 2 + 6 : 6) : left ? 6 : e.u.right + 10, x1 = e.band ? (!half ? e.W - 6 : left ? e.W - 6 : e.W / 2 - 6) : left ? e.u.left - 10 : e.W - 6, maxW = Math.min(e.band ? 360 : 250, x1 - x0);
   g.save(); g.font = "15px VT323, monospace"; g.textBaseline = "bottom"; g.textAlign = "left";
   const lines = []; let ln = "";
   for (const w of txt.split(" ")) { const t = ln ? ln + " " + w : w; if (g.measureText(t).width > maxW && ln) { lines.push(ln); ln = w; } else ln = t; }
   if (ln) lines.push(ln);
-  const lh = 15, bw = Math.max(...lines.map(l => g.measureText(l).width)), lx = Math.round(Math.max(x0, Math.min(x1 - bw, m.x + m.w / 2 - bw / 2)));
-  const ly = Math.round(Math.max(e.band ? 18 : 20, m.top - 8) - 22), top = ly - lines.length * lh;
+  if (sh.title) lines.unshift(sh.title);  // a scene card names its station on a dim first line
+  const lh = 15, bw = Math.max(...lines.map(l => g.measureText(l).width));
+  const lx = Math.round(e.band ? (!half ? (x0 + x1 - bw) / 2 : left ? x1 - bw : x0) : Math.max(x0, Math.min(x1 - bw, m.x + m.w / 2 - bw / 2)));
+  const top = e.band ? 6 : Math.max(6, Math.round(Math.max(20, m.top - 8) - 22) - lines.length * lh), ly = top + lines.length * lh;
   const bx = lx - 6, by = top - 4, bW = bw + 12, bH = lines.length * lh + 9, cx = bx + bW / 2, cy = by + bH / 2;
-  const chars = []; lines.forEach((l, i) => { for (let j = 0; j < l.length; j++) chars.push({ c: l[j], x: lx + g.measureText(l.slice(0, j)).width, y: top + (i + 1) * lh + 1, k: chars.length }); });
+  const chars = []; lines.forEach((l, i) => { if (i === 0 && sh.title) return; for (let j = 0; j < l.length; j++) chars.push({ c: l[j], x: lx + g.measureText(l.slice(0, j)).width, y: top + (i + 1) * lh + 1, k: chars.length }); });
   const glow = (b, a) => { g.shadowColor = P.lit; g.shadowBlur = b; g.globalAlpha = a; };
   const fadeOut = 1 - EASE.out(out);
   if (factStyle === "beam") {
@@ -6817,6 +6949,9 @@ function factCard(g, e, P, sh, txt) {
       g.restore();
     }
   }
+  if (sh.title && !(factStyle === "trace" && (out || age < .3))) {  // the name line: dim, steady, no typing
+    g.shadowBlur = 0; g.globalAlpha = .6 * fadeOut * clamp01((age - .2) / .3); g.fillStyle = P.edge; g.fillText(lines[0], lx, top + lh + 1);
+  }
   g.restore();
 }
 /* Scene facts (v0.169): stations with a scene but no city (Christmas Vinyl, Nightride, Ambient Sleeping Pill, The Fan) keep a
@@ -6828,18 +6963,23 @@ const SCENE_INK = {
 function sceneFacts(e, id) {
   const deck = (window.SCENE_FACTS || {})[id]; if (!deck || !deck.length) return;
   const sf = sceneFacts.s && sceneFacts.s.id === id ? sceneFacts.s : (sceneFacts.s = { id, n: cityClick.n, i: Math.floor(Math.random() * deck.length), shown: null });
-  const mx = cityMouse.x, my = cityMouse.y, inScene = mx >= 0 && e.outside(mx, my);
-  const want = inScene ? "pointer" : ""; if (cityClick.cursor !== want) { cityClick.cursor = want; document.body.style.cursor = want; }
+  const mx = e.band ? e.mx : cityMouse.x, my = e.band ? e.my : cityMouse.y, inScene = e.band ? mx >= 0 && mx <= e.W && my >= -10 && my <= e.H : mx >= 0 && e.outside(mx, my);
+  if (!e.band) { const want = inScene ? "pointer" : ""; if (cityClick.cursor !== want) { cityClick.cursor = want; document.body.style.cursor = want; } }
   if (cityClick.n !== sf.n) {
     sf.n = cityClick.n;
-    if (inScene) { sf.i = (sf.i + 1) % deck.length; sf.shown = { m: { x: mx - 1, w: 2, top: Math.min(e.H - 4, my + 34), text: deck[sf.i] }, at: e.now, out: null }; }
+    if (inScene) { sf.i = (sf.i + 1) % deck.length; sf.shown = { m: { x: mx - 1, w: 2, top: Math.min(e.H - 4, my + 34), text: deck[sf.i] }, at: e.now, out: null, title: "· " + (NAMES[id] || id).toUpperCase() }; }
     else if (sf.shown && sf.shown.out === null) sf.shown.out = e.now;
   }
   if (sf.shown && sf.shown.out === null && e.now - sf.shown.at > 15) sf.shown.out = e.now;
   if (sf.shown && sf.shown.out !== null && (e.still || e.now - sf.shown.out > .32)) sf.shown = null;
+  if (sf.shown) markFactSeen();
+  else if (factHint() && !e.band) { const P = SCENE_INK[id] || {}; e.g.globalAlpha = .55 + .25 * Math.sin(e.now * 2); e.g.fillStyle = P.edge || e.hot; e.g.font = "15px VT323, monospace"; e.g.textAlign = "left"; e.g.textBaseline = "bottom"; e.g.fillText("CLICK THE SCENE FOR A FACT", 12, e.H - 6); e.g.globalAlpha = 1; }
   if (sf.shown) factCard(e.g, e, SCENE_INK[id] || { lit: e.hot, edge: e.hot, bg: "#000" }, sf.shown, sf.shown.m.text.toUpperCase());
 }
-const cityClick = { n: 0, cursor: "" };  // each click or tap on the scene, for the landmark facts (v0.166)
+const cityClick = { n: 0, cursor: "" };
+let factSeen = !!store.get("piRadioFactSeen", false);
+const factHint = () => !factSeen;
+function markFactSeen() { if (!factSeen) { factSeen = true; store.set("piRadioFactSeen", true); } }  // each click or tap on the scene, for the landmark facts (v0.166)
 addEventListener("click", ev => {
   const inMargin = ev.target === document.body || ev.target === document.documentElement, c = $("cityBand"), r = c && !c.hidden ? c.getBoundingClientRect() : null;
   if (inMargin || (r && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top - 10 && ev.clientY <= r.bottom)) { cityMouse.x = ev.clientX; cityMouse.y = ev.clientY; cityClick.n++; }
@@ -6927,7 +7067,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   if (s.fade > 0) for (const m of C.marks) { const f = SHAPE_LIFE[m.shape]; if (f) f(e, m, P, s); }  // every lighthouse, every tram (v0.136)
   if (s.fade > 0) holidayLife(e, C, P, s, false);  // lights, lanterns, lamps, parades: over the city
   g.globalAlpha = .7 * s.fade; g.fillStyle = P.edge; g.font = "15px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "top";
-  if (C.grown && !e.band) g.fillText(name.toUpperCase(), 12, hz + 3);
+  if (C.grown && !e.band) g.fillText(name.toUpperCase() + (factHint() ? "  ·  CLICK A LANDMARK FOR A FACT" : ""), 12, hz + 3);  // the hint goes once a fact has been read (v0.170)
   // Point at a landmark for its name: the label wipes in on an ease, and fades when you move away
   const mx = e.band ? e.mx : cityMouse.x, my = e.band ? e.my : cityMouse.y;
   const slack = e.band ? 8 : 0;  // a fingertip is wider than a pointer
@@ -6948,7 +7088,8 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   if (!e.band) { const want = over && fact(over) ? "pointer" : ""; if (cityClick.cursor !== want) { cityClick.cursor = want; document.body.style.cursor = want; } }
   if (st.pick && st.pick !== over) label(st.pick, 1, 1);
   if (over) label(over, e.still ? 1 : EASE.out(clamp01((e.now - st.overAt) / .4)), 1);
-  if (st.pick) st.shown = { m: st.pick, at: st.pickAt, out: null };
+  if (st.pick) markFactSeen();
+  if (st.pick) st.shown = { m: st.pick, at: st.pickAt, out: null, title: "· " + st.pick.name.toUpperCase() };
   else if (st.shown && st.shown.out === null) st.shown.out = e.now;  // put away: the card plays its exit
   if (st.shown && st.shown.out !== null && (e.still || e.now - st.shown.out > .32 || !C.marks.includes(st.shown.m))) st.shown = null;
   if (st.shown) factCard(g, e, P, st.shown, fact(st.shown.m).toUpperCase());
@@ -6985,9 +7126,10 @@ function drawCityBand(t) {
   const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2), name = cityName(st), hz = Math.round(h * .8), T = reduceMotion ? 0 : now;
   if (ownBand) {  // a special station's own scene in the band: its `band` if it has one (Christmas), else its scene drawn to the band's size
     if (cityBandState.wings) cityBandState.wings.hidden = true;
-    const e = { g, W: w, H: h, now, dt, still: reduceMotion, u: { left: w / 2, right: w / 2, top: -99 }, st, desktop: true, band: true, bass, kick: 0, outside: () => true };
+    const e = { g, W: w, H: h, now, dt, still: reduceMotion, u: { left: w / 2, right: w / 2, top: -99 }, st, desktop: true, band: true, bass, kick: 0, outside: () => true,
+                mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k };
     const own = cityBandState.ownFor === id ? cityBandState.own : (cityBandState.ownFor = id, cityBandState.own = {});
-    (want.band || want.draw).call(want, e, own); g.globalAlpha = 1; return;
+    (want.band || want.draw).call(want, e, own); sceneFacts(e, id); g.globalAlpha = 1; return;  // tap the band for a fact (v0.170)
   }
   const e = { g, W: w, H: h, now, dt, still: reduceMotion, u: { left: w / 2, right: w / 2, top: 0 }, st, desktop: true, band: true, bass, kick: 0, boxes: [], weather: false,
               mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k, outside: () => true };
