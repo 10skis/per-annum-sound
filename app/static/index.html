@@ -668,8 +668,8 @@ const DISPLAY = (() => {
   .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }  /* over the page's colour, under everything on it */
   .backdrop.over { z-index: 9; }  /* with the city showing, over the skyline (the theme layer is 8); its mask keeps it off the console */
   .dpanel .seg.d-bd { grid-template-columns: 1fr 1fr; }
-  .dpanel .seg.mh { grid-template-columns: repeat(4, 1fr); }
-  .dpanel .seg.mh button { font-size: 16px; }
+  .dpanel .seg.mh { grid-template-columns: repeat(5, 1fr); }
+  .dpanel .seg.mh button { font-size: 15px; padding: 0 2px; }
   @media (hover: none) { .d-mh { display: none !important; } }  /* touch has no hover: the map responds to a held finger with the loupe */
   .dpanel [data-thk] { font-size: 16px; }
   .dpanel .seg.thk { grid-template-columns: repeat(4, 1fr); }
@@ -1235,7 +1235,7 @@ const DISPLAY = (() => {
     <span class="label d-bd">Backdrop</span>
     <div class="seg d-bd" role="group" aria-label="Backdrop around the console"><button data-bd="1">ON</button><button data-bd="0">OFF</button></div>
     <span class="label d-mh">Map hover</span>
-    <div class="seg d-mh mh" role="group" aria-label="What the map does under the pointer"><button data-mh="ease">EASE</button><button data-mh="focus">FOCUS</button><button data-mh="loupe">LOUPE</button><button data-mh="none">NONE</button></div>
+    <div class="seg d-mh mh" role="group" aria-label="What the map does under the pointer"><button data-mh="magnet">MAGNET</button><button data-mh="ease">EASE</button><button data-mh="focus">FOCUS</button><button data-mh="loupe">LOUPE</button><button data-mh="none">NONE</button></div>
   </div>
 </main>
 
@@ -3381,19 +3381,21 @@ function pinsTick(t, src) {  // once a frame: ease the pointer's pull in and out
   const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2); pins.bass += (bass - pins.bass) * .12;
   if (src && !reduceMotion && S && S.playing && bass - pins.bass > .24 && t - pins.ripAt > 3000) { pins.ripAt = t; pins.rip.push({ x: src[0], y: src[1], r: 3, age: 0, a: .55 + Math.min(.4, (bass - pins.bass) * 1.5) }); }
 }
-// What the map does under the pointer (v0.153, while Robert tries them): EASE zooms the whole map in a little toward the
+// What the map does under the pointer (v0.153, while Robert tries them): MAGNET (v0.156) pulls the dots in toward the pointer
+// like iron filings, each stretching a little toward it and springing back when it moves away; EASE zooms the whole map in a little toward the
 // pointer like a camera; FOCUS brings the grid under the pointer into finer focus; LOUPE spreads the dots as under glass;
 // NONE leaves the map still. The beat's ripple runs in all of them
-let mapHoverMode = store.get("piRadioMapHover", "ease");
-function setMapHover(m) { mapHoverMode = m; store.set("piRadioMapHover", m); document.querySelectorAll("#dpanel [data-mh]").forEach(b => b.classList.toggle("on", b.dataset.mh === m)); }
+let mapHoverMode = store.get("piRadioMapHover2", "magnet");  // a new key (v0.156), so MAGNET is what everyone sees first
+function setMapHover(m) { mapHoverMode = m; store.set("piRadioMapHover2", m); document.querySelectorAll("#dpanel [data-mh]").forEach(b => b.classList.toggle("on", b.dataset.mh === m)); }
 document.querySelectorAll("#dpanel [data-mh]").forEach(b => b.addEventListener("click", () => setMapHover(b.dataset.mh)));
 setMapHover(mapHoverMode);
+const LENS_PINS = new Set(["magnet", "focus", "loupe"]);  // the modes that move the dots themselves
 const lensMode = () => matchMedia("(hover: none)").matches ? "loupe" : mapHoverMode;  // fingers get the loupe
 let pinBox = { w: 1e9, h: 1e9 };  // the map's size, so the pull can fade out before the panel's edge cuts it square
 const pinEdge = (x, y) => clamp01(Math.min(x, y, pinBox.w - x, pinBox.h - y) / 18);
 function pinTarget(x, y) {
   let L = 0;
-  if (mapLens.k > .005 && (lensMode() === "loupe" || lensMode() === "focus")) { const d = Math.hypot(x - mapLens.x, y - mapLens.y) / PIN_R; if (d < 1) L += (1 - d * d) ** 2 * EASE.inOut(mapLens.k) * pinEdge(x, y); }
+  if (mapLens.k > .005 && LENS_PINS.has(lensMode())) { const d = Math.hypot(x - mapLens.x, y - mapLens.y) / PIN_R; if (d < 1) L += (1 - d * d) ** 2 * EASE.inOut(mapLens.k) * pinEdge(x, y); }
   for (const r of pins.rip) { const d = Math.hypot(x - r.x, y - r.y) - r.r; if (Math.abs(d) < 14) L += r.a * (1 - r.age / 1.8) ** 1.5 * Math.exp(-((d / 5) ** 2)); }
   return L;
 }
@@ -3422,7 +3424,7 @@ function mapPins(g, w, h, z, tx, ty, dpr, t) {
     }
   };
   pinBox = { w, h };
-  if (mapLens.k > .005 && (lensMode() === "loupe" || lensMode() === "focus")) addBox(mapLens.x - PIN_R - 8, mapLens.y - PIN_R - 8, mapLens.x + PIN_R + 8, mapLens.y + PIN_R + 8);
+  if (mapLens.k > .005 && LENS_PINS.has(lensMode())) addBox(mapLens.x - PIN_R - 8, mapLens.y - PIN_R - 8, mapLens.x + PIN_R + 8, mapLens.y + PIN_R + 8);
   for (const r of pins.rip) addBox(r.x - r.r - 14, r.y - r.r - 14, r.x + r.r + 14, r.y + r.r + 14);
   for (const k of pins.m.keys()) cells.add(k);
   const up = [];
@@ -3440,7 +3442,7 @@ function mapPins(g, w, h, z, tx, ty, dpr, t) {
   // A loupe over a printed map (v0.151): under the glass the dots spread apart and grow a little, as paper does through a
   // lens, in their own colour: no glow, no highlight, no shadow. The beat's ripple pushes through the dots the same way
   const s0 = G.size * z, half = .5 / dpr;
-  const mode = lensMode(), lensOn = mapLens.k > .05 && (mode === "loupe" || mode === "focus"), rip = pins.rip[pins.rip.length - 1];
+  const mode = lensMode(), lensOn = mapLens.k > .05 && LENS_PINS.has(mode), rip = pins.rip[pins.rip.length - 1];
   for (const [sx, sy] of up) g.clearRect(sx - s0 / 2 - .5, sy - s0 / 2 - .5, s0 + 1, s0 + 1);
   if (mode === "focus" && lensOn) {  // FOCUS: each dot gives way to four finer ones, blended by how close the pointer is
     for (const [sx, sy, hg, r, gg, b] of up) {
@@ -3453,9 +3455,17 @@ function mapPins(g, w, h, z, tx, ty, dpr, t) {
   }
   for (const [sx, sy, hg, r, gg, b] of up) {
     const ox = lensOn ? mapLens.x : rip ? rip.x : sx, oy = lensOn ? mapLens.y : rip ? rip.y : sy;
+    g.globalAlpha = 1; g.fillStyle = `rgb(${r},${gg},${b})`;
+    if (mode === "magnet" && lensOn) {  // MAGNET: pulled in toward the pointer, a faint trail back where it came from, like a filing
+      const px = sx + (ox - sx) * .42 * hg, py = sy + (oy - sy) * .42 * hg;
+      const lx = Math.round(px / half) * half, ly = Math.round(py / half) * half;
+      if (hg > .15) { g.globalAlpha = .45 * hg; g.fillRect(Math.round((px + sx) / 2 / half) * half - s0 * .4, Math.round((py + sy) / 2 / half) * half - s0 * .4, s0 * .8, s0 * .8); g.globalAlpha = 1; }
+      g.fillRect(lx - s0 / 2, ly - s0 / 2, s0, s0);
+      continue;
+    }
     const lx = Math.round((sx + (sx - ox) * .3 * hg) / half) * half, ly = Math.round((sy + (sy - oy) * .3 * hg) / half) * half;  // on device pixels
     const sz = s0 * (1 + .3 * hg);
-    g.globalAlpha = 1; g.fillStyle = `rgb(${r},${gg},${b})`; g.fillRect(lx - sz / 2, ly - sz / 2, sz, sz);
+    g.fillRect(lx - sz / 2, ly - sz / 2, sz, sz);
   }
   g.globalAlpha = 1;
 }
