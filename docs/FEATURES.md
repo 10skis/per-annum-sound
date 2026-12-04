@@ -130,7 +130,7 @@ Four keys over the map (LOCAL, a continent, TERRA, GALAXY), or M to step through
 | TERRA | The world, drifting slowly; tap the European or North American cluster to zoom to that range |
 | GALAXY | The whole collection as a turning barred spiral: NTS round the core, one arm per group. Tap a star to play |
 
-Hover a city to see its code and station count; click it to list its stations underneath. Click empty map to zoom in, again to zoom out; drag or scroll to move. The map's dots rise like pins under the pointer, and ripple with the bass of what's playing.
+Hover a city to see its code and station count; click it to list its stations underneath. Click empty map to zoom in, again to zoom out; drag or scroll to move. Under the pointer the map's dots spread and grow a little, like paper under a loupe, and a beat now and then pushes a ripple through them.
 
 ## Station themes and scenes
 

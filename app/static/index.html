@@ -3341,7 +3341,7 @@ function pinsTick(t, src) {  // once a frame: ease the pointer's pull in and out
   const dt = pins.dt = Math.min(.05, Math.max(0, (t - pins.last) / 1000)); pins.last = t;
   const want = mapLens.on && !reduceMotion && !mapDrag ? 1 : 0;
   mapLens.k += (want - mapLens.k) * (1 - Math.exp(-dt * 7));
-  const f = 1 - Math.exp(-dt * 26); mapLens.x += (mapLens.tx - mapLens.x) * f; mapLens.y += (mapLens.ty - mapLens.y) * f;
+  const f = 1 - Math.exp(-dt * 9); mapLens.x += (mapLens.tx - mapLens.x) * f; mapLens.y += (mapLens.ty - mapLens.y) * f;  // the glass has a little weight (v0.151)
   pins.rip = pins.rip.filter(r => (r.age += dt) < 1.8); pins.rip.forEach(r => r.r += dt * 62);
   const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2); pins.bass += (bass - pins.bass) * .12;
   if (src && !reduceMotion && S && S.playing && bass - pins.bass > .24 && t - pins.ripAt > 3000) { pins.ripAt = t; pins.rip.push({ x: src[0], y: src[1], r: 3, age: 0, a: .55 + Math.min(.4, (bass - pins.bass) * 1.5) }); }
@@ -3394,15 +3394,16 @@ function mapPins(g, w, h, z, tx, ty, dpr, t) {
     }
   }
   if (!up.length) return;
-  const s0 = G.size * z;
-  up.sort((a, b) => a[1] - b[1]);
-  for (const [sx, sy] of up) g.clearRect(sx - s0 / 2 - .5, sy - s0 / 2 - .5, s0 + 1, s0 + 1);  // the flat dot comes away...
-  for (const [sx, sy, hg] of up) { g.fillStyle = "#000"; g.globalAlpha = Math.min(.5, hg * .45); g.fillRect(sx - s0 / 2 + hg * 1.1, sy - s0 / 2 + hg * 1.5, s0, s0); }  // ...its shadow falls away...
-  for (const [sx, sy, hg, r, gg, b] of up) {  // ...and the pin stands up, larger and catching the light
-    const k = Math.min(1, hg) * .16, sz = s0 * (1 + .38 * hg), lx = sx - hg * 1.3, ly = sy - hg * 1.9;  // height shows in the shadow and the offset, barely in colour
-    g.globalAlpha = 1; g.fillStyle = `rgb(${r + (255 - r) * k | 0},${gg + (231 - gg) * k | 0},${b + (168 - b) * k | 0})`;
-    g.fillRect(lx - sz / 2, ly - sz / 2, sz, sz);
-    if (hg > .45) { g.globalAlpha = (hg - .45) * .3; g.fillStyle = "#fff4d6"; g.fillRect(lx - sz / 2, ly - sz / 2, sz, Math.max(.8, sz * .28)); }  // a lit top edge
+  // A loupe over a printed map (v0.151): under the glass the dots spread apart and grow a little, as paper does through a
+  // lens, in their own colour: no glow, no highlight, no shadow. The beat's ripple pushes through the dots the same way
+  const s0 = G.size * z, half = .5 / dpr;
+  const lensOn = mapLens.k > .05, rip = pins.rip[pins.rip.length - 1];
+  for (const [sx, sy] of up) g.clearRect(sx - s0 / 2 - .5, sy - s0 / 2 - .5, s0 + 1, s0 + 1);
+  for (const [sx, sy, hg, r, gg, b] of up) {
+    const ox = lensOn ? mapLens.x : rip ? rip.x : sx, oy = lensOn ? mapLens.y : rip ? rip.y : sy;
+    const lx = Math.round((sx + (sx - ox) * .3 * hg) / half) * half, ly = Math.round((sy + (sy - oy) * .3 * hg) / half) * half;  // on device pixels
+    const sz = s0 * (1 + .3 * hg);
+    g.globalAlpha = 1; g.fillStyle = `rgb(${r},${gg},${b})`; g.fillRect(lx - sz / 2, ly - sz / 2, sz, sz);
   }
   g.globalAlpha = 1;
 }
@@ -6922,8 +6923,9 @@ function fanScene(e, st) {
     for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) cityDot(e, x - 6 + i * 4, top + j * 4, 2.6, night > .3 ? "#ffffff" : "#6b5520", night > .3 ? .95 : .6);
     if (night > .3) for (let r = 8; r < 44; r += 5) for (let a = 0; a < 10; a++) { const q = a / 9 - .5; cityDot(e, x + q * r * 1.6, top + 6 + r, 2, FAN_GOLD, .1 * (1 - r / 44) * night); }
   }
-  // The crowd along the floor, and Terrible Towels twirling over it
-  for (let x = 3; x < e.W; x += 5) {
+  // The crowd along the floor, and Terrible Towels twirling over it: margins only, since at the band's size the towels
+  // came out as big as the buildings and read as a row of blocks across the skyline (v0.151)
+  if (!e.band) for (let x = 3; x < e.W; x += 5) {
     if (!e.outside(x, floor - 4)) continue;
     const bob = e.still ? 0 : Math.max(0, Math.sin(t * (3 + lv * 4) + x * .7)) * 1.5;
     cityDot(e, x, floor - 3 - bob, 3, "#1a1710", .95); cityDot(e, x, floor - 3 - bob, 2, "#3a3222", .9);
