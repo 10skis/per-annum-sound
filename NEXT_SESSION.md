@@ -16,8 +16,8 @@ First: whatever I say; otherwise "Up next" in order.
 
 1. **Check the 140 pending landmark facts** (`app/dev/facts_pending.json`): web-search each claim (one checker, working through the list, so the search allowance lasts), fix or drop, then move the confirmed ones into `app/static/facts.js` under the same city and landmark keys. Rebuild, click a few in the browser, log and push.
 2. **Watch v0.143-0.147 on the Mac and phone**: Ambient stations smooth again, headphone buttons, the temperature key, mixtape scenes, sigil bloom, the new board groups, continent maps, The Fan. Then the city life and holidays (v0.136-0.139): Christmas lights are on now in most cities; on the Mac at dusk in a few cities (New Orleans, Havana, Nashville, Accra) and say what to tune. Austin changes with the season: bats March to October, grackles at dusk November to February, the Zilker tree in December.
-2. **Structure pass** (`docs/CODE.md`, "Structure pass (proposed)"), if Robert wants it: refactors with no visible change.
-3. **Small checks** (in `TODO.md`): confirm La 2x4, Radio Laikorempetiko, KCAW and KKCR by ear; retry Radiónica; iPhone checks.
+3. **Structure pass** (`docs/CODE.md`, "Structure pass (proposed)"), if Robert wants it: refactors with no visible change.
+4. **Small checks** (in `TODO.md`): confirm La 2x4, Radio Laikorempetiko, KCAW and KKCR by ear; retry Radiónica; iPhone checks.
 
 ## Where things are
 
