@@ -668,6 +668,9 @@ const DISPLAY = (() => {
   .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }  /* over the page's colour, under everything on it */
   .backdrop.over { z-index: 9; }  /* with the city showing, over the skyline (the theme layer is 8); its mask keeps it off the console */
   .dpanel .seg.d-bd { grid-template-columns: 1fr 1fr; }
+  .dpanel .seg.mh { grid-template-columns: repeat(4, 1fr); }
+  .dpanel .seg.mh button { font-size: 16px; }
+  @media (hover: none) { .d-mh { display: none !important; } }  /* touch has no hover: the map responds to a held finger with the loupe */
   .dpanel [data-thk] { font-size: 16px; }
   .dpanel .seg.thk { grid-template-columns: repeat(4, 1fr); }
   .d-note { margin: 0; font: 16px/1.25 var(--dot); color: var(--amber); letter-spacing: .04em; }
@@ -1231,6 +1234,8 @@ const DISPLAY = (() => {
     <div class="seg thk" role="group" aria-label="Station themes: special stations, live weather, the city, genre"><button data-thk="special" aria-pressed="true">SPECIAL</button><button data-thk="weather" aria-pressed="true">WEATHER</button><button data-thk="city" aria-pressed="true">CITY</button><button data-thk="genre" aria-pressed="true">GENRE</button></div>
     <span class="label d-bd">Backdrop</span>
     <div class="seg d-bd" role="group" aria-label="Backdrop around the console"><button data-bd="1">ON</button><button data-bd="0">OFF</button></div>
+    <span class="label d-mh">Map hover</span>
+    <div class="seg d-mh mh" role="group" aria-label="What the map does under the pointer"><button data-mh="ease">EASE</button><button data-mh="focus">FOCUS</button><button data-mh="loupe">LOUPE</button><button data-mh="none">NONE</button></div>
   </div>
 </main>
 
@@ -1977,6 +1982,15 @@ const RO_SPEED = 28;
 let tempUnit = store.get("piRadioTempUnit", "C");
 const fmtTemp = c => tempUnit === "F" ? Math.round(c * 9 / 5 + 32) + "°F" : Math.round(c) + "°C";
 function tempAt(id, st) { const cur = id && st && st.geo ? weatherAt(id, st) : null; return cur && Number.isFinite(cur.temperature_2m) ? cur.temperature_2m : null; }
+// Distances the same way (v0.154): kilometres or miles, one setting for the header, About and Nearby & similar
+let distUnit = store.get("piRadioDistUnit", "km");
+const fmtDist = km => (distUnit === "mi" ? Math.round(km * .621371) : Math.round(km)).toLocaleString("en-US") + " " + distUnit;
+function switchDistUnit() {
+  distUnit = distUnit === "km" ? "mi" : "km"; store.set("piRadioDistUnit", distUnit); haptic();
+  if (S) drawSignal(S.signal || {}, S.playing);
+  drawNext(); if (!$("about").hidden) openAbout();  // About redraws for the station it's showing
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-dist]")) switchDistUnit(); });
 function switchTempUnit() { tempUnit = tempUnit === "C" ? "F" : "C"; store.set("piRadioTempUnit", tempUnit); haptic(); if (S) drawSignal(S.signal || {}, S.playing); }
 $("sig").addEventListener("click", e => { if (e.target.closest("[data-temp]")) switchTempUnit(); });
 $("phTemp").addEventListener("click", switchTempUnit);
@@ -1989,7 +2003,7 @@ function drawSignal(sig, playing) {
   const temp = tempAt(selectedId(), st);
   $("phTemp").hidden = temp == null; if (temp != null) $("phTemp").textContent = fmtTemp(temp);  // the phone header's copy
   if (temp != null) cells.push(`<button class="ro roTemp" data-temp title="Switch °C and °F"><i>Temp</i>${fmtTemp(temp)}</button>`);
-  if (st.geo) cells.push(cell("From " + HOME_NAME, Math.round(distKm(HOME, st.geo)).toLocaleString("en-US") + " KM"));
+  if (st.geo) cells.push(`<button class="ro roTemp" data-dist title="Switch kilometres and miles"><i>From ${HOME_NAME}</i>${fmtDist(distKm(HOME, st.geo)).toUpperCase()}</button>`);
   const parts = [sig.codec, sig.kbps && sig.kbps + "K", sig.khz && sig.khz + "KHZ", sig.channels && (sig.channels > 1 ? "ST" : "MONO")].filter(Boolean);
   if (playing && parts.length) cells.push(cell("Signal", parts.join(" ")));
   const html = cells.join("");
@@ -3168,7 +3182,12 @@ function drawMap(t) {
   const g = c.getContext("2d"), r = mapRange === "local" ? localRange() : RANGES[mapRange];
   if (mapRange === "world" && !mapHover && !reduceMotion && mapT && mapZ.target === 1 && mapZ.z < 1.01)
     mapPan = (mapPan - Math.min(100, t - mapT) / 1000 * PAN_DEG_PER_S) % 360;  // content drifts left; long gaps don't jump
-  const { mdt, z, tx, ty } = zoomStep(t, w, h), zx = v => v * z + tx, zy = v => v * z + ty;
+  let { mdt, z, tx, ty } = zoomStep(t, w, h);
+  if (lensMode() === "ease" && !reduceMotion) {  // EASE (v0.153): about 15% in toward the pointer, the glass following the hand
+    pinsTick(t, null);  // keeps the pointer's eased position and presence moving even with no pins up
+    const s = 1 + .15 * EASE.inOut(mapLens.k), L = mapLens; tx = L.x - (L.x - tx) * s; ty = L.y - (L.y - ty) * s; z *= s;
+  }
+  const zx = v => v * z + tx, zy = v => v * z + ty;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, c.width, c.height); mapLens.fresh = true;
   const base = mapBaseLayer(c, w, h, dpr);
@@ -3361,11 +3380,19 @@ function pinsTick(t, src) {  // once a frame: ease the pointer's pull in and out
   const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2); pins.bass += (bass - pins.bass) * .12;
   if (src && !reduceMotion && S && S.playing && bass - pins.bass > .24 && t - pins.ripAt > 3000) { pins.ripAt = t; pins.rip.push({ x: src[0], y: src[1], r: 3, age: 0, a: .55 + Math.min(.4, (bass - pins.bass) * 1.5) }); }
 }
+// What the map does under the pointer (v0.153, while Robert tries them): EASE zooms the whole map in a little toward the
+// pointer like a camera; FOCUS brings the grid under the pointer into finer focus; LOUPE spreads the dots as under glass;
+// NONE leaves the map still. The beat's ripple runs in all of them
+let mapHoverMode = store.get("piRadioMapHover", "ease");
+function setMapHover(m) { mapHoverMode = m; store.set("piRadioMapHover", m); document.querySelectorAll("#dpanel [data-mh]").forEach(b => b.classList.toggle("on", b.dataset.mh === m)); }
+document.querySelectorAll("#dpanel [data-mh]").forEach(b => b.addEventListener("click", () => setMapHover(b.dataset.mh)));
+setMapHover(mapHoverMode);
+const lensMode = () => matchMedia("(hover: none)").matches ? "loupe" : mapHoverMode;  // fingers get the loupe
 let pinBox = { w: 1e9, h: 1e9 };  // the map's size, so the pull can fade out before the panel's edge cuts it square
 const pinEdge = (x, y) => clamp01(Math.min(x, y, pinBox.w - x, pinBox.h - y) / 18);
 function pinTarget(x, y) {
   let L = 0;
-  if (mapLens.k > .005) { const d = Math.hypot(x - mapLens.x, y - mapLens.y) / PIN_R; if (d < 1) L += (1 - d * d) ** 2 * EASE.inOut(mapLens.k) * pinEdge(x, y); }
+  if (mapLens.k > .005 && (lensMode() === "loupe" || lensMode() === "focus")) { const d = Math.hypot(x - mapLens.x, y - mapLens.y) / PIN_R; if (d < 1) L += (1 - d * d) ** 2 * EASE.inOut(mapLens.k) * pinEdge(x, y); }
   for (const r of pins.rip) { const d = Math.hypot(x - r.x, y - r.y) - r.r; if (Math.abs(d) < 14) L += r.a * (1 - r.age / 1.8) ** 1.5 * Math.exp(-((d / 5) ** 2)); }
   return L;
 }
@@ -3394,7 +3421,7 @@ function mapPins(g, w, h, z, tx, ty, dpr, t) {
     }
   };
   pinBox = { w, h };
-  if (mapLens.k > .005) addBox(mapLens.x - PIN_R - 8, mapLens.y - PIN_R - 8, mapLens.x + PIN_R + 8, mapLens.y + PIN_R + 8);
+  if (mapLens.k > .005 && (lensMode() === "loupe" || lensMode() === "focus")) addBox(mapLens.x - PIN_R - 8, mapLens.y - PIN_R - 8, mapLens.x + PIN_R + 8, mapLens.y + PIN_R + 8);
   for (const r of pins.rip) addBox(r.x - r.r - 14, r.y - r.r - 14, r.x + r.r + 14, r.y + r.r + 14);
   for (const k of pins.m.keys()) cells.add(k);
   const up = [];
@@ -3412,8 +3439,17 @@ function mapPins(g, w, h, z, tx, ty, dpr, t) {
   // A loupe over a printed map (v0.151): under the glass the dots spread apart and grow a little, as paper does through a
   // lens, in their own colour: no glow, no highlight, no shadow. The beat's ripple pushes through the dots the same way
   const s0 = G.size * z, half = .5 / dpr;
-  const lensOn = mapLens.k > .05, rip = pins.rip[pins.rip.length - 1];
+  const mode = lensMode(), lensOn = mapLens.k > .05 && (mode === "loupe" || mode === "focus"), rip = pins.rip[pins.rip.length - 1];
   for (const [sx, sy] of up) g.clearRect(sx - s0 / 2 - .5, sy - s0 / 2 - .5, s0 + 1, s0 + 1);
+  if (mode === "focus" && lensOn) {  // FOCUS: each dot gives way to four finer ones, blended by how close the pointer is
+    for (const [sx, sy, hg, r, gg, b] of up) {
+      const k = Math.min(1, hg), f = s0 * .46, o = s0 * .3;
+      g.fillStyle = `rgb(${r},${gg},${b})`;
+      g.globalAlpha = 1 - k; g.fillRect(sx - s0 / 2, sy - s0 / 2, s0, s0);
+      g.globalAlpha = k; for (const [dx, dy] of [[-o, -o], [o, -o], [-o, o], [o, o]]) g.fillRect(Math.round((sx + dx - f / 2) / half) * half, Math.round((sy + dy - f / 2) / half) * half, f, f);
+    }
+    g.globalAlpha = 1; return;
+  }
   for (const [sx, sy, hg, r, gg, b] of up) {
     const ox = lensOn ? mapLens.x : rip ? rip.x : sx, oy = lensOn ? mapLens.y : rip ? rip.y : sy;
     const lx = Math.round((sx + (sx - ox) * .3 * hg) / half) * half, ly = Math.round((sy + (sy - oy) * .3 * hg) / half) * half;  // on device pixels
@@ -4351,7 +4387,7 @@ function nearbyChips(id, st) {
       .forEach(([x, km]) => {
         if (near.length >= 3 || seen.has(STN[x].city)) return;
         seen.add(STN[x].city); near.push(x);
-        notes[x] = Math.round(km).toLocaleString("en-US") + " km";
+        notes[x] = fmtDist(km);
       });
   }
   const i = order.indexOf(id), sim = [];
@@ -4445,7 +4481,7 @@ function openAbout() {
   fact("City", esc(((st.city || st.place) || "").toUpperCase()));
   if (st.founded) fact("Since", st.founded);
   if (st.tz) fact("Local", localTime(st.tz));
-  if (st.geo) fact("From " + HOME_NAME, Math.round(distKm(HOME, st.geo)).toLocaleString("en-US") + " KM");
+  if (st.geo) facts.push(`<button class="ro roTemp" data-dist title="Switch kilometres and miles"><i>From ${HOME_NAME}</i>${fmtDist(distKm(HOME, st.geo)).toUpperCase()}</button>`);
   const site = st.site || (st.kind === "nts_mixtape" ? `https://www.nts.live/infinite-mixtapes/${id}` : st.kind === "nts_live" ? "https://www.nts.live" : "");
   const profile = st.profile || st.about || (st.kind === "nts_mixtape" ? now.description : "") || "";
   const playingTrack = st.kind === "radio" && now.title && !fileLike(now.title) ? now.title : "";
