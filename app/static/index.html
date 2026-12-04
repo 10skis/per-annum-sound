@@ -1541,8 +1541,37 @@ function sigilModel(name) {
   return { rings, city, code: st.code || city.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() };
 }
 const FIXED_SIGIL = new Set(["christmas", "yumi", "fan"]);  // sigils whose colours are part of the scene, not the theme
+// Christmas Vinyl HD's wreath (v0.149): leaf clusters in layered greens round a band, berries in threes, a red bow at the
+// bottom, and a few warm lights that fade in and out on their own slow beats. Fixed in place; only the lights move
+function drawWreath(g, cx, cy, S, r0, r1, T, grow) {
+  const dot = (x, y, r, col, a) => { g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+  const mid = (r0 + r1) / 2, band = (r1 - r0) / 2, N = 84, k = clamp01(grow * 1.2);
+  for (let i = 0; i < N; i++) for (let j = 0; j < 7; j++) {  // the greenery: six dots a cluster, darker underneath, a shadow below
+    const h = hash2(i, j), a = (i + h * .9) / N * Math.PI * 2, rr = mid + (hash2(j, i) - .5) * 2 * band;
+    const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr, sz = (2.6 + h * 1.6) * S;
+    dot(x + 2 * S, y + 3 * S, sz, "#000", .4 * k);
+    dot(x, y, sz, ["#1f5a30", "#2a7a3e", "#3a9c54", "#4fb868"][(i + j) % 4], .95 * k);
+  }
+  for (let i = 0; i < N; i += 7) {  // berries in threes, every seventh cluster
+    const a = (i + .5) / N * Math.PI * 2, x = cx + Math.cos(a) * mid, y = cy + Math.sin(a) * mid;
+    for (const [dx, dy] of [[0, 0], [3.4, 1.2], [1.2, 3.4]]) { dot(x + dx * S + 1.5 * S, y + dy * S + 2 * S, 2.6 * S, "#000", .4 * k); dot(x + dx * S, y + dy * S, 2.6 * S, "#e2333b", k); dot(x + dx * S - .8 * S, y + dy * S - .8 * S, .9 * S, "#ffd0d0", .8 * k); }
+  }
+  const bx = cx, by = cy + mid;  // the bow, tied on the wreath at the bottom: two loops and two tails, in red dots
+  for (let t = 0; t < 1; t += .07) for (const sd of [-1, 1]) {
+    const a = t * Math.PI * 2, lx = bx + sd * (15 + Math.cos(a) * 13) * S, ly = by + Math.sin(a) * 9 * S;
+    dot(lx, ly, 3 * S, "#c4202b", k);
+  }
+  for (let t = 0; t <= 1; t += .08) for (const sd of [-1, 1]) dot(bx + sd * (4 + t * 12) * S, by + (6 + t * 22) * S, 2.8 * S, "#c4202b", k);
+  dot(bx, by, 5.5 * S, "#e2333b", k);
+  for (let i = 0; i < 10; i++) {  // a few warm lights, each fading in and out on its own beat
+    const a = (i / 10 + hash1(i) * .08) * Math.PI * 2, rr = mid + (hash1(i + 20) - .5) * band, w = .5 + .5 * Math.sin(T * .7 + i * 2.3);
+    dot(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 2.2 * S, "#fff1c4", (.25 + .7 * w) * k);
+    dot(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 6 * S, "#ffd27a", .12 * w * k);
+  }
+  g.globalAlpha = 1;
+}
 const SIGIL_STILL = new Set(["christmas", "hiphop", "ambient"]);  // kinds that keep their own ring motion: the wreath, the record, Ambient's tide
-function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = null, grow = 1, flow = 0) {  // grow: 0-1, the bloom when a station starts (v0.144); flow: how far the rings have run outward (v0.148)  // swell(x, y) in 0-1 units: how much the dot there grows, during a ripple
+function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = null, grow = 1, flow = 0) {  // grow: 0-1, the bloom when a station starts (v0.144); flow: how far the wave of light has travelled, in rings (v0.149)  // swell(x, y) in 0-1 units: how much the dot there grows, during a ripple
   const S = size / 440, cx = size / 2, cy = size / 2, T = reduceMotion ? 0 : t / 1000, lv = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.4);
   const ON = pal ? pal.lit : "#ffb02e", ON2 = pal ? pal.light : "#ffd27a", OFF = pal ? pal.off : "#3a2a10", INK = pal ? pal.edge : "#9c6c22";
   // A genre's dot style (most genre stations show a sigil, not art): ring dots become rave diamonds that
@@ -1589,12 +1618,13 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
   for (const r of m.rings) {
     // Each genre dresses its rings its own way: broadcast arcs (Talk), engraved fine lines (Classical), bubbles swelling
     // with the bass (Pop), hand-printed wobble (Indie), soft glow (Jazz), diamonds or flyer dots (Electronic, Hip-hop), a
-    // wreath with berries on the outer rings (Christmas). Under all of it (v0.148) the rings run outward from the centre,
-    // quicker with the music, each fading in at the middle and out at the rim, except where the motion is the design:
-    // the wreath, the record, and Ambient, whose rings breathe like a tide with dots lifting off as mist
-    let rad = (60 + r.ring * 15) * S, edge = 1;
-    if (!SIGIL_STILL.has(kind)) { const p = (r.ring * 15 + flow) % (NR * 15); rad = (60 + p) * S; edge = clamp01(p / 10) * clamp01((NR * 15 - p) / 14); }
+    // wreath with berries on the outer rings (Christmas). Under all of it, a soft wave of light travels outward through
+    // the rings (v0.149: the rings and their dots stay put and only brightness moves, so nothing shuffles or jitters),
+    // except where the motion is the design: the wreath, the record, and Ambient, whose rings breathe and shed mist
+    let rad = (60 + r.ring * 15) * S, edge = 1, wave = 0;
+    if (!SIGIL_STILL.has(kind)) { wave = .5 + .5 * Math.cos((r.ring - flow) / 4 * Math.PI * 2); edge = .5 + .5 * wave; }  // a crest every four rings
     if (kind === "ambient") rad += Math.sin(T * .7 + r.ring * .9) * 4 * S;
+    if (kind === "christmas" && r.ring >= NR - 5) continue;  // the wreath takes the outer rings' place (v0.149)
     const bk = clamp01((grow * (NR + 3) - r.ring) / 3); if (bk <= 0) continue;  // inner rings first, each easing out from the centre
     rad *= .45 + .55 * EASE.out(bk);
     const fine = kind === "classical", dots = Math.floor(rad * Math.PI * 2 / ((fine ? 4.5 : 9) * S));
@@ -1603,15 +1633,15 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
     for (let d = 0; d < dots; d++) {
       const a = r.rot + d / dots * Math.PI * 2;
       let on = r.pattern[Math.floor(d / dots * r.segs)];
-      if (kind === "talk") { const ang = Math.abs(Math.atan2(Math.sin(d / dots * Math.PI * 2), Math.cos(d / dots * Math.PI * 2))); if (ang > .6 && ang < Math.PI - .6) continue; on = ((r.ring + Math.floor(T * 3)) % 4) === 0 || on; }
+      if (kind === "talk") { const ang = Math.abs(Math.atan2(Math.sin(d / dots * Math.PI * 2), Math.cos(d / dots * Math.PI * 2))); if (ang > .6 && ang < Math.PI - .6) continue; }  // the outward wave carries Talk's broadcast now (v0.149)
       let rd = rad;
       if (kind === "indie") { const h = Math.sin(r.ring * 91.7 + d * 12.9898) * 43758.5453; rd += ((h - Math.floor(h)) - .5) * 3 * S; }
       const x = cx + Math.cos(a) * rd, y = cy + Math.sin(a) * rd;
       const b = swell ? swell(x / size, y / size) : 0;
       let col = on ? (r.ring % 4 === 0 ? ON2 : ON) : OFF, rr = Math.max(.3, (on ? 3 : 2) * S * (1 + b));
       if (fine) rr *= .55;
+      rr *= 1 + .16 * wave;  // the crest swells the dots a touch
       if (kind === "pop" && on) rr *= 1 + .5 * Math.max(0, Math.sin(a * 6 + T * 2)) * (.4 + lv);
-      if (kind === "christmas" && r.ring >= NR - 3) { const h = Math.sin(r.ring * 33.1 + d * 7.7) * 43758.5453, q = h - Math.floor(h); col = q < .12 ? "#e2333b" : q < .55 ? "#3a9c54" : "#2a7a3e"; rr = (q < .12 ? 3.2 : 2.6) * S; on = true; }
       // Depth (v0.144): each dot casts a soft shadow down and right, and lit dots glow a little, so the rings stand off the plate
       g.globalAlpha = fadeOut * .45; g.fillStyle = "#000"; g.beginPath(); g.arc(x + 2.2 * S, y + 3 * S, rr * 1.05, 0, Math.PI * 2); g.fill();
       if (on) { g.globalAlpha = fadeOut * .1; g.fillStyle = col; g.beginPath(); g.arc(x, y, rr * 2.4, 0, Math.PI * 2); g.fill(); }
@@ -1625,6 +1655,7 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
     }
     g.shadowBlur = 0; g.globalAlpha = 1;
   }
+  if (kind === "christmas") drawWreath(g, cx, cy, S, 150 * S, 186 * S, T, grow);  // a full band inside the plate, room for the bow below
   g.textAlign = "center"; g.textBaseline = "middle";
   g.fillStyle = ON; g.font = `${Math.round(54 * S)}px "VT323", monospace`;
   g.fillText(m.code, cx, cy - 8 * S);
@@ -1673,8 +1704,10 @@ function drawSigil(t) {
   const playing = !!(S && S.playing);  // a new station, or play after a stop: the rings bloom out again (v0.144)
   if (playing && !sigil.wasPlaying) sigil.bornAt = t; sigil.wasPlaying = playing;
   const grow = reduceMotion || sigil.bornAt == null ? 1 : EASE.out(clamp01((t - sigil.bornAt) / 1800));
-  const lvl = Math.min(1, avgOf(visLevels) * 2);  // the rings run outward while playing, quicker with the music (v0.148)
-  if (playing && !reduceMotion && !artHeld) sigil.flow = (sigil.flow || 0) + dt * (7 + lvl * 16);
+  // The wave moves outward while playing, calmly: about one ring every three seconds, a little quicker with the music,
+  // whose level is smoothed over a couple of seconds so the pace never twitches (v0.149)
+  sigil.lv = (sigil.lv || 0) + (Math.min(1, avgOf(visLevels) * 2) - (sigil.lv || 0)) * (1 - Math.exp(-dt * .8));
+  if (playing && !reduceMotion && !artHeld) sigil.flow = (sigil.flow || 0) + dt * (.3 + sigil.lv * .25);
   if (S && S.playing && !reduceMotion && !artHeld) for (const r of sigil.model.rings) r.rot += r.speed * dt;
   const R = dotRipple && dotRipple.sigil ? dotRipple : null;  // the art's breathing ripple, on the sigil's dots
   // The genre's (or special station's) kind shapes the rings; a city with its own colours draws in them, unfiltered
