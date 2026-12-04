@@ -1543,6 +1543,18 @@ async function ditherArt(url, name) {
    In the page it's drawn live: while playing, each ring turns at its own speed, alternating
    direction, and the art ripple swells its dots. placeholderArt() is the still version
    (lock screen); art.placeholder() is the server's. */
+// The land round a station for its sigil's matrix (v0.155): 1 land, 0 sea, per matrix cell, from the map's own land mask.
+// Worked out once per sigil and size
+function sigilLand(m, size, pitch, ox, oy) {
+  if (!m.geo || !LAND) return null;
+  const key = size + ":" + pitch; if (m.landKey === key) return m.land;
+  const [lat0, lon0] = m.geo, perPx = 28 / size, cols = Math.ceil(size / pitch) + 1, out = new Int8Array(cols * cols);
+  for (let y = pitch / 2, j = 0; y < size; y += pitch, j++) for (let x = pitch / 2, i = 0; x < size; x += pitch, i++) {
+    const lat = lat0 - (y - oy) * perPx * Math.cos(lat0 * Math.PI / 180), lon = ((lon0 + (x - ox) * perPx + 540) % 360) - 180;
+    out[j * cols + i] = isLand(lat, lon) ? 1 : 0;
+  }
+  m.landKey = key; m.land = out; m.landCols = cols; return out;
+}
 function sigilModel(name) {
   let seed = 2166136261;
   for (const ch of name) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
@@ -1554,7 +1566,7 @@ function sigilModel(name) {
   }
   const id = order.find(i => NAMES[i] === name), st = STN[id] || {};
   const city = st.city || st.place || "";
-  return { rings, city, code: st.code || city.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() };
+  return { rings, city, geo: st.geo || null, code: st.code || city.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() };
 }
 const FIXED_SIGIL = new Set(["christmas", "yumi", "fan"]);  // sigils whose colours are part of the scene, not the theme
 // Christmas Vinyl HD's wreath (v0.149): leaf clusters in layered greens round a band, berries in threes, a red bow at the
@@ -1603,17 +1615,23 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
     }
   };
   // A dot matrix behind the rings, like an unlit display that still glows faintly, fading toward
-  // the corners: a soft round halo under each dot, then the dot
-  const pitch = 11 * S;
-  for (let y = pitch / 2; y < size; y += pitch) for (let x = pitch / 2; x < size; x += pitch) {
-    const f = 1 - Math.min(1, Math.hypot(x - cx, y - cy) / (size * .72));
-    const b = swell ? Math.max(0, swell(x / size, y / size)) : 0, q = 1.2 * S * (1 + b * 1.4), a = .09 + f * .17 + b * .25;
+  // the corners: a soft round halo under each dot, then the dot. Since v0.155 the matrix is a map: the land round the
+  // station lit, the sea dimmer, about 28° of longitude across, with the city just under its name (its marker is below)
+  const pitch = 11 * S, land = sigilLand(m, size, pitch, cx, cy + 46 * S);
+  for (let y = pitch / 2, j = 0; y < size; y += pitch, j++) for (let x = pitch / 2, i = 0; x < size; x += pitch, i++) {
+    const f = 1 - Math.min(1, Math.hypot(x - cx, y - cy) / (size * .72)), L = land ? land[j * m.landCols + i] : -1;
+    const b = swell ? Math.max(0, swell(x / size, y / size)) : 0, q = 1.2 * S * (1 + b * 1.4) * (L === 1 ? 1.3 : 1), a = (L === 1 ? .34 + f * .4 : L === 0 ? .03 + f * .05 : .09 + f * .17) + b * .25;  // land clearly lit, sea nearly dark
     if (pal) { g.globalAlpha = a * .14; g.fillStyle = pal.lit; } else g.fillStyle = `rgba(255,176,46,${(a * .14).toFixed(3)})`;
     g.beginPath(); g.arc(x, y, q * 2.6, 0, Math.PI * 2); g.fill();
     if (pal) { g.globalAlpha = a; g.fillStyle = pal.edge; } else g.fillStyle = `rgba(190,130,42,${a.toFixed(3)})`;
     if (style === "rave") diamond(g, x, y, q * 1.3); else if (style === "xerox") { g.beginPath(); g.arc(x, y, q * 1.1, 0, Math.PI * 2); g.fill(); } else g.fillRect(x - q, y - q, 2 * q, 2 * q);
   }
   g.globalAlpha = 1;
+  if (land) {  // the city: a small lit dot with a ring round it, just under its name
+    const mx = cx, my = cy + 46 * S; g.fillStyle = ON;
+    g.globalAlpha = .95; g.beginPath(); g.arc(mx, my, 2.6 * S, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = .5; g.strokeStyle = ON; g.lineWidth = Math.max(.6, 1 * S); g.beginPath(); g.arc(mx, my, 6.5 * S, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
+  }
   // Behind the rings: a record's grooves and label for Hip-hop; a striped sunset for Yumi. (The city's landmark behind
   // the code, v0.119-0.153, came out at Robert's call: it read as buildings stuck behind the letters)
   if (kind === "hiphop") {
