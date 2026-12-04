@@ -3148,10 +3148,9 @@ function mapBaseLayer(c, w, h, dpr) {
   g.fillRect = (x, y, ww, hh) => { rec.x.push(x); rec.y.push(y); rec.w.push(ww); rec.h.push(hh); rec.c.push(g.fillStyle); fill(x, y, ww, hh); };
   const done = lines => {
     delete g.fillRect;
-    const px = g.getImageData(0, 0, off.width, off.height).data, keep = [];  // lakes and rivers etched a dot away: leave it out
-    for (let i = 0; i < rec.x.length; i++) { const cx = Math.min(off.width - 1, Math.floor((rec.x[i] + rec.w[i] / 2) * dpr)), cy = Math.min(off.height - 1, Math.floor((rec.y[i] + rec.h[i] / 2) * dpr)); if (px[(cy * off.width + cx) * 4 + 3] > 40) keep.push(i); }
-    const pick = a => keep.map(i => a[i]);
-    mapBase.dots = { n: keep.length, x: Float32Array.from(pick(rec.x)), y: Float32Array.from(pick(rec.y)), w: Float32Array.from(pick(rec.w)), h: Float32Array.from(pick(rec.h)), c: pick(rec.c) };
+    // Every dot is kept: where lakes and rivers cut through, the same mask cuts the moving dots (mapBase.etch, v0.163)
+    const keep = rec.x.map((_, i) => i), pick = a => keep.map(i => a[i]);
+    mapBase.dots = { n: keep.length, x: Float64Array.from(pick(rec.x)), y: Float64Array.from(pick(rec.y)), w: Float64Array.from(pick(rec.w)), h: Float64Array.from(pick(rec.h)), c: pick(rec.c) };  // full precision: the same edges as the picture
     mapBase.lines = lines; mapField.F = null;
   };
   if (mapRange === "local") { drawLocalBase(g, w, h); mapBase = { key, canvas: off, grid: { ox: LOCAL_PITCH / 2, oy: LOCAL_PITCH / 2, dx: LOCAL_PITCH, dy: LOCAL_PITCH, cols: Math.ceil(w / LOCAL_PITCH), rows: Math.ceil(h / LOCAL_PITCH), size: 2.2 } }; done(null); return off; }
@@ -3167,21 +3166,23 @@ function mapBaseLayer(c, w, h, dpr) {
     else if (onGrid) { g.fillStyle = "#3a2a10"; g.fillRect(x - .5, y - .5, 1.5, 1.5); }
   }
   delete g.fillRect;  // the geography isn't dots
-  let lines = null;
+  let lines = null, etch = null;
   if (mapRange !== "world" && window.GEO && w >= 460) {  // phones: none, as plain as TERRA
     drawGeo(g, r, w, h);
     lines = document.createElement("canvas"); lines.width = off.width; lines.height = off.height;  // the same lines on their own, drawn over moving dots
     const lg = lines.getContext("2d"); lg.setTransform(dpr, 0, 0, dpr, 0, 0); drawGeo(lg, r, w, h);
+    etch = document.createElement("canvas"); etch.width = off.width; etch.height = off.height;  // the lakes and rivers, to cut out of moving dots
+    const eg = etch.getContext("2d"); eg.setTransform(dpr, 0, 0, dpr, 0, 0); drawGeo(eg, r, w, h, true);
   }
   mapBase = { key, canvas: off, grid };
-  g.fillRect = (x, y, ww, hh) => {}; done(lines);  // (done() restores fillRect; nothing more is drawn)
+  g.fillRect = (x, y, ww, hh) => {}; done(lines); mapBase.etch = etch;  // (done() restores fillRect; nothing more is drawn)
   return off;
 }
 /* Geography over the USA and EUROPE ranges, from static/geo.js (make_geo.py): lakes and rivers
    etched out of the land dots; country borders, and US state and Canadian province lines, dashed alike.
    Desktop only: phones (map under 460 px) get none, as plain as TERRA. Drawn
    once into the cached base layer. */
-function drawGeo(g, r, w, h) {
+function drawGeo(g, r, w, h, etch = false) {  // etch: only the shapes cut out of the dots (lakes, rivers), painted solid, as a mask (v0.163)
   const path = list => {
     g.beginPath();
     for (const a of list) for (let i = 0; i < a.length; i += 2) {
@@ -3189,12 +3190,13 @@ function drawGeo(g, r, w, h) {
       i ? g.lineTo(x, y) : g.moveTo(x, y);
     }
   };
+  const cut = draw => etch ? draw() : knock(g, draw);
   g.save();
-  g.lineJoin = g.lineCap = "round";
-  path(GEO.lakes); knock(g, () => g.fill());
-  g.setLineDash([1, 2]); g.strokeStyle = "#86601f"; g.lineWidth = 1; g.stroke();
-  g.setLineDash([]); path(GEO.rivers); g.lineWidth = 1.4; knock(g, () => g.stroke());
-  g.setLineDash([4, 2]); path(GEO.states.concat(GEO.borders)); g.strokeStyle = "#d08c26"; g.lineWidth = 1.1; g.stroke();
+  g.lineJoin = g.lineCap = "round"; if (etch) g.fillStyle = g.strokeStyle = "#000";
+  path(GEO.lakes); cut(() => g.fill());
+  if (!etch) { g.setLineDash([1, 2]); g.strokeStyle = "#86601f"; g.lineWidth = 1; g.stroke(); }
+  g.setLineDash([]); path(GEO.rivers); g.lineWidth = 1.4; cut(() => g.stroke());
+  if (!etch) { g.setLineDash([4, 2]); path(GEO.states.concat(GEO.borders)); g.strokeStyle = "#d08c26"; g.lineWidth = 1.1; g.stroke(); }
   g.restore();
 }
 /* One frame of the eased click-to-zoom and its panning, shared by the maps and the galaxy.
@@ -3450,6 +3452,7 @@ function mapField(g, w, h, z, tx, ty, t, offs) {
   if (!lens && !pins.rip.length && F.max < .02 && z < 1.01) { if (F.max) { F.dx.fill(0); F.dy.fill(0); F.max = 0; } return false; }
   const ease = 1 - Math.exp(-pins.dt * 12), R = 18, R2 = R * R, k = EASE.inOut(mapLens.k), pull = -.3;  // the glass: 18 px (v0.158), pushing the dots out
   let max = 0, col = "";
+  g.globalAlpha = 1; g.globalCompositeOperation = "source-over";  // as the cached picture is drawn, whatever the last frame left set
   offs.forEach((o, ci) => {
     for (let i = 0; i < D.n; i++) {
       const idx = ci * D.n + i, sx = (D.x[i] + D.w[i] / 2 + o) * z + tx, sy = (D.y[i] + D.h[i] / 2) * z + ty;
@@ -3460,6 +3463,9 @@ function mapField(g, w, h, z, tx, ty, t, offs) {
       const m = Math.abs(F.dx[idx]) + Math.abs(F.dy[idx]); if (m > max) max = m;
       if (D.c[i] !== col) { col = D.c[i]; g.fillStyle = col; }
       g.fillRect(D.x[i] + o + F.dx[idx] / z, D.y[i] + F.dy[idx] / z, D.w[i], D.h[i]);
+    }
+    if (mapBase.etch) {  // rivers and lakes cut through the moving dots exactly as through the still picture (v0.163)
+      g.globalCompositeOperation = "destination-out"; g.drawImage(mapBase.etch, o, 0, w, h); g.globalCompositeOperation = "source-over";
     }
     if (mapBase.lines) g.drawImage(mapBase.lines, o, 0, w, h);
   });
