@@ -42,7 +42,7 @@ ZZ in the header (or S), while playing: 15, 30, 60, 90 minutes, off. The header 
 |---|---|
 | Title line | Station, then the show or track, scrolling when long. Tap to hold the scroll |
 | Second line | The show's subtitle or the station's group; TUNING and NO SIGNAL here too |
-| Art | Cover art as an amber halftone, a station logo, or for stations without either, a turning sigil: dotted rings with the city code and name. Every so often a ripple or sweep runs through the dots. Tap the art to hold its motion |
+| Art | Cover art as an amber halftone, a station logo, or for stations without either, a sigil: dotted rings with the city code and name that bloom out when a station starts and keep running outward while it plays, dressed in the genre's look (Ambient's breathe instead and shed mist). Every so often a ripple or sweep runs through the dots. Tap the art to hold its motion |
 | Detail (desktop) | Up to five genre tags, a scrolling description, and NTS show progress with time left |
 | Track line (phone) | The current track, with a heart to keep it |
 

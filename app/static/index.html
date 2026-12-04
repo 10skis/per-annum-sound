@@ -1541,7 +1541,8 @@ function sigilModel(name) {
   return { rings, city, code: st.code || city.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() };
 }
 const FIXED_SIGIL = new Set(["christmas", "yumi", "fan"]);  // sigils whose colours are part of the scene, not the theme
-function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = null, grow = 1) {  // grow: 0-1, the rings blooming out from the centre (v0.144)  // swell(x, y) in 0-1 units: how much the dot there grows, during a ripple
+const SIGIL_STILL = new Set(["christmas", "hiphop", "ambient"]);  // kinds that keep their own ring motion: the wreath, the record, Ambient's tide
+function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = null, grow = 1, flow = 0) {  // grow: 0-1, the bloom when a station starts (v0.144); flow: how far the rings have run outward (v0.148)  // swell(x, y) in 0-1 units: how much the dot there grows, during a ripple
   const S = size / 440, cx = size / 2, cy = size / 2, T = reduceMotion ? 0 : t / 1000, lv = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.4);
   const ON = pal ? pal.lit : "#ffb02e", ON2 = pal ? pal.light : "#ffd27a", OFF = pal ? pal.off : "#3a2a10", INK = pal ? pal.edge : "#9c6c22";
   // A genre's dot style (most genre stations show a sigil, not art): ring dots become rave diamonds that
@@ -1586,15 +1587,18 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
   }
   const NR = m.rings.length;
   for (const r of m.rings) {
-    // Each genre moves its rings its own way: ripples drifting out (Ambient), broadcast arcs (Talk), engraved fine
-    // lines (Classical), bubbles swelling with the bass (Pop), hand-printed wobble (Indie), soft glow (Jazz), a wreath
-    // with berries on the outer rings (Christmas)
-    let rad = (60 + r.ring * 15) * S;
-    if (kind === "ambient") rad = (60 + ((r.ring * 15 + T * 6) % (NR * 15))) * S;
+    // Each genre dresses its rings its own way: broadcast arcs (Talk), engraved fine lines (Classical), bubbles swelling
+    // with the bass (Pop), hand-printed wobble (Indie), soft glow (Jazz), diamonds or flyer dots (Electronic, Hip-hop), a
+    // wreath with berries on the outer rings (Christmas). Under all of it (v0.148) the rings run outward from the centre,
+    // quicker with the music, each fading in at the middle and out at the rim, except where the motion is the design:
+    // the wreath, the record, and Ambient, whose rings breathe like a tide with dots lifting off as mist
+    let rad = (60 + r.ring * 15) * S, edge = 1;
+    if (!SIGIL_STILL.has(kind)) { const p = (r.ring * 15 + flow) % (NR * 15); rad = (60 + p) * S; edge = clamp01(p / 10) * clamp01((NR * 15 - p) / 14); }
+    if (kind === "ambient") rad += Math.sin(T * .7 + r.ring * .9) * 4 * S;
     const bk = clamp01((grow * (NR + 3) - r.ring) / 3); if (bk <= 0) continue;  // inner rings first, each easing out from the centre
     rad *= .45 + .55 * EASE.out(bk);
     const fine = kind === "classical", dots = Math.floor(rad * Math.PI * 2 / ((fine ? 4.5 : 9) * S));
-    const fadeOut = (kind === "ambient" ? Math.min(1, (1 - ((rad / S - 60) / (NR * 15))) * 3) : 1) * bk;
+    const fadeOut = edge * bk;
     if (kind === "jazz") { g.shadowColor = ON; g.shadowBlur = 6 * S; }
     for (let d = 0; d < dots; d++) {
       const a = r.rot + d / dots * Math.PI * 2;
@@ -1611,7 +1615,12 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
       // Depth (v0.144): each dot casts a soft shadow down and right, and lit dots glow a little, so the rings stand off the plate
       g.globalAlpha = fadeOut * .45; g.fillStyle = "#000"; g.beginPath(); g.arc(x + 2.2 * S, y + 3 * S, rr * 1.05, 0, Math.PI * 2); g.fill();
       if (on) { g.globalAlpha = fadeOut * .1; g.fillStyle = col; g.beginPath(); g.arc(x, y, rr * 2.4, 0, Math.PI * 2); g.fill(); }
-      g.globalAlpha = fadeOut;
+      let fo = fadeOut;
+      if (kind === "ambient") {  // Ambient (v0.148): each dot glimmers on its own slow beat, and now and then one lifts away as mist
+        const hq = hash2(r.ring, d); fo *= .5 + .5 * Math.sin(T * .6 + hq * 6.283);
+        if (on && hq < .09) { const lift = ((T * 5 + hq * 400) % 36) * S; g.globalAlpha = .45 * (1 - lift / (36 * S)) * fadeOut; g.fillStyle = col; g.beginPath(); g.arc(x + Math.sin(T + hq * 9) * 2 * S, y - lift, rr * .8, 0, Math.PI * 2); g.fill(); }
+      }
+      g.globalAlpha = fo;
       if (style) mark(x, y, rr, col, on); else { g.fillStyle = col; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); }
     }
     g.shadowBlur = 0; g.globalAlpha = 1;
@@ -1664,6 +1673,8 @@ function drawSigil(t) {
   const playing = !!(S && S.playing);  // a new station, or play after a stop: the rings bloom out again (v0.144)
   if (playing && !sigil.wasPlaying) sigil.bornAt = t; sigil.wasPlaying = playing;
   const grow = reduceMotion || sigil.bornAt == null ? 1 : EASE.out(clamp01((t - sigil.bornAt) / 1800));
+  const lvl = Math.min(1, avgOf(visLevels) * 2);  // the rings run outward while playing, quicker with the music (v0.148)
+  if (playing && !reduceMotion && !artHeld) sigil.flow = (sigil.flow || 0) + dt * (7 + lvl * 16);
   if (S && S.playing && !reduceMotion && !artHeld) for (const r of sigil.model.rings) r.rot += r.speed * dt;
   const R = dotRipple && dotRipple.sigil ? dotRipple : null;  // the art's breathing ripple, on the sigil's dots
   // The genre's (or special station's) kind shapes the rings; a city with its own colours draws in them, unfiltered
@@ -1676,7 +1687,7 @@ function drawSigil(t) {
     sigil.pal = Object.assign({ lit: DISPLAY.ink.amber, light: DISPLAY.ink.amber, off: DISPLAY.ink["amber-ghost"], edge: DISPLAY.ink["amber-dim"] }, cc ? { lit: cc.lit, light: cc.light, off: "#2a2108", edge: cc.edge } : {});
   }
   const pal = themed ? sigil.pal : null;
-  drawSigilOn(g, w, sigil.model, R ? (x, y) => rippleSwell(R, x * ART_OUT, y * ART_OUT) : null, dotStyle(), t, (stationTheme && stationTheme.name) || "", pal, grow);
+  drawSigilOn(g, w, sigil.model, R ? (x, y) => rippleSwell(R, x * ART_OUT, y * ART_OUT) : null, dotStyle(), t, (stationTheme && stationTheme.name) || "", pal, grow, sigil.flow || 0);
 }
 
 function setArt(img, s) {
