@@ -1,0 +1,774 @@
+{
+ "Accra": {
+  "Black Star Gate": {
+   "verdict": "ok",
+   "text": "The black star on Ghana's flag echoes Marcus Garvey's Black Star Line.",
+   "note": "Star widely traced to Garvey's Black Star Line, though Okoh gave her own reason; wikipedia.org, mg.co.za"
+  }
+ },
+ "New York": {
+  "432 Park Avenue": {
+   "verdict": "ok",
+   "text": "At 426 metres when finished in 2015, it was the tallest residential tower in the world.",
+   "note": "~426 m, completed Dec 2015, tallest residential in world at completion; skyscrapercenter.com, wikipedia.org"
+  },
+  "Empire State Building": {
+   "verdict": "ok",
+   "text": "Opened in 1931, it was the world's tallest building for nearly 40 years.",
+   "note": "Tallest 1931 until WTC 1970-72; wikipedia.org, britannica.com"
+  },
+  "Rockefeller Center": {
+   "verdict": "ok",
+   "text": "The Christmas tree tradition began in 1931 with a tree set up by construction workers.",
+   "note": "Workers' tree Christmas Eve 1931; abc7ny.com, untappedcities.com"
+  },
+  "Chrysler Building": {
+   "verdict": "ok",
+   "text": "It was the world's tallest in 1930, and the Empire State topped it within a year.",
+   "note": "Tallest May 1930 to May 1931 (11 months); wikipedia.org"
+  },
+  "Brooklyn Bridge": {
+   "verdict": "ok",
+   "text": "In 1884, P. T. Barnum led 21 elephants across it to prove it was safe.",
+   "note": "21 elephants incl. Jumbo, 17 May 1884; history.com"
+  },
+  "Statue of Liberty": {
+   "verdict": "ok",
+   "text": "Its copper skin is about as thin as two pennies stacked together.",
+   "note": "3/32 in (2.4 mm), two pennies; nps.gov"
+  },
+  "Woolworth Building": {
+   "verdict": "ok",
+   "text": "F. W. Woolworth paid the $13.5 million construction cost in cash.",
+   "note": "$13.5m paid in cash; NPS NHL nomination, history.com"
+  },
+  "One World Trade Center": {
+   "verdict": "ok",
+   "text": "Its height of 1,776 feet matches the year of the Declaration of Independence.",
+   "note": "1,776 ft to spire, references 1776; britannica.com"
+  },
+  "Hudson Yards": {
+   "verdict": "ok",
+   "text": "It is built on a platform over working Long Island Rail Road rail yards.",
+   "note": "Deck over active LIRR West Side Yard; hudsonyardsnewyork.com"
+  },
+  "One Vanderbilt": {
+   "verdict": "ok",
+   "text": "It rises 1,401 feet beside Grand Central Terminal.",
+   "note": "1,401 ft to spire, just west of Grand Central; wikipedia.org, kpf.com"
+  }
+ },
+ "Budapest": {
+  "St Stephen's Basilica": {
+   "verdict": "ok",
+   "text": "It holds the mummified right hand of King Stephen, Hungary's first king.",
+   "note": "Holy Right relic kept in the basilica; bazilikabudapest.hu, wikipedia.org"
+  },
+  "Fisherman's Bastion": {
+   "verdict": "ok",
+   "text": "Finished in 1902, it was built for show and never defended anything.",
+   "note": "Built 1895-1902 as a lookout, never defensive; historyhit.com, wikipedia.org"
+  }
+ },
+ "Durban": {
+  "Moses Mabhida Stadium": {
+   "verdict": "ok",
+   "text": "Built for the 2010 World Cup, its arch carries a funicular called the SkyCar.",
+   "note": "2010 World Cup; Sky Car funicular up the arch; doppelmayr.com"
+  },
+  "Durban City Hall": {
+   "verdict": "ok",
+   "text": "Opened in 1910, it was modelled on Belfast City Hall.",
+   "note": "Built 1906-10, near replica of Belfast City Hall; wikipedia.org, sahistory.org.za"
+  },
+  "Container ship": {
+   "verdict": "ok",
+   "text": "The Port of Durban is South Africa's busiest port.",
+   "note": "Busiest port in SA, ~60% of container traffic; wikipedia.org, trade.gov"
+  }
+ },
+ "Honolulu": {
+  "Diamond Head": {
+   "verdict": "ok",
+   "text": "British sailors in the 1800s mistook its calcite crystals for diamonds.",
+   "note": "British sailors 1825 mistook calcite for diamonds; britannica.com"
+  },
+  "Outrigger canoe": {
+   "verdict": "ok",
+   "text": "Outrigger canoe paddling is Hawaii's official state team sport.",
+   "note": "Official state team sport, HRS 5-14 (1986); capitol.hawaii.gov"
+  }
+ },
+ "Kinshasa": {
+  "Gombe": {
+   "verdict": "ok",
+   "text": "It was the colonial European quarter of Léopoldville, Kinshasa's former name.",
+   "note": "Former Kalina, the European quarter of Leopoldville; wikipedia.org"
+  },
+  "Congo River boat": {
+   "verdict": "ok",
+   "text": "Kinshasa and Brazzaville face each other across the river, the closest capitals after Rome and the Vatican.",
+   "note": "Closest capitals after Rome/Vatican; wikipedia.org"
+  }
+ },
+ "Murfreesboro": {
+  "Rutherford County Courthouse": {
+   "verdict": "ok",
+   "text": "Murfreesboro was Tennessee's state capital from 1818 to 1826.",
+   "note": "Capital 1818-1826; britannica.com"
+  }
+ },
+ "Pine Ridge": {
+  "Badlands buttes": {
+   "verdict": "ok",
+   "text": "The South Unit of Badlands National Park lies inside the Pine Ridge Reservation.",
+   "note": "South (Stronghold) Unit is within Pine Ridge, tribe-owned; nps.gov"
+  },
+  "Tipi": {
+   "verdict": "ok",
+   "text": "The Lakota word thípi simply means 'dwelling'.",
+   "note": "thi 'to dwell' + -pi, used as 'dwelling'; merriam-webster.com, wikipedia.org"
+  },
+  "KILI radio tower": {
+   "verdict": "ok",
+   "text": "KILI 90.1 FM, the Voice of the Lakota Nation, has been on air since 1983.",
+   "note": "On air 1983, 'Voice of the Lakota Nation'; wikipedia.org, indianz.com"
+  }
+ },
+ "Tangier": {
+  "Kasbah": {
+   "verdict": "ok",
+   "text": "Its old sultan's palace, Dar el Makhzen, is now a museum.",
+   "note": "Dar el Makhzen a museum since 1922; wikipedia.org"
+  },
+  "Cap Spartel": {
+   "verdict": "ok",
+   "text": "Its lighthouse was built in 1864.",
+   "note": "In operation since 15 Oct 1864; iala.int, archnet.org"
+  },
+  "Strait ferry": {
+   "verdict": "ok",
+   "text": "The Strait of Gibraltar narrows to about 14 kilometres between Spain and Morocco.",
+   "note": "14.3 km at narrowest (Britannica says 13); wikipedia.org"
+  },
+  "Rif": {
+   "verdict": "ok",
+   "text": "The blue town of Chefchaouen lies in the Rif.",
+   "note": "Chefchaouen lies in the Rif Mountains; britannica.com"
+  }
+ },
+ "Hanoi": {
+  "Tran Quoc Pagoda": {
+   "verdict": "ok",
+   "text": "Said to be the oldest pagoda in Hanoi, founded in the sixth century.",
+   "note": "Founded 541-548, called Hanoi's oldest pagoda; wikipedia.org, vir.com.vn"
+  },
+  "St Joseph's Cathedral": {
+   "verdict": "fix",
+   "text": "Completed in 1886, its twin bell towers are often compared to Notre-Dame de Paris.",
+   "note": "1886 confirmed; Notre-Dame link is a resemblance, not documented as the model; wikipedia.org"
+  },
+  "One Pillar Pagoda": {
+   "verdict": "ok",
+   "text": "First built in 1049, it was destroyed in 1954 and rebuilt.",
+   "note": "1049, destroyed 1954, rebuilt 1955; wikipedia.org"
+  },
+  "Hanoi Flag Tower": {
+   "verdict": "ok",
+   "text": "Built in 1812, it survived the French demolition of the citadel around it.",
+   "note": "Completed 1812, spared when French razed citadel 1894-97; wikipedia.org, vietnamnet.vn"
+  },
+  "Hanoi Opera House": {
+   "verdict": "ok",
+   "text": "Opened in 1911 and modeled on the Palais Garnier in Paris.",
+   "note": "Opened 1911, modelled on Palais Garnier; wikipedia.org"
+  },
+  "Lotte Center": {
+   "verdict": "ok",
+   "text": "Completed in 2014, it rises 272 meters.",
+   "note": "272 m roof, completed Sept 2014; skyscrapercenter.com"
+  },
+  "Keangnam Landmark": {
+   "verdict": "ok",
+   "text": "Vietnam's tallest building until Landmark 81 opened in 2018.",
+   "note": "Vietnam's tallest 2011-2018 until Landmark 81; wikipedia.org"
+  },
+  "Long Biên Bridge": {
+   "verdict": "ok",
+   "text": "Built between 1899 and 1902, it was bombed repeatedly in the Vietnam War and still carries trains.",
+   "note": "1899-1902, bombed repeatedly 1965-72, still carries trains; wikipedia.org"
+  }
+ },
+ "Los Altos": {
+  "Santa Cruz Mountains": {
+   "verdict": "ok",
+   "text": "The 1989 earthquake was centred near Loma Prieta, the range's highest peak.",
+   "note": "Loma Prieta highest peak, quake named for it, epicentre nearby; usgs.gov, wikipedia.org"
+  },
+  "Oak": {
+   "verdict": "ok",
+   "text": "Valley oaks, native here, can live more than 300 years.",
+   "note": "Valley oak lives 400-600 years; wikipedia.org"
+  }
+ },
+ "Berkeley": {
+  "Berkeley Hills": {
+   "verdict": "ok",
+   "text": "The Hayward Fault runs along their western foot through the city.",
+   "note": "Hayward Fault along western base, through the city; wikipedia.org, seismo.berkeley.edu"
+  },
+  "Golden Gate Bridge": {
+   "verdict": "ok",
+   "text": "The Navy wanted black and yellow stripes; architect Irving Morrow chose International Orange.",
+   "note": "Navy pushed black/yellow stripes; Morrow chose International Orange; goldengate.org, pbs.org"
+  },
+  "San Francisco": {
+   "verdict": "ok",
+   "text": "The city measures roughly seven miles by seven miles.",
+   "note": "'7x7' shorthand, ~47 sq mi land; wikipedia.org"
+  }
+ },
+ "Berlin": {
+  "Berliner Dom": {
+   "verdict": "fix",
+   "text": "Damaged in WWII bombing, it was restored over decades and reopened in 1993.",
+   "note": "Reopened 1993 but work continued to ~2002; berlinerdom.de"
+  },
+  "Brandenburg Gate": {
+   "verdict": "ok",
+   "text": "Napoleon carted its bronze Quadriga off to Paris in 1806, and it came back in 1814.",
+   "note": "Taken to Paris 1806, returned 1814; napoleon.org, history.com"
+  },
+  "Rotes Rathaus": {
+   "verdict": "ok",
+   "text": "The name comes from its red brick, not from politics.",
+   "note": "Named for red brick facade; berlin.de"
+  },
+  "Marienkirche": {
+   "verdict": "ok",
+   "text": "Holds a medieval Dance of Death mural painted around 1485.",
+   "note": "Totentanz dated c.1484-85; visitberlin.de, deutsche-digitale-bibliothek.de"
+  },
+  "Oberbaum Bridge": {
+   "verdict": "ok",
+   "text": "Served as a pedestrian border crossing between East and West Berlin.",
+   "note": "Pedestrian crossing for West Berliners from 1963; wikipedia.org, berlin.de"
+  }
+ },
+ "Brussels": {
+  "Hôtel de Ville": {
+   "verdict": "ok",
+   "text": "Its spire sits off-center on the facade.",
+   "note": "Tower conspicuously off-centre; wikipedia.org"
+  },
+  "Palais de Justice": {
+   "verdict": "ok",
+   "text": "Construction ran from 1866 to 1883.",
+   "note": "Built 1866-1883 (Poelaert); wikipedia.org"
+  },
+  "Congress Column": {
+   "verdict": "fix",
+   "text": "Belgium's Unknown Soldier was buried at its base in 1922, beside an eternal flame.",
+   "note": "Tomb 1922 confirmed; flame lit 1922 or 1924 depending on source; brusselstimes.com, uclouvain.be"
+  }
+ },
+ "Bologna": {
+  "Palazzo d'Accursio": {
+   "verdict": "ok",
+   "text": "Named for the jurist Accursio, who owned the building in the 13th century.",
+   "note": "Grew from jurist Accursio's 13th-c residence; wikipedia.org, bolognawelcome.com"
+  },
+  "Santa Maria della Vita": {
+   "verdict": "ok",
+   "text": "Houses Niccolò dell'Arca's terracotta Lamentation over the Dead Christ.",
+   "note": "Houses Niccolo dell'Arca's terracotta Compianto; britannica.com, lonelyplanet.com"
+  }
+ },
+ "Almaty": {
+  "Zailiysky Alatau": {
+   "verdict": "ok",
+   "text": "A northern range of the Tian Shan, with the city right on its foothills.",
+   "note": "Northernmost range of the Tian Shan, Almaty on its foothills; wikipedia.org"
+  }
+ },
+ "Seattle": {
+  "1201 Third Avenue": {
+   "verdict": "ok",
+   "text": "Completed in 1988, it is 772 feet tall.",
+   "note": "772 ft, completed 1988; skyscrapercenter.com"
+  },
+  "Columbia Center": {
+   "verdict": "ok",
+   "text": "At 937 feet and 76 floors, it is the tallest building in Washington state.",
+   "note": "937 ft roof, 76 floors, tallest in WA; wikipedia.org, skyscrapercenter.com"
+  },
+  "Washington Mutual Tower": {
+   "verdict": "ok",
+   "text": "Completed in 1988 as headquarters of Washington Mutual, the bank that failed in 2008.",
+   "note": "WaMu HQ from 1988; bank seized Sept 2008, largest US bank failure; fdic.gov, wikipedia.org"
+  },
+  "Great Wheel": {
+   "verdict": "ok",
+   "text": "Opened in 2012 on Pier 57, it stands 175 feet tall.",
+   "note": "Opened June 2012 on Pier 57, 175 ft; wikipedia.org"
+  }
+ },
+ "Bangkok": {
+  "Wat Arun": {
+   "verdict": "fix",
+   "text": "Named for Aruna, the Hindu god of dawn, its central prang rises some 70 to 80 metres.",
+   "note": "Aruna confirmed; height cited 67-86 m, most around 80; wikipedia.org, structurae.net"
+  },
+  "Golden Mount": {
+   "verdict": "ok",
+   "text": "An unfinished tower here collapsed in the soft soil under Rama III, leaving a mound that was later built over.",
+   "note": "Rama III chedi collapsed on soft soil, later built over by Rama IV/V; wikipedia.org"
+  },
+  "Baiyoke Tower": {
+   "verdict": "ok",
+   "text": "Completed in 1997, it was Thailand's tallest building at 304 metres until MahaNakhon passed it.",
+   "note": "1997, 304 m, tallest until MahaNakhon 2016; wikipedia.org"
+  },
+  "State Tower": {
+   "verdict": "ok",
+   "text": "Its rooftop Sky Bar was a filming location for The Hangover Part II.",
+   "note": "Sky Bar a Hangover Part II location; wikipedia.org, timeout.com"
+  },
+  "MahaNakhon": {
+   "verdict": "ok",
+   "text": "At 314 metres, it became Thailand's tallest building on completion in 2016.",
+   "note": "314 m, completed 2016, tallest then (since passed by Magnolias Waterfront); skyscrapercenter.com"
+  }
+ },
+ "Vancouver": {
+  "North Shore Mountains": {
+   "verdict": "ok",
+   "text": "The twin peaks known as the Lions inspired the name of the Lions Gate Bridge.",
+   "note": "Bridge name from The Lions peaks; gov.bc.ca, thecanadianencyclopedia.ca"
+  },
+  "Stanley Park totem poles": {
+   "verdict": "ok",
+   "text": "Nine poles stand at Brockton Point, one of the most visited attractions in British Columbia.",
+   "note": "City of Vancouver: nine poles, BC's most visited attraction; vancouver.ca"
+  },
+  "Harbour Centre": {
+   "verdict": "fix",
+   "text": "Opened in 1977, its Lookout deck sits about 168 metres above the street.",
+   "note": "Deck ~167-168 m, not 130; building roof 147 m; wikipedia.org, skyscrapercenter.com"
+  },
+  "Living Shangri-La": {
+   "verdict": "ok",
+   "text": "At 201 metres, it has been the tallest building in Vancouver since it was finished in 2008.",
+   "note": "~201 m, tallest in city of Vancouver since 2008 (Burnaby tower taller in region); wikipedia.org, dailyhive.com"
+  },
+  "Canada Place": {
+   "verdict": "ok",
+   "text": "Opened in 1986 as the Canada Pavilion for Expo 86.",
+   "note": "Opened 2 May 1986 as Canada Pavilion; canadaplace.ca"
+  }
+ },
+ "Melbourne": {
+  "St Paul's Cathedral": {
+   "verdict": "fix",
+   "text": "Designed by William Butterfield, its spires were only added between 1926 and 1933.",
+   "note": "Spires built 1926-32 to John Barr's design, thanksgiving 1933; wikipedia.org, heritagecouncil.vic.gov.au"
+  },
+  "Flinders Street Station": {
+   "verdict": "ok",
+   "text": "A famous row of clocks hangs over its entrance, a classic Melbourne meeting spot.",
+   "note": "'Under the clocks' meeting spot since at least 1906; emelbourne.net.au"
+  },
+  "Rialto Towers": {
+   "verdict": "ok",
+   "text": "Completed in 1986, it was the tallest office building in the Southern Hemisphere.",
+   "note": "Tallest office building in S. Hemisphere on completion 1986; skyscrapercenter.com"
+  },
+  "Eureka Tower": {
+   "verdict": "ok",
+   "text": "Its gold-coloured top section uses glass containing 24-carat gold.",
+   "note": "Top 10 floors 24-carat gold-plated glass; wikipedia.org"
+  }
+ },
+ "Buenos Aires": {
+  "Teatro Colón": {
+   "verdict": "ok",
+   "text": "Opened in 1908, its horseshoe-shaped hall is rated among the best for acoustics in the world.",
+   "note": "Opened 25 May 1908; acoustics ranked among world's best; wikipedia.org, turismo.buenosaires.gob.ar"
+  },
+  "Obelisco": {
+   "verdict": "ok",
+   "text": "Built in 31 days in 1936 for the city's 400th anniversary, it is 67.5 metres tall.",
+   "note": "Built in 31 days 1936 for 400th anniversary, 67.5 m; turismo.buenosaires.gob.ar"
+  },
+  "Palacio del Congreso": {
+   "verdict": "ok",
+   "text": "Argentina's road distances are measured from a marker in the plaza in front of it.",
+   "note": "Km 0 monolith in front of Congress (Plaza del Congreso/Moreno); wikipedia.org, buenosaires.gob.ar"
+  },
+  "Puente de la Mujer": {
+   "verdict": "ok",
+   "text": "Santiago Calatrava's bridge, opened in 2001, swings 90 degrees to let boats through.",
+   "note": "Opened Dec 2001, swings 90 degrees; calatrava.com, wikipedia.org"
+  },
+  "Palacio Barolo": {
+   "verdict": "ok",
+   "text": "Designed around Dante's Divine Comedy, it is 100 metres tall to match the poem's 100 cantos.",
+   "note": "100 m for 100 cantos; buenosaires.gob.ar, atlasobscura.com"
+  },
+  "Kavanagh Building": {
+   "verdict": "ok",
+   "text": "Finished in 1936, it was the tallest reinforced-concrete building in South America.",
+   "note": "Was tallest reinforced-concrete building in the world and South America's tallest; wikipedia.org, turismo.buenosaires.gob.ar"
+  }
+ },
+ "Mexico City": {
+  "Templo Mayor": {
+   "verdict": "ok",
+   "text": "Found in 1978 when electricity workers digging a trench struck a huge stone disc of Coyolxauhqui.",
+   "note": "Electric company workers found Coyolxauhqui stone 21 Feb 1978; wikipedia.org"
+  },
+  "Angel of Independence": {
+   "verdict": "ok",
+   "text": "The gilded angel fell in the 1957 earthquake and was rebuilt.",
+   "note": "Fell in 28 July 1957 quake, restored 1958; wikipedia.org"
+  },
+  "Palacio de Bellas Artes": {
+   "verdict": "ok",
+   "text": "Built on soft lakebed, it has sunk several metres since construction began in 1904.",
+   "note": "Sunk ~4 m since 1904; frommers.com, britannica.com"
+  },
+  "Popocatépetl": {
+   "verdict": "ok",
+   "text": "Its Nahuatl name means 'smoking mountain', and it rises to about 5,400 metres.",
+   "note": "'Smoking mountain', elevation cited 5,393-5,465 m; wikipedia.org, britannica.com"
+  },
+  "Metropolitan Cathedral": {
+   "verdict": "ok",
+   "text": "Took roughly 240 years to build, from 1573 to 1813.",
+   "note": "Built 1573-1813; wikipedia.org"
+  },
+  "Torre Latinoamericana": {
+   "verdict": "ok",
+   "text": "Completed in 1956, it came through major earthquakes in 1957 and 1985.",
+   "note": "Opened 1956, survived 1957 and 1985 quakes; wikipedia.org, ice.org.uk"
+  },
+  "Torre Mayor": {
+   "verdict": "ok",
+   "text": "Completed in 2003, it was the tallest building in Latin America at the time.",
+   "note": "Latin America's tallest 2003-2010; wikipedia.org"
+  },
+  "Torre Reforma": {
+   "verdict": "fix",
+   "text": "It won the 2018 International Highrise Award as the world's most innovative tall building.",
+   "note": "CTBUH 2018 Best Tall Building Worldwide went to Oasia Hotel; Torre Reforma won DAM's IHA 2018; archdaily.com"
+  },
+  "VW Beetle taxi": {
+   "verdict": "ok",
+   "text": "The last original-design Beetle was built in Puebla, Mexico, in July 2003.",
+   "note": "Last classic Beetle built Puebla 30 July 2003; history.com"
+  }
+ },
+ "Istanbul": {
+  "Blue Mosque": {
+   "verdict": "ok",
+   "text": "Completed in 1616, it is unusual for having six minarets.",
+   "note": "Built 1609-1616, six minarets unusual; britannica.com, wikipedia.org"
+  },
+  "Hagia Sophia": {
+   "verdict": "ok",
+   "text": "Completed in 537, it was the world's largest cathedral for nearly a thousand years.",
+   "note": "537; largest cathedral ~1,000 years until Seville; wikipedia.org"
+  },
+  "Galata Tower": {
+   "verdict": "ok",
+   "text": "Legend says Hezarfen Ahmed Çelebi glided from it across the Bosphorus in the 1630s.",
+   "note": "Framed as legend; sole source Evliya Celebi, dated 1630s; wikipedia.org"
+  },
+  "Bosphorus Bridge": {
+   "verdict": "ok",
+   "text": "Opened in 1973, it was the first bridge linking Europe and Asia over the Bosphorus.",
+   "note": "Opened 30 Oct 1973, first fixed bridge across the Bosphorus; wikipedia.org, britannica.com"
+  }
+ },
+ "Bishkek": {
+  "Ala-Too Range": {
+   "verdict": "ok",
+   "text": "The name Ala-Too is usually translated as 'motley mountains'.",
+   "note": "ala 'mottled/motley' + too 'mountain'; wikipedia.org"
+  },
+  "Ala-Too Square flagpole": {
+   "verdict": "fix",
+   "text": "An honour guard at the national flag is traditionally changed every hour.",
+   "note": "Hourly change confirmed, but guard removed during 2024 square reconstruction; wikipedia.org, 24.kg"
+  },
+  "White House": {
+   "verdict": "ok",
+   "text": "Built in 1985 for the Kyrgyz Communist Party, it was stormed by crowds in 2005 and 2010.",
+   "note": "Finished 1985 for Communist Party, stormed 2005 and 2010; wikipedia.org"
+  },
+  "Yurt": {
+   "verdict": "ok",
+   "text": "The crown of a yurt, the tunduk, appears on the flag of Kyrgyzstan.",
+   "note": "Tunduk is the flag's central motif; cia.gov"
+  }
+ },
+ "Detroit": {
+  "Ambassador Bridge": {
+   "verdict": "ok",
+   "text": "Opened in 1929, it was the longest suspension bridge in the world at the time.",
+   "note": "1929, world's longest suspension main span until GWB 1931; detroithistorical.org"
+  },
+  "Fisher Building": {
+   "verdict": "fix",
+   "text": "Completed in 1928 and funded by the Fisher Body brothers, its roof was once covered in gold leaf.",
+   "note": "Gold-leaf roof tarred over in WWII, now green tiles lit gold; wikipedia.org, historicdetroit.org"
+  },
+  "Guardian Building": {
+   "verdict": "ok",
+   "text": "Completed in 1929, it is nicknamed the Cathedral of Finance.",
+   "note": "Completed 1929, nicknamed Cathedral of Finance; detroithistorical.org, wikipedia.org"
+  },
+  "Renaissance Center": {
+   "verdict": "ok",
+   "text": "Its central tower is 727 feet tall, and the complex became GM's headquarters in 1996.",
+   "note": "727 ft roof; GM bought it 1996 and moved HQ there; wikipedia.org"
+  },
+  "Penobscot Building": {
+   "verdict": "ok",
+   "text": "Completed in 1928, it was the tallest building in Detroit until the Renaissance Center in 1977.",
+   "note": "Detroit's tallest 1928-1977; wikipedia.org"
+  }
+ },
+ "Lima": {
+  "Huaca Pucllana": {
+   "verdict": "fix",
+   "text": "Its adobe bricks are stacked on edge like books on a shelf, a method called the library technique.",
+   "note": "Bookshelf bond confirmed; earthquake-flex claim traces to tour guides, not engineering sources; geolsoc.org.uk, wikipedia.org talk"
+  },
+  "Cathedral of Lima": {
+   "verdict": "ok",
+   "text": "Holds a tomb said to contain the remains of Francisco Pizarro.",
+   "note": "Pizarro's verified remains in its crypt since 1985; atlasobscura.com"
+  }
+ },
+ "Nashville": {
+  "The Parthenon": {
+   "verdict": "fix",
+   "text": "Built for the 1897 Tennessee Centennial and later rebuilt in concrete, it is a full-size replica.",
+   "note": "1897 original was temporary plaster; permanent concrete version 1920-31; wikipedia.org, nashville.gov"
+  },
+  "Ryman Auditorium": {
+   "verdict": "ok",
+   "text": "Built in 1892 as a tabernacle, it hosted the Grand Ole Opry from 1943 to 1974.",
+   "note": "Opened 1892 as Union Gospel Tabernacle, Opry home 1943-74; ryman.com, wikipedia.org"
+  },
+  "AT&T Building": {
+   "verdict": "ok",
+   "text": "Locals call it the Batman Building for its twin spires.",
+   "note": "Nicknamed Batman Building for twin spires; wikipedia.org"
+  }
+ },
+ "Sitka": {
+  "Mount Edgecumbe": {
+   "verdict": "ok",
+   "text": "In 1974 a prankster set tires aflame in its crater, and locals believed the volcano was erupting.",
+   "note": "Porky Bickar's tire fire, 1 April 1974; wikipedia.org, adn.com"
+  },
+  "St Michael's Cathedral": {
+   "verdict": "ok",
+   "text": "A Russian Orthodox church built in the 1840s, it burned in 1966 and was rebuilt.",
+   "note": "Built 1844-48, burned Jan 1966, reconstructed; nps.gov"
+  }
+ },
+ "Anchorage": {
+  "Denali": {
+   "verdict": "fix",
+   "text": "Named Denali in 2015 and federally renamed McKinley in 2025, it stands 20,310 feet tall.",
+   "note": "2015 rename and 20,310 ft confirmed, but EO 14172 restored McKinley federally in 2025; history.com, nbcnews.com"
+  },
+  "Floatplane harbour": {
+   "verdict": "ok",
+   "text": "Anchorage's Lake Hood is widely cited as the world's busiest floatplane base.",
+   "note": "Lake Hood widely called world's busiest seaplane base; dot.alaska.gov, faa.gov"
+  }
+ },
+ "Los Angeles": {
+  "Griffith Observatory": {
+   "verdict": "ok",
+   "text": "It opened in 1935 and appears in Rebel Without a Cause (1955).",
+   "note": "Opened May 1935, Rebel Without a Cause 1955; griffithobservatory.lacity.gov"
+  },
+  "City Hall": {
+   "verdict": "fix",
+   "text": "Completed in 1928, it stayed the tallest building in LA until the mid-1960s.",
+   "note": "Sources split 1964 vs 1966 (Union Bank Plaza); wikipedia.org, laist.com"
+  },
+  "U.S. Bank Tower": {
+   "verdict": "ok",
+   "text": "It was called Library Tower until 2003 and gets blown up in Independence Day.",
+   "note": "Renamed 2003; destroyed in Independence Day (1996); wikipedia.org, dga.org"
+  },
+  "Wilshire Grand": {
+   "verdict": "ok",
+   "text": "When finished in 2017 at 1,100 feet, it was the tallest building west of the Mississippi.",
+   "note": "1,100 ft with spire, opened June 2017, tallest west of Mississippi; nbclosangeles.com"
+  },
+  "Capitol Records Building": {
+   "verdict": "ok",
+   "text": "The light on its roof spire blinks 'Hollywood' in Morse code.",
+   "note": "Beacon blinks 'Hollywood' in Morse since 1956; wikipedia.org, discoverlosangeles.com"
+  }
+ },
+ "Sydney": {
+  "Opera House": {
+   "verdict": "ok",
+   "text": "Budgeted at $7 million, it cost $102 million and opened in 1973.",
+   "note": "A$7m estimate, A$102m final, opened 20 Oct 1973; sydneyoperahouse.com, nma.gov.au"
+  },
+  "Crown Sydney": {
+   "verdict": "ok",
+   "text": "Its 271 metre tower is shaped like three twisting petals.",
+   "note": "~271 m, three-petal form by WilkinsonEyre; arc-magazine.com, architectureanddesign.com.au"
+  },
+  "Sydney Tower": {
+   "verdict": "ok",
+   "text": "Opened in 1981, it is 309 metres tall, the tallest structure in the city.",
+   "note": "Opened Sept 1981, 309 m, tallest structure in Sydney; sydneytowereye.com.au"
+  },
+  "Harbour Bridge": {
+   "verdict": "ok",
+   "text": "Locals call it the Coathanger, and it opened in 1932.",
+   "note": "'The Coathanger', opened 19 March 1932; ice.org.uk"
+  }
+ },
+ "Santiago": {
+  "The Andes": {
+   "verdict": "ok",
+   "text": "Cerro El Plomo, 5,424 metres high, is visible above the city on clear days.",
+   "note": "El Plomo 5,424 m, visible on clear days; wikipedia.org"
+  },
+  "Torre Entel": {
+   "verdict": "ok",
+   "text": "Built in 1974, it is 127 metres tall.",
+   "note": "127.4 m, topped out 1974; wikipedia.org"
+  },
+  "Metropolitan Cathedral": {
+   "verdict": "ok",
+   "text": "Construction ran from 1748 to 1800 on the Plaza de Armas.",
+   "note": "1748-1800 most cited (Toesca); structurae.net"
+  },
+  "Gran Torre Santiago": {
+   "verdict": "ok",
+   "text": "It was the tallest building in Latin America when completed in 2014.",
+   "note": "300 m, completed 2014, Latin America's tallest until T.Op Torre 1; skyscrapercenter.com, wikipedia.org"
+  },
+  "Cerro San Cristóbal": {
+   "verdict": "ok",
+   "text": "Its summit is 880 metres above sea level, about 300 above the city.",
+   "note": "880 m, ~300 m above city; wikipedia.org"
+  },
+  "Virgin of San Cristóbal": {
+   "verdict": "ok",
+   "text": "The statue was inaugurated in 1908 and stands 14 metres tall.",
+   "note": "Inaugurated 26 Apr 1908, 14 m statue on 8.3 m pedestal; wikipedia.org"
+  }
+ },
+ "Pittsburgh": {
+  "Mount Washington": {
+   "verdict": "ok",
+   "text": "Its Monongahela Incline opened in 1870 and is the oldest continuously operating funicular in the US.",
+   "note": "Opened 28 May 1870, oldest continuously operating US funicular; asme.org"
+  },
+  "Point State Park fountain": {
+   "verdict": "ok",
+   "text": "It sits where the Allegheny and Monongahela rivers meet to form the Ohio, and its jet reaches 150 feet.",
+   "note": "At the confluence, jet up to 150 ft; nps.gov"
+  }
+ },
+ "Dublin": {
+  "Christ Church Cathedral": {
+   "verdict": "ok",
+   "text": "It was founded around 1030 by the Norse king Sitric Silkenbeard.",
+   "note": "Founded c.1030 by Sitric Silkenbeard (with Bishop Dunan); wikipedia.org, ria.ie"
+  },
+  "The Spire": {
+   "verdict": "fix",
+   "text": "At 120 metres, it stands where Nelson's Pillar stood until a republican bomb in 1966.",
+   "note": "Bombed 8 Mar 1966 by an IRA breakaway group, not the IRA itself; dublincity.ie, irishpost.com"
+  },
+  "GPO": {
+   "verdict": "fix",
+   "text": "The Easter Rising of 1916 was proclaimed outside it, and it served as the rebels' headquarters.",
+   "note": "Read outside the GPO, but TCD notes the 'steps' did not exist; tcd.ie, wikipedia.org"
+  },
+  "Custom House": {
+   "verdict": "ok",
+   "text": "Designed by James Gandon, it was burned out by the IRA in May 1921.",
+   "note": "Gandon design, burned by IRA 25 May 1921; gov.ie, rte.ie"
+  },
+  "Poolbeg chimneys": {
+   "verdict": "fix",
+   "text": "The two stacks stand about 207 metres tall, within a foot of each other.",
+   "note": "Both ~207.5 and 207.8 m, not 164 m; rte.ie, wikipedia.org"
+  },
+  "Samuel Beckett Bridge": {
+   "verdict": "ok",
+   "text": "It is shaped like a harp lying on its side and opened in 2009.",
+   "note": "Harp on its side, opened 10 Dec 2009; dublincity.ie, structurae.net"
+  },
+  "Liberty Hall": {
+   "verdict": "ok",
+   "text": "At 59 metres it was Ireland's tallest building when completed in 1965.",
+   "note": "59.4 m, 1965, tallest until Cork County Hall 1968; wikipedia.org"
+  }
+ },
+ "Kyiv": {
+  "Pechersk Lavra": {
+   "verdict": "ok",
+   "text": "It began in 1051 as a monastery dug into caves above the Dnipro.",
+   "note": "Founded 1051 in caves above the Dnipro; wikipedia.org"
+  },
+  "Motherland Monument": {
+   "verdict": "ok",
+   "text": "Opened in 1981, it stands 102 metres tall including its base.",
+   "note": "Opened 9 May 1981, 102 m with base; structurae.net, wikipedia.org"
+  },
+  "St Sophia": {
+   "verdict": "ok",
+   "text": "Yaroslav the Wise founded it in 1037, and 11th-century mosaics still cover its interior.",
+   "note": "1037 the accepted date (1011 disputed), 11th-c mosaics; worldhistory.org"
+  },
+  "St Michael's Monastery": {
+   "verdict": "ok",
+   "text": "Soviet authorities demolished it in 1936, and it was rebuilt in 1997 and 1998.",
+   "note": "Demolished mid-1930s (1936 main church), rebuilt 1997-98; guide.kyivcity.gov.ua"
+  },
+  "Kyiv TV Tower": {
+   "verdict": "ok",
+   "text": "Built in 1973, it stands 385 metres tall.",
+   "note": "Completed 1973, 385 m; wikipedia.org"
+  },
+  "Paton Bridge": {
+   "verdict": "ok",
+   "text": "Opened in 1953, it was among the first large all-welded bridges in the world.",
+   "note": "Opened Nov 1953, one of world's first all-welded bridges; wikipedia.org"
+  }
+ },
+ "Cape Town": {
+  "Table Mountain": {
+   "verdict": "ok",
+   "text": "Its summit is 1,086 metres above sea level.",
+   "note": "Maclear's Beacon 1,086 m; capetown.gov.za, wikipedia.org"
+  },
+  "Lion's Head": {
+   "verdict": "ok",
+   "text": "It rises 669 metres and is a popular full-moon hike.",
+   "note": "669 m, well-known full-moon hike; wikipedia.org, sanparks.org"
+  },
+  "Green Point Lighthouse": {
+   "verdict": "ok",
+   "text": "Built in 1824, it is the oldest working lighthouse in South Africa.",
+   "note": "First lit April 1824, oldest operational in SA; wikipedia.org, sahistory.org.za"
+  }
+ }
+}

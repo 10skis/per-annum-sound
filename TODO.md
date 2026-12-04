@@ -3,7 +3,6 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Check the 140 landmark facts in `app/dev/facts_pending.json` by web search (the search allowance ran out in the v0.166 session), then move the confirmed ones into `static/facts.js`. Added 2026-12-04
 - [ ] On the Mac, click landmarks in a few cities' scenes and say whether the facts read right (wording, pace, how long they stay). Added 2026-12-04
 - [ ] On the iPhone: scroll on Christmas Vinyl HD (lights should ride with the console), flick the tuner tape, tap the station number and type one, tap the continent key through the six. Added 2026-12-04
 - [ ] On the iPhone: scroll the board to see the docked player, hold a station row for its sheet, try Display → Keep the screen on, and turn the phone sideways. Added 2026-12-04
@@ -23,6 +22,7 @@ Open items first. When an item is done, check it off and move it to Done with th
 - [ ] Delete the old Netlify site (perannum.netlify.app, still on v0.47) once the GitHub Pages site is in use. Added 2026-11-22
 
 ## Done
+- [x] Check the 140 pending landmark facts and ship the confirmed ones. Done 2026-12-04 (v0.167)
 - [x] Phone app comforts, all five built (v0.165). Done 2026-12-04
 - [x] v0.160 review leftovers (v0.161); continent-follow and Bogotá kept as they are. Done 2026-12-04
 - [x] Map hover picked: LOUPE (v0.159). Done 2026-12-04
