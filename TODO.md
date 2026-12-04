@@ -3,7 +3,6 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Try the map hover modes (Display panel, MAP HOVER: MAGNET, LOUPE, EASE, NONE) and pick one; the others then get removed. Added 2026-12-04
 - [ ] Someday (a light want, not a need): live Steelers, Penguins and Pirates scores on The Fan's ticker, through a small Cloudflare Worker that relays ESPN's scoreboard (browsers can't read it directly). About an hour; Robert sets up the free account. Chants stay as the fallback. Added 2026-12-04
 - [ ] Before 2031: extend `HOL_MOVING` (Lunar New Year, Diwali, Mid-Autumn, Loy Krathong, Ramadan, Eid, Matariki). Check Loy Krathong's dates, the least certain. Added 2026-12-03
 - [ ] Bogotá has holidays (Día de las Velitas, alumbrados) but no station since Radiónica failed; they show if a Bogotá station is added. Added 2026-12-03
@@ -20,6 +19,7 @@ Open items first. When an item is done, check it off and move it to Done with th
 - [ ] Delete the old Netlify site (perannum.netlify.app, still on v0.47) once the GitHub Pages site is in use. Added 2026-11-22
 
 ## Done
+- [x] Map hover picked: LOUPE (v0.159). Done 2026-12-04
 - [x] Review calls 1-7 (v0.141). Done 2026-12-03
 - [x] Housekeeping: `docs/FEATURES.md`, `docs/CODE.md`, review with clear fixes (v0.140). Done 2026-12-03
 - [x] LOCAL street maps for every city (v0.138). Done 2026-12-03

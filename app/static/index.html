@@ -668,9 +668,6 @@ const DISPLAY = (() => {
   .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }  /* over the page's colour, under everything on it */
   .backdrop.over { z-index: 9; }  /* with the city showing, over the skyline (the theme layer is 8); its mask keeps it off the console */
   .dpanel .seg.d-bd { grid-template-columns: 1fr 1fr; }
-  .dpanel .seg.mh { grid-template-columns: repeat(4, 1fr); }
-  .dpanel .seg.mh button { font-size: 15px; padding: 0 2px; }
-  @media (hover: none) { .d-mh { display: none !important; } }  /* touch has no hover: the map responds to a held finger with the loupe */
   .dpanel [data-thk] { font-size: 16px; }
   .dpanel .seg.thk { grid-template-columns: repeat(4, 1fr); }
   .d-note { margin: 0; font: 16px/1.25 var(--dot); color: var(--amber); letter-spacing: .04em; }
@@ -1234,8 +1231,6 @@ const DISPLAY = (() => {
     <div class="seg thk" role="group" aria-label="Station themes: special stations, live weather, the city, genre"><button data-thk="special" aria-pressed="true">SPECIAL</button><button data-thk="weather" aria-pressed="true">WEATHER</button><button data-thk="city" aria-pressed="true">CITY</button><button data-thk="genre" aria-pressed="true">GENRE</button></div>
     <span class="label d-bd">Backdrop</span>
     <div class="seg d-bd" role="group" aria-label="Backdrop around the console"><button data-bd="1">ON</button><button data-bd="0">OFF</button></div>
-    <span class="label d-mh">Map hover</span>
-    <div class="seg d-mh mh" role="group" aria-label="What the map does under the pointer"><button data-mh="magnet">MAGNET</button><button data-mh="loupe">LOUPE</button><button data-mh="ease">EASE</button><button data-mh="none">NONE</button></div>
   </div>
 </main>
 
@@ -3202,11 +3197,7 @@ function drawMap(t) {
   const g = c.getContext("2d"), r = mapRange === "local" ? localRange() : RANGES[mapRange];
   if (mapRange === "world" && !mapHover && !reduceMotion && mapT && mapZ.target === 1 && mapZ.z < 1.01)
     mapPan = (mapPan - Math.min(100, t - mapT) / 1000 * PAN_DEG_PER_S) % 360;  // content drifts left; long gaps don't jump
-  let { mdt, z, tx, ty } = zoomStep(t, w, h);
-  if (lensMode() === "ease" && !reduceMotion) {  // EASE (v0.153): about 15% in toward the pointer, the glass following the hand
-    pinsTick(t, null);  // keeps the pointer's eased position and presence moving even with no pins up
-    const s = 1 + .15 * EASE.inOut(mapLens.k), L = mapLens; tx = L.x - (L.x - tx) * s; ty = L.y - (L.y - ty) * s; z *= s;
-  }
+  const { mdt, z, tx, ty } = zoomStep(t, w, h);
   const zx = v => v * z + tx, zy = v => v * z + ty;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, c.width, c.height); mapLens.fresh = true;
@@ -3396,21 +3387,8 @@ function pinsTick(t, src) {  // once a frame: ease the pointer's pull in and out
   const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2); pins.bass += (bass - pins.bass) * .12;
   if (src && !reduceMotion && S && S.playing && bass - pins.bass > .24 && t - pins.ripAt > 3000) { pins.ripAt = t; pins.rip.push({ x: src[0], y: src[1], r: 3, age: 0, a: .55 + Math.min(.4, (bass - pins.bass) * 1.5) }); }
 }
-// What the map does under the pointer (v0.153, while Robert tries them): MAGNET (v0.156) pulls the dots in toward the pointer
-// like iron filings, each stretching a little toward it and springing back when it moves away; EASE zooms the whole map in a little toward the
-// pointer like a camera; LOUPE spreads the dots as under glass (FOCUS went in v0.157: it could only work by patching squares);
-// NONE leaves the map still. The beat's ripple runs in all of them
-let mapHoverMode = store.get("piRadioMapHover2", "magnet"); if (mapHoverMode === "focus") mapHoverMode = "magnet";  // a new key (v0.156), so MAGNET is what everyone sees first
-function setMapHover(m) { mapHoverMode = m; store.set("piRadioMapHover2", m); document.querySelectorAll("#dpanel [data-mh]").forEach(b => b.classList.toggle("on", b.dataset.mh === m)); }
-document.querySelectorAll("#dpanel [data-mh]").forEach(b => b.addEventListener("click", () => setMapHover(b.dataset.mh)));
-setMapHover(mapHoverMode);
-const LENS_PINS = new Set([]);  // the maps' dots move in mapField now (v0.157); the galaxy's pins answer only the beat
-const lensMode = () => matchMedia("(hover: none)").matches ? "loupe" : mapHoverMode;  // fingers get the loupe
-let pinBox = { w: 1e9, h: 1e9 };  // the map's size, so the pull can fade out before the panel's edge cuts it square
-const pinEdge = (x, y) => clamp01(Math.min(x, y, pinBox.w - x, pinBox.h - y) / 18);
 function pinTarget(x, y) {
   let L = 0;
-  if (mapLens.k > .005 && LENS_PINS.has(lensMode())) { const d = Math.hypot(x - mapLens.x, y - mapLens.y) / PIN_R; if (d < 1) L += (1 - d * d) ** 2 * EASE.inOut(mapLens.k) * pinEdge(x, y); }
   for (const r of pins.rip) { const d = Math.hypot(x - r.x, y - r.y) - r.r; if (Math.abs(d) < 14) L += r.a * (1 - r.age / 1.8) ** 1.5 * Math.exp(-((d / 5) ** 2)); }
   return L;
 }
@@ -3422,20 +3400,20 @@ function pinH(key, x, y) {  // a spring per pin, k 170, critically damped
   return p.h;
 }
 const pinsLive = () => mapLens.k > .005 || pins.rip.length > 0 || pins.m.size > 0;
-// The map's dots as one field (v0.157). Each frame every dot is drawn where the forces put it: MAGNET pulls dots toward the
-// pointer with a smooth Gaussian falloff (no edge anywhere), LOUPE pushes them out, and the beat's ripple pushes a ring
-// through them. Each dot eases to its place on its own, so the field springs back as the pointer moves on. When nothing is
+// The map's dots as one field (v0.157). Each frame every dot is drawn where the forces put it: under the pointer a loupe
+// spreads them as glass over a printed map, with a smooth Gaussian falloff and no edge anywhere (Robert's pick of the
+// hover try-out, v0.159), and the beat's ripple pushes a ring through them. Each dot eases to its place on its own, so the field springs back as the pointer moves on. When nothing is
 // moving, the map draws its cached picture again: the same dots, so the switch can't be seen
 function mapField(g, w, h, z, tx, ty, t, offs) {
   const live = (mapHits || []).find(k => k.live);
   pinsTick(t, live ? [live.x, live.y] : null);
   const D = mapBase && mapBase.dots; if (!D || !D.n) return false;
-  const mode = lensMode(), lens = mapLens.k > .005 && (mode === "magnet" || mode === "loupe");
+  const lens = mapLens.k > .005 && !reduceMotion;
   const N = D.n * offs.length;
   if (!mapField.F || mapField.F.n !== N) mapField.F = { n: N, dx: new Float32Array(N), dy: new Float32Array(N), max: 0 };
   const F = mapField.F;
   if (!lens && !pins.rip.length && F.max < .02) { if (F.max) { F.dx.fill(0); F.dy.fill(0); F.max = 0; } return false; }
-  const ease = 1 - Math.exp(-pins.dt * 12), R = mode === "loupe" ? 18 : 28 /* the loupe a smaller glass, v0.158 */, R2 = R * R, k = EASE.inOut(mapLens.k), pull = mode === "magnet" ? .55 : -.3;
+  const ease = 1 - Math.exp(-pins.dt * 12), R = 18, R2 = R * R, k = EASE.inOut(mapLens.k), pull = -.3;  // the glass: 18 px (v0.158), pushing the dots out
   let max = 0, col = "";
   offs.forEach((o, ci) => {
     for (let i = 0; i < D.n; i++) {

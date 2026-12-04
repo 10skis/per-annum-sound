@@ -101,7 +101,6 @@ The header key (LUN, ECL or SOL) opens the display panel. Changes cross-fade.
 | Brightness | 40 to 140. [ and ] step it |
 | Station themes | SPECIAL, WEATHER, CITY and GENRE, each on or off (X toggles all) |
 | Backdrop | ON or OFF (desktop) |
-| Map hover | MAGNET, LOUPE, EASE or NONE (desktop) |
 
 Settings are kept per mode. Warnings (offline, no signal, the sleep timer's last minute) are blue with a thin yellow outline.
 
@@ -131,7 +130,7 @@ Four keys over the map (LOCAL, a continent, TERRA, GALAXY), or M to step through
 | TERRA | The world, drifting slowly; tap the European or North American cluster to zoom to that range |
 | GALAXY | The whole collection as a turning barred spiral: NTS round the core, one arm per group. Tap a star to play |
 
-Hover a city to see its code and station count; click it to list its stations underneath. Click empty map to zoom in, again to zoom out; drag or scroll to move. Under the pointer the map responds as set in the display panel (MAP HOVER: MAGNET, LOUPE, EASE or NONE), and a beat now and then pushes a ripple through the dots.
+Hover a city to see its code and station count; click it to list its stations underneath. Click empty map to zoom in, again to zoom out; drag or scroll to move. Under the pointer the map's dots spread a little, like paper under a loupe, and a beat now and then pushes a ripple through them.
 
 ## Station themes and scenes
 
