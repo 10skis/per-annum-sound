@@ -1188,7 +1188,7 @@ const DISPLAY = (() => {
       <div class="vis-head">
         <span class="label">Stations by city</span>
         <div class="seg" role="group" aria-label="Map range">
-          <button id="rngLocal">LOCAL</button><button id="rngUsa">USA</button><button id="rngEurope">EUROPE</button><button id="rngWorld">TERRA</button><button id="rngGalaxy">GALAXY</button>
+          <button id="rngLocal">LOCAL</button><button id="rngRegion" title="A continent: tap again for the next">EUROPE</button><button id="rngWorld">TERRA</button><button id="rngGalaxy">GALAXY</button>
         </div>
       </div>
       <canvas id="navMap" role="img" aria-label="Map of station cities. Tap a city to list its stations."></canvas>
@@ -2809,7 +2809,7 @@ const KEYS = [
   [["[", "]"], "[ ]", "Brightness down / up", e => setDisplay({ lum: DISPLAY.state.lum + (e.key === "]" ? 5 : -5) })],
   [["x"], "X", "Station themes on / off", () => { const on = !allThemesOn(); THEME_KINDS.forEach(k => setThemeKind(k, on)); }],
   [["v"], "V", "Next display in the first visualizer", () => cycleVis(0)],
-  [["m"], "M", "Map: Local / USA / Europe / Terra / Galaxy", () => setMapRange(MAP_ORDER[(MAP_ORDER.indexOf(mapRange) + 1) % MAP_ORDER.length])],
+  [["m"], "M", "Map: Local / USA, Europe, Asia, Africa, Latin America, Oceania / Terra / Galaxy", () => setMapRange(MAP_ORDER[(MAP_ORDER.indexOf(mapRange) + 1) % MAP_ORDER.length])],
   [["/"], "/", "Search stations; Enter plays the first match", () => $("stSearch").focus()],
   [["y"], "Y", "Your year and crate (or tap the name at the top)", () => $("wrap").hidden ? openWrap() : closeWrap()],
   [["?"], "?", "This panel", () => toggleHelp()],
@@ -2973,9 +2973,16 @@ function drawRing(idx) {
 const RANGES = {
   usa: { lon0: -128, lon1: -62, lat0: 52, lat1: 24.5, grid: 10 },
   europe: { lon0: -22, lon1: 60, lat0: 62, lat1: 28, grid: 10 },
+  // v0.146: every continent with stations, each at the map's 2.4:1 (Hawaii stays with the USA's stations on TERRA)
+  asia: { lon0: 22, lon1: 162, lat0: 49, lat1: -9.3, grid: 20 },
+  africa: { lon0: -68, lon1: 108, lat0: 40, lat1: -33.3, grid: 20 },  // Africa is tall: at 2.4:1 its range takes in the oceans either side
+  latam: { lon0: -148, lon1: 8, lat0: 25, lat1: -40, grid: 20 },
+  oceania: { lon0: 92, lon1: 180, lat0: -9, lat1: -45.7, grid: 10 },
   world: { lon0: -180, lon1: 180, lat0: 80, lat1: -58, grid: 30 },
 };
-const MAP_ORDER = ["local", "usa", "europe", "world", "galaxy"];
+const REGIONS = ["usa", "europe", "asia", "africa", "latam", "oceania"];  // one key steps through them
+const REGION_LABEL = { usa: "USA", europe: "EUROPE", asia: "ASIA", africa: "AFRICA", latam: "LATIN AMERICA", oceania: "OCEANIA" };
+const MAP_ORDER = ["local", ...REGIONS, "world", "galaxy"];
 const MAP_PITCH = 5, reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let mapRange = store.get("piRadioMapRange", "world"), mapSel = null, mapHits = [], mapBase = null, LAND = null, CITIES = [];
 // The world range drifts slowly (content moving left) until the pointer is over the map.
@@ -3245,7 +3252,10 @@ function setMapRange(rng) {
   mapZ = { z: 1, target: 1, fx: 0, fy: 0, px: 0, py: 0 };
   $("navMap").style.touchAction = "pan-y";
   store.set("piRadioMapRange", rng);
-  for (const r of MAP_ORDER) $("rng" + r[0].toUpperCase() + r.slice(1)).classList.toggle("on", r === rng);
+  const region = REGIONS.includes(rng);
+  if (region) store.set("piRadioRegion", rng);
+  $("rngRegion").textContent = REGION_LABEL[region ? rng : store.get("piRadioRegion", "europe")];
+  for (const [id, on] of [["rngLocal", rng === "local"], ["rngRegion", region], ["rngWorld", rng === "world"], ["rngGalaxy", rng === "galaxy"]]) $(id).classList.toggle("on", on);
   galHover = null;
 }
 /* The pin field (v0.131, after v0.123-0.126's lens read as a disc laid on top): the map's own dots are pins. Under
@@ -3363,7 +3373,7 @@ $("navMap").addEventListener("click", e => {
     return;
   }
   if (best.cities.length > 1 && mapRange === "world") {
-    const zoomTo = ["europe", "usa"].find(r => best.cities.every(ci => inRange(RANGES[r], ci)));
+    const zoomTo = ["europe", "usa", "oceania", "asia", "latam", "africa"].find(r => best.cities.every(ci => inRange(RANGES[r], ci)));  // the tightest continent first
     if (zoomTo) { setMapRange(zoomTo); return; }
   }
   mapSel = best.cities[0].name; blinkAt(best.x, best.y);
@@ -3409,8 +3419,10 @@ $("navMap").addEventListener("wheel", e => {
   e.preventDefault();
   panMap(-e.deltaX, -e.deltaY);
 }, { passive: false });
-$("rngEurope").addEventListener("click", () => setMapRange("europe"));
-$("rngUsa").addEventListener("click", () => setMapRange("usa"));
+$("rngRegion").addEventListener("click", () => {  // the continent you last looked at; tapped again, the next one
+  const last = store.get("piRadioRegion", "europe");
+  setMapRange(REGIONS.includes(mapRange) ? REGIONS[(REGIONS.indexOf(mapRange) + 1) % REGIONS.length] : last);
+});
 $("rngGalaxy").addEventListener("click", () => setMapRange("galaxy"));
 
 /* Galaxy: the collection as a barred spiral, from mockups/galaxy-map.html (v0.70). NTS and the

@@ -121,12 +121,12 @@ On a wide screen, unless a station's scene is showing, the space either side of 
 
 ## The map
 
-Five ranges, from the keys over the map or M. Your choice is remembered; the cursor is a crosshair in every range.
+Four keys over the map (LOCAL, a continent, TERRA, GALAXY), or M to step through every range. Your choice is remembered; the cursor is a crosshair in every range.
 
 | Range | What it shows |
 |---|---|
 | LOCAL | The current station's city as a street map from OpenStreetMap: roads, rivers, coast, water and parks. Every station city has one |
-| USA, EUROPE | Land, borders, state and province lines, rivers and lakes (wide screens; phones get plain dots) |
+| Continents | One key shows USA, EUROPE, ASIA, AFRICA, LATIN AMERICA or OCEANIA; tap it again for the next. Land, borders, state and province lines, rivers and lakes (wide screens; phones get plain dots) |
 | TERRA | The world, drifting slowly; tap the European or North American cluster to zoom to that range |
 | GALAXY | The whole collection as a turning barred spiral: NTS round the core, one arm per group. Tap a star to play |
 

@@ -1,4 +1,4 @@
-"""Builds static/geo.js, the borders, rivers and lakes drawn over the USA and EUROPE map ranges,
+"""Builds static/geo.js, the borders, rivers and lakes drawn over the map's region ranges,
 from Natural Earth's public-domain 1:50m data (dev/ne_50m_*.geojson, from
 github.com/nvkelso/natural-earth-vector). Lines are clipped to the two ranges, simplified and
 stored as tenths of a degree. Run again only if the source or the ranges change:
@@ -9,8 +9,11 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).parent
-# The USA and EUROPE ranges from index.html, padded so lines run off the edge rather than stop short
-BOXES = [(-132, -58, 20, 56), (-26, 64, 24, 66)]  # lon0, lon1, lat0, lat1
+# The region ranges from index.html (RANGES), padded so lines run off the edge rather than stop short. Keep them in step:
+# a range that isn't covered here simply has no borders or rivers
+BOXES = [(-132, -58, 20, 56), (-26, 64, 24, 66),        # USA, EUROPE
+         (18, 166, -13, 53), (-72, 112, -39, 44),       # ASIA, AFRICA (v0.146)
+         (-152, 12, -44, 29), (88, 180, -49, -5)]       # LATIN AMERICA, OCEANIA (v0.146)  lon0, lon1, lat0, lat1
 TOL = .06  # simplification tolerance, degrees
 
 
