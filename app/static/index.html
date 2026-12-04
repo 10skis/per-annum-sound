@@ -668,7 +668,7 @@ const DISPLAY = (() => {
   .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }  /* over the page's colour, under everything on it */
   .backdrop.over { z-index: 9; }  /* with the city showing, over the skyline (the theme layer is 8); its mask keeps it off the console */
   .dpanel .seg.d-bd { grid-template-columns: 1fr 1fr; }
-  .dpanel .seg.mh { grid-template-columns: repeat(5, 1fr); }
+  .dpanel .seg.mh { grid-template-columns: repeat(4, 1fr); }
   .dpanel .seg.mh button { font-size: 15px; padding: 0 2px; }
   @media (hover: none) { .d-mh { display: none !important; } }  /* touch has no hover: the map responds to a held finger with the loupe */
   .dpanel [data-thk] { font-size: 16px; }
@@ -1235,7 +1235,7 @@ const DISPLAY = (() => {
     <span class="label d-bd">Backdrop</span>
     <div class="seg d-bd" role="group" aria-label="Backdrop around the console"><button data-bd="1">ON</button><button data-bd="0">OFF</button></div>
     <span class="label d-mh">Map hover</span>
-    <div class="seg d-mh mh" role="group" aria-label="What the map does under the pointer"><button data-mh="magnet">MAGNET</button><button data-mh="ease">EASE</button><button data-mh="focus">FOCUS</button><button data-mh="loupe">LOUPE</button><button data-mh="none">NONE</button></div>
+    <div class="seg d-mh mh" role="group" aria-label="What the map does under the pointer"><button data-mh="magnet">MAGNET</button><button data-mh="loupe">LOUPE</button><button data-mh="ease">EASE</button><button data-mh="none">NONE</button></div>
   </div>
 </main>
 
@@ -3114,7 +3114,19 @@ function mapBaseLayer(c, w, h, dpr) {
   off.width = w * dpr; off.height = h * dpr;
   const g = off.getContext("2d");
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (mapRange === "local") { drawLocalBase(g, w, h); mapBase = { key, canvas: off, grid: { ox: LOCAL_PITCH / 2, oy: LOCAL_PITCH / 2, dx: LOCAL_PITCH, dy: LOCAL_PITCH, cols: Math.ceil(w / LOCAL_PITCH), rows: Math.ceil(h / LOCAL_PITCH), size: 2.2 } }; return off; }
+  // Every dot is also kept as data (v0.157), so the hover and the beat can move the whole field, dot by dot, without
+  // erasing squares out of a picture (which cut the borders and showed as boxes)
+  const rec = { x: [], y: [], w: [], h: [], c: [] }, fill = g.fillRect.bind(g);
+  g.fillRect = (x, y, ww, hh) => { rec.x.push(x); rec.y.push(y); rec.w.push(ww); rec.h.push(hh); rec.c.push(g.fillStyle); fill(x, y, ww, hh); };
+  const done = lines => {
+    delete g.fillRect;
+    const px = g.getImageData(0, 0, off.width, off.height).data, keep = [];  // lakes and rivers etched a dot away: leave it out
+    for (let i = 0; i < rec.x.length; i++) { const cx = Math.min(off.width - 1, Math.round((rec.x[i] + rec.w[i] / 2) * dpr)), cy = Math.min(off.height - 1, Math.round((rec.y[i] + rec.h[i] / 2) * dpr)); if (px[(cy * off.width + cx) * 4 + 3] > 40) keep.push(i); }
+    const pick = a => keep.map(i => a[i]);
+    mapBase.dots = { n: keep.length, x: Float32Array.from(pick(rec.x)), y: Float32Array.from(pick(rec.y)), w: Float32Array.from(pick(rec.w)), h: Float32Array.from(pick(rec.h)), c: pick(rec.c) };
+    mapBase.lines = lines; mapField.F = null;
+  };
+  if (mapRange === "local") { drawLocalBase(g, w, h); mapBase = { key, canvas: off, grid: { ox: LOCAL_PITCH / 2, oy: LOCAL_PITCH / 2, dx: LOCAL_PITCH, dy: LOCAL_PITCH, cols: Math.ceil(w / LOCAL_PITCH), rows: Math.ceil(h / LOCAL_PITCH), size: 2.2 } }; done(null); return off; }
   const cols = Math.round(w / MAP_PITCH), rows = Math.floor(h / MAP_PITCH), px = w / cols;
   const oy = (h - rows * MAP_PITCH) / 2 + MAP_PITCH / 2;
   const grid = { ox: px / 2, oy, dx: px, dy: MAP_PITCH, cols, rows, size: 3 };  // where the dots sit, for the pin field
@@ -3126,8 +3138,15 @@ function mapBaseLayer(c, w, h, dpr) {
     if (isLand(lat, lon)) { g.fillStyle = "#86601f"; g.fillRect(x - 1.5, y - 1.5, 3, 3); }
     else if (onGrid) { g.fillStyle = "#3a2a10"; g.fillRect(x - .5, y - .5, 1.5, 1.5); }
   }
-  if (mapRange !== "world" && window.GEO && w >= 460) drawGeo(g, r, w, h);  // phones: none, as plain as TERRA
+  delete g.fillRect;  // the geography isn't dots
+  let lines = null;
+  if (mapRange !== "world" && window.GEO && w >= 460) {  // phones: none, as plain as TERRA
+    drawGeo(g, r, w, h);
+    lines = document.createElement("canvas"); lines.width = off.width; lines.height = off.height;  // the same lines on their own, drawn over moving dots
+    const lg = lines.getContext("2d"); lg.setTransform(dpr, 0, 0, dpr, 0, 0); drawGeo(lg, r, w, h);
+  }
   mapBase = { key, canvas: off, grid };
+  g.fillRect = (x, y, ww, hh) => {}; done(lines);  // (done() restores fillRect; nothing more is drawn)
   return off;
 }
 /* Geography over the USA and EUROPE ranges, from static/geo.js (make_geo.py): lakes and rivers
@@ -3193,13 +3212,9 @@ function drawMap(t) {
   g.clearRect(0, 0, c.width, c.height); mapLens.fresh = true;
   const base = mapBaseLayer(c, w, h, dpr);
   g.setTransform(dpr * z, 0, 0, dpr * z, dpr * tx, dpr * ty);  // zoom about the focus point, plus any panning
-  if (mapRange === "world") {  // two copies side by side so the world wraps
-    const off = (((mapPan / 360) % 1) + 1) % 1 * w;  // fractional, so the drift is smooth
-    g.drawImage(base, off, 0, w, h);
-    g.drawImage(base, off - w, 0, w, h);
-  } else g.drawImage(base, 0, 0, w, h);
+  const offs = mapRange === "world" ? (o => [o, o - w])((((mapPan / 360) % 1) + 1) % 1 * w) : [0];  // the world wraps: two copies
+  if (!mapField(g, w, h, z, tx, ty, t, offs)) for (const o of offs) g.drawImage(base, o, 0, w, h);  // still: the cached picture
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  mapPins(g, w, h, z, tx, ty, dpr, t);  // the dots under the pointer and the beat, raised like pins (v0.131)
   const bare = mapRange === "local" && !localState().data;  // LOCAL with no map: just the message (v0.143)
   // Corner coordinates, like a plotter's frame (they follow the drift)
   const fmt = (v, pos, neg) => Math.abs(Math.round(v)) + (v >= 0 ? pos : neg);
@@ -3383,13 +3398,13 @@ function pinsTick(t, src) {  // once a frame: ease the pointer's pull in and out
 }
 // What the map does under the pointer (v0.153, while Robert tries them): MAGNET (v0.156) pulls the dots in toward the pointer
 // like iron filings, each stretching a little toward it and springing back when it moves away; EASE zooms the whole map in a little toward the
-// pointer like a camera; FOCUS brings the grid under the pointer into finer focus; LOUPE spreads the dots as under glass;
+// pointer like a camera; LOUPE spreads the dots as under glass (FOCUS went in v0.157: it could only work by patching squares);
 // NONE leaves the map still. The beat's ripple runs in all of them
-let mapHoverMode = store.get("piRadioMapHover2", "magnet");  // a new key (v0.156), so MAGNET is what everyone sees first
+let mapHoverMode = store.get("piRadioMapHover2", "magnet"); if (mapHoverMode === "focus") mapHoverMode = "magnet";  // a new key (v0.156), so MAGNET is what everyone sees first
 function setMapHover(m) { mapHoverMode = m; store.set("piRadioMapHover2", m); document.querySelectorAll("#dpanel [data-mh]").forEach(b => b.classList.toggle("on", b.dataset.mh === m)); }
 document.querySelectorAll("#dpanel [data-mh]").forEach(b => b.addEventListener("click", () => setMapHover(b.dataset.mh)));
 setMapHover(mapHoverMode);
-const LENS_PINS = new Set(["magnet", "focus", "loupe"]);  // the modes that move the dots themselves
+const LENS_PINS = new Set([]);  // the maps' dots move in mapField now (v0.157); the galaxy's pins answer only the beat
 const lensMode = () => matchMedia("(hover: none)").matches ? "loupe" : mapHoverMode;  // fingers get the loupe
 let pinBox = { w: 1e9, h: 1e9 };  // the map's size, so the pull can fade out before the panel's edge cuts it square
 const pinEdge = (x, y) => clamp01(Math.min(x, y, pinBox.w - x, pinBox.h - y) / 18);
@@ -3407,67 +3422,36 @@ function pinH(key, x, y) {  // a spring per pin, k 170, critically damped
   return p.h;
 }
 const pinsLive = () => mapLens.k > .005 || pins.rip.length > 0 || pins.m.size > 0;
-function mapPins(g, w, h, z, tx, ty, dpr, t) {
+// The map's dots as one field (v0.157). Each frame every dot is drawn where the forces put it: MAGNET pulls dots toward the
+// pointer with a smooth Gaussian falloff (no edge anywhere), LOUPE pushes them out, and the beat's ripple pushes a ring
+// through them. Each dot eases to its place on its own, so the field springs back as the pointer moves on. When nothing is
+// moving, the map draws its cached picture again: the same dots, so the switch can't be seen
+function mapField(g, w, h, z, tx, ty, t, offs) {
   const live = (mapHits || []).find(k => k.live);
   pinsTick(t, live ? [live.x, live.y] : null);
-  if (!pinsLive() || !mapBase || !mapBase.grid) return;
-  const G = mapBase.grid, B = mapBase.canvas;
-  if (!mapBase.px) mapBase.px = B.getContext("2d").getImageData(0, 0, B.width, B.height).data;
-  const D = mapBase.px, BW = B.width, BH = B.height;
-  const offs = mapRange === "world" ? (() => { const o = (((mapPan / 360) % 1) + 1) % 1 * w; return [o, o - w]; })() : [0];
-  // candidate cells: round the pointer, along each ripple's ring, and any pin still settling
-  const cells = new Set(), addBox = (x0, y0, x1, y1) => {
-    for (const o of offs) {
-      const i0 = Math.max(0, Math.floor(((x0 - tx) / z - o - G.ox) / G.dx)), i1 = Math.min(G.cols - 1, Math.ceil(((x1 - tx) / z - o - G.ox) / G.dx));
-      const j0 = Math.max(0, Math.floor(((y0 - ty) / z - G.oy) / G.dy)), j1 = Math.min(G.rows - 1, Math.ceil(((y1 - ty) / z - G.oy) / G.dy));
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) cells.add(i + "," + j);
+  const D = mapBase && mapBase.dots; if (!D || !D.n) return false;
+  const mode = lensMode(), lens = mapLens.k > .005 && (mode === "magnet" || mode === "loupe");
+  const N = D.n * offs.length;
+  if (!mapField.F || mapField.F.n !== N) mapField.F = { n: N, dx: new Float32Array(N), dy: new Float32Array(N), max: 0 };
+  const F = mapField.F;
+  if (!lens && !pins.rip.length && F.max < .02) { if (F.max) { F.dx.fill(0); F.dy.fill(0); F.max = 0; } return false; }
+  const ease = 1 - Math.exp(-pins.dt * 12), R = 28, R2 = R * R, k = EASE.inOut(mapLens.k), pull = mode === "magnet" ? .55 : -.3;
+  let max = 0, col = "";
+  offs.forEach((o, ci) => {
+    for (let i = 0; i < D.n; i++) {
+      const idx = ci * D.n + i, sx = (D.x[i] + D.w[i] / 2 + o) * z + tx, sy = (D.y[i] + D.h[i] / 2) * z + ty;
+      let gx = 0, gy = 0;
+      if (lens) { const ex = mapLens.x - sx, ey = mapLens.y - sy, d2 = ex * ex + ey * ey; if (d2 < 9 * R2) { const f = Math.exp(-d2 / R2) * k * pull; gx += ex * f; gy += ey * f; } }
+      for (const r of pins.rip) { const ex = sx - r.x, ey = sy - r.y, d = Math.hypot(ex, ey) || 1, e = d - r.r; if (e > -18 && e < 18) { const f = r.a * (1 - r.age / 1.8) ** 1.5 * Math.exp(-((e / 6) ** 2)) * 3; gx += ex / d * f; gy += ey / d * f; } }
+      F.dx[idx] += (gx - F.dx[idx]) * ease; F.dy[idx] += (gy - F.dy[idx]) * ease;
+      const m = Math.abs(F.dx[idx]) + Math.abs(F.dy[idx]); if (m > max) max = m;
+      if (D.c[i] !== col) { col = D.c[i]; g.fillStyle = col; }
+      g.fillRect(D.x[i] + o + F.dx[idx] / z, D.y[i] + F.dy[idx] / z, D.w[i], D.h[i]);
     }
-  };
-  pinBox = { w, h };
-  if (mapLens.k > .005 && LENS_PINS.has(lensMode())) addBox(mapLens.x - PIN_R - 8, mapLens.y - PIN_R - 8, mapLens.x + PIN_R + 8, mapLens.y + PIN_R + 8);
-  for (const r of pins.rip) addBox(r.x - r.r - 14, r.y - r.r - 14, r.x + r.r + 14, r.y + r.r + 14);
-  for (const k of pins.m.keys()) cells.add(k);
-  const up = [];
-  for (const key of cells) {
-    const [i, j] = key.split(",").map(Number), mx = G.ox + i * G.dx, my = G.oy + j * G.dy;
-    const bi = (Math.min(BH - 1, Math.round(my * dpr)) * BW + Math.min(BW - 1, Math.round(mx * dpr))) * 4;
-    if (D[bi + 3] < 40) continue;  // bare glass: nothing to raise
-    for (const o of offs) {
-      const sx = (mx + o) * z + tx, sy = my * z + ty; if (sx < -8 || sx > w + 8 || sy < -8 || sy > h + 8) continue;
-      const hgt = pinH(key + "@" + o.toFixed(0), sx, sy);
-      if (hgt > .01) up.push([sx, sy, hgt, D[bi], D[bi + 1], D[bi + 2]]);
-    }
-  }
-  if (!up.length) return;
-  // A loupe over a printed map (v0.151): under the glass the dots spread apart and grow a little, as paper does through a
-  // lens, in their own colour: no glow, no highlight, no shadow. The beat's ripple pushes through the dots the same way
-  const s0 = G.size * z, half = .5 / dpr;
-  const mode = lensMode(), lensOn = mapLens.k > .05 && LENS_PINS.has(mode), rip = pins.rip[pins.rip.length - 1];
-  for (const [sx, sy] of up) g.clearRect(sx - s0 / 2 - .5, sy - s0 / 2 - .5, s0 + 1, s0 + 1);
-  if (mode === "focus" && lensOn) {  // FOCUS: each dot gives way to four finer ones, blended by how close the pointer is
-    for (const [sx, sy, hg, r, gg, b] of up) {
-      const k = Math.min(1, hg), f = s0 * .46, o = s0 * .3;
-      g.fillStyle = `rgb(${r},${gg},${b})`;
-      g.globalAlpha = 1 - k; g.fillRect(sx - s0 / 2, sy - s0 / 2, s0, s0);
-      g.globalAlpha = k; for (const [dx, dy] of [[-o, -o], [o, -o], [-o, o], [o, o]]) g.fillRect(Math.round((sx + dx - f / 2) / half) * half, Math.round((sy + dy - f / 2) / half) * half, f, f);
-    }
-    g.globalAlpha = 1; return;
-  }
-  for (const [sx, sy, hg, r, gg, b] of up) {
-    const ox = lensOn ? mapLens.x : rip ? rip.x : sx, oy = lensOn ? mapLens.y : rip ? rip.y : sy;
-    g.globalAlpha = 1; g.fillStyle = `rgb(${r},${gg},${b})`;
-    if (mode === "magnet" && lensOn) {  // MAGNET: pulled in toward the pointer, a faint trail back where it came from, like a filing
-      const px = sx + (ox - sx) * .42 * hg, py = sy + (oy - sy) * .42 * hg;
-      const lx = Math.round(px / half) * half, ly = Math.round(py / half) * half;
-      if (hg > .15) { g.globalAlpha = .45 * hg; g.fillRect(Math.round((px + sx) / 2 / half) * half - s0 * .4, Math.round((py + sy) / 2 / half) * half - s0 * .4, s0 * .8, s0 * .8); g.globalAlpha = 1; }
-      g.fillRect(lx - s0 / 2, ly - s0 / 2, s0, s0);
-      continue;
-    }
-    const lx = Math.round((sx + (sx - ox) * .3 * hg) / half) * half, ly = Math.round((sy + (sy - oy) * .3 * hg) / half) * half;  // on device pixels
-    const sz = s0 * (1 + .3 * hg);
-    g.fillRect(lx - sz / 2, ly - sz / 2, sz, sz);
-  }
-  g.globalAlpha = 1;
+    if (mapBase.lines) g.drawImage(mapBase.lines, o, 0, w, h);
+  });
+  F.max = max;
+  return true;
 }
 const blinkAt = (x, y) => { mapBlink.x = x; mapBlink.y = y; mapBlink.at = performance.now() / 1000; };
 function inRange(r, ci) { return ci.lon >= r.lon0 && ci.lon <= r.lon1 && ci.lat <= r.lat0 && ci.lat >= r.lat1; }
