@@ -1,48 +1,1334 @@
 {
  "the-fan": [
-  {"verdict": "ok", "text": "The Steelers have won six Super Bowls, tied with the Patriots for the most.", "note": "Six each, Patriots lost Super Bowl LX; nbcsports.com, cbsnews.com"},
-  {"verdict": "ok", "text": "Broadcaster Myron Cope created the Terrible Towel for a 1975 playoff game.", "note": "Debuted 27 Dec 1975 vs Colts; steelers.com, wikipedia.org"},
-  {"verdict": "ok", "text": "Franco Harris made the Immaculate Reception against the Raiders on 23 December 1972.", "note": "nfl.com, profootballhof.com"},
-  {"verdict": "fix", "text": "Bill Mazeroski's home run won the 1960 World Series, the only Game 7 walk-off homer in its history.", "note": "Other Game 7 walk-off hits exist (1924 McNeely, 1991 Larkin, 1997 Renteria); only HR is Maz; mlb.com, sabr.org"},
-  {"verdict": "ok", "text": "The Penguins have won the Stanley Cup five times: 1991, 1992, 2009, 2016 and 2017.", "note": "nhl.com, britannica.com"},
-  {"verdict": "ok", "text": "Roberto Clemente's 3,000th hit, in 1972, was his last regular-season hit.", "note": "30 Sep 1972 double off Matlack, final regular-season at-bat; baseballhall.org, sabr.org"},
-  {"verdict": "ok", "text": "The Steelers, Pirates and Penguins all wear black and gold, the colours of the city flag.", "note": "Flag colours from William Pitt's arms; wikipedia.org, heinzhistorycenter.org"},
-  {"verdict": "ok", "text": "Mario Lemieux came out of retirement in 2000 as the Penguins' owner and their star.", "note": "Announced 11 Dec, returned 27 Dec 2000, first NHL owner-player; espn.com, nhl.com"},
-  {"verdict": "ok", "text": "PNC Park opened in 2001, looking across the Allegheny River at downtown.", "note": "First game 9 Apr 2001; mlb.com, sabr.org"},
-  {"verdict": "ok", "text": "KDKA aired the first live radio broadcast of a baseball game, from Forbes Field in 1921.", "note": "5 Aug 1921, Harold Arlin, Pirates vs Phillies; sabr.org, baseballhall.org"},
-  {"verdict": "ok", "text": "Pittsburgh's 1979 sweep: the Pirates won the World Series and the Steelers the Super Bowl that season.", "note": "1979 WS; Super Bowl XIV closed the 1979 NFL season (XIII also won in calendar 1979); wikipedia.org, si.com"},
-  {"verdict": "ok", "text": "Sidney Crosby was drafted first overall by the Penguins in 2005.", "note": "30 Jul 2005, Ottawa; nhl.com"}
+  {
+   "verdict": "ok",
+   "text": "The Steelers have won six Super Bowls, tied with the Patriots for the most.",
+   "note": "Six each, Patriots lost Super Bowl LX; nbcsports.com, cbsnews.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Broadcaster Myron Cope created the Terrible Towel for a 1975 playoff game.",
+   "note": "Debuted 27 Dec 1975 vs Colts; steelers.com, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Franco Harris made the Immaculate Reception against the Raiders on 23 December 1972.",
+   "note": "nfl.com, profootballhof.com"
+  },
+  {
+   "verdict": "fix",
+   "text": "Bill Mazeroski's home run won the 1960 World Series, the only Game 7 walk-off homer in its history.",
+   "note": "Other Game 7 walk-off hits exist (1924 McNeely, 1991 Larkin, 1997 Renteria); only HR is Maz; mlb.com, sabr.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "The Penguins have won the Stanley Cup five times: 1991, 1992, 2009, 2016 and 2017.",
+   "note": "nhl.com, britannica.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Roberto Clemente's 3,000th hit, in 1972, was his last regular-season hit.",
+   "note": "30 Sep 1972 double off Matlack, final regular-season at-bat; baseballhall.org, sabr.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "The Steelers, Pirates and Penguins all wear black and gold, the colours of the city flag.",
+   "note": "Flag colours from William Pitt's arms; wikipedia.org, heinzhistorycenter.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Mario Lemieux came out of retirement in 2000 as the Penguins' owner and their star.",
+   "note": "Announced 11 Dec, returned 27 Dec 2000, first NHL owner-player; espn.com, nhl.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "PNC Park opened in 2001, looking across the Allegheny River at downtown.",
+   "note": "First game 9 Apr 2001; mlb.com, sabr.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "KDKA aired the first live radio broadcast of a baseball game, from Forbes Field in 1921.",
+   "note": "5 Aug 1921, Harold Arlin, Pirates vs Phillies; sabr.org, baseballhall.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Pittsburgh's 1979 sweep: the Pirates won the World Series and the Steelers the Super Bowl that season.",
+   "note": "1979 WS; Super Bowl XIV closed the 1979 NFL season (XIII also won in calendar 1979); wikipedia.org, si.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Sidney Crosby was drafted first overall by the Penguins in 2005.",
+   "note": "30 Jul 2005, Ottawa; nhl.com"
+  }
  ],
  "christmas-vinyl": [
-  {"verdict": "fix", "text": "Guinness World Records lists Bing Crosby's White Christmas as the best-selling single of all time.", "note": "Guinness claim, est. 50M copies; early sales are estimates so attribute it; guinnessworldrecords.com"},
-  {"verdict": "ok", "text": "Jingle Bells was the first song played in space, by the Gemini 6 crew in 1965.", "note": "Schirra and Stafford, Dec 1965; airandspace.si.edu, guinnessworldrecords.com"},
-  {"verdict": "ok", "text": "Silent Night was first sung in Oberndorf, Austria, on Christmas Eve 1818.", "note": "St Nicholas church; wikipedia.org, historytoday.com"},
-  {"verdict": "ok", "text": "All I Want for Christmas Is You first topped the Billboard Hot 100 in 2019, 25 years after release.", "note": "Chart dated 21 Dec 2019; cbsnews.com, billboard.com"},
-  {"verdict": "ok", "text": "Rudolph first appeared in a 1939 Montgomery Ward booklet written by Robert L. May.", "note": "si.edu, npr.org"},
-  {"verdict": "ok", "text": "Mel Tormé and Bob Wells wrote The Christmas Song during a hot summer in 1945.", "note": "July 1945 heat wave, Toluca Lake; npr.org, cbsnews.com"},
-  {"verdict": "ok", "text": "Phil Spector's Christmas album came out on 22 November 1963, the day Kennedy was shot.", "note": "wikipedia.org, rollingstone.com"},
-  {"verdict": "ok", "text": "The first commercial Christmas card was commissioned by Henry Cole in London in 1843.", "note": "Designed by J.C. Horsley; vam.ac.uk, loc.gov"},
-  {"verdict": "ok", "text": "Jingle Bells was written by James Lord Pierpont and published in 1857 as One Horse Open Sleigh.", "note": "Published 16 Sep 1857, Oliver Ditson; wikipedia.org, history.com"},
-  {"verdict": "ok", "text": "Brenda Lee was 13 when she recorded Rockin' Around the Christmas Tree in 1958.", "note": "Born 11 Dec 1944; session July or Oct 1958, 13 either way; wikipedia.org, cbsnews.com"}
+  {
+   "verdict": "fix",
+   "text": "Guinness World Records lists Bing Crosby's White Christmas as the best-selling single of all time.",
+   "note": "Guinness claim, est. 50M copies; early sales are estimates so attribute it; guinnessworldrecords.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Jingle Bells was the first song played in space, by the Gemini 6 crew in 1965.",
+   "note": "Schirra and Stafford, Dec 1965; airandspace.si.edu, guinnessworldrecords.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Silent Night was first sung in Oberndorf, Austria, on Christmas Eve 1818.",
+   "note": "St Nicholas church; wikipedia.org, historytoday.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "All I Want for Christmas Is You first topped the Billboard Hot 100 in 2019, 25 years after release.",
+   "note": "Chart dated 21 Dec 2019; cbsnews.com, billboard.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Rudolph first appeared in a 1939 Montgomery Ward booklet written by Robert L. May.",
+   "note": "si.edu, npr.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Mel Tormé and Bob Wells wrote The Christmas Song during a hot summer in 1945.",
+   "note": "July 1945 heat wave, Toluca Lake; npr.org, cbsnews.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Phil Spector's Christmas album came out on 22 November 1963, the day Kennedy was shot.",
+   "note": "wikipedia.org, rollingstone.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "The first commercial Christmas card was commissioned by Henry Cole in London in 1843.",
+   "note": "Designed by J.C. Horsley; vam.ac.uk, loc.gov"
+  },
+  {
+   "verdict": "ok",
+   "text": "Jingle Bells was written by James Lord Pierpont and published in 1857 as One Horse Open Sleigh.",
+   "note": "Published 16 Sep 1857, Oliver Ditson; wikipedia.org, history.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Brenda Lee was 13 when she recorded Rockin' Around the Christmas Tree in 1958.",
+   "note": "Born 11 Dec 1944; session July or Oct 1958, 13 either way; wikipedia.org, cbsnews.com"
+  }
  ],
  "sleeping-pill": [
-  {"verdict": "fix", "text": "Brian Eno named ambient music in the 1978 liner notes of Music for Airports.", "note": "Notes dated Sep 1978 but LP release is given as 1978 or Feb 1979; wikipedia.org, udiscovermusic.com"},
-  {"verdict": "ok", "text": "Erik Satie wrote 'furniture music' in 1917, meant to be heard but not listened to.", "note": "First set 1917; wikipedia.org, openculture.com"},
-  {"verdict": "ok", "text": "Eno found the idea while laid up in 1975, listening to a record too quiet to hear over the rain.", "note": "Discreet Music liner notes, after Jan 1975 accident; wikipedia.org, kcrw.com"},
-  {"verdict": "ok", "text": "Max Richter's Sleep runs about eight and a half hours, written to be heard asleep.", "note": "8:24; wikipedia.org, npr.org"},
-  {"verdict": "ok", "text": "William Basinski's Disintegration Loops are old tapes crumbling as he digitised them in 2001.", "note": "1980s loops digitised summer 2001; npr.org, soundonsound.com"},
-  {"verdict": "ok", "text": "Hiroshi Yoshimura's Music for Nine Post Cards was made for Tokyo's Hara Museum in 1982.", "note": "Made as background music for Hara Museum; wikipedia.org, e-flux.com"},
-  {"verdict": "fix", "text": "Music for Airports was later installed at the Marine Air Terminal of New York's LaGuardia Airport.", "note": "LaGuardia install confirmed but not as the first; conceived at Cologne Bonn; wikipedia.org"},
-  {"verdict": "ok", "text": "Aphex Twin's Selected Ambient Works 85-92 was released in 1992.", "note": "9 Nov 1992 on Apollo; wikipedia.org"}
+  {
+   "verdict": "fix",
+   "text": "Brian Eno named ambient music in the 1978 liner notes of Music for Airports.",
+   "note": "Notes dated Sep 1978 but LP release is given as 1978 or Feb 1979; wikipedia.org, udiscovermusic.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Erik Satie wrote 'furniture music' in 1917, meant to be heard but not listened to.",
+   "note": "First set 1917; wikipedia.org, openculture.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Eno found the idea while laid up in 1975, listening to a record too quiet to hear over the rain.",
+   "note": "Discreet Music liner notes, after Jan 1975 accident; wikipedia.org, kcrw.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Max Richter's Sleep runs about eight and a half hours, written to be heard asleep.",
+   "note": "8:24; wikipedia.org, npr.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "William Basinski's Disintegration Loops are old tapes crumbling as he digitised them in 2001.",
+   "note": "1980s loops digitised summer 2001; npr.org, soundonsound.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Hiroshi Yoshimura's Music for Nine Post Cards was made for Tokyo's Hara Museum in 1982.",
+   "note": "Made as background music for Hara Museum; wikipedia.org, e-flux.com"
+  },
+  {
+   "verdict": "fix",
+   "text": "Music for Airports was later installed at the Marine Air Terminal of New York's LaGuardia Airport.",
+   "note": "LaGuardia install confirmed but not as the first; conceived at Cologne Bonn; wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Aphex Twin's Selected Ambient Works 85-92 was released in 1992.",
+   "note": "9 Nov 1992 on Apollo; wikipedia.org"
+  }
  ],
  "nightride": [
-  {"verdict": "ok", "text": "Synthwave borrows from 1980s film scores, with John Carpenter a key influence.", "note": "wikipedia.org, soundonsound.com"},
-  {"verdict": "ok", "text": "Kavinsky's Nightcall became a synthwave anthem after opening the film Drive in 2011.", "note": "2010 single, Drive title sequence; wikipedia.org, stereogum.com"},
-  {"verdict": "ok", "text": "Outrun, another name for the genre, comes from Sega's 1986 driving game Out Run.", "note": "wikipedia.org"},
-  {"verdict": "ok", "text": "The Yamaha DX7, from 1983, is one of the best-selling synthesisers ever made.", "note": "200,000+ units; wikipedia.org, yamaha.com"},
-  {"verdict": "ok", "text": "Vangelis made much of the Blade Runner score on a Yamaha CS-80.", "note": "musicradar.com, wikipedia.org"},
-  {"verdict": "ok", "text": "Tangerine Dream scored Thief and Risky Business, touchstones of the sound.", "note": "1981 and 1983; wikipedia.org, americansongwriter.com"},
-  {"verdict": "ok", "text": "Stranger Things' theme, by Kyle Dixon and Michael Stein of S U R V I V E, took synthwave to TV in 2016.", "note": "Emmy-winning theme; wikipedia.org, rollingstone.com"},
-  {"verdict": "ok", "text": "Jan Hammer's Miami Vice Theme reached number one on the Billboard Hot 100 in 1985.", "note": "Chart dated 9 Nov 1985; billboard.com"}
+  {
+   "verdict": "ok",
+   "text": "Synthwave borrows from 1980s film scores, with John Carpenter a key influence.",
+   "note": "wikipedia.org, soundonsound.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Kavinsky's Nightcall became a synthwave anthem after opening the film Drive in 2011.",
+   "note": "2010 single, Drive title sequence; wikipedia.org, stereogum.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Outrun, another name for the genre, comes from Sega's 1986 driving game Out Run.",
+   "note": "wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "The Yamaha DX7, from 1983, is one of the best-selling synthesisers ever made.",
+   "note": "200,000+ units; wikipedia.org, yamaha.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Vangelis made much of the Blade Runner score on a Yamaha CS-80.",
+   "note": "musicradar.com, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Tangerine Dream scored Thief and Risky Business, touchstones of the sound.",
+   "note": "1981 and 1983; wikipedia.org, americansongwriter.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Stranger Things' theme, by Kyle Dixon and Michael Stein of S U R V I V E, took synthwave to TV in 2016.",
+   "note": "Emmy-winning theme; wikipedia.org, rollingstone.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Jan Hammer's Miami Vice Theme reached number one on the Billboard Hot 100 in 1985.",
+   "note": "Chart dated 9 Nov 1985; billboard.com"
+  }
+ ],
+ "chante-france-60s": [
+  {
+   "verdict": "ok",
+   "text": "On 22 June 1963, about 150,000 fans packed Place de la Nation for a free Salut les copains concert.",
+   "note": "Date and ~150,000 crowd per Cambridge Popular Music article and Criminocorpus; cambridge.org, journals.openedition.org"
+  },
+  {
+   "verdict": "fix",
+   "text": "Francoise Hardy's Tous les garcons et les filles sold 500,000 copies by the end of 1962.",
+   "note": "Drafted 2 million; only promo copy claims that. Wikipedia gives 500,000 by end of 1962; en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Charles Aznavour co-wrote La plus belle pour aller danser, Sylvie Vartan's 1964 hit with 11 weeks at No. 1.",
+   "note": "Aznavour lyrics, Garvarentz music; 11 weeks No. 1 in France; en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Je t'aime... moi non plus became the first foreign-language single to top the UK chart, in 1969.",
+   "note": "Confirmed first foreign-language and first banned UK No. 1; officialcharts.com, faroutmagazine.co.uk"
+  },
+  {
+   "verdict": "ok",
+   "text": "Claude Francois co-wrote Comme d'habitude in 1967; Paul Anka rewrote it as My Way for Frank Sinatra.",
+   "note": "Revaux/Francois/Thibaut 1967; Anka English lyrics; Sinatra 1969; en.wikipedia.org, coerll.utexas.edu"
+  },
+  {
+   "verdict": "ok",
+   "text": "France Gall was 17 when she won Eurovision 1965 for Luxembourg with a song by Serge Gainsbourg.",
+   "note": "Poupee de cire, poupee de son, Naples 1965; en.wikipedia.org, Guardian obituary via yahoo.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Johnny Hallyday's first record came out on the Vogue label in March 1960, when he was just 16.",
+   "note": "Larousse: first 45 on Vogue 14 March 1960; born June 1943; larousse.fr"
+  },
+  {
+   "verdict": "fix",
+   "text": "Jean Cocteau died on 11 October 1963, only hours after hearing of his friend Edith Piaf's death.",
+   "note": "Drafted 'same day'; Piaf died 10 Oct (announced 11th). Cocteau died hours after learning of it; sortiraparis.com, historytoday.com"
+  }
+ ],
+ "chante-france-70s": [
+  {
+   "verdict": "fix",
+   "text": "Marie Myriam's L'oiseau et l'enfant gave France its fifth Eurovision win in 1977, a record then.",
+   "note": "Swapped 'last win' (could date) for fifth win, a record until 1983; en.wikipedia.org, eurovisionworld.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Claude Francois died on 11 March 1978, electrocuted while fixing a bathroom light. He was 39.",
+   "note": "Date, age, bathroom lamp electrocution; en.wikipedia.org, imdb.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Joe Dassin's 1975 hit L'ete indien is based on Africa, a song by Toto Cutugno's Italian band Albatros.",
+   "note": "Africa by Cutugno/Pallavicini, released by Albatros; en.wikipedia.org, europe1.fr, nostalgie.fr"
+  },
+  {
+   "verdict": "ok",
+   "text": "Jean-Michel Jarre recorded Oxygene in a makeshift studio in his Paris apartment in 1976.",
+   "note": "Recorded Aug-Nov 1976 in apartment studio; en.wikipedia.org, musicradar.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Gainsbourg cut his 1979 reggae album Aux armes et caetera in Kingston with Sly Dunbar and Robbie Shakespeare.",
+   "note": "Recorded Kingston January 1979 with Sly and Robbie, I-Threes backing; en.wikipedia.org, daily.redbullmusicacademy.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "A 19-year-old Madonna toured Europe as a dancer for Patrick Hernandez during his 1979 Born to Be Alive run.",
+   "note": "Hired at New York audition, toured summer 1979; americansongwriter.com, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Producer Lou Deprijck always claimed he, not Plastic Bertrand, sang the 1977 hit Ca plane pour moi.",
+   "note": "Long-running dispute, 2010 expert report; en.wikipedia.org, legacy.com"
+  },
+  {
+   "verdict": "fix",
+   "text": "Michel Polnareff caused a scandal in 1972 with posters showing his bare buttocks for his Olympia show.",
+   "note": "Dropped the fine (only a dealer listing gives it). Poster and scandal per Wikipedia and Bridgeman caption; en.wikipedia.com, bridgemanimages.com"
+  }
+ ],
+ "chante-france-80s": [
+  {
+   "verdict": "ok",
+   "text": "A law of 9 November 1981 opened France's FM band to private local stations, the radios libres.",
+   "note": "Law no. 81-994; formal end of monopoly followed in 1982; vie-publique.fr, cbnews.fr"
+  },
+  {
+   "verdict": "ok",
+   "text": "Culture minister Jack Lang launched the first Fete de la Musique on 21 June 1982.",
+   "note": "First edition 21 June 1982, with Maurice Fleuret; culture.gouv.fr"
+  },
+  {
+   "verdict": "ok",
+   "text": "France's Top 50 singles chart was launched on 4 November 1984, with a TV show on the new Canal+.",
+   "note": "Start of modern SNEP charts; Marc Toesca hosted; chartsinfrance.net, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Daniel Balavoine died in a helicopter crash in Mali during the Paris-Dakar rally on 14 January 1986.",
+   "note": "Crash also killed rally founder Thierry Sabine; en.wikipedia.org, csmonitor.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Kaoma's Lambada sold about five million copies worldwide in 1989 and spent 12 weeks at No. 1 in France.",
+   "note": "5M per NYT via Wikipedia; 12 weeks No. 1 France; en.wikipedia.org, songfacts.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Desireless's Voyage, voyage was the best-selling single of 1987 in Germany and reached No. 5 in the UK.",
+   "note": "Germany year-end No. 1 1987, UK peak 5; en.wikipedia.org, officialcharts.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Laurent Boutonnat's 1986 video for Mylene Farmer's Libertine runs nearly 11 minutes, like a short film.",
+   "note": "10:53 per Wikipedia, 11 min per IMDb; en.wikipedia.org, imdb.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Jean-Jacques Goldman wrote La chanson des Restos in 1986 to fund Coluche's new Restos du Coeur.",
+   "note": "Restos founded 1985; song recorded Jan-Feb 1986; nostalgie.fr, nrj.fr, europe1.fr"
+  }
+ ],
+ "italia-anni-60": [
+  {
+   "verdict": "ok",
+   "text": "At 16, Gigliola Cinquetti won Sanremo and then Eurovision 1964 with Non ho l'eta, Italy's first win.",
+   "note": "Age 16, Sanremo and Copenhagen 1964, Italy's first Eurovision win; eurovision.com, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Adriano Celentano sang 24.000 baci at Sanremo 1961 with his back turned to the audience.",
+   "note": "Turned his back during intro; Publifoto archive photo; en.wikipedia.org, gallerieditalia.com, billboard.it"
+  },
+  {
+   "verdict": "ok",
+   "text": "Luigi Tenco died during Sanremo on 27 January 1967, hours after Ciao amore, ciao was eliminated.",
+   "note": "Ruled suicide; song sung with Dalida, eliminated; en.wikipedia.org, ilpost.it"
+  },
+  {
+   "verdict": "ok",
+   "text": "RAI banned Mina from TV and radio in 1963 for having a child with married actor Corrado Pani.",
+   "note": "Ban 1963, return 1965; son Massimiliano born April 1963; en.wikipedia.org, cambridge.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Rita Pavone appeared on The Ed Sullivan Show repeatedly between 1964 and 1970.",
+   "note": "Debut 17 May 1964, last 1970; en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Bobby Solo lip-synced Una lacrima sul viso at Sanremo 1964 due to laryngitis and was disqualified.",
+   "note": "Disqualified for playback; still 9 weeks at No. 1; en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Caterina Caselli's blonde helmet haircut earned her the nickname Casco d'oro in 1966.",
+   "note": "Cut by Milan's Vergottini brothers; Nessuno mi puo giudicare era; en.wikipedia.org, ilrestodelcarlino.it"
+  },
+  {
+   "verdict": "ok",
+   "text": "Launched in 1962, the Cantagiro was a touring song contest modeled on the Giro d'Italia bike race.",
+   "note": "1962-1972, 11-12 daily stages in different cities; created by Ezio Radaelli; en.wikipedia.org"
+  }
+ ],
+ "fip": [
+  {
+   "verdict": "ok",
+   "text": "FIP first went on air in Paris on 5 January 1971 at 5 p.m.",
+   "note": "Founded by Roland Dhordain with producers Garetto and Codou; en.wikipedia.org, culture.gouv.fr"
+  },
+  {
+   "verdict": "ok",
+   "text": "FIP was first called France Inter Paris 514, after its 514-metre medium wave wavelength.",
+   "note": "585 kHz / 514 m; en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "FIP was created by Jean Garetto and Pierre Codou, two weekend presenters on France Inter.",
+   "note": "en.wikipedia.org; culture.gouv.fr tribute (spelled Garretto)"
+  },
+  {
+   "verdict": "ok",
+   "text": "FIP's on-air voices were traditionally all women, nicknamed the Fipettes, starting with presenter Kriss.",
+   "note": "Kriss the first Fipette; all-female presentation; pum.univ-tlse2.fr, mediaclip.ina.fr"
+  },
+  {
+   "verdict": "ok",
+   "text": "FIP presenters keep talk to a minimum, mostly short practical notes between long runs of music.",
+   "note": "Comments limited to practical information; areq.net summary of FIP, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "In January 2016 FIP launched themed web stations including FIP Rock, FIP Jazz, FIP Monde and FIP Reggae.",
+   "note": "Radio France press release; radiofrance.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Nearly 50,000 people signed a 2019 petition to save FIP's local studios in Bordeaux, Nantes and Strasbourg.",
+   "note": "#FipToujours petition against closure plan; politis.fr, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "FIP Groove was the first of FIP's web stations to pass one million listens.",
+   "note": "2022 Radio France release; radiofrance.com"
+  }
+ ],
+ "kexp": [
+  {
+   "verdict": "ok",
+   "text": "KEXP began as KCMU, a 10-watt student station at the University of Washington, on 10 May 1972.",
+   "note": "First air date and 10-watt signal on 90.5; historylink.org, kexp.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "KCMU became KEXP in 2001, a name tied to Paul Allen's Experience Music Project in Seattle.",
+   "note": "Allen family foundation support, EMP partnership; historylink.org, seattletimes.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "In 2000 KCMU became the first station to stream uncompressed, CD-quality audio over the internet.",
+   "note": "Seattle Times 2000, Radio World; seattletimes.com, radioworld.com, kexp.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Sub Pop founders Bruce Pavitt and Jonathan Poneman both hosted shows on KCMU before starting the label.",
+   "note": "Pavitt's Sub Pop USA show, Poneman on Audioasis; kexp.org, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "After UW budget cuts in 1981, KCMU had to become a listener-supported station.",
+   "note": "historylink.org, magazine.washington.edu"
+  },
+  {
+   "verdict": "ok",
+   "text": "KEXP moved in 2015 into a 25,000-square-foot home on the grounds of the 1962 Seattle World's Fair.",
+   "note": "Northwest Rooms at Seattle Center; broadcasts moved Dec 2015, public opening April 2016; kexp.org, radioworld.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "KEXP's lobby houses the first coffee shop ever run by espresso machine maker La Marzocco.",
+   "note": "archpaper.com, seattlemag.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "KEXP's YouTube channel of live studio sessions has more than 3.5 million subscribers.",
+   "note": "KEXP's own figure (was 2M in 2020); kexp.org"
+  }
+ ],
+ "wfmu": [
+  {
+   "verdict": "ok",
+   "text": "WFMU first went on air in April 1958 as the station of Upsala College in East Orange, New Jersey.",
+   "note": "First broadcast 24 April 1958; en.wikipedia.org, freeform.wfmu.org timeline"
+  },
+  {
+   "verdict": "ok",
+   "text": "WFMU went freeform full time in 1968 and calls itself the longest-running freeform station in the US.",
+   "note": "Station claim, repeated by Jacobin 2025 and The Rumpus; wfmu.org, jacobin.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Listener-backed Auricle Communications bought WFMU's license in 1994, a year before Upsala went bankrupt.",
+   "note": "Organized by GM Ken Freedman; Upsala closed 1995; en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "WFMU has broadcast from its headquarters in Jersey City, New Jersey, since 1998.",
+   "note": "en.wikipedia.org (List of WFMU hosts, WFMU)"
+  },
+  {
+   "verdict": "ok",
+   "text": "WFMU DJ Irwin Chusid, on air since 1975, is credited with popularizing the term outsider music.",
+   "note": "1996 Pulse! article, Songs in the Key of Z (2000); en.wikipedia.org, salon.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "The WFMU Record Fair began in 1993 at an Elks Lodge in Hoboken, New Jersey.",
+   "note": "brooklynpaper.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Rolling Stone named WFMU the best radio station in the country four years running, from 1991 to 1994.",
+   "note": "Wikipedia citing Rolling Stone; original issues not checked; en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Since 1996, sister station WMFU 90.1 in Mount Hope, New York, has carried WFMU to the Hudson Valley.",
+   "note": "Repeater owned by Auricle Communications; en.wikipedia.org, publicfiles.fcc.gov"
+  }
+ ],
+ "wqxr": [
+  {
+   "verdict": "ok",
+   "text": "WQXR began in 1929 as W2XR, an experimental mechanical television station in New York.",
+   "note": "On air 26 March 1929; wnyc.org, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Radio engineer John V. L. Hogan and Elliott Sanger renamed their station WQXR in December 1936.",
+   "note": "Interstate Broadcasting Company; wnyc.org, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "WQXR is credited as the first licensed high-fidelity radio station in the United States.",
+   "note": "wnyc.org (WQXR: The Home of High Fidelity)"
+  },
+  {
+   "verdict": "ok",
+   "text": "The New York Times bought WQXR in 1944 and owned it for 65 years.",
+   "note": "Bought 1944, sold 2009; wqxr.org timeline, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "WQXR's FM sister began on 26 November 1939 using a transmitter lent by FM inventor Edwin Armstrong.",
+   "note": "W2XQR at 42.3 MHz; en.wikipedia.org, wnyc.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "WQXR moved to 105.9 FM as a noncommercial station at 8 p.m. on 8 October 2009.",
+   "note": "WNYC paid $11.5M in three-way deal with Univision; wnyc.org, radioinsight.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "For Bach 360 in 2013, WQXR dropped its schedule and played Bach around the clock for ten days.",
+   "note": "More than 200 hours of Bach; theworld.org, wnyc.org"
+  },
+  {
+   "verdict": "fix",
+   "text": "In 2014 WQXR sponsored New York's first 18-hour marathon of Bach's complete organ works.",
+   "note": "Drafted as generic marathon fact; Diapason: Paul Jacobs, St. Peter's Church, 22 Nov 2014; thediapason.com"
+  }
+ ],
+ "wqed": [
+  {
+   "verdict": "ok",
+   "text": "WQED signed on 1 April 1954 as the first community-sponsored educational TV station in the US.",
+   "note": "en.wikipedia.org, wqed.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "WQED-FM 89.3 began on 25 January 1973 as the Pittsburgh region's only 24-hour classical station.",
+   "note": "Station history; one WQED timeline says 1965, majority says 1973; wqed.org, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Fred Rogers started at WQED as puppeteer on The Children's Corner, which debuted in April 1954.",
+   "note": "Hosted by Josie Carey; won 1955 Sylvania Award; en.wikipedia.org, pbs.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Daniel Striped Tiger was named after Dorothy Daniel, an early WQED manager who gave Rogers the puppet.",
+   "note": "en.wikipedia.org (Josie Carey), artsandculture.google.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Mister Rogers' Neighborhood was taped at WQED until December 2000, in what is now the Fred Rogers Studio.",
+   "note": "Final episode recorded 1 Dec 2000; en.wikipedia.org, nextpittsburgh.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "WQED-FM has broadcast Pittsburgh Symphony concerts weekly since 1974, heard on 150-plus stations.",
+   "note": "en.wikipedia.org, pittsburghsymphony.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "WQED's first home, the old PPG building at 4337 Fifth Avenue, is now Pitt's Music Building.",
+   "note": "post-gazette.com, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "WQED-FM also reaches Johnstown, Pennsylvania, through its repeater station WQEJ at 89.7 FM.",
+   "note": "wqed.org/fm/about, publicfiles.fcc.gov"
+  }
+ ],
+ "yumi-co": [
+  {
+   "verdict": "ok",
+   "text": "Yumi Co. Radio streams future funk, city pop, anime groove and nu disco 24 hours a day.",
+   "note": "Only source is the station's Icecast directory listing; dir.xiph.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "A 2017 YouTube upload of Mariya Takeuchi's 1984 Plastic Love passed 22 million views by 2019.",
+   "note": "Uploaded by 'Plastic Lover' July 2017; en.wikipedia.org, kotaku.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Miki Matsubara's 1979 song Mayonaka no Door topped Spotify's Global Viral 50 for 18 days in December 2020.",
+   "note": "18 days per Nippon.com; others say 20 days or 3 weeks; nippon.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Tatsuro Yamashita's Ride on Time was written for a 1980 Maxell cassette ad starring Yamashita himself.",
+   "note": "Maxell UD tape commercial; en.wikipedia.org, advertimes.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Sony's first Walkman went on sale in Japan on 1 July 1979, priced at 33,000 yen.",
+   "note": "Price tied to Sony's 33rd year; networkworld.com, sonyinsider.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Anri's Cat's Eye, a 1983 No. 1, was the first anime theme performed on NHK's Kohaku Uta Gassen.",
+   "note": "Oricon No. 1 1983; en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Hiroshi Nagai painted the poolside cover of Eiichi Ohtaki's 1981 album A Long Vacation.",
+   "note": "en.wikipedia.org, peoplesgdarchive.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Japan's Nikkei index rose from 6,867 at the start of 1980 to 38,915 by the end of the decade.",
+   "note": "Peak close 29 Dec 1989; money.cnn.com, theglobeandmail.com"
+  }
+ ],
+ "irie": [
+  {
+   "verdict": "fix",
+   "text": "Irie FM went on air from Ocho Rios in August 1990 as Jamaica's first all-reggae radio station.",
+   "note": "Drafted 1991; Observer and Billboard give August 1990; jamaicaobserver.com, billboard.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Irie FM was founded by Jamaican businessman Karl Young, later given a national honour for it.",
+   "note": "jis.gov.jm, jamaicaobserver.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "UNESCO added reggae music of Jamaica to its Intangible Cultural Heritage list in November 2018.",
+   "note": "Inscribed 29 Nov 2018 at Port Louis, Mauritius; ich.unesco.org, aljazeera.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Toots and the Maytals' 1968 single Do the Reggay was the first popular song to use the word reggae.",
+   "note": "en.wikipedia.org, billboard.com, jamaica-gleaner.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Millie Small's 1964 ska hit My Boy Lollipop reached No. 2 in the UK and US and sold over 7 million.",
+   "note": "7M cumulative estimate; en.wikipedia.org, nme.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Bob Marley was born in 1945 in Nine Mile, in St Ann, the same parish as Irie FM's Ocho Rios.",
+   "note": "Born 6 Feb 1945, Nine Mile, St Ann; britannica.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Coxsone Dodd opened Studio One at 13 Brentford Road, Kingston, in 1963, in a former nightclub.",
+   "note": "Former club 'The End'; road renamed Studio One Boulevard; en.wikipedia.org, jamaicaobserver.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Reggae Sumfest was first staged in Montego Bay in August 1993, after Reggae Sunsplash left the city.",
+   "note": "11-14 Aug 1993, Catherine Hall; jamaica-gleaner.com, en.wikipedia.org"
+  }
+ ],
+ "poolside": [
+  {
+   "verdict": "ok",
+   "text": "Café del Mar opened on Ibiza's west coast in 1980, and its first compilation album followed in 1994.",
+   "note": "1980 opening (one outlier says 1978); first volume 1994 via React, compiled by José Padilla; wikipedia.org, mixmag.net"
+  },
+  {
+   "verdict": "ok",
+   "text": "In 1987 Paul Oakenfold and Danny Rampling heard DJ Alfredo at Amnesia, Ibiza, and brought Balearic to London.",
+   "note": "Summer 1987 trip to Amnesia, led to Spectrum and Shoom in London; amnesia.es, mn2s.com, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "The term yacht rock was popularised by a 2005 comedy web series, decades after the music was made.",
+   "note": "Yacht Rock web series debuted June 2005 on Channel 101, J.D. Ryznar; rollingstone.com, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Christopher Cross won Album, Record, Song of the Year and Best New Artist in one night in 1981.",
+   "note": "First artist to sweep the big four, 23rd Grammys; grammy.com, guinnessworldrecords.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Wayne Shorter's sax solo and Steve Gadd's drums on Steely Dan's Aja were their first sessions for the band.",
+   "note": "Aja title track 1977; first Steely Dan recording for both; wikipedia.org, soundonsound.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Toto keyboardist Steve Porcaro co-wrote Human Nature, the last song picked for Michael Jackson's Thriller.",
+   "note": "Porcaro and John Bettis credited; last song selected, replacing Carousel; wikipedia.org, americansongwriter.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Michael McDonald joined the Doobie Brothers in 1975 as a stand-in singer and later wrote What a Fool Believes.",
+   "note": "Joined April 1975 replacing ill Tom Johnston; co-wrote with Kenny Loggins; won Record and Song of the Year 1980; britannica.com, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "NTS first broadcast in April 2011 from a shack in Dalston; the name is short for the blog Nuts To Soup.",
+   "note": "Femi Adeyemi, Gillett Square, offshoot of Nuts To Soup blog; wikipedia.org, mixmag.net, thefader.com"
+  }
+ ],
+ "slow-focus": [
+  {
+   "verdict": "ok",
+   "text": "Brian Eno wrote Music for Airports (1978) after hours stuck in Cologne Bonn Airport's dull atmosphere.",
+   "note": "First album released as ambient music; origin at Cologne Bonn Airport; udiscovermusic.com, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Erik Satie coined furniture music in 1917 for pieces meant to be ignored, like wallpaper for the ears.",
+   "note": "Musique d'ameublement, 1917, background music designed not to be listened to; wikipedia.org, openculture.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "La Monte Young and Marian Zazeela's Dream House, a drone and light space, has run in Tribeca since 1993.",
+   "note": "275 Church Street, current version since 1993; wikipedia.org, gothamist.com, artforum.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "A John Cage organ piece in Halberstadt, Germany began in 2001 and is scheduled to end in 2640.",
+   "note": "ORGAN2/ASLSP, 639-year performance started 5 Sept 2001; npr.org, smithsonianmag.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "William Basinski finished The Disintegration Loops, made from decaying tape, on the morning of 9/11.",
+   "note": "Tape loops degraded as they were digitised; completed 11 Sept 2001; wikipedia.org, npr.org, soundonsound.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Pauline Oliveros recorded Deep Listening in 1988 inside a cistern with a 45-second reverb.",
+   "note": "Fort Worden cistern, Port Townsend WA, with Stuart Dempster and Panaiotis; theamericanscholar.org, news.rpi.edu"
+  },
+  {
+   "verdict": "ok",
+   "text": "Hiroshi Yoshimura made Music for Nine Post Cards in 1982 to be played inside Tokyo's Hara Museum.",
+   "note": "Debut album, demo tape for the museum's spaces; wikipedia.org, e-flux.com, lightintheattic.net"
+  },
+  {
+   "verdict": "ok",
+   "text": "Éliane Radigue made nearly all her drone works for 25 years on one ARP 2500 synth she named Jules.",
+   "note": "ARP 2500 plus tape from Adnos (1974) until 2000; reverb.com, wikipedia.org, cambridge.org"
+  }
+ ],
+ "100-percent-hip-hop": [
+  {
+   "verdict": "ok",
+   "text": "J Dilla's Donuts came out on 7 February 2006, his 32nd birthday, three days before he died.",
+   "note": "Stones Throw release; died 10 Feb 2006. Dropped the 'made in hospital' angle, it is disputed; wikipedia.org, xpn.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Japanese producer Nujabes made Battlecry, the opening theme of the 2004 anime Samurai Champloo.",
+   "note": "Samurai Champloo Music Record: Departure, 2004; wikipedia.org, lightintheattic.net"
+  },
+  {
+   "verdict": "ok",
+   "text": "Madlib's 2003 album Shades of Blue was built entirely from Blue Note Records' jazz archive.",
+   "note": "Shades of Blue: Madlib Invades Blue Note, June 2003, remixes of Blue Note catalogue; wikipedia.org, udiscovermusic.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Roger Linn helped design the Akai MPC60, released in 1988 for about $5,000.",
+   "note": "Released Dec 1988, retail $5,000, Linn collaborated with Akai; wikipedia.org, soundonsound.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "The E-mu SP-1200 sampler of 1987 held only about 10 seconds of 12-bit sound in total.",
+   "note": "12-bit, 26.04 kHz, ~10 s sample time; wikipedia.org, soundonsound.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Guinness lists DJ Shadow's Endtroducing (1996) as the first album made completely from samples.",
+   "note": "Guinness record 'first album made completely from samples'; guinnessworldrecords.com, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "The Lofi Girl stream began with a looped clip from Whisper of the Heart until YouTube pulled it in 2017.",
+   "note": "Shizuku footage taken down mid-2017, new character by Juan Pablo Machado; rebranded from ChilledCow 2021; wikipedia.org, cbr.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Pete Rock built T.R.O.Y. on the sax and bass of Tom Scott's 1967 cover of Jefferson Airplane's Today.",
+   "note": "Tom Scott and The California Dreamers; Pete Rock interview; wikipedia.org, songfacts.com, medium.com/micro-chop"
+  }
+ ],
+ "memory-lane": [
+  {
+   "verdict": "ok",
+   "text": "Sgt. Pepper was recorded in 1967 on four-track tape, with parts bounced down to free up room.",
+   "note": "8-track reached London studios only late 1967; soundonsound.com, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Nick Drake recorded Pink Moon in two late-night sessions in October 1971 with only engineer John Wood.",
+   "note": "Sound Techniques, 11pm starts, 30-31 Oct 1971; wikipedia.org, uncut.co.uk, stereogum.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Jimi Hendrix closed Woodstock at about 9 a.m. on Monday, by which time most of the crowd had left.",
+   "note": "18 Aug 1969; remaining crowd estimates 25,000-40,000 of ~400,000+; history.com, bethelwoodscenter.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Fairport Convention's Liege & Lief (1969) was voted the most influential folk album ever in 2006.",
+   "note": "Public vote, BBC Radio 2 Folk Awards 2006; wikipedia.org, irishtimes.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Pet Sounds ends with Brian Wilson's dogs, Banana and Louie, barking over a passing train.",
+   "note": "Beagle and Weimaraner; train from a 1963 effects LP; wikipedia.org, rollingstone.com, mentalfloss.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Tommy Hall of the 13th Floor Elevators played electric jug, singing into a jug held to a microphone.",
+   "note": "Founding member, homemade amplified jug; wikipedia.org, austinchronicle.com"
+  },
+  {
+   "verdict": "fix",
+   "text": "Marvin Gaye's single What's Going On sold about 100,000 copies in its first week in 1971.",
+   "note": "Corrected draft figure of 200,000; Motown's fastest seller at the time; Gordy refusal story left out as disputed; faroutmagazine.co.uk, clashmusic.com"
+  },
+  {
+   "verdict": "fix",
+   "text": "Motown's studio band, the Funk Brothers, played on more than 50 US pop number ones from 1961 to 1972.",
+   "note": "Replaced unverifiable 'more No.1s than Beatles, Elvis, Stones combined' claim with Wikipedia's 50-plus pop No.1s; wikipedia.org, detroithistorical.org"
+  }
+ ],
+ "4-to-the-floor": [
+  {
+   "verdict": "ok",
+   "text": "House music takes its name from the Warehouse, the Chicago club where Frankie Knuckles played from 1977.",
+   "note": "Warehouse at 206 S Jefferson, 1977-1982; naming widely reported though not fully documented; npr.org, britannica.com, chicago.gov"
+  },
+  {
+   "verdict": "ok",
+   "text": "Juan Atkins took the word techno from Alvin Toffler's 1980 book The Third Wave and its techno rebels.",
+   "note": "Encyclopedia.com: 'probably inspired' by Toffler's 'techno rebels', read at Belleville high school; encyclopedia.com, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Roland made only about 10,000 TB-303s before dropping it in 1984; Phuture's Acid Tracks used one in 1987.",
+   "note": "1981-1984 run, ~10,000 units per Roland; roland.com, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Berlin's Tresor club opened in March 1991 in the old vault of the Wertheim department store.",
+   "note": "13 March 1991, Leipziger Strasse 126; orte-der-einheit.de, visitberlin.de, artsandculture.google.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Berghain's main dance floor is the turbine hall of a 1953 power plant; Panorama Bar was its control room.",
+   "note": "Opened 2004 as successor to Ostgut; wikipedia.org, artsandculture.google.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Jesse Saunders' On and On (1984) is widely called the first house record pressed to vinyl.",
+   "note": "Jes Say Records, early 1984; claim is broadly accepted with some dispute; ra.co, mixmag.net, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Derrick May built Strings of Life from Michael James' slow 80 BPM piano ballad, sped up and looped.",
+   "note": "Released 1987 as Rhythim Is Rhythim; James' piece 'Lightning Strikes Twice'; wikipedia.org, attackmagazine.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Juan Atkins, Derrick May and Kevin Saunderson met at school in Belleville, Michigan, near Detroit.",
+   "note": "The Belleville Three, Belleville High School; wikipedia.org, clickondetroit.com"
+  }
+ ],
+ "island-time": [
+  {
+   "verdict": "ok",
+   "text": "Under Mi Sleng Teng (1985) was built on a preset rhythm from a Casio MT-40 home keyboard.",
+   "note": "Wayne Smith, produced by King Jammy; often called reggae's first fully digital riddim; grammy.com, wikipedia.org, engadget.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Lee 'Scratch' Perry built his Black Ark studio in his backyard in Kingston's Washington Gardens in 1973.",
+   "note": "Behind his home at 5 Cardiff Crescent; wikipedia.org, npr.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "UNESCO added the reggae music of Jamaica to its intangible cultural heritage list in November 2018.",
+   "note": "Representative List, 13.COM in Mauritius; ich.unesco.org, npr.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Toots and the Maytals' Do the Reggay (1968) was the first song to use the word reggae.",
+   "note": "First to use the name, not necessarily the first reggae record; wikipedia.org, billboard.com, jamaica-gleaner.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Augustus Pablo made the melodica, a toy-like wind keyboard, a lead reggae voice on his early hit Java.",
+   "note": "Java produced by Clive Chin at Randy's (dated 1971 or 1972, so year left out); jamaicaobserver.com, factmag.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Coxsone Dodd opened Studio One at 13 Brentford Road, Kingston, in 1963, Jamaica's first Black-owned studio.",
+   "note": "Road later renamed Studio One Boulevard; wikipedia.org, jamaica-gleaner.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Janet Kay's lovers rock single Silly Games, written by Dennis Bovell, reached No. 2 in the UK in 1979.",
+   "note": "Arawak label; wikipedia.org, officialcharts.com, redbullmusicacademy.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "King Tubby mixed his dubs on an MCI desk bought from Byron Lee's Dynamic Sounds studio in Kingston.",
+   "note": "Acquired c.1971-72 when Dynamic upgraded; console now held by MoPOP Seattle; mopop.emuseum.com, wikipedia.org"
+  }
+ ],
+ "the-tube": [
+  {
+   "verdict": "ok",
+   "text": "The waves on Joy Division's Unknown Pleasures cover are radio pulses from CP 1919, the first known pulsar.",
+   "note": "From the Cambridge Encyclopaedia of Astronomy; scientificamerican.com, cam.ac.uk, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Manchester's Haçienda opened in a former yacht showroom in May 1982 with Factory catalogue number FAC 51.",
+   "note": "21 May 1982, Whitworth Street West, financed by Factory and New Order; wikipedia.org, radiox.co.uk"
+  },
+  {
+   "verdict": "ok",
+   "text": "Peter Hook says New Order's floppy-disk sleeve for Blue Monday cost 10p more than each copy earned.",
+   "note": "Die-cut sleeve; loss applied to early pressings; radiox.co.uk, yahoo.com (Hook interview)"
+  },
+  {
+   "verdict": "ok",
+   "text": "Geoff Travis opened the first Rough Trade shop at 202 Kensington Park Road, London, in February 1976.",
+   "note": "Label spun out of the shop in 1978; wikipedia.org, thevinylfactory.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "John Peel's gravestone carries a line from The Undertones' Teenage Kicks, his all-time favourite song.",
+   "note": "Erected 2008 at his request; nme.com, wikipedia.org, exclaim.ca"
+  },
+  {
+   "verdict": "ok",
+   "text": "Kim Deal joined the Pixies in 1986 by answering an ad for a bassist into Hüsker Dü and Peter, Paul and Mary.",
+   "note": "Boston Phoenix ad, she did not own a bass; wikipedia.org, nme.com, irishtimes.com"
+  },
+  {
+   "verdict": "fix",
+   "text": "Siouxsie and the Banshees' 1976 debut was a 24-minute improvised Lord's Prayer with Sid Vicious on drums.",
+   "note": "Corrected length to ~24 min; 100 Club Punk Special, Sept 1976; prsformusic.com, openculture.com, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Devo took its name from de-evolution, a theory of human regression its founders shaped at Kent State.",
+   "note": "Formed Akron 1973, first show Kent State April 1973; kent.edu, wikipedia.org"
+  }
+ ],
+ "sheet-music": [
+  {
+   "verdict": "ok",
+   "text": "Steve Reich found phasing in 1965 when two tape loops of a preacher drifted out of sync in It's Gonna Rain.",
+   "note": "Brother Walter recorded in Union Square, San Francisco; npr.org, wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "David Tudor premiered John Cage's silent 4'33\" in a forest concert hall near Woodstock, New York, in 1952.",
+   "note": "Maverick Concert Hall, 29 Aug 1952; moma.org, npr.org, classical-music.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Vivaldi became violin master in 1703 at Venice's Ospedale della Pietà, a home for abandoned children.",
+   "note": "Wrote much of his music for its all-female ensemble; wikipedia.org, britannica.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "In 1705 the young J.S. Bach walked about 250 miles from Arnstadt to Lübeck to hear Buxtehude play.",
+   "note": "Given four weeks' leave, stayed about three months; distance cited 200-280 mi, 250 most common; wikipedia.org, gresham.ac.uk"
+  },
+  {
+   "verdict": "ok",
+   "text": "Stravinsky's The Rite of Spring premiered in Paris on 29 May 1913 to a famously noisy, divided audience.",
+   "note": "Théâtre des Champs-Élysées; avoided 'riot', severity disputed; britannica.com, npr.org, historytoday.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "About 650 instruments made by Antonio Stradivari survive, out of more than 1,000 he is thought to have made.",
+   "note": "Smithsonian and Met both give ~650; wikipedia estimates 1,116 made; music.si.edu, metmuseum.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Philip Glass's opera Einstein on the Beach runs about five hours with no interval; audiences come and go.",
+   "note": "Premiered Avignon 1976; wikipedia.org, robertwilson.com, npr.org"
+  },
+  {
+   "verdict": "fix",
+   "text": "Mahler's Eighth Symphony premiered in Munich in 1910 with about 1,030 performers on stage.",
+   "note": "Britannica says 1,028; nickname Symphony of a Thousand coined by promoter Emil Gutmann; britannica.com, wikipedia.org"
+  }
+ ],
+ "feelings": [
+  {
+   "verdict": "ok",
+   "text": "In 1987 Aretha Franklin became the first woman inducted into the Rock and Roll Hall of Fame.",
+   "note": "1987 class; rockhall.com, guinnessworldrecords.com, history.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Thomas A. Dorsey, called the father of gospel music, first played blues piano as Georgia Tom.",
+   "note": "Georgia Tom with Tampa Red, It's Tight Like That 1928; britannica.com, georgiaencyclopedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Stax Records took its name from founders Jim Stewart and Estelle Axton: ST plus AX.",
+   "note": "Renamed from Satellite in 1961; en.wikipedia.org, britannica.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Al Green was ordained in 1976 and bought the Full Gospel Tabernacle in Memphis, where he still preaches.",
+   "note": "NPR transcript, blackpast.org (EBSCO says 1977)"
+  },
+  {
+   "verdict": "ok",
+   "text": "The quiet storm radio format took its name from Smokey Robinson's 1975 album A Quiet Storm.",
+   "note": "Melvin Lindsey at WHUR, Howard University, 1976; pbs.org, 99percentinvisible.org, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Before his solo fame, Luther Vandross sang and arranged backing vocals on David Bowie's Young Americans.",
+   "note": "1975 album, co-wrote Fascination; davidbowie.com, faroutmagazine.co.uk, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "D'Angelo recorded Voodoo at Electric Lady Studios, the New York studio Jimi Hendrix built.",
+   "note": "Recorded 1998-99, released Jan 2000; npr.org, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Sam Cooke sang lead in gospel group the Soul Stirrers before You Send Me hit No. 1 in 1957.",
+   "note": "Hot 100/pop No. 1 Dec 1957; britannica.com, biography.com, en.wikipedia.org"
+  }
+ ],
+ "expansions": [
+  {
+   "verdict": "ok",
+   "text": "John Coltrane's quartet recorded A Love Supreme in a single session on December 9, 1964.",
+   "note": "Van Gelder Studio, Englewood Cliffs; allmusic.com, en.wikipedia.org (unused alt take Dec 10)"
+  },
+  {
+   "verdict": "ok",
+   "text": "Alice Coltrane's harp was ordered by John Coltrane and arrived after his death in 1967.",
+   "note": "Lyon & Healy harp; kqed.org, harpsociety.org, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Sun Ra was born Herman Poole Blount in Birmingham, Alabama, in 1914 and said he came from Saturn.",
+   "note": "britannica.com, npr.org, encyclopediaofalabama.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "The Creator Has a Master Plan on Pharoah Sanders' 1969 album Karma runs about 32 minutes.",
+   "note": "32:46 on CD, split over two LP sides; en.wikipedia.org, prestomusic.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Bitches Brew became Miles Davis' first gold record, certified by the RIAA in 1976.",
+   "note": "grammy.com, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Herbie Hancock's 1973 album Head Hunters was the first jazz album to go platinum.",
+   "note": "npr.org, en.wikipedia.org (certified 1986)"
+  },
+  {
+   "verdict": "ok",
+   "text": "Trumpeter Charles Tolliver and pianist Stanley Cowell founded the artist-owned label Strata-East in 1971.",
+   "note": "Artists kept ownership of masters; npr.org, daily.bandcamp.com, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Kamasi Washington's 2015 debut on Brainfeeder, The Epic, runs nearly three hours.",
+   "note": "173:36; npr.org, irishtimes.com, en.wikipedia.org"
+  }
+ ],
+ "rap-house": [
+  {
+   "verdict": "ok",
+   "text": "DJ Kool Herc's August 11, 1973 party at 1520 Sedgwick Avenue in the Bronx is hip-hop's birthday.",
+   "note": "Back-to-school party for sister Cindy; npr.org, rollingstone.com, history.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "The Sugarhill Gang's Rapper's Delight was hip-hop's first Top 40 hit, peaking at No. 36 in 1980.",
+   "note": "Hot 100 peak Jan 12, 1980; billboard.com, history.com, xxlmag.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Run-DMC's 1986 remake of Walk This Way with Aerosmith reached No. 4 on the Billboard Hot 100.",
+   "note": "billboard.com, songfacts.com, mentalfloss.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Roland built only about 12,000 TR-808 drum machines between 1980 and 1983.",
+   "note": "roland.com promo page, en.wikipedia.org, sweetwater.com"
+  },
+  {
+   "verdict": "fix",
+   "text": "OutKast won the 2004 Grammy for Album of the Year, the first hip-hop group to take the award.",
+   "note": "Corrected from 'first hip-hop album'; Lauryn Hill won first in 1999. grammy.com, xxlmag.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Kendrick Lamar's DAMN. won the 2018 Pulitzer Prize for Music, the first winner outside classical or jazz.",
+   "note": "pulitzer.org, npr.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Wu-Tang Clan pressed one copy of Once Upon a Time in Shaolin and sold it for a reported $2 million.",
+   "note": "Sold 2015 to Martin Shkreli; bloomberg.com, npr.org, fortune.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "A 1991 ruling over Biz Markie's use of Gilbert O'Sullivan's Alone Again changed how rap samples are cleared.",
+   "note": "Grand Upright v. Warner Bros., S.D.N.Y.; npr.org, en.wikipedia.org, cambridge.org"
+  }
+ ],
+ "labyrinth": [
+  {
+   "verdict": "ok",
+   "text": "Delia Derbyshire built the 1963 Doctor Who theme from Ron Grainer's score at the BBC Radiophonic Workshop.",
+   "note": "No on-screen credit until 2013; npr.org, en.wikipedia.org, nfsa.gov.au"
+  },
+  {
+   "verdict": "fix",
+   "text": "The term IDM came from a 1993 mailing list named after Warp's 1992 compilation Artificial Intelligence.",
+   "note": "Corrected: compilation inspired the name, the list coined it. en.wikipedia.org, vice.com, thequietus.com"
+  },
+  {
+   "verdict": "fix",
+   "text": "Aphex Twin hid a picture of his own face in the spectrogram of Formula, the Windowlicker B-side.",
+   "note": "Corrected from Windowlicker itself, which hides a spiral; en.wikipedia.org, mixmag.net, scipython.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Pierre Schaeffer's 1948 Etude aux chemins de fer, built from train recordings, launched musique concrete.",
+   "note": "Broadcast 5 Oct 1948; en.wikipedia.org (Cinq etudes de bruits), NYT via Wikipedia"
+  },
+  {
+   "verdict": "ok",
+   "text": "Oval made its glitch records by drawing on CDs with felt pens and sampling the skips.",
+   "note": "Markus Popp, Systemisch 1994, 94 Diskont 1995; daily.bandcamp.com, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Brian Eno conceived Ambient 1: Music for Airports during a dull wait at Cologne Bonn Airport.",
+   "note": "smithsonianmag.com, udiscovermusic.com, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Daphne Oram's Oramics machine turned shapes painted on 35mm film strips into sound.",
+   "note": "Ten parallel strips read by photocells; Science Museum, npr.org, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Stockhausen's 1954 Studie II was the first piece of electronic music published as a score.",
+   "note": "Premiered Cologne 19 Oct 1954; britannica.com, en.wikipedia.org, ebsco.com"
+  }
+ ],
+ "sweat": [
+  {
+   "verdict": "ok",
+   "text": "RP Boo's 1997 track Baby Come On, looping an Ol' Dirty Bastard vocal, is called the first footwork track.",
+   "note": "djmag.com, planet.mu, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Footwork tracks are nominally 160 BPM, a speed born from playing 33 RPM house records at 45.",
+   "note": "en.wikipedia.org (Footwork), mixmag.net"
+  },
+  {
+   "verdict": "ok",
+   "text": "DJ Rashad's Double Cup came out on Hyperdub in 2013, with Teklife's DJ Spinn on eight of its tracks.",
+   "note": "Released Oct 22, 2013; Rashad died April 2014; en.wikipedia.org, ra.co, stereogum.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "The Amen break is a seven-second drum solo from The Winstons' 1969 B-side Amen, Brother.",
+   "note": "Drummer Gregory Coleman, B-side of Color Him Father; en.wikipedia.org, npr.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Gabber is Amsterdam slang for mate, borrowed via Yiddish from the Hebrew word chaver.",
+   "note": "en.wikipedia.org, mixmag.net, artsandculture.google.com"
+  },
+  {
+   "verdict": "fix",
+   "text": "ID&T threw the first Thunderdome party in 1992 and launched its gabber compilation series in 1993.",
+   "note": "Corrected: series started 1993, not 1992. en.wikipedia.org, artsandculture.google.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Goldie's 1995 drum and bass album Timeless reached No. 7 on the UK Albums Chart.",
+   "note": "officialcharts.com, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Roni Size and Reprazent won the 1997 Mercury Prize with their drum and bass debut New Forms.",
+   "note": "irishtimes.com, en.wikipedia.org, udiscovermusic.com"
+  }
+ ],
+ "otaku": [
+  {
+   "verdict": "ok",
+   "text": "Yoko Kanno formed the band Seatbelts in 1998 to record the whole Cowboy Bebop soundtrack.",
+   "note": "en.wikipedia.org (Seatbelts), qobuz.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Koji Kondo's Super Mario Bros. theme became the first game music in the National Recording Registry in 2023.",
+   "note": "Library of Congress via gamespot.com, gameinformer.com, fortune.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Mariya Takeuchi's 1984 city pop song Plastic Love went viral after a fan upload to YouTube in 2017.",
+   "note": "Tens of millions of views before takedown; en.wikipedia.org, kotaku.com, openculture.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "One-Winged Angel from Final Fantasy VII was the series' first track with digitized vocals, in Latin.",
+   "note": "Lyrics drawn from Carmina Burana; en.wikipedia.org, kotaku.com, gamesradar.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Joe Hisaishi has scored every Hayao Miyazaki feature since Nausicaa of the Valley of the Wind in 1984.",
+   "note": "Only Cagliostro (1979) predates him; en.wikipedia.org, dazeddigital.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Tatsuro Yamashita wrote Ride on Time for a 1980 Maxell cassette ad and appeared in it himself.",
+   "note": "Single reached No. 3 on Oricon; en.wikipedia.org, advertimes.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Hatsune Miku launched in August 2007 on Yamaha's Vocaloid 2, voiced by actress Saki Fujita.",
+   "note": "Crypton Future Media, Aug 31 2007; en.wikipedia.org, vocaloid.fandom.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Yellow Magic Orchestra's 1978 debut includes Computer Game, built on Space Invaders sounds.",
+   "note": "Theme from The Invader; single sold 400,000+ in US; en.wikipedia.org, roland.com"
+  }
+ ],
+ "the-pit": [
+  {
+   "verdict": "ok",
+   "text": "Black Sabbath's debut album was released in the UK on Friday 13 February 1970.",
+   "note": "Vertigo Records; en.wikipedia.org, officialcharts.com, ultimateclassicrock.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Tony Iommi lost two fingertips at a sheet metal factory and plays with thimbles made from a soap bottle.",
+   "note": "Accident on his last day; en.wikipedia.org, guitarplayer.com, loudersound.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "The Ramones recorded their 1976 debut album in about a week for roughly $6,400.",
+   "note": "Plaza Sound, NYC; en.wikipedia.org, rollingstone.com, pastemagazine.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Metallica's Master of Puppets became the first metal recording in the National Recording Registry in 2016.",
+   "note": "Announced March 23, 2016; loudwire.com, kqed.org, blabbermouth.net"
+  },
+  {
+   "verdict": "ok",
+   "text": "Minor Threat's 46-second 1981 song Straight Edge gave the drug-free punk movement its name.",
+   "note": "Written by Ian MacKaye; britannica.com, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Bad Brains started as jazz fusion group Mind Power and renamed themselves after a Ramones song.",
+   "note": "Ramones' Bad Brain; en.wikipedia.org, spin.com, faroutmagazine.co.uk"
+  },
+  {
+   "verdict": "ok",
+   "text": "Napalm Death's You Suffer lasts 1.316 seconds, a Guinness record for the shortest recorded song.",
+   "note": "Recorded 1986 for Scum; en.wikipedia.org, loudersound.com"
+  },
+  {
+   "verdict": "ok",
+   "text": "Raymond Pettibon, Greg Ginn's brother, named Black Flag and drew its four-bar logo.",
+   "note": "en.wikipedia.org (Raymond Pettibon), laweekly.com"
+  }
+ ],
+ "field-recordings": [
+  {
+   "verdict": "ok",
+   "text": "In 1889, aged eight, Ludwig Koch made the first known bird recording, of a shama, on an Edison phonograph.",
+   "note": "White-rumped shama; en.wikipedia.org, British Library blog, thereader.mitpress.mit.edu"
+  },
+  {
+   "verdict": "fix",
+   "text": "The BBC admitted in 2022 that the nightingale in its 1924 cello broadcast may have been a human whistler.",
+   "note": "Beatrice Harrison's garden broadcast; claim disputed in 2024. discoverwildlife.com, journal.sciencemuseum.ac.uk, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "R. Murray Schafer founded the World Soundscape Project at Simon Fraser University around 1969.",
+   "note": "Grew from his noise pollution course; thecanadianencyclopedia.ca, sfu.ca"
+  },
+  {
+   "verdict": "ok",
+   "text": "Bernie Krause coined biophony in 1998 for the combined sound of all living things in a habitat.",
+   "note": "Plus geophony, anthrophony; en.wikipedia.org, thereader.mitpress.mit.edu, npr.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Roger Payne's 1970 LP Songs of the Humpback Whale is the best-selling nature recording ever made.",
+   "note": "guinnessworldrecords.com, npr.org, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Wildlife recordist Chris Watson, known for Attenborough films, co-founded Cabaret Voltaire in 1973.",
+   "note": "en.wikipedia.org, daily.bandcamp.com, nationalgallery.org.uk"
+  },
+  {
+   "verdict": "ok",
+   "text": "The 1977 Voyager Golden Record carries humpback whales, thunder, footsteps and a heartbeat into space.",
+   "note": "science.nasa.gov, en.wikipedia.org"
+  },
+  {
+   "verdict": "ok",
+   "text": "Irv Teibel's 1969 LP The Psychologically Ultimate Seashore smoothed ocean waves on an IBM computer.",
+   "note": "First Environments record, Bell Labs IBM 360; en.wikipedia.org, atlasobscura.com"
+  }
  ]
 }

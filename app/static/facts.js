@@ -538,5 +538,275 @@ window.SCENE_FACTS = {
   "Tangerine Dream scored Thief and Risky Business, touchstones of the sound.",
   "Stranger Things' theme, by Kyle Dixon and Michael Stein of S U R V I V E, took synthwave to TV in 2016.",
   "Jan Hammer's Miami Vice Theme reached number one on the Billboard Hot 100 in 1985."
+ ],
+ "chante-france-60s": [
+  "On 22 June 1963, about 150,000 fans packed Place de la Nation for a free Salut les copains concert.",
+  "Francoise Hardy's Tous les garcons et les filles sold 500,000 copies by the end of 1962.",
+  "Charles Aznavour co-wrote La plus belle pour aller danser, Sylvie Vartan's 1964 hit with 11 weeks at No. 1.",
+  "Je t'aime... moi non plus became the first foreign-language single to top the UK chart, in 1969.",
+  "Claude Francois co-wrote Comme d'habitude in 1967; Paul Anka rewrote it as My Way for Frank Sinatra.",
+  "France Gall was 17 when she won Eurovision 1965 for Luxembourg with a song by Serge Gainsbourg.",
+  "Johnny Hallyday's first record came out on the Vogue label in March 1960, when he was just 16.",
+  "Jean Cocteau died on 11 October 1963, only hours after hearing of his friend Edith Piaf's death."
+ ],
+ "chante-france-70s": [
+  "Marie Myriam's L'oiseau et l'enfant gave France its fifth Eurovision win in 1977, a record then.",
+  "Claude Francois died on 11 March 1978, electrocuted while fixing a bathroom light. He was 39.",
+  "Joe Dassin's 1975 hit L'ete indien is based on Africa, a song by Toto Cutugno's Italian band Albatros.",
+  "Jean-Michel Jarre recorded Oxygene in a makeshift studio in his Paris apartment in 1976.",
+  "Gainsbourg cut his 1979 reggae album Aux armes et caetera in Kingston with Sly Dunbar and Robbie Shakespeare.",
+  "A 19-year-old Madonna toured Europe as a dancer for Patrick Hernandez during his 1979 Born to Be Alive run.",
+  "Producer Lou Deprijck always claimed he, not Plastic Bertrand, sang the 1977 hit Ca plane pour moi.",
+  "Michel Polnareff caused a scandal in 1972 with posters showing his bare buttocks for his Olympia show."
+ ],
+ "chante-france-80s": [
+  "A law of 9 November 1981 opened France's FM band to private local stations, the radios libres.",
+  "Culture minister Jack Lang launched the first Fete de la Musique on 21 June 1982.",
+  "France's Top 50 singles chart was launched on 4 November 1984, with a TV show on the new Canal+.",
+  "Daniel Balavoine died in a helicopter crash in Mali during the Paris-Dakar rally on 14 January 1986.",
+  "Kaoma's Lambada sold about five million copies worldwide in 1989 and spent 12 weeks at No. 1 in France.",
+  "Desireless's Voyage, voyage was the best-selling single of 1987 in Germany and reached No. 5 in the UK.",
+  "Laurent Boutonnat's 1986 video for Mylene Farmer's Libertine runs nearly 11 minutes, like a short film.",
+  "Jean-Jacques Goldman wrote La chanson des Restos in 1986 to fund Coluche's new Restos du Coeur."
+ ],
+ "italia-anni-60": [
+  "At 16, Gigliola Cinquetti won Sanremo and then Eurovision 1964 with Non ho l'eta, Italy's first win.",
+  "Adriano Celentano sang 24.000 baci at Sanremo 1961 with his back turned to the audience.",
+  "Luigi Tenco died during Sanremo on 27 January 1967, hours after Ciao amore, ciao was eliminated.",
+  "RAI banned Mina from TV and radio in 1963 for having a child with married actor Corrado Pani.",
+  "Rita Pavone appeared on The Ed Sullivan Show repeatedly between 1964 and 1970.",
+  "Bobby Solo lip-synced Una lacrima sul viso at Sanremo 1964 due to laryngitis and was disqualified.",
+  "Caterina Caselli's blonde helmet haircut earned her the nickname Casco d'oro in 1966.",
+  "Launched in 1962, the Cantagiro was a touring song contest modeled on the Giro d'Italia bike race."
+ ],
+ "fip": [
+  "FIP first went on air in Paris on 5 January 1971 at 5 p.m.",
+  "FIP was first called France Inter Paris 514, after its 514-metre medium wave wavelength.",
+  "FIP was created by Jean Garetto and Pierre Codou, two weekend presenters on France Inter.",
+  "FIP's on-air voices were traditionally all women, nicknamed the Fipettes, starting with presenter Kriss.",
+  "FIP presenters keep talk to a minimum, mostly short practical notes between long runs of music.",
+  "In January 2016 FIP launched themed web stations including FIP Rock, FIP Jazz, FIP Monde and FIP Reggae.",
+  "Nearly 50,000 people signed a 2019 petition to save FIP's local studios in Bordeaux, Nantes and Strasbourg.",
+  "FIP Groove was the first of FIP's web stations to pass one million listens."
+ ],
+ "kexp": [
+  "KEXP began as KCMU, a 10-watt student station at the University of Washington, on 10 May 1972.",
+  "KCMU became KEXP in 2001, a name tied to Paul Allen's Experience Music Project in Seattle.",
+  "In 2000 KCMU became the first station to stream uncompressed, CD-quality audio over the internet.",
+  "Sub Pop founders Bruce Pavitt and Jonathan Poneman both hosted shows on KCMU before starting the label.",
+  "After UW budget cuts in 1981, KCMU had to become a listener-supported station.",
+  "KEXP moved in 2015 into a 25,000-square-foot home on the grounds of the 1962 Seattle World's Fair.",
+  "KEXP's lobby houses the first coffee shop ever run by espresso machine maker La Marzocco.",
+  "KEXP's YouTube channel of live studio sessions has more than 3.5 million subscribers."
+ ],
+ "wfmu": [
+  "WFMU first went on air in April 1958 as the station of Upsala College in East Orange, New Jersey.",
+  "WFMU went freeform full time in 1968 and calls itself the longest-running freeform station in the US.",
+  "Listener-backed Auricle Communications bought WFMU's license in 1994, a year before Upsala went bankrupt.",
+  "WFMU has broadcast from its headquarters in Jersey City, New Jersey, since 1998.",
+  "WFMU DJ Irwin Chusid, on air since 1975, is credited with popularizing the term outsider music.",
+  "The WFMU Record Fair began in 1993 at an Elks Lodge in Hoboken, New Jersey.",
+  "Rolling Stone named WFMU the best radio station in the country four years running, from 1991 to 1994.",
+  "Since 1996, sister station WMFU 90.1 in Mount Hope, New York, has carried WFMU to the Hudson Valley."
+ ],
+ "wqxr": [
+  "WQXR began in 1929 as W2XR, an experimental mechanical television station in New York.",
+  "Radio engineer John V. L. Hogan and Elliott Sanger renamed their station WQXR in December 1936.",
+  "WQXR is credited as the first licensed high-fidelity radio station in the United States.",
+  "The New York Times bought WQXR in 1944 and owned it for 65 years.",
+  "WQXR's FM sister began on 26 November 1939 using a transmitter lent by FM inventor Edwin Armstrong.",
+  "WQXR moved to 105.9 FM as a noncommercial station at 8 p.m. on 8 October 2009.",
+  "For Bach 360 in 2013, WQXR dropped its schedule and played Bach around the clock for ten days.",
+  "In 2014 WQXR sponsored New York's first 18-hour marathon of Bach's complete organ works."
+ ],
+ "wqed": [
+  "WQED signed on 1 April 1954 as the first community-sponsored educational TV station in the US.",
+  "WQED-FM 89.3 began on 25 January 1973 as the Pittsburgh region's only 24-hour classical station.",
+  "Fred Rogers started at WQED as puppeteer on The Children's Corner, which debuted in April 1954.",
+  "Daniel Striped Tiger was named after Dorothy Daniel, an early WQED manager who gave Rogers the puppet.",
+  "Mister Rogers' Neighborhood was taped at WQED until December 2000, in what is now the Fred Rogers Studio.",
+  "WQED-FM has broadcast Pittsburgh Symphony concerts weekly since 1974, heard on 150-plus stations.",
+  "WQED's first home, the old PPG building at 4337 Fifth Avenue, is now Pitt's Music Building.",
+  "WQED-FM also reaches Johnstown, Pennsylvania, through its repeater station WQEJ at 89.7 FM."
+ ],
+ "yumi-co": [
+  "Yumi Co. Radio streams future funk, city pop, anime groove and nu disco 24 hours a day.",
+  "A 2017 YouTube upload of Mariya Takeuchi's 1984 Plastic Love passed 22 million views by 2019.",
+  "Miki Matsubara's 1979 song Mayonaka no Door topped Spotify's Global Viral 50 for 18 days in December 2020.",
+  "Tatsuro Yamashita's Ride on Time was written for a 1980 Maxell cassette ad starring Yamashita himself.",
+  "Sony's first Walkman went on sale in Japan on 1 July 1979, priced at 33,000 yen.",
+  "Anri's Cat's Eye, a 1983 No. 1, was the first anime theme performed on NHK's Kohaku Uta Gassen.",
+  "Hiroshi Nagai painted the poolside cover of Eiichi Ohtaki's 1981 album A Long Vacation.",
+  "Japan's Nikkei index rose from 6,867 at the start of 1980 to 38,915 by the end of the decade."
+ ],
+ "irie": [
+  "Irie FM went on air from Ocho Rios in August 1990 as Jamaica's first all-reggae radio station.",
+  "Irie FM was founded by Jamaican businessman Karl Young, later given a national honour for it.",
+  "UNESCO added reggae music of Jamaica to its Intangible Cultural Heritage list in November 2018.",
+  "Toots and the Maytals' 1968 single Do the Reggay was the first popular song to use the word reggae.",
+  "Millie Small's 1964 ska hit My Boy Lollipop reached No. 2 in the UK and US and sold over 7 million.",
+  "Bob Marley was born in 1945 in Nine Mile, in St Ann, the same parish as Irie FM's Ocho Rios.",
+  "Coxsone Dodd opened Studio One at 13 Brentford Road, Kingston, in 1963, in a former nightclub.",
+  "Reggae Sumfest was first staged in Montego Bay in August 1993, after Reggae Sunsplash left the city."
+ ],
+ "poolside": [
+  "Café del Mar opened on Ibiza's west coast in 1980, and its first compilation album followed in 1994.",
+  "In 1987 Paul Oakenfold and Danny Rampling heard DJ Alfredo at Amnesia, Ibiza, and brought Balearic to London.",
+  "The term yacht rock was popularised by a 2005 comedy web series, decades after the music was made.",
+  "Christopher Cross won Album, Record, Song of the Year and Best New Artist in one night in 1981.",
+  "Wayne Shorter's sax solo and Steve Gadd's drums on Steely Dan's Aja were their first sessions for the band.",
+  "Toto keyboardist Steve Porcaro co-wrote Human Nature, the last song picked for Michael Jackson's Thriller.",
+  "Michael McDonald joined the Doobie Brothers in 1975 as a stand-in singer and later wrote What a Fool Believes.",
+  "NTS first broadcast in April 2011 from a shack in Dalston; the name is short for the blog Nuts To Soup."
+ ],
+ "slow-focus": [
+  "Brian Eno wrote Music for Airports (1978) after hours stuck in Cologne Bonn Airport's dull atmosphere.",
+  "Erik Satie coined furniture music in 1917 for pieces meant to be ignored, like wallpaper for the ears.",
+  "La Monte Young and Marian Zazeela's Dream House, a drone and light space, has run in Tribeca since 1993.",
+  "A John Cage organ piece in Halberstadt, Germany began in 2001 and is scheduled to end in 2640.",
+  "William Basinski finished The Disintegration Loops, made from decaying tape, on the morning of 9/11.",
+  "Pauline Oliveros recorded Deep Listening in 1988 inside a cistern with a 45-second reverb.",
+  "Hiroshi Yoshimura made Music for Nine Post Cards in 1982 to be played inside Tokyo's Hara Museum.",
+  "Éliane Radigue made nearly all her drone works for 25 years on one ARP 2500 synth she named Jules."
+ ],
+ "100-percent-hip-hop": [
+  "J Dilla's Donuts came out on 7 February 2006, his 32nd birthday, three days before he died.",
+  "Japanese producer Nujabes made Battlecry, the opening theme of the 2004 anime Samurai Champloo.",
+  "Madlib's 2003 album Shades of Blue was built entirely from Blue Note Records' jazz archive.",
+  "Roger Linn helped design the Akai MPC60, released in 1988 for about $5,000.",
+  "The E-mu SP-1200 sampler of 1987 held only about 10 seconds of 12-bit sound in total.",
+  "Guinness lists DJ Shadow's Endtroducing (1996) as the first album made completely from samples.",
+  "The Lofi Girl stream began with a looped clip from Whisper of the Heart until YouTube pulled it in 2017.",
+  "Pete Rock built T.R.O.Y. on the sax and bass of Tom Scott's 1967 cover of Jefferson Airplane's Today."
+ ],
+ "memory-lane": [
+  "Sgt. Pepper was recorded in 1967 on four-track tape, with parts bounced down to free up room.",
+  "Nick Drake recorded Pink Moon in two late-night sessions in October 1971 with only engineer John Wood.",
+  "Jimi Hendrix closed Woodstock at about 9 a.m. on Monday, by which time most of the crowd had left.",
+  "Fairport Convention's Liege & Lief (1969) was voted the most influential folk album ever in 2006.",
+  "Pet Sounds ends with Brian Wilson's dogs, Banana and Louie, barking over a passing train.",
+  "Tommy Hall of the 13th Floor Elevators played electric jug, singing into a jug held to a microphone.",
+  "Marvin Gaye's single What's Going On sold about 100,000 copies in its first week in 1971.",
+  "Motown's studio band, the Funk Brothers, played on more than 50 US pop number ones from 1961 to 1972."
+ ],
+ "4-to-the-floor": [
+  "House music takes its name from the Warehouse, the Chicago club where Frankie Knuckles played from 1977.",
+  "Juan Atkins took the word techno from Alvin Toffler's 1980 book The Third Wave and its techno rebels.",
+  "Roland made only about 10,000 TB-303s before dropping it in 1984; Phuture's Acid Tracks used one in 1987.",
+  "Berlin's Tresor club opened in March 1991 in the old vault of the Wertheim department store.",
+  "Berghain's main dance floor is the turbine hall of a 1953 power plant; Panorama Bar was its control room.",
+  "Jesse Saunders' On and On (1984) is widely called the first house record pressed to vinyl.",
+  "Derrick May built Strings of Life from Michael James' slow 80 BPM piano ballad, sped up and looped.",
+  "Juan Atkins, Derrick May and Kevin Saunderson met at school in Belleville, Michigan, near Detroit."
+ ],
+ "island-time": [
+  "Under Mi Sleng Teng (1985) was built on a preset rhythm from a Casio MT-40 home keyboard.",
+  "Lee 'Scratch' Perry built his Black Ark studio in his backyard in Kingston's Washington Gardens in 1973.",
+  "UNESCO added the reggae music of Jamaica to its intangible cultural heritage list in November 2018.",
+  "Toots and the Maytals' Do the Reggay (1968) was the first song to use the word reggae.",
+  "Augustus Pablo made the melodica, a toy-like wind keyboard, a lead reggae voice on his early hit Java.",
+  "Coxsone Dodd opened Studio One at 13 Brentford Road, Kingston, in 1963, Jamaica's first Black-owned studio.",
+  "Janet Kay's lovers rock single Silly Games, written by Dennis Bovell, reached No. 2 in the UK in 1979.",
+  "King Tubby mixed his dubs on an MCI desk bought from Byron Lee's Dynamic Sounds studio in Kingston."
+ ],
+ "the-tube": [
+  "The waves on Joy Division's Unknown Pleasures cover are radio pulses from CP 1919, the first known pulsar.",
+  "Manchester's Haçienda opened in a former yacht showroom in May 1982 with Factory catalogue number FAC 51.",
+  "Peter Hook says New Order's floppy-disk sleeve for Blue Monday cost 10p more than each copy earned.",
+  "Geoff Travis opened the first Rough Trade shop at 202 Kensington Park Road, London, in February 1976.",
+  "John Peel's gravestone carries a line from The Undertones' Teenage Kicks, his all-time favourite song.",
+  "Kim Deal joined the Pixies in 1986 by answering an ad for a bassist into Hüsker Dü and Peter, Paul and Mary.",
+  "Siouxsie and the Banshees' 1976 debut was a 24-minute improvised Lord's Prayer with Sid Vicious on drums.",
+  "Devo took its name from de-evolution, a theory of human regression its founders shaped at Kent State."
+ ],
+ "sheet-music": [
+  "Steve Reich found phasing in 1965 when two tape loops of a preacher drifted out of sync in It's Gonna Rain.",
+  "David Tudor premiered John Cage's silent 4'33\" in a forest concert hall near Woodstock, New York, in 1952.",
+  "Vivaldi became violin master in 1703 at Venice's Ospedale della Pietà, a home for abandoned children.",
+  "In 1705 the young J.S. Bach walked about 250 miles from Arnstadt to Lübeck to hear Buxtehude play.",
+  "Stravinsky's The Rite of Spring premiered in Paris on 29 May 1913 to a famously noisy, divided audience.",
+  "About 650 instruments made by Antonio Stradivari survive, out of more than 1,000 he is thought to have made.",
+  "Philip Glass's opera Einstein on the Beach runs about five hours with no interval; audiences come and go.",
+  "Mahler's Eighth Symphony premiered in Munich in 1910 with about 1,030 performers on stage."
+ ],
+ "feelings": [
+  "In 1987 Aretha Franklin became the first woman inducted into the Rock and Roll Hall of Fame.",
+  "Thomas A. Dorsey, called the father of gospel music, first played blues piano as Georgia Tom.",
+  "Stax Records took its name from founders Jim Stewart and Estelle Axton: ST plus AX.",
+  "Al Green was ordained in 1976 and bought the Full Gospel Tabernacle in Memphis, where he still preaches.",
+  "The quiet storm radio format took its name from Smokey Robinson's 1975 album A Quiet Storm.",
+  "Before his solo fame, Luther Vandross sang and arranged backing vocals on David Bowie's Young Americans.",
+  "D'Angelo recorded Voodoo at Electric Lady Studios, the New York studio Jimi Hendrix built.",
+  "Sam Cooke sang lead in gospel group the Soul Stirrers before You Send Me hit No. 1 in 1957."
+ ],
+ "expansions": [
+  "John Coltrane's quartet recorded A Love Supreme in a single session on December 9, 1964.",
+  "Alice Coltrane's harp was ordered by John Coltrane and arrived after his death in 1967.",
+  "Sun Ra was born Herman Poole Blount in Birmingham, Alabama, in 1914 and said he came from Saturn.",
+  "The Creator Has a Master Plan on Pharoah Sanders' 1969 album Karma runs about 32 minutes.",
+  "Bitches Brew became Miles Davis' first gold record, certified by the RIAA in 1976.",
+  "Herbie Hancock's 1973 album Head Hunters was the first jazz album to go platinum.",
+  "Trumpeter Charles Tolliver and pianist Stanley Cowell founded the artist-owned label Strata-East in 1971.",
+  "Kamasi Washington's 2015 debut on Brainfeeder, The Epic, runs nearly three hours."
+ ],
+ "rap-house": [
+  "DJ Kool Herc's August 11, 1973 party at 1520 Sedgwick Avenue in the Bronx is hip-hop's birthday.",
+  "The Sugarhill Gang's Rapper's Delight was hip-hop's first Top 40 hit, peaking at No. 36 in 1980.",
+  "Run-DMC's 1986 remake of Walk This Way with Aerosmith reached No. 4 on the Billboard Hot 100.",
+  "Roland built only about 12,000 TR-808 drum machines between 1980 and 1983.",
+  "OutKast won the 2004 Grammy for Album of the Year, the first hip-hop group to take the award.",
+  "Kendrick Lamar's DAMN. won the 2018 Pulitzer Prize for Music, the first winner outside classical or jazz.",
+  "Wu-Tang Clan pressed one copy of Once Upon a Time in Shaolin and sold it for a reported $2 million.",
+  "A 1991 ruling over Biz Markie's use of Gilbert O'Sullivan's Alone Again changed how rap samples are cleared."
+ ],
+ "labyrinth": [
+  "Delia Derbyshire built the 1963 Doctor Who theme from Ron Grainer's score at the BBC Radiophonic Workshop.",
+  "The term IDM came from a 1993 mailing list named after Warp's 1992 compilation Artificial Intelligence.",
+  "Aphex Twin hid a picture of his own face in the spectrogram of Formula, the Windowlicker B-side.",
+  "Pierre Schaeffer's 1948 Etude aux chemins de fer, built from train recordings, launched musique concrete.",
+  "Oval made its glitch records by drawing on CDs with felt pens and sampling the skips.",
+  "Brian Eno conceived Ambient 1: Music for Airports during a dull wait at Cologne Bonn Airport.",
+  "Daphne Oram's Oramics machine turned shapes painted on 35mm film strips into sound.",
+  "Stockhausen's 1954 Studie II was the first piece of electronic music published as a score."
+ ],
+ "sweat": [
+  "RP Boo's 1997 track Baby Come On, looping an Ol' Dirty Bastard vocal, is called the first footwork track.",
+  "Footwork tracks are nominally 160 BPM, a speed born from playing 33 RPM house records at 45.",
+  "DJ Rashad's Double Cup came out on Hyperdub in 2013, with Teklife's DJ Spinn on eight of its tracks.",
+  "The Amen break is a seven-second drum solo from The Winstons' 1969 B-side Amen, Brother.",
+  "Gabber is Amsterdam slang for mate, borrowed via Yiddish from the Hebrew word chaver.",
+  "ID&T threw the first Thunderdome party in 1992 and launched its gabber compilation series in 1993.",
+  "Goldie's 1995 drum and bass album Timeless reached No. 7 on the UK Albums Chart.",
+  "Roni Size and Reprazent won the 1997 Mercury Prize with their drum and bass debut New Forms."
+ ],
+ "otaku": [
+  "Yoko Kanno formed the band Seatbelts in 1998 to record the whole Cowboy Bebop soundtrack.",
+  "Koji Kondo's Super Mario Bros. theme became the first game music in the National Recording Registry in 2023.",
+  "Mariya Takeuchi's 1984 city pop song Plastic Love went viral after a fan upload to YouTube in 2017.",
+  "One-Winged Angel from Final Fantasy VII was the series' first track with digitized vocals, in Latin.",
+  "Joe Hisaishi has scored every Hayao Miyazaki feature since Nausicaa of the Valley of the Wind in 1984.",
+  "Tatsuro Yamashita wrote Ride on Time for a 1980 Maxell cassette ad and appeared in it himself.",
+  "Hatsune Miku launched in August 2007 on Yamaha's Vocaloid 2, voiced by actress Saki Fujita.",
+  "Yellow Magic Orchestra's 1978 debut includes Computer Game, built on Space Invaders sounds."
+ ],
+ "the-pit": [
+  "Black Sabbath's debut album was released in the UK on Friday 13 February 1970.",
+  "Tony Iommi lost two fingertips at a sheet metal factory and plays with thimbles made from a soap bottle.",
+  "The Ramones recorded their 1976 debut album in about a week for roughly $6,400.",
+  "Metallica's Master of Puppets became the first metal recording in the National Recording Registry in 2016.",
+  "Minor Threat's 46-second 1981 song Straight Edge gave the drug-free punk movement its name.",
+  "Bad Brains started as jazz fusion group Mind Power and renamed themselves after a Ramones song.",
+  "Napalm Death's You Suffer lasts 1.316 seconds, a Guinness record for the shortest recorded song.",
+  "Raymond Pettibon, Greg Ginn's brother, named Black Flag and drew its four-bar logo."
+ ],
+ "field-recordings": [
+  "In 1889, aged eight, Ludwig Koch made the first known bird recording, of a shama, on an Edison phonograph.",
+  "The BBC admitted in 2022 that the nightingale in its 1924 cello broadcast may have been a human whistler.",
+  "R. Murray Schafer founded the World Soundscape Project at Simon Fraser University around 1969.",
+  "Bernie Krause coined biophony in 1998 for the combined sound of all living things in a habitat.",
+  "Roger Payne's 1970 LP Songs of the Humpback Whale is the best-selling nature recording ever made.",
+  "Wildlife recordist Chris Watson, known for Attenborough films, co-founded Cabaret Voltaire in 1973.",
+  "The 1977 Voyager Golden Record carries humpback whales, thunder, footsteps and a heartbeat into space.",
+  "Irv Teibel's 1969 LP The Psychologically Ultimate Seashore smoothed ocean waves on an IBM computer."
  ]
 };

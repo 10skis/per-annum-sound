@@ -1337,7 +1337,7 @@ const DISPLAY = (() => {
     <span class="label d-sb">Phone on its side</span>
     <div class="seg d-sb" role="group" aria-label="StandBy view with the phone on its side"><button data-sb="clock">CLOCK</button><button data-sb="station">STATION</button><button data-sb="scene">SCENE</button></div>
     <span class="label">Landmark facts</span>
-    <div class="seg" role="group" aria-label="How landmark facts appear"><button data-fact="trace">TRACE</button><button data-fact="beam">BEAM</button><button data-fact="flap">FLAP</button></div>
+    <div class="seg" role="group" aria-label="How landmark facts appear"><button data-fact="trace">TRACE</button><button data-fact="beam">BEAM</button><button data-fact="flap">FLAP</button><button data-fact="fuse">FUSE</button></div>
     <span class="label d-bd">Backdrop</span>
     <div class="seg d-bd" role="group" aria-label="Backdrop around the console"><button data-bd="1">ON</button><button data-bd="0">OFF</button></div>
   </div>
@@ -5599,7 +5599,7 @@ setBackdrop(bd.on);
    off the console and list where they'd cover them. Still for reduced motion */
 const DOT_COLOURS = { G: "#74f08a", g: "#3a9c54", y: "#f4c542", R: "#e2333b", r: "#a8222a", w: "#f4f4ee", k: "#8a7676", o: "#f28c28",
                       t: "#9a6a3a", d: "#5e3c22", q: "#e0603a", K: "#2a2424", p: "#f2c9a0", N: "#ff3030", c: "#3fc1c9", P: "#ff5fd2", m: "#c9a227", b: "#5aa9ff" };
-const GLOW = "GyRNPcob";
+const GLOW = "GyRNPcobhna";
 // A sprite as lit dots on a pitch, like the console's displays: one character per dot, "." for none
 function dots(g, rows, x, y, p, opts = {}) {
   const size = Math.max(1.4, p * .66);
@@ -6898,14 +6898,16 @@ function factCard(g, e, P, sh, txt) {
   // In the band (short, under the panel's lettering) the card takes the other half, from the top, so it is never above the
   // band's edge and never over the landmark's name (v0.170); in the margins it sits above the landmark
   const half = e.band && e.W / 2 >= 230;  // a narrow band (phones) gives the card its full width
-  const x0 = e.band ? (!half ? 6 : left ? e.W / 2 + 6 : 6) : left ? 6 : e.u.right + 10, x1 = e.band ? (!half ? e.W - 6 : left ? e.W - 6 : e.W / 2 - 6) : left ? e.u.left - 10 : e.W - 6, maxW = Math.min(e.band ? 360 : 250, x1 - x0);
+  // the band's ends sit under the panel's edge and chamfer on some screens (v0.171): keep the card well inside them
+  const pad = e.band ? Math.round(Math.max(14, Math.min(40, e.W * .05))) : 6;
+  const x0 = e.band ? (!half ? pad : left ? e.W / 2 + 6 : pad) : left ? 6 : e.u.right + 10, x1 = e.band ? (!half ? e.W - pad : left ? e.W - pad : e.W / 2 - 6) : left ? e.u.left - 10 : e.W - 6, maxW = Math.min(e.band ? 330 : 250, x1 - x0);
   g.save(); g.font = "15px VT323, monospace"; g.textBaseline = "bottom"; g.textAlign = "left";
   const lines = []; let ln = "";
   for (const w of txt.split(" ")) { const t = ln ? ln + " " + w : w; if (g.measureText(t).width > maxW && ln) { lines.push(ln); ln = w; } else ln = t; }
   if (ln) lines.push(ln);
   if (sh.title) lines.unshift(sh.title);  // a scene card names its station on a dim first line
   const lh = 15, bw = Math.max(...lines.map(l => g.measureText(l).width));
-  const lx = Math.round(e.band ? (!half ? (x0 + x1 - bw) / 2 : left ? x1 - bw : x0) : Math.max(x0, Math.min(x1 - bw, m.x + m.w / 2 - bw / 2)));
+  const lx = Math.round(e.band ? (x0 + x1 - bw) / 2 : Math.max(x0, Math.min(x1 - bw, m.x + m.w / 2 - bw / 2)));
   const top = e.band ? 6 : Math.max(6, Math.round(Math.max(20, m.top - 8) - 22) - lines.length * lh), ly = top + lines.length * lh;
   const bx = lx - 6, by = top - 4, bW = bw + 12, bH = lines.length * lh + 9, cx = bx + bW / 2, cy = by + bH / 2;
   const chars = []; lines.forEach((l, i) => { if (i === 0 && sh.title) return; for (let j = 0; j < l.length; j++) chars.push({ c: l[j], x: lx + g.measureText(l.slice(0, j)).width, y: top + (i + 1) * lh + 1, k: chars.length }); });
@@ -6924,6 +6926,31 @@ function factCard(g, e, P, sh, txt) {
     chars.forEach(ch => { if (ch.c === " ") { prevSpace = true; return; } if (prevSpace) { wi++; prevSpace = false; }
       const k = clamp01((age - .4 - wi * .07) / .28); if (k <= 0) return;
       glow(14 * (1 - k) + 3, k * fadeOut); g.fillStyle = k < 1 ? P.lit : P.edge; g.fillText(ch.c, ch.x, ch.y + (1 - EASE.out(k)) * 3); });
+  } else if (factStyle === "fuse") {
+    // FUSE (v0.171), all three at once: the beam climbs from the landmark, the card opens from a line where it lands,
+    // the letters flap through glyphs and settle word by word, each with a flash
+    const mx = m.x + m.w / 2, rise = EASE.out(clamp01(age / .3)), colTop = m.top - 4 - rise * (m.top - 4 - (by + bH)), cw = Math.max(4, Math.min(14, m.w * .4));
+    if (!e.band || Math.abs(mx - cx) < bW / 2) {  // in the band the card sits in the other half: no column across the city
+      const grd = g.createLinearGradient(0, m.top, 0, colTop); grd.addColorStop(0, P.lit); grd.addColorStop(1, "rgba(0,0,0,0)");
+      g.globalAlpha = .2 * fadeOut * (1 - .7 * clamp01((age - .3) / 1)); g.fillStyle = grd; g.fillRect(mx - cw / 2, colTop, cw, m.top - colTop);
+    }
+    const wOpen = EASE.out(clamp01((age - .18) / .16)), hOpen = EASE.out(clamp01((age - .32) / .16));
+    const ow = bW * wOpen, oh = Math.max(1, bH * hOpen * (out ? 1 - EASE.out(out) : 1));
+    if (wOpen > 0) {
+      g.globalAlpha = .86 * (out ? 1 - out * .5 : 1); g.fillStyle = P.bg; g.fillRect(cx - ow / 2, cy - oh / 2, ow, oh);
+      glow(10, (age < .5 ? 1 : .45) * fadeOut); g.fillStyle = P.lit; g.fillRect(cx - ow / 2, cy - oh / 2, ow, 1); g.fillRect(cx - ow / 2, cy + oh / 2 - 1, ow, 1);
+    }
+    if (hOpen >= 1) {
+      g.save(); g.beginPath(); g.rect(bx, by, bW, bH); g.clip();
+      const sweep = by + bH * clamp01((age - .48) / .45); if (age > .48 && age < .93) { g.globalAlpha = .45 * fadeOut; g.fillStyle = P.lit; g.fillRect(bx, sweep, bW, 1); }
+      let wi = 0, prevSpace = true;
+      chars.forEach(ch => { if (ch.c === " ") { prevSpace = true; return; } if (prevSpace) { wi++; prevSpace = false; }
+        const land = .55 + wi * .06 + ch.k / 260, k = age - land, a = clamp01((age - .48 - ch.k / 500) / .08) * fadeOut;
+        if (k < 0) { if (a > 0) { glow(0, .4 * a); g.fillStyle = P.edge; g.fillText(FACT_GLYPHS[(Math.floor(age * 30) + ch.k * 7) % FACT_GLYPHS.length], ch.x, ch.y); } }
+        else { const hot = Math.exp(-k * 6); glow(14 * hot + 3, a); g.fillStyle = hot > .3 ? P.lit : P.edge; g.fillText(ch.c, ch.x, ch.y + (1 - EASE.out(clamp01(k / .2))) * 2); } });
+      g.shadowBlur = 0; g.globalAlpha = .07 * fadeOut; g.fillStyle = P.bg; for (let y = by; y < by + bH; y += 2) g.fillRect(bx, y, bW, 1);
+      g.restore();
+    }
   } else if (factStyle === "flap") {
     const open = EASE.out(clamp01(age / .2)) * fadeOut;
     g.globalAlpha = .85 * open; g.fillStyle = P.bg; g.fillRect(bx, by, bW, bH);
@@ -6949,7 +6976,7 @@ function factCard(g, e, P, sh, txt) {
       g.restore();
     }
   }
-  if (sh.title && !(factStyle === "trace" && (out || age < .3))) {  // the name line: dim, steady, no typing
+  if (sh.title && !(factStyle === "trace" && (out || age < .3)) && !(factStyle === "fuse" && (out || age < .5))) {  // the name line: dim, steady, no typing
     g.shadowBlur = 0; g.globalAlpha = .6 * fadeOut * clamp01((age - .2) / .3); g.fillStyle = P.edge; g.fillText(lines[0], lx, top + lh + 1);
   }
   g.restore();
@@ -6959,12 +6986,24 @@ function factCard(g, e, P, sh, txt) {
 const SCENE_INK = {
   "christmas-vinyl": { lit: "#fff1c4", edge: "#f4c542", bg: "#0b140e" }, nightride: { lit: "#ffd6f6", edge: "#ff5ad7", bg: "#0d0716" },
   "sleeping-pill": { lit: "#eef3ff", edge: "#a9bddc", bg: "#070a10" }, "the-fan": { lit: "#fff0b0", edge: "#ffb612", bg: "#0a0a0a" },
+  // v0.171: the era and genre scenes
+  "chante-france-60s": { lit: "#ffffff", edge: "#cfe0ff", bg: "#0a0e1c" }, "chante-france-70s": { lit: "#ffe0b0", edge: "#f28c28", bg: "#140a06" },
+  "chante-france-80s": { lit: "#ffd6f6", edge: "#ff5fd2", bg: "#0d0716" }, "italia-anni-60": { lit: "#fff4d6", edge: "#ffb36c", bg: "#10100c" },
+  "sheet-music": { lit: "#fff4d6", edge: "#c9a227", bg: "#120c08" }, "slow-focus": { lit: "#eef3ff", edge: "#a9bddc", bg: "#070a10" },
+  "field-recordings": { lit: "#e0ffe6", edge: "#74f08a", bg: "#06100a" }, expansions: { lit: "#efe6ff", edge: "#a27bff", bg: "#0a0716" },
+  feelings: { lit: "#ffe0e0", edge: "#e2333b", bg: "#120606" }, "memory-lane": { lit: "#fff0d0", edge: "#f28c28", bg: "#120a06" },
+  "4-to-the-floor": { lit: "#e0fbff", edge: "#3fc1c9", bg: "#050c10" }, labyrinth: { lit: "#efe6ff", edge: "#9b6bff", bg: "#0a0716" },
+  sweat: { lit: "#ffe0ea", edge: "#ff2d6f", bg: "#12050a" }, "100-percent-hip-hop": { lit: "#fff0dc", edge: "#d8b48a", bg: "#0e0a08" },
+  "rap-house": { lit: "#fff4c4", edge: "#f4c542", bg: "#0c0b06" }, "the-tube": { lit: "#ffffff", edge: "#b4bcc8", bg: "#0a0a0c" },
+  poolside: { lit: "#e0fffd", edge: "#4fd6d0", bg: "#061010" }, "the-pit": { lit: "#ffffff", edge: "#d8322c", bg: "#0a0a0a" },
+  "island-time": { lit: "#fff4c4", edge: "#f4c542", bg: "#06100a" }, irie: { lit: "#fff4c4", edge: "#f4c542", bg: "#06100a" },
+  otaku: { lit: "#ffe6f0", edge: "#ff6c8a", bg: "#100810" }, "yumi-co": { lit: "#ffe6f0", edge: "#ff6c8a", bg: "#100810" },
 };
-function sceneFacts(e, id) {
+function sceneFacts(e, id, blocked, city) {  // city: a city station, whose sky gives the station's facts and whose landmarks keep their own (v0.171)
   const deck = (window.SCENE_FACTS || {})[id]; if (!deck || !deck.length) return;
   const sf = sceneFacts.s && sceneFacts.s.id === id ? sceneFacts.s : (sceneFacts.s = { id, n: cityClick.n, i: Math.floor(Math.random() * deck.length), shown: null });
-  const mx = e.band ? e.mx : cityMouse.x, my = e.band ? e.my : cityMouse.y, inScene = e.band ? mx >= 0 && mx <= e.W && my >= -10 && my <= e.H : mx >= 0 && e.outside(mx, my);
-  if (!e.band) { const want = inScene ? "pointer" : ""; if (cityClick.cursor !== want) { cityClick.cursor = want; document.body.style.cursor = want; } }
+  const mx = e.band ? e.mx : cityMouse.x, my = e.band ? e.my : cityMouse.y, inScene = !blocked && (e.band ? mx >= 0 && mx <= e.W && my >= -10 && my <= e.H : mx >= 0 && e.outside(mx, my));
+  if (!e.band && !city) { const want = inScene ? "pointer" : ""; if (cityClick.cursor !== want) { cityClick.cursor = want; document.body.style.cursor = want; } }
   if (cityClick.n !== sf.n) {
     sf.n = cityClick.n;
     if (inScene) { sf.i = (sf.i + 1) % deck.length; sf.shown = { m: { x: mx - 1, w: 2, top: Math.min(e.H - 4, my + 34), text: deck[sf.i] }, at: e.now, out: null, title: "· " + (NAMES[id] || id).toUpperCase() }; }
@@ -6973,8 +7012,8 @@ function sceneFacts(e, id) {
   if (sf.shown && sf.shown.out === null && e.now - sf.shown.at > 15) sf.shown.out = e.now;
   if (sf.shown && sf.shown.out !== null && (e.still || e.now - sf.shown.out > .32)) sf.shown = null;
   if (sf.shown) markFactSeen();
-  else if (factHint() && !e.band) { const P = SCENE_INK[id] || {}; e.g.globalAlpha = .55 + .25 * Math.sin(e.now * 2); e.g.fillStyle = P.edge || e.hot; e.g.font = "15px VT323, monospace"; e.g.textAlign = "left"; e.g.textBaseline = "bottom"; e.g.fillText("CLICK THE SCENE FOR A FACT", 12, e.H - 6); e.g.globalAlpha = 1; }
-  if (sf.shown) factCard(e.g, e, SCENE_INK[id] || { lit: e.hot, edge: e.hot, bg: "#000" }, sf.shown, sf.shown.m.text.toUpperCase());
+  else if (factHint() && !e.band && !city) { const P = SCENE_INK[id] || {}; e.g.globalAlpha = .55 + .25 * Math.sin(e.now * 2); e.g.fillStyle = P.edge || e.hot; e.g.font = "15px VT323, monospace"; e.g.textAlign = "left"; e.g.textBaseline = "bottom"; e.g.fillText("CLICK THE SCENE FOR A FACT", 12, e.H - 6); e.g.globalAlpha = 1; }
+  if (sf.shown) { const sh = sf.shown, card = () => factCard(e.g, e, SCENE_INK[id] || { lit: e.hot, edge: e.hot, bg: "#000" }, sh, sh.m.text.toUpperCase()); if (e.defer) e.defer.push(card); else card(); }
 }
 const cityClick = { n: 0, cursor: "" };
 let factSeen = !!store.get("piRadioFactSeen", false);
@@ -7092,7 +7131,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   if (st.pick) st.shown = { m: st.pick, at: st.pickAt, out: null, title: "· " + st.pick.name.toUpperCase() };
   else if (st.shown && st.shown.out === null) st.shown.out = e.now;  // put away: the card plays its exit
   if (st.shown && st.shown.out !== null && (e.still || e.now - st.shown.out > .32 || !C.marks.includes(st.shown.m))) st.shown = null;
-  if (st.shown) factCard(g, e, P, st.shown, fact(st.shown.m).toUpperCase());
+  if (st.shown) { const sh = st.shown, card = () => factCard(g, e, P, sh, fact(sh.m).toUpperCase()); if (e.defer) e.defer.push(card); else card(); }  // in the band: after its soft ends and reflection (v0.171)
   g.globalAlpha = 1;
 };
 // The city band: when the margins can't hold the city, it draws along the bottom of the now-playing panel,
@@ -7131,7 +7170,7 @@ function drawCityBand(t) {
     const own = cityBandState.ownFor === id ? cityBandState.own : (cityBandState.ownFor = id, cityBandState.own = {});
     (want.band || want.draw).call(want, e, own); sceneFacts(e, id); g.globalAlpha = 1; return;  // tap the band for a fact (v0.170)
   }
-  const e = { g, W: w, H: h, now, dt, still: reduceMotion, u: { left: w / 2, right: w / 2, top: 0 }, st, desktop: true, band: true, bass, kick: 0, boxes: [], weather: false,
+  const e = { g, W: w, H: h, now, dt, still: reduceMotion, u: { left: w / 2, right: w / 2, top: 0 }, st, desktop: true, band: true, bass, kick: 0, boxes: [], weather: false, defer: [],
               mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k, outside: () => true };
   const P = cityPal(name);
   // A far row behind the landmarks, low and faint, grown from the city's name (v0.118)
@@ -7152,6 +7191,8 @@ function drawCityBand(t) {
   g.save(); g.globalCompositeOperation = "destination-out"; g.globalAlpha = 1;
   for (const [x0, x1] of [[0, 56], [w, w - 56]]) { const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(Math.min(x0, x1), 0, 56, h); }
   g.restore(); g.globalAlpha = 1;
+  if ((window.SCENE_FACTS || {})[id] && h >= 44) sceneFacts(e, id, cityBandState.st && cityBandState.st.over, true);  // tap the sky for the station's own facts (v0.171)
+  e.defer.forEach(f => f()); e.defer.length = 0;  // the fact card, on top of everything, never faded or mirrored
   drawCityWings(st, name, r.top + hz * k, k, u, P, T, dt);
 }
 // City wings (v0.118): with the city in the panel, its outskirts carry on into the margins on the same horizon, so the
@@ -7609,13 +7650,204 @@ const POOLSIDE = { name: "poolside", draw(e, st) {
 // down the glass, and a red misprint on the bass
 const THE_PIT = { name: "pit", dot: "xerox", draw(e, st) {
   if (!e.desktop) return;
-  const step = e.still ? 0 : Math.floor(e.now * 8), n = Math.round(260 + e.bass * 500);
+  const step = e.still ? 0 : Math.floor(e.now * 8), n = Math.round((e.band ? e.W * e.H / 900 : 260) * (1 + e.bass * 1.9));  // the band is small: fewer specks
   for (let i = 0; i < n; i++) { const x = hash1(i * 3 + step * 977) * e.W, y = hash1(i * 7 + step * 131) * e.H; if (!e.outside(x, y)) continue;
     e.g.globalAlpha = .25 + .4 * hash1(i + step); e.g.fillStyle = i % 9 === 0 ? "#d8322c" : "#e8e8e8"; e.g.fillRect(Math.round(x), Math.round(y), i % 5 ? 2 : 3, 2); }
   const sx = (hash1(Math.floor(e.now / 6)) * .3 + .05) * e.W;  // the streak moves when the page is re-copied
   for (let y = 0; y < e.H; y += 3) if (e.outside(sx, y)) { e.g.globalAlpha = .08 + .06 * hash1(y + step); e.g.fillStyle = "#e8e8e8"; e.g.fillRect(sx, y, 3, 2); }
   e.g.globalAlpha = 1;
 } };
+const VS = {"eiffel":[".....h.....",".....s.....",".....s.....","....sss....","....s.s....","....sss....","...sshss...","...s...s...","...sssss...","..ss...ss..","..s.....s..","..sssssss..",".ss.....ss.",".s..sss..s.","ss.s...s.ss","s..s...s..s"],"cafe":["RRwwRRwwRRwwRRwwRR","RRwwRRwwRRwwRRwwRR",".R..w..R..w..R..w.","zzzzzzzzzzzzzzzzzz","z.hhhhh.zz.hhhhh.z","z.hhhhh.zz.hhhhh.z","z.hhhhh.zz.hhhhh.z","z.......zz.......z","zzzzzzzzzzzzzzzzzz","..................","....s..sssss..s...","....s....s....s...","....ss...s...ss...","....s.s..s..s.s..."],"deuxcv":[".....eeeeee.....","....eaaaaaee....","...ea.aa.aaee...","..eeeeeeeeeeeee.",".eeeeeeeeeeeeeeh",".eeeeeeeeeeeeeee","..KK.......KK...","..KK.......KK..."],"jukebox":["..ooooo..",".oyRyRyo.","oRyRyRyRo","oyKKKKKyo","oRKhhhKRo","oyKKKKKyo","ooooooooo","oKcKcKcKo","oKKKKKKKo","ohhhhhhho","oKKKKKKKo","oKKKKKKKo","ooooooooo"],"pompidou":["RRRRRRRRRRRRRRRRRRRR","BzhzBzhzGzhzyzhzRzhR","BzzzBzzzGzzzyzzzRzRz","BzhzBzhzGzhzyzhzRRhz","BzzzBzzzGzzzyzzzRzzz","BzhzBzhzGzhzyzhRRzhz","BzzzBzzzGzzzyzzRzzzz","BzhzBzhzGzhzyzRRzzhz","BzzzBzzzGzzzyzRzzzzz","BzhzBzhzGzhzyRRzzzhz","zzzzzzzzzzzzzRzzzzzz"],"concorde":["...................w....","..................ww....",".wwwwwwwwwwwwwwwwwwwww..","wwwwwwwwwwwwwwwwwwwwwww.","......wwwwwwww..........","........wwww............"],"pyramid":[".......s.......","......sas......",".....sasas.....","....sasasas....","...sasasasas...","..sasasasasas..",".sasasasasasas.","sssssssssssssss"],"minitel":[".iiiiiiii.","iiKKKKKKii","iiKGGGKKii","iiKKKKKKii","iiKGGGGKii","iiKKKKKKii","iiKGGKKKii",".iiiiiiii.","izizizizii","iiiiiiiiii"],"minitel2":[".iiiiiiii.","iiKKKKKKii","iiKGGGKKii","iiKKKKKKii","iiKGGGGKii","iiKKKKKKii","iiKGGGGGii",".iiiiiiii.","izizizizii","iiiiiiiiii"],"tgv":["......oooooooooooooooooooooooo","...oooKKsKKsKKsKKsKKsKKsKKsKoo","..oooooooooooooooooooooooooooo",".sssssssssssssssssssssssssssss","oooooooooooooooooooooooooooooo","..KK......KK....KK....KK....KK"],"vespa":["..........K...",".........KK...","...cccc...c...","..cccccc..c...",".ccccccccccc..","cccccccccccccc",".KK.......KK..",".KK.......KK.."],"fiat":["....qqqqq.....","...qaaqaaq....","..qqqqqqqqq...",".qqqqqqqqqqqq.","qqqqqqqqqqqqqh",".KK.......KK..",".KK.......KK.."],"umbrellaR":["...RwRwR...","..RwRwRwR..",".RwRwRwRwR.","RwRwRwRwRwR",".....d.....",".....d.....",".....d.....",".....d.....",".....d.....",".....d....."],"umbrellaB":["...BwBwB...","..BwBwBwB..",".BwBwBwBwB.","BwBwBwBwBwB",".....d.....",".....d.....",".....d.....",".....d.....",".....d.....",".....d....."],"conductor":["......w.",".....w..","..pp.k..","..pp.k..",".kkkkk..","kkiikk..","k.kik...","..kkk...","..kkk...","..k.k...","..k.k...",".kk.kk.."],"conductor2":["........","........","..pp....","..pp....",".kkkkkkw","kkiikk..","k.kik...","..kkk...","..kkk...","..k.k...","..k.k...",".kk.kk.."],"violin":["...pp.....","...pptw...","..kkttw...",".kkkk.w...",".kkkkk....","..kkkk....","..kkkk....",".kkkkkk...",".k....k...",".k....k..."],"violin2":["...pp.....","...ppt....","..kktt....",".kkkkwwww.",".kkkkk....","..kkkk....","..kkkk....",".kkkkkk...",".k....k...",".k....k..."],"cello":["....d.....","..pp.d....","..pp.d....",".kkktt....","kkkttttw..","kkkttttw..",".kkktttw..",".kkkttww..",".kkkkt....",".k..kd....",".k..k....."],"cello2":["....d.....","..pp.d....","..pp.d....",".kkktt....","kkktttt...","kkktttt...",".kkkttt...",".kkktttwww",".kkkkt....",".k..kd....",".k..k....."],"piano":["..........ss......","........ss........","......ss..........","....ss............","zzzzzzzzzzzzzzzzzz","zwkwwkwkwwkwkwzzzz","zzzzzzzzzzzzzzzzzz",".z..............z.",".z..............z.",".z..............z."],"lamp":["....yyyy..","...yyyyyy.","..yyyyyyyy","......h...",".....s....","....s.....","...s......","..s.......","...s......","....s.....","....s.....","..sssss..."],"books":["..RRRRRRR.",".BBBBBBBB.","..qqqqqqqq",".GGGGGGG..","tttttttttt"],"plant":["...G.g...",".g.GgG.G.","..GgGGgG.","G.gGGgG.g",".GgGgGGG.","..gGgGg..","...gGg...","..ttttt..","..ttttt..","...ttt..."],"mug":["wwwww..","wwwwwww","wwwww.w","wwwwwww",".www..."],"reel":["ssssssssssssssss","s..............s","s..............s","s..............s","s..............s","s..............s","ssssssssssssssss","sKKKKKKKKKKKKKKs","sKGKyKhhhhKsKsKs","ssssssssssssssss"],"micstand":[".zzz.","zsszz","zsssz",".zzz.","..s..","..s..","..s..","..s..","..s..","..s..","..s..","..s..","..s..","..s..",".sss.","s.s.s"],"pine":[".....G.....","....gGg....","...gGGGg...","....gGg....","...gGgGg...","..gGGgGGg..","...gGgGg...","..gGgGGgG..",".gGGgGgGGg.","..gGgGGgG..",".gGgGGgGGg.","gGGgGgGgGGg",".....t.....",".....t....."],"sax":["....vv......","...vvvv.....","...vvvv.....","....vv......","..vvvvvv....",".vvvvvvvv...",".vvvvyyvv...",".vv.vyvv....","..v.vyv.....","....vyyy....","....vyhy....","....vvvv....","....v..v....","....v..v....","....v..v....","...vv..vv..."],"vmic":["..sss..",".szzzs.","szszszs","szzzzzs","szszszs",".szzzs.","..sss..","...s...","...s...","...s...","...s...","...s...","...s...","...s...","..sss..",".s.s.s."],"turntable":["................","................","..............s.",".............s..","dddddddddddddddd","dsdddddddddddhdd","dddddddddddddddd"],"rose":[".RR..","RrRR.","RRrR.",".RR..","..g..",".gg..","..g..","..gg.","..g..","..g.."],"van":["..iiiiiiiiiiiiiiiii...",".iaaaa.aaaa.aaaa.aai..",".iaaaa.aaaa.aaaa.aaii.",".iiiiiiiiiiiiiiiiiiii.","qqqqqqqqqiiqqqqqqqqqqq","qqqqqqqqqqqqqqqqqqqqqq","hqqqqqqqqqqqqqqqqqqqqh","qqqqqqqqqqqqqqqqqqqqqq",".qKKqqqqqqqqqqqqKKqqq.","..KK............KK...."],"lava":["..ss..",".sPPs.",".PPPP.","PPPPPP","PPPPPP","PPPPPP","PPPPPP","PPPPPP",".PPPP.",".PPPP.",".ssss.","ssssss","ssssss"],"flower":[".P.P.","PPyPP",".PPP.","P.P.P","..g..",".gg..","..g..","..gg.","..g.."],"booth":["zzzzzzzzzzzzzzzzzzzz","zGzRzGzRzGzRzGzRzGzz","zzzzzzzzzzzzzzzzzzzz","z..................z","z..sssssssssssss...z","z..s...........s...z","z..sssssssssssss...z","zzzzzzzzzzzzzzzzzzzz"],"dancer":["..pp..","..pp..",".cccc.","c.cc.c","p.cc.p","..cc..","..KK..",".K..K.",".K..K.","KK..KK"],"dancer2":["p.pp.p","c.pp.c",".cccc.","..cc..","..cc..","..cc..","..KK..",".K..K.","K....K","K....K"],"dancerP":["..pp..","..pp..",".PPPP.","P.PP.P","p.PP.p","..PP..","..KK..",".K..K.",".K..K.","KK..KK"],"dancerP2":["p.pp.p","P.pp.P",".PPPP.","..PP..","..PP..","..PP..","..KK..",".K..K.","K....K","K....K"],"modular":["zzzzzzzzzzzzzzzz","zsGzsRzsGzsyzsGz","zzzzzzzzzzzzzzzz","zsszsszsszsszssz","zzzzzzzzzzzzzzzz","zRzGzyzGzRzGzyzz","zzzzzzzzzzzzzzzz","zsszsszsszsszssz","zzzzzzzzzzzzzzzz","zGzRzGzyzGzRzGzz","zzzzzzzzzzzzzzzz","dddddddddddddddd"],"speaker":["zzzzzzzzzz","z........z","z........z","z........z","z........z","zzzzzzzzzz","z........z","z........z","z........z","z........z","zzzzzzzzzz","z........z","z........z","z........z","z........z","zzzzzzzzzz"],"boombox":["......ssssss......",".....s......s.....","ssssssssssssssssss","s......sGGs......s","s......ssss......s","s......shhs......s","s......ssss......s","s......sRys......s","s................s","ssssssssssssssssss"],"spray":[".s..","ssss","nnnn","nwwn","nnnn","nwwn","nnnn","nnnn","ssss"],"tv":["...s......s.....","....s....s......",".....s..s.......","......ss........","dddddddddddddddd","d............ddd","d............dsd","d............ddd","d............dsd","d............ddd","d............ddd","dddddddddddddddd",".d............d."],"cassette":["iiiiiiiiiiiiii","i............i","i.zzzzzzzzzz.i","i.z........z.i","i.z........z.i","i.zzzzzzzzzz.i","i............i","i...iiiiii...i","iiiiiiiiiiiiii"],"amp":["iiiiiiiiiiii","iKsKsKsKKhKi","iiiiiiiiiiii","izzzzzzzzzzi","izKzKzKzKzzi","izzKzKzKzKzi","izKzKzKzKzzi","izzKzKzKzKzi","izKzKzKzKzzi","izzzzzzzzzzi","iiiiiiiiiiii"],"window":["dddddddddddddddd","dxxxxxxdxxxxxxxd","dxxxxxxdxxxhhxxd","dxxxxxxdxxhhhhxd","dxxxxxxdxxhhhhxd","dxxxxxxdxxxhhxxd","dddddddddddddddd","dxxxxxxdxxxxxxxd","dxxxxxxdxxxxxxxd","dxxxxxxdxxxxxxxd","dxxxxxxdxxxxxxxd","dddddddddddddddd","tttttttttttttttt"],"cat":[".z.z......",".zzz......","zyzyz.....",".zzzz....z","..zzzzz..z","..zzzzzzzz","..zzzzzzz.","..z.z.z.z."],"cat2":[".z.z......",".zzz......","zyzyz.....",".zzzz.....","..zzzzz...","..zzzzzzzz","..zzzzzzz.","..z.z.z.z."]};
+
+/* Era and genre scenes (v0.171): the decade stations, the classical mixtape and NTS's Infinite Mixtapes each get a scene of
+   their own, drawn as lit dots like the rest. Props stand on the floor of each margin (or each half of the panel band on a
+   phone), move with the music, and the backdrop sets the room. All drawn from scratch: era motifs, no photos */
+Object.assign(DOT_COLOURS, { B: "#3a5ee0", v: "#a27bff", s: "#b4bcc8", i: "#efe2c2", z: "#5a5a64", e: "#8e2f2a", a: "#9be7ff", h: "#ffd27a", n: "#ff2d6f", x: "#1c3358" });
+const VG = {
+  // a round thing in dots: f(dx, dy, r) gives [colour, alpha] or null
+  disc(g, cx, cy, r, step, f) { for (let y = -r; y <= r; y += step) for (let x = -r; x <= r; x += step) { const d = Math.hypot(x, y); if (d > r) continue; const c = f(x, y, d); if (!c) continue; g.globalAlpha = c[1]; g.fillStyle = c[0]; g.fillRect(Math.round(cx + x), Math.round(cy + y), step * .66, step * .66); } },
+  record(g, cx, cy, r, t, label = "#e2333b") {  // a spinning disc: grooves, a label, a highlight that turns
+    const s = Math.max(2, Math.round(r / 6));
+    VG.disc(g, cx, cy, r, s, (x, y, d) => { if (d < r * .3) return [label, .9]; const a = Math.atan2(y, x), hi = Math.cos(a * 2 - t * 4); return [hi > .85 ? "#f4f4ee" : "#6a6a76", hi > .85 ? .8 : .6 + .25 * ((Math.round(d / s)) % 2)]; });
+  },
+  ball(g, cx, cy, r, t, top) {  // a mirror ball on its chain, facets catching the light in turn
+    g.globalAlpha = .5; g.fillStyle = "#b4bcc8"; for (let y = top; y < cy - r; y += 4) g.fillRect(cx - .5, y, 1.4, 2);
+    const s = Math.max(3, Math.round(r / 5)), k = Math.floor(t * 7);
+    VG.disc(g, cx, cy, r, s, (x, y, d) => { const h = hash1(Math.round(x / s) * 31 + Math.round(y / s) * 7 + k); return h > .9 ? ["#ffffff", 1] : ["#b4bcc8", .25 + .45 * (1 - d / r) * h]; });
+  },
+  flecks(ctx, cols, n, cx, cy) {  // the ball's light thrown round the room, turning slowly
+    const { e, g, t } = ctx;
+    for (let i = 0; i < n; i++) { const a = hash1(i) * 6.28 + t * .25, R = 30 + hash1(i * 3) * Math.max(e.W, e.H) * .5, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * .6;
+      if (!e.outside(x, y) || y > e.H) continue; g.globalAlpha = .25 + .45 * hash1(i + Math.floor(t * 3)); g.fillStyle = cols[i % cols.length]; g.fillRect(Math.round(x), Math.round(y), 2.6, 2.6); }
+  },
+  steam(g, x, y, t, p, n = 5) { for (let i = 0; i < n; i++) { const k = (t * .35 + i / n) % 1; g.globalAlpha = .35 * (1 - k); g.fillStyle = "#e8e0f0"; const sz = p * (.5 + k); g.fillRect(Math.round(x + Math.sin(k * 6 + i) * p * 1.2 - sz / 2), Math.round(y - k * p * 9), sz, sz); } },
+  flame(g, x, y, t, p, seed) { const f = .7 + .3 * Math.sin(t * 13 + seed * 5) * Math.sin(t * 7.1 + seed); g.shadowColor = "#ffb347"; g.shadowBlur = p * 3; g.globalAlpha = .9; g.fillStyle = "#ffd27a"; g.fillRect(x - p * .3, y - p * 1.6 * f, p * .6, p * 1.4 * f); g.fillStyle = "#fff4d6"; g.fillRect(x - p * .15, y - p * .9 * f, p * .3, p * .6 * f); g.shadowBlur = 0; g.globalAlpha = .9; g.fillStyle = "#efe2c2"; g.fillRect(x - p * .45, y, p * .9, p * 2.4); },
+  levels(ctx, x, y, w, h, p, cols) {  // a little meter from the spectrum
+    const { g } = ctx; const n = Math.max(3, Math.floor(w / p));
+    for (let i = 0; i < n; i++) { const v = visLevels[Math.floor(i / n * 12)] || 0, k = Math.round(v * h / p); for (let j = 0; j < k; j++) { g.globalAlpha = .85; g.fillStyle = j > h / p * .75 ? cols[2] : j > h / p * .5 ? cols[1] : cols[0]; g.fillRect(x + i * p, y - (j + 1) * p, p * .66, p * .66); } }
+  },
+  reels(g, x1, x2, y, r, t, col = "#b4bcc8") {  // two spools turning, spokes and all
+    for (const [cx, dir] of [[x1, 1], [x2, 1]]) VG.disc(g, cx, y, r, Math.max(2, r / 4), (dx, dy, d) => { if (d < r * .25) return [col, .9]; const a = Math.atan2(dy, dx) - t * 3 * dir; return Math.cos(a * 3) > .6 ? [col, .8] : [col, .25]; });
+  },
+};
+// The stage: two floors, one per margin, or the two halves of the panel band. Props are placed by fraction along each
+function vignette(spec) {
+  const stages = (e, band) => {
+    if (band) { const p = Math.max(2, Math.min(5, Math.floor(e.H * .62 / 17))); return [{ x0: e.W * .05, x1: e.W * .47, c0: 0, c1: e.W / 2, floor: e.H - 5, top: 4, p }, { x0: e.W * .53, x1: e.W * .95, c0: e.W / 2, c1: e.W, floor: e.H - 5, top: 4, p }]; }
+    const m = e.u.left, mr = e.W - e.u.right; if (m < 90) return null;
+    const p = Math.max(3, Math.min(7, Math.floor(Math.min(m, mr) / 32)));
+    return [{ x0: m * .07, x1: m * .93, c0: 0, c1: e.u.left - 4, floor: e.H - 18, top: 24, p }, { x0: e.u.right + mr * .07, x1: e.W - mr * .07, c0: e.u.right + 4, c1: e.W, floor: e.H - 18, top: 24, p }];
+  };
+  const run = (e, st, band) => {
+    if (!e.boxes) e.boxes = [];  // the band has no boxes to keep clear
+    const g = e.g, t = e.still ? 0 : e.now, S = stages(e, band);
+    const ctx = { e, g, t, st, band, S };
+    if (spec.back) { g.save(); spec.back(ctx); g.restore(); }
+    if (!S) { g.globalAlpha = 1; return; }
+    S.forEach((s, i) => {  // the props on a floor stand side by side: shrink the dots until they fit, never overlap
+      let n = 0; for (const pr of spec.props) if ((pr.side || 0) === i && !pr.drive && !pr.lift) { const r = Array.isArray(pr.s[0]) ? pr.s[0] : pr.s; n += r[0].length * (pr.k || 1); }
+      if (n) s.p = Math.max(1.5, Math.min(s.p, (s.x1 - s.x0) * .8 / n));
+    });
+    if (spec.floor) for (const s of S) { g.globalAlpha = .35; g.fillStyle = spec.floor; for (let x = s.c0 + 2; x < s.c1; x += 4) g.fillRect(x, s.floor + 1, 2, 1.4); }
+    for (const pr of spec.props) {
+      const s = S[pr.side || 0], p = Math.max(1.5, s.p * (pr.k || 1));
+      let rows = pr.s; if (Array.isArray(rows[0])) rows = rows[pr.on === "kick" ? (e.kick > .25 ? 1 : 0) : pr.on === "bass" ? (e.bass > .5 ? 1 : 0) : Math.floor(t * (pr.fps || 2)) % rows.length];
+      const w = rows[0].length * p, h = rows.length * p;
+      let x = s.x0 + (s.x1 - s.x0 - w) * (pr.x || 0), y = s.floor - h - (pr.lift ? pr.lift * (s.floor - s.top - h) : 0);
+      if (pr.drive) { const span = s.c1 - s.c0 + w * 2, f = (((t * Math.abs(pr.drive)) / span + (pr.x || 0)) % 1 + 1) % 1; x = pr.drive > 0 ? s.c0 - w + f * span : s.c1 - f * span; }
+      if (pr.bob === "kick") y -= Math.round(e.kick * 3) * p * .5;
+      else if (pr.bob === "bass") y -= Math.round(e.bass * 2) * p * .5;
+      else if (pr.bob) y += Math.round(Math.sin(t * pr.bob + (pr.x || 0) * 9)) * p * .5;
+      if (pr.drive) { g.save(); g.beginPath(); g.rect(s.c0, 0, s.c1 - s.c0, e.H); g.clip(); }
+      g.globalAlpha = pr.a || (band ? .9 : .82);
+      dots(g, rows, Math.round(x), Math.round(y), p, { flip: pr.flip, blink: pr.blink ? Math.floor(t * 4) : null });
+      g.shadowBlur = 0;
+      if (pr.fx) { g.save(); pr.fx(ctx, x, y, p, w, h, s); g.restore(); }
+      if (pr.drive) g.restore();
+    }
+    g.globalAlpha = 1; g.shadowBlur = 0;
+  };
+  return { name: spec.name, sky: spec.sky !== false, dot: spec.dot, draw(e, st) { if (!e.desktop) return; run(e, st, false); }, band(e, st) { run(e, st, true); } };
+}
+// Backdrops shared by several scenes
+const VB = {
+  stars: col => ctx => FX.stars(ctx.e, ctx.st.stars || (ctx.st.stars = {}), ctx.band ? 30 : 60, col),
+  motes: (n, col) => ctx => FX.motes(ctx.e, ctx.st.motes || (ctx.st.motes = {}), n, col),
+  smoke: ctx => FX.smoke(ctx.e, ctx.st.smoke || (ctx.st.smoke = {})),
+  club: ctx => FX.club(ctx.e, ctx.st.club || (ctx.st.club = {})),
+  ambient: ctx => FX.ambient(ctx.e, ctx.st.amb || (ctx.st.amb = {})),
+  street: ctx => FX.street(ctx.e, ctx.st.street || (ctx.st.street = {})),
+  rain: ctx => FX.rain(ctx.e, ctx.st.rain || (ctx.st.rain = {}), false),
+  both: (...fs) => ctx => fs.forEach(f => f(ctx)),
+};
+// A neon floor grid running to a horizon (the eighties)
+const neonGrid = col => ctx => { const { e, g, t, S } = ctx; if (!S) return; for (const s of S) { const hz = s.floor - (s.floor - s.top) * .38;
+  for (let k = 0; k < 7; k++) { const f = ((k + (t * .6) % 1) / 7), y = hz + (s.floor - hz) * f * f; g.globalAlpha = .1 + .3 * f; g.fillStyle = col; for (let x = s.c0; x < s.c1; x += 4) g.fillRect(x, Math.round(y), 2, 1.2); }
+  const cx = (s.c0 + s.c1) / 2; for (let k = -6; k <= 6; k++) for (let y = hz; y < s.floor; y += 4) { const f = (y - hz) / (s.floor - hz), x = cx + k * (s.c1 - s.c0) * .09 * (.15 + f); if (x < s.c0 || x > s.c1) continue; g.globalAlpha = .08 + .22 * f; g.fillStyle = col; g.fillRect(Math.round(x), y, 1.4, 2); } } };
+// Staff lines across the top with notes drifting along them, lit by the spectrum (Sheet Music)
+const staffNotes = ctx => { const { e, g, t, S } = ctx; if (!S) return; for (const s of S) { const y0 = s.top + 10, gap = Math.max(4, s.p * 1.4);
+  for (let l = 0; l < 5; l++) { g.globalAlpha = .18; g.fillStyle = "#efe2c2"; for (let x = s.c0 + 4; x < s.c1 - 4; x += 3) g.fillRect(x, y0 + l * gap, 1.6, 1); }
+  const n = Math.max(4, Math.floor((s.c1 - s.c0) / 40)); for (let i = 0; i < n; i++) { const f = ((i / n + t * .03) % 1), x = s.c0 + 8 + f * (s.c1 - s.c0 - 16), lv = visLevels[(i * 3) % 12] || 0, step = Math.floor(hash1(i * 13 + Math.floor(t * .03 + i / n)) * 9);
+    const y = y0 + (8 - step) * gap / 2; g.globalAlpha = .35 + .6 * lv; g.fillStyle = lv > .5 ? "#ffd27a" : "#efe2c2"; g.fillRect(Math.round(x), Math.round(y - gap * .4), gap * 1.1, gap * .8); g.fillRect(Math.round(x + gap), Math.round(y - gap * 2.6), 1.4, gap * 2.4); } } };
+const chandelier = ctx => { const { e, g, t, S } = ctx; if (!S || ctx.band) return; for (const s of S) { const cx = (s.c0 + s.c1) / 2, cy = s.top + (s.floor - s.top) * .32, r = s.p * 5;
+  g.globalAlpha = .45; g.fillStyle = "#c9a227"; for (let y = 0; y < cy - r * .4; y += 4) g.fillRect(cx - .5, y, 1.4, 2);
+  for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI, x = cx + Math.cos(a) * r * 1.6, y = cy + Math.sin(a) * r * .5; const tw = .5 + .5 * Math.sin(t * 3 + k * 2.1);
+    g.shadowColor = "#ffd27a"; g.shadowBlur = 6; g.globalAlpha = .5 + .5 * tw; g.fillStyle = "#ffe9b0"; g.fillRect(Math.round(x), Math.round(y), 2.6, 2.6); g.shadowBlur = 0;
+    for (let j = 1; j < 4; j++) { g.globalAlpha = .25 * tw; g.fillStyle = "#ffffff"; g.fillRect(Math.round(x), Math.round(y + j * 4), 1.4, 2); } } } };
+const labyrinthMaze = ctx => { const { e, g, t, S } = ctx; if (!S) return; const cell = ctx.band ? 8 : 14, k = Math.floor(t / 4);
+  for (const s of S) for (let x = s.c0 + cell; x < s.c1 - cell; x += cell) for (let y = s.top; y < s.floor - cell * 3; y += cell) { const h = hash1(Math.round(x / cell) * 17 + Math.round(y / cell) * 131 + k * 7);
+    g.globalAlpha = .12 + .14 * (visLevels[Math.round(x / cell) % 12] || 0); g.fillStyle = "#9b6bff"; if (h < .5) for (let i = 0; i < cell; i += 3) g.fillRect(x + i, y, 1.6, 1.6); else for (let i = 0; i < cell; i += 3) g.fillRect(x, y + i, 1.6, 1.6); } };
+const speakerCones = (c, x, y, p) => [0, 1, 2].forEach(i => VG.disc(c.g, x + 5 * p, y + (3 + i * 5) * p, p * (1.6 + c.e.bass * .8), p * .7, () => ["#b4bcc8", .5]));  // the cones push with the bass
+const strobe = ctx => { const { e, g, S } = ctx; if (!S || e.kick < .6) return; for (const s of S) { g.globalAlpha = .05 * e.kick; g.fillStyle = "#ffffff"; g.fillRect(s.c0, 0, s.c1 - s.c0, e.H); } };
+const psychSwirl = ctx => { const { e, g, t, S } = ctx; if (!S) return; for (const s of S) { const cx = (s.c0 + s.c1) / 2, cy = s.top + (s.floor - s.top) * .35, R = (s.c1 - s.c0) * .45;
+  for (let r = 6; r < R; r += 6) { const n = Math.floor(r / 3); for (let i = 0; i < n; i++) { const a = i / n * 6.28 + t * .2 + r * .02; if (i % 3) continue; const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .8;
+    g.globalAlpha = .12 + .1 * Math.sin(r * .2 - t * 2); g.fillStyle = ["#ff5fd2", "#f28c28", "#f4c542", "#74f08a"][Math.floor(r / 6 + t) % 4]; g.fillRect(Math.round(x), Math.round(y), 2, 2); } } } };
+const seaSun = ctx => { const { e, g, t, S } = ctx; if (!S) return; for (const s of S) { const cx = (s.c0 + s.c1) / 2, hz = s.floor - (s.floor - s.top) * .3, R = Math.min((s.c1 - s.c0) * .09, (hz - s.top) * .7);
+  VG.disc(g, cx, hz, R, 3, (x, y) => y > 0 || Math.floor((R + y) / 3) % 4 === 3 ? null : [y < -R * .5 ? "#ffd27a" : "#ff8a5c", .75]);  // a striped sun going down into the sea
+  for (let y = hz; y < s.floor; y += 4) for (let x = s.c0; x < s.c1; x += 4) { const w = Math.sin(x * .05 + y * .5 + t * 1.2); if (w < .65) continue; g.globalAlpha = .1 + .25 * w * (1 - (y - hz) / (s.floor - hz) * .6); g.fillStyle = Math.abs(x - cx) < R * .6 && w > .8 ? "#ffd27a" : "#4fa8d6"; g.fillRect(x, y, 2, 1.6); } } };
+const cosmos = ctx => { const { e, g, t, S } = ctx; VB.stars("#d9c8ff")(ctx); if (!S) return; const s = S[1], cx = s.x0 + (s.x1 - s.x0) * .6, cy = s.top + (s.floor - s.top) * .3, r = s.p * 5;
+  VG.disc(g, cx, cy, r, Math.max(2, s.p * .7), (x, y, d) => [y < -r * .2 ? "#f4c542" : "#f28c28", .55 + .3 * (1 - d / r)]);
+  for (let a = 0; a < 6.28; a += .06) { const x = cx + Math.cos(a) * r * 2.1, y = cy + Math.sin(a) * r * .5; if (Math.sin(a) < 0 && Math.hypot(x - cx, y - cy) < r) continue; g.globalAlpha = .55; g.fillStyle = "#efe2c2"; g.fillRect(Math.round(x), Math.round(y), 1.8, 1.8); }
+  const s0 = S[0]; for (let i = 0; i < 40; i++) { const x = s0.c0 + hash1(i) * (s0.c1 - s0.c0), y = s0.top + hash1(i * 5) * (s0.floor - s0.top) * .5; g.globalAlpha = .12 + .1 * Math.sin(t + i); g.fillStyle = "#a27bff"; g.fillRect(x, y, 3, 3); } };
+const birds = ctx => { const { e, g, t, S } = ctx; if (!S) return; for (const s of S) for (let i = 0; i < 4; i++) { const f = ((t * .04 + i * .27) % 1), x = s.c0 + f * (s.c1 - s.c0), y = s.top + 20 + i * 14 + Math.sin(t + i) * 6, wf = Math.sin(t * 8 + i) > 0 ? 1 : 2;
+  g.globalAlpha = .6; g.fillStyle = "#efe2c2"; g.fillRect(x, y, 2, 2); g.fillRect(x - 3, y - wf, 2, 2); g.fillRect(x + 3, y - wf, 2, 2); } };
+const tvStatic = (ctx, x, y, p) => { const { g, t, e } = ctx; const x0 = x + p, y0 = y + 5 * p, w = 12 * p, h = 6 * p, k = Math.floor(t * 12);
+  for (let yy = 0; yy < h; yy += p) for (let xx = 0; xx < w; xx += p) { const n = hash1(xx * 3 + yy * 7 + k * 13); const band = Math.abs(xx - w / 2) < w * .18 && yy > h * .3; g.globalAlpha = band ? .8 : .15 + .35 * n; g.fillStyle = band ? (e.bass > .5 ? "#ffd27a" : "#efe2c2") : "#b4bcc8"; g.fillRect(x0 + xx, y0 + yy, p * .66, p * .66); } };
+
+const SCENES_V171 = {
+  "chante-france-60s": vignette({ name: "yeye", back: VB.stars("#cfe0ff"), floor: "#efe2c2", props: [
+    { s: VS.eiffel, x: .2, k: 1.4, fx: (c, x, y, p) => { if (c.t % 60 < 5) VG.disc(c.g, x + 5.5 * p, y + 9 * p, 7 * p, p, () => Math.random() > .93 ? ["#ffffff", 1] : null); } },  // it sparkles for a few seconds each minute, as it does on the hour
+    { s: VS.cafe, x: .95 },
+    { s: VS.jukebox, side: 1, x: .1, blink: true, bob: "kick" },
+    { s: VS.deuxcv, side: 1, drive: 18, x: .3 } ] }),
+  "chante-france-70s": vignette({ name: "disco70", back: ctx => { const s = ctx.S; if (!s) return; const b = s[1]; VG.flecks(ctx, ["#f28c28", "#ff5fd2", "#f4c542"], ctx.band ? 30 : 70, (b.c0 + b.c1) / 2, b.top + (b.floor - b.top) * .3); }, floor: "#f28c28", props: [
+    { s: VS.pompidou, x: .15 },
+    { s: VS.concorde, side: 0, drive: -40, lift: .8, x: .2, k: .8 },
+    { s: [["."]], side: 1, x: .5, fx: (c, x, y, p, w, h, s) => VG.ball(c.g, (s.c0 + s.c1) / 2, s.top + (s.floor - s.top) * .3, s.p * 4.5, c.t, s.top - 30) },
+    { s: [VS.dancer, VS.dancer2], side: 1, x: .25, on: "kick", bob: "kick" }, { s: [VS.dancerP2, VS.dancerP], side: 1, x: .75, on: "kick", bob: "kick" } ] }),
+  "chante-france-80s": vignette({ name: "synth80", back: neonGrid("#ff5fd2"), floor: "#3fc1c9", props: [
+    { s: VS.pyramid, x: .15, k: 1.3, fx: (c, x, y, p) => { c.g.globalAlpha = .4 + .4 * c.e.bass; c.g.fillStyle = "#9be7ff"; c.g.fillRect(x + 7 * p, y - 2 * p, p * .6, p * .6); } },
+    { s: [VS.minitel, VS.minitel2], x: .85, fps: 1.5 },
+    { s: VS.tgv, side: 1, drive: 60, x: .1 } ] }),
+  "italia-anni-60": vignette({ name: "riviera", back: seaSun, floor: "#efe2c2", props: [
+    { s: VS.umbrellaR, x: .15 }, { s: VS.umbrellaB, x: .6 },
+    { s: VS.fiat, side: 1, x: .8, bob: "kick" },
+    { s: VS.vespa, side: 1, drive: 26, x: .1 } ] }),
+  "sheet-music": vignette({ name: "orchestra", back: VB.both(staffNotes, chandelier), floor: "#c9a227", props: [
+    { s: [VS.violin, VS.violin2], x: .05, on: "bass" }, { s: [VS.violin2, VS.violin], x: .45, on: "bass" },
+    { s: VS.piano, x: .95 },
+    { s: [VS.conductor, VS.conductor2], side: 1, x: .1, on: "kick", fx: (c, x, y, p, w, h) => { c.g.globalAlpha = .7; c.g.fillStyle = "#8e2f2a"; c.g.fillRect(x - p, y + h, w + 2 * p, p * 1.4); } },
+    { s: [VS.cello, VS.cello2], side: 1, x: .55, on: "bass" }, { s: [VS.cello2, VS.cello], side: 1, x: .95, on: "bass" } ] }),
+  "slow-focus": vignette({ name: "slowfocus", back: VB.motes(18, "#ffd27a"), floor: "#a9bddc", props: [
+    { s: VS.lamp, x: .2, fx: (c, x, y, p) => { for (let i = 0; i < 9; i++) for (let j = 0; j < i; j++) { c.g.globalAlpha = .05; c.g.fillStyle = "#ffd27a"; c.g.fillRect(x + (4 - i * .5 + j) * p * 1.1, y + (3 + i) * p, p * .8, p * .8); } } },
+    { s: VS.books, x: .75 }, { s: VS.mug, x: .95, fx: (c, x, y, p) => VG.steam(c.g, x + 2.5 * p, y - p, c.t, p) },
+    { s: VS.plant, side: 1, x: .7, bob: .4 } ] }),
+  "field-recordings": vignette({ name: "field", back: birds, floor: "#3a9c54", props: [
+    { s: VS.pine, x: .05, k: 1.2 }, { s: VS.pine, x: .35, k: .9 },
+    { s: VS.reel, x: .95, fx: (c, x, y, p) => VG.reels(c.g, x + 4.5 * p, x + 11.5 * p, y - 2 * p, p * 2.6, c.t) },
+    { s: VS.micstand, side: 1, x: .2, fx: (c, x, y, p) => VG.levels(c, x + 4 * p, y + 14 * p, 5 * p, 6 * p, p * .8, ["#74f08a", "#f4c542", "#e2333b"]) },
+    { s: VS.pine, side: 1, x: .9, k: 1.3 } ] }),
+  expansions: vignette({ name: "cosmic", back: cosmos, floor: "#a27bff", props: [
+    { s: VS.sax, x: .5, k: 1.3, bob: "bass", fx: (c, x, y, p) => { c.g.shadowColor = "#ffd27a"; c.g.shadowBlur = 10 * c.e.bass; c.g.globalAlpha = .4 + .6 * c.e.bass; c.g.fillStyle = "#ffd27a"; c.g.fillRect(x + 5 * p, y + 10 * p, p, p); } },
+    { s: VS.pyramid.map(r => r.replace(/a/g, "y").replace(/s/g, "m")), side: 1, x: .2, k: 1.1 } ] }),  // a gold pyramid, after Sun Ra
+  feelings: vignette({ name: "feelings", back: VB.smoke, floor: "#e2333b", props: [
+    { s: VS.vmic, x: .3, k: 1.2 }, { s: VS.rose, x: .8 },
+    { s: VS.turntable, side: 1, x: .2, fx: (c, x, y, p) => VG.record(c.g, x + 6 * p, y + 3.5 * p, p * 4.5, c.t, "#e2333b") },
+    { s: [["."]], side: 1, x: .85, fx: (c, x, y, p, w, h, s) => [0, 1, 2].forEach(i => VG.flame(c.g, x + i * p * 2.5, s.floor - p * 2.4 - (i === 1 ? p : 0), c.t, p, i)) } ] }),
+  "memory-lane": vignette({ name: "psych", back: psychSwirl, floor: "#f28c28", props: [
+    { s: VS.van, x: .5, k: 1.1, bob: .9 },
+    { s: VS.lava, side: 1, x: .2, k: 1.2, fx: (c, x, y, p) => { for (let i = 0; i < 2; i++) { const k = (Math.sin(c.t * .4 + i * 3) + 1) / 2; c.g.globalAlpha = .9; c.g.fillStyle = "#f4c542"; c.g.fillRect(x + (2 + i) * p, y + (3 + k * 5) * p, p * 1.4, p * 1.4); } } },
+    { s: VS.flower, side: 1, x: .7, bob: .7 }, { s: VS.flower, side: 1, x: .95, bob: .5 } ] }),
+  "4-to-the-floor": vignette({ name: "house", back: VB.both(VB.club, ctx => { const s = ctx.S; if (!s) return; VG.flecks(ctx, ["#ffffff", "#3fc1c9"], ctx.band ? 20 : 50, (s[0].c0 + s[0].c1) / 2, s[0].top + 40); }), floor: "#3fc1c9", props: [
+    { s: [["."]], x: .5, fx: (c, x, y, p, w, h, s) => VG.ball(c.g, (s.c0 + s.c1) / 2, s.top + (s.floor - s.top) * .25, s.p * 4, c.t, 0) },
+    { s: [VS.dancer, VS.dancer2], x: .15, on: "kick", bob: "kick" }, { s: [VS.dancerP2, VS.dancerP], x: .85, on: "kick", bob: "kick" },
+    { s: VS.booth, side: 1, x: .5, blink: true, fx: (c, x, y, p) => { VG.record(c.g, x + 6 * p, y + 5 * p, p * 2, c.t); VG.record(c.g, x + 13 * p, y + 5 * p, p * 2, c.t * 1.02, "#3fc1c9"); } } ] }),
+  labyrinth: vignette({ name: "labyrinth", back: labyrinthMaze, floor: "#9b6bff", props: [
+    { s: VS.modular, x: .5, k: 1.2, blink: true, fx: (c, x, y, p) => { const g = c.g; g.globalAlpha = .7; ["#e2333b", "#f4c542", "#3fc1c9"].forEach((col, i) => { g.fillStyle = col; for (let k = 0; k <= 12; k++) { const f = k / 12, sag = Math.sin(f * Math.PI) * (3 + i) * p * (1 + .3 * Math.sin(c.t + i)); g.fillRect(x + (2 + i * 4) * p + f * 5 * p, y + (3 + i * 2) * p + sag, p * .5, p * .5); } }); } },
+    { s: VS.speaker, side: 1, x: .5, k: .8, fx: speakerCones } ] }),
+  sweat: vignette({ name: "sweat", back: strobe, floor: "#ff2d6f", props: [
+    { s: VS.speaker, x: .1, fx: speakerCones },
+    { s: [VS.dancer, VS.dancer2], x: .6, fps: 6, bob: "kick" }, { s: [VS.dancerP2, VS.dancerP], x: .9, fps: 5, bob: "kick" },
+    { s: [VS.dancer2, VS.dancer], side: 1, x: .2, fps: 7, bob: "kick" },
+    { s: VS.speaker, side: 1, x: .9, fx: speakerCones } ] }),
+  "100-percent-hip-hop": vignette({ name: "lowkey", back: VB.motes(10, "#ffd27a"), floor: "#d8b48a", props: [
+    { s: VS.window, x: .3, k: 1.3, fx: (c, x, y, p) => { const g = c.g; for (let i = 0; i < 14; i++) { const f = (c.t * .6 + hash1(i)) % 1, xx = x + p + hash1(i * 7) * 14 * p, yy = y + p + f * 10 * p; g.globalAlpha = .4; g.fillStyle = "#9be7ff"; g.fillRect(xx, yy, 1.2, p); } } },
+    { s: [VS.cat, VS.cat2], x: .95, fps: .8 },
+    { s: VS.lamp, side: 1, x: .2 }, { s: VS.mug, side: 1, x: .6, fx: (c, x, y, p) => VG.steam(c.g, x + 2.5 * p, y - p, c.t, p) } ] }),
+  "rap-house": vignette({ name: "raphouse", dot: "xerox", back: ctx => { if (!ctx.band) VB.street(ctx); }, floor: "#f4c542", props: [
+    { s: VS.boombox, x: .4, bob: "kick", fx: (c, x, y, p) => [3.5, 14.5].forEach(cx => VG.disc(c.g, x + cx * p, y + 6 * p, p * (2.2 + c.e.bass), p * .7, (dx, dy, d) => [d < p ? "#f4f4ee" : "#5a5a64", .8])) },
+    { s: VS.spray, x: .95, fx: (c, x, y, p) => { for (let i = 0; i < 6; i++) { const k = (c.t * .8 + i / 6) % 1; c.g.globalAlpha = .4 * (1 - k); c.g.fillStyle = "#ff2d6f"; c.g.fillRect(x + 4 * p + k * 6 * p, y - k * 3 * p + Math.sin(i) * p, p * .6, p * .6); } } },
+    { s: VS.turntable, side: 1, x: .3, fx: (c, x, y, p) => VG.record(c.g, x + 6 * p, y + 3.5 * p, p * 4.5, c.t) },
+    { s: VS.vmic, side: 1, x: .9 } ] }),
+  "the-tube": vignette({ name: "tube", back: null, floor: "#b4bcc8", props: [
+    { s: VS.tv, x: .3, k: 1.3, fx: tvStatic },
+    { s: VS.cassette, x: .95, fx: (c, x, y, p) => VG.reels(c.g, x + 5 * p, x + 9 * p, y + 4 * p, p * 1.2, c.t, "#efe2c2") },
+    { s: VS.amp, side: 1, x: .3, blink: true }, { s: VS.amp, side: 1, x: .75, k: .8 } ] }),
+};
+// Mixtapes with an existing scene keep it, now in the band too and with their facts
+// Poolside in the band: the sun going into the sea, two umbrellas (Irie's palms are drawn for the margins)
+POOLSIDE.band = vignette({ name: "poolside", back: seaSun, floor: "#4fd6d0", props: [{ s: VS.umbrellaB, x: .3 }, { s: VS.umbrellaR, side: 1, x: .7 }] }).band;
+Object.assign(SPECIAL_THEMES, SCENES_V171, { "island-time": SPECIAL_THEMES.irie, otaku: SPECIAL_THEMES["yumi-co"], poolside: POOLSIDE, "the-pit": THE_PIT });
 // Live weather where the station is: fetched once a station has stayed tuned for a moment (turning
 // the dial past twenty stations doesn't ask twenty times), kept 15 minutes, retried after 2 on a failure
 const weatherCache = {}, weatherWait = { id: null, at: 0 };
@@ -7741,6 +7973,7 @@ function drawStationTheme(t) {
   if (cityOn) FX.city(e, themeState.city || (themeState.city = {}));
   if (want && want.draw) want.draw(e, themeState.own || (themeState.own = {}));
   if (special && e.desktop) sceneFacts(e, id);
+  else if (cityOn && e.desktop && (window.SCENE_FACTS || {})[id]) sceneFacts(e, id, themeState.city && themeState.city.over, true);  // the sky: a fact about the station (v0.171)
   else if (!cityOn && cityClick.cursor) { cityClick.cursor = ""; document.body.style.cursor = ""; }  // no pointer hand left behind
   if (!topG && themeTop && themeTop.dirty) { themeTop.getContext("2d").clearRect(0, 0, themeTop.width, themeTop.height); themeTop.dirty = false; }
   if (cur) drawWeather(e, themeState.sky || (themeState.sky = {}), cur, (st.city || st.place || "").toUpperCase());
