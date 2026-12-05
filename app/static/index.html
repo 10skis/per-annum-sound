@@ -3776,6 +3776,8 @@ function setMapRange(rng) {
    the pointer each one rises on its own spring, overshooting a touch and settling, lit from the top left with a
    soft shadow falling away from it; when it leaves they sink back in turn, so the pointer leaves a wake. While a
    station plays, its marker sends a slow ripple through the pins on the beat. Picking a dot blinks it */
+// A pointer's position on the map canvas in CSS pixels, undoing the desktop fit's zoom
+function mapXY(e) { const c = $("navMap"), b = c.getBoundingClientRect(), k = scaleOf(c); return { x: (e.clientX - b.left) / k, y: (e.clientY - b.top) / k }; }
 const mapLens = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, fresh: false }, mapBlink = { x: 0, y: 0, at: -9 };
 function mapLensStep(t) {
   const c = $("navMap"); if (!c || !c.width || !mapLens.fresh) return;  // only on a frame the map drew afresh
@@ -3790,19 +3792,6 @@ function mapLensStep(t) {
     g.globalAlpha = 1;
   }
 }
-$("navMap").addEventListener("pointermove", e => {
-  if (e.pointerType !== "mouse") return;
-  const b = $("navMap").getBoundingClientRect(), k = scaleOf($("navMap")), x = (e.clientX - b.left) / k, y = (e.clientY - b.top) / k;
-  if (!mapLens.on) { mapLens.x = x; mapLens.y = y; } mapLens.tx = x; mapLens.ty = y; mapLens.on = true;
-});
-$("navMap").addEventListener("pointerleave", () => { mapLens.on = false; });
-// Touch (v0.130): the raise follows a finger held on the map, and settles when it lifts
-$("navMap").addEventListener("pointerdown", e => {
-  if (e.pointerType === "mouse") return;
-  const b = $("navMap").getBoundingClientRect(), k = scaleOf($("navMap"));
-  mapLens.x = mapLens.tx = (e.clientX - b.left) / k; mapLens.y = mapLens.ty = (e.clientY - b.top) / k; mapLens.on = true;
-});
-for (const ev of ["pointerup", "pointercancel"]) $("navMap").addEventListener(ev, e => { if (e.pointerType !== "mouse") mapLens.on = false; });
 const PIN_R = 34, pins = { m: new Map(), rip: [], last: 0, dt: 0, bass: 0, ripAt: 0 };
 function pinsTick(t, src) {  // once a frame: ease the pointer's pull in and out, age the ripples, maybe start one
   const dt = pins.dt = Math.min(.05, Math.max(0, (t - pins.last) / 1000)); pins.last = t;
@@ -3866,7 +3855,7 @@ const blinkAt = (x, y) => { mapBlink.x = x; mapBlink.y = y; mapBlink.at = perfor
 function inRange(r, ci) { return ci.lon >= r.lon0 && ci.lon <= r.lon1 && ci.lat <= r.lat0 && ci.lat >= r.lat1; }
 $("navMap").addEventListener("click", e => {
   if (mapDragMoved) { mapDragMoved = false; return; }  // that was the end of a pan, not a click
-  const b = $("navMap").getBoundingClientRect(), k = scaleOf($("navMap")), x = (e.clientX - b.left) / k, y = (e.clientY - b.top) / k;
+  const { x, y } = mapXY(e);
   if (mapRange === "galaxy") { const id = galaxyHit(e); if (id) { blinkAt(x, y); act.play(id); } else toggleZoom(x, y); return; }
   let best = null, bd = 16;
   for (const k of mapHits) { const d = Math.hypot(k.x - x, k.y - y); if (d < bd) { bd = d; best = k; } }
@@ -3885,15 +3874,6 @@ $("navMap").addEventListener("click", e => {
 });
 $("rngWorld").addEventListener("click", () => setMapRange("world"));
 $("rngLocal").addEventListener("click", () => setMapRange("local"));
-$("navMap").addEventListener("pointerenter", () => { mapHover = true; });
-$("navMap").addEventListener("pointerleave", () => { mapHover = false; mapHoverKey = null; galHover = null; });
-$("navMap").addEventListener("pointermove", e => {
-  if (mapRange === "galaxy") { galHover = galaxyHit(e); return; }  // the canvas keeps its crosshair in every range (v0.136)
-  const b = $("navMap").getBoundingClientRect(), k = scaleOf($("navMap")), x = (e.clientX - b.left) / k, y = (e.clientY - b.top) / k;
-  let best = null, bd = 14;
-  for (const k of mapHits) { const d = Math.hypot(k.x - x, k.y - y); if (d < bd) { bd = d; best = k; } }
-  mapHoverKey = best ? best.cities[0].name : null;
-});
 /* Drag or two-finger scroll moves around the map. Unzoomed, sideways movement turns the world
    view's globe (it wraps) and vertical scrolling is left to the page; zoomed, it moves in both
    directions, staying inside the map's edges except the world view's sideways wrap. */
@@ -3903,20 +3883,35 @@ function panMap(dx, dy) {
   else mapZ.px += dx;
   mapZ.py += dy;  // clamped when drawn
 }
+/* One handler per pointer event (structure pass). The loupe follows a mouse, or a finger held on the map
+   (v0.130) and settles when it lifts; hover finds the marker under the pointer; a drag pans */
+$("navMap").addEventListener("pointerenter", () => { mapHover = true; });
+$("navMap").addEventListener("pointerleave", () => { mapLens.on = false; mapHover = false; mapHoverKey = null; galHover = null; });
+$("navMap").addEventListener("pointermove", e => {
+  const { x, y } = mapXY(e);
+  if (e.pointerType === "mouse") { if (!mapLens.on) { mapLens.x = x; mapLens.y = y; } mapLens.tx = x; mapLens.ty = y; mapLens.on = true; }
+  if (mapRange === "galaxy") galHover = galaxyHit(e);  // the canvas keeps its crosshair in every range (v0.136)
+  else {
+    let best = null, bd = 14;
+    for (const h of mapHits) { const d = Math.hypot(h.x - x, h.y - y); if (d < bd) { bd = d; best = h; } }
+    mapHoverKey = best ? best.cities[0].name : null;
+  }
+  if (mapDrag) {
+    const k = scaleOf($("navMap")), dx = (e.clientX - mapDrag.x) / k, dy = (e.clientY - mapDrag.y) / k;
+    if (mapDrag.moved || Math.hypot(dx, dy) >= 4) { mapDrag.moved = true; mapDrag.x = e.clientX; mapDrag.y = e.clientY; panMap(dx, dy); }
+  }
+});
 $("navMap").addEventListener("pointerdown", e => {
+  if (e.pointerType !== "mouse") { const { x, y } = mapXY(e); mapLens.x = mapLens.tx = x; mapLens.y = mapLens.ty = y; mapLens.on = true; }
   if (e.button > 0) return;
   mapDrag = { x: e.clientX, y: e.clientY, moved: false };
   try { $("navMap").setPointerCapture(e.pointerId); } catch (_) {}
 });
-$("navMap").addEventListener("pointermove", e => {
-  if (!mapDrag) return;
-  const k = scaleOf($("navMap")), dx = (e.clientX - mapDrag.x) / k, dy = (e.clientY - mapDrag.y) / k;
-  if (!mapDrag.moved && Math.hypot(dx, dy) < 4) return;
-  mapDrag.moved = true; mapDrag.x = e.clientX; mapDrag.y = e.clientY;
-  panMap(dx, dy);
+$("navMap").addEventListener("pointerup", e => {
+  if (e.pointerType !== "mouse") mapLens.on = false;
+  mapDragMoved = !!(mapDrag && mapDrag.moved); mapDrag = null; setTimeout(() => { mapDragMoved = false; }, 0);  // touch fires no click after a drag: the flag mustn't outlive it (v0.160)
 });
-$("navMap").addEventListener("pointerup", () => { mapDragMoved = !!(mapDrag && mapDrag.moved); mapDrag = null; setTimeout(() => { mapDragMoved = false; }, 0); });  // touch fires no click after a drag: the flag mustn't outlive it (v0.160)
-$("navMap").addEventListener("pointercancel", () => { mapDrag = null; });
+$("navMap").addEventListener("pointercancel", e => { if (e.pointerType !== "mouse") mapLens.on = false; mapDrag = null; });
 $("navMap").addEventListener("wheel", e => {
   // Not zoomed: only a sideways swipe moves the map; up and down still scroll the page
   if (mapZ.target <= 1 && (mapRange === "galaxy" || Math.abs(e.deltaX) <= Math.abs(e.deltaY))) return;  // the galaxy has nothing to pan until zoomed
@@ -4010,7 +4005,7 @@ function buildGalaxy() {
   GAL = { table, stars, counts: sizes };
 }
 function galaxyHit(e) {
-  const b = $("navMap").getBoundingClientRect(), s = scaleOf($("navMap")), x = (e.clientX - b.left) / s, y = (e.clientY - b.top) / s;
+  const { x, y } = mapXY(e);
   let best = null, bd = 12;
   for (const p of galPts) { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p.id; } }
   return best;
