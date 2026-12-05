@@ -40,10 +40,10 @@ Header, Output switch (hidden in the static build), presets and keys, art and Le
 | Section | Key names | Notes |
 |---|---|---|
 | Data | `cachedJSON`, `LIVE_INFO`, `ntsFeed`, `STN`, `DATA`, `logLocalHistory` | `DATA` is the server/static switch. Live track info from KEXP, Airtime, radio.co, Radiocult |
-| Art | `halftoneCanvas`, `ditherArt`, `sigilModel`, `drawSigilOn`, `setArt` | Halftone in the browser, matching `art.py`. Sigils are drawn rings with the city code; `kind` (the genre theme) shapes the rings |
-| Output and playback | `mode`, `phonePlay`, `startTuning`, `act` | `act` is the single control path (play, toggle, stop, volume) for both outputs. hls.js loads from jsDelivr only for `.m3u8` streams |
+| Art | `halftoneCanvas`, `ditherArt`, `sigilModel`, `drawSigilOn` (`sigilMatrix`, `sigilBehind`, `sigilRings`, `sigilMark`), `setArt` | Halftone in the browser, matching `art.py`. Sigils are drawn rings with the city code; `kind` (the genre theme) shapes the rings |
+| Output and playback | `outputMode`, `setOutputMode`, `phonePlay`, `startTuning`, `act` | `act` is the single control path (play, toggle, stop, volume) for both outputs. hls.js loads from jsDelivr only for `.m3u8` streams |
 | Readouts | `setLine`, `fitLine`, `drawSignal`, `drawProgress` | Marquee lines re-fit on resize |
-| `render(s)` | | The hub for every state update: status, title lines, art, dial, tape, volume, row highlight, listening stats |
+| `render(s)` | `ui`, `renderListening`, `renderTransport`, `renderLines`, `renderTuning`, `renderVolume` | The hub for every state update: status, title lines, art, dial, tape, volume, row highlight, listening stats. `ui` (made first, so `render()` can run early) holds the listening session, dial, tape and tuner drags, sleep timer, presets, hearts and the board's view |
 | Board | `stationGroup`, `build`, `searchStations`, `loadSchedule`, `loadRecent` | `STATION[id] = {st, group, el}`, and `order` (dial order) |
 | Controls | dial, `haptic`, `previewDial`, `stepPlay`, presets, favorites | `previewDial` buzzes and redraws the tape, so callers don't |
 | Sync | `pack`, `unpack`, `syncLink`, `readSync`, `syncFromAddress` | deflate-raw plus base64url in `#sync2=`; `#st=` tunes to a station |
@@ -51,17 +51,17 @@ Header, Output switch (hidden in the static build), presets and keys, art and Le
 | Sleep and display | `cycleSleep`, `setDisplay`, `crossFade`, `setMode3` | `crossFade()` wraps the browser's view transition for station themes and mode changes |
 | Keys | `KEYS` | One table drives both the keyboard and the help panel |
 | Tape and dial | `GLYPH_ART`, `glyphNudge`, `DIAL_GLYPHS`, `buildTapes`, `drawRing` | Group bands on the tape are `.tband` |
-| Map | `RANGES`, `decodeLand`, `buildCities`, `mapBaseLayer`, `drawMap`, `zoomStep` | The base layer is an offscreen dot grid cached by key. Map canvases use fixed colours, never the tokens |
+| Map | `RANGES`, `decodeLand`, `buildCities`, `mapBaseLayer`, `drawMap` (`drawMapCorners`, `mapClusters`, `drawMapMarkers`, `drawMapLabels`, `drawLocalNote`), `zoomStep`, `mapXY` | The base layer is an offscreen dot grid cached by key. Map canvases use fixed colours, never the tokens |
 | LOCAL | `localState`, `drawLocalBase` | Lazily fetches `static/local/<slug>.json` |
-| Pin field | `mapLens` (the pointer), `pinsTick`, `pinH`, `mapPins` | Springs under the pointer, ripples on the bass |
+| Pin field | `mapPointer`, `pinsTick`, `pinH`, `mapPins`, `mapBlinkStep` | Springs under the pointer, ripples on the bass |
 | Galaxy | `buildGalaxy`, `drawGalaxy`, `galaxyHit` | A polar light table built once, sampled on a fixed grid |
 | Art motion | `shimmerSoon`, `dotModel`, `drawArtDots`, `DOT_STYLE` | Ripples read the halftone's dots back from the image; genre dot styles (rave, xerox) |
-| Level | `LEVEL_MODES`, `drawLevel`, `drawGonio`, `drawPhosphor`, `drawFluid`, `drawReels` | `placeLevel` moves the panel beside Spectrum on phones |
+| Level | `LEVEL_DISPLAYS` (`{ name, draw }`), `drawLevel`, `drawTrace`, `drawMeter`, `drawNeedle`, `drawLoudness`, `drawGonio`, `drawPhosphor`, `drawFluid`, `drawReels` | `placeLevel` moves the panel beside Spectrum on phones |
 | Fit | `fitDesktop`, `scaleOf` | CSS zoom down to 70%; pointer maths divides by `scaleOf(el)` |
 | Signal panel | `drawNext`, `logTrack`, `nearbyChips`, `sunTimes`, `dayNight`, `listenStats` | `fitNext` drops sections from the bottom |
 | Crate, About, year | `toggleCrate`, `openTrackMenu`, `openAbout`, `logYear`, `openWrap`, `stationLink` | The year log is the one record of listening time |
-| Spectrum | `visLevels`, `simLevels`, `VIS_MODES`, `VIS_DRAW`, `drawVisScreen`, `visLoop`, `FRAME_LAYERS` | `visLoop` is the one animation loop; it runs each layer in `FRAME_LAYERS` (both screens, Level, sigil, art dots, map, backdrop, station theme, city band) behind a guard. `visDt` is the frame's length in seconds, for easing |
-| Backdrop | `bd`, `drawBackdrop` | Throttled to about 30 fps; grid cached; a live mask carves out the console |
+| Spectrum | `visLevels`, `simLevels`, `VIS_DISPLAYS` (`{ name, draw, dim }`; `VIS_MODES` is its names), `drawVisScreen`, `visLoop`, `FRAME_LAYERS` | `visLoop` is the one animation loop; it runs each layer in `FRAME_LAYERS` (both screens, Level, sigil, art dots, map, backdrop, station theme, city band) behind a guard. `visDt` is the frame's length in seconds, for easing |
+| Backdrop | `bd`, `drawBackdrop`, `backdropGrid`, `backdropGlobe`, `backdropMask`, `backdropWaves`, `backdropCrosshairs`, `backdropRings`, `backdropRulers`, `bd*` helpers | Throttled to about 30 fps; grid cached; a live mask carves out the console. The parts take the frame `F` |
 | Scenes kit | `dots`, `SPRITES`, `FX` (snow, rain, stars, clouds, fog, club, street, ambient, city), `localSun`, `ground` | Every effect takes the environment `e` and its own state object |
 | Skyline shapes | `SKY_SHAPES` | About 100 path functions, one per landmark, building or landform |
 | City layer | `CITY_PLANS`, `buildCity`, `CITY_LIFE`, `MOTION`, `SHAPE_LIFE`, `FX.city`, `drawCityBand`, `drawCityWings` | See below |
@@ -86,7 +86,7 @@ A plan becomes dots once per size and place; everything else happens per frame.
 | To add | Do this |
 |---|---|
 | A city | A row in `CITY_PLANS`. Landmark names must match exactly anywhere they're used (life, holidays) |
-| A shape | A path function in `SKY_SHAPES`. Terrain also needs `NATURE` and `NATURE_RISE` |
+| A shape | A path function in `SKY_SHAPES`. Terrain also needs a `NATURE` entry (`peakX`, `rise`); a landmark on a hill a `TERRAIN_BASE` entry (`peakX`, `shape`) |
 | A moving shape | `MOTION[shape]` returning `{ dx, dy, sway, moving }` for this frame |
 | Lights on every landmark of a shape | `SHAPE_LIFE[shape](e, m, P, s)`; `m.o` is a mover's offset this frame |
 | One city's own life | `CITY_LIFE[city](e, C, P, s)` |
@@ -145,18 +145,18 @@ Five passes over the whole repo, checked against the code. "Fixed" went in with 
 | 6 | CI ignored the pinned versions | `app/requirements-build.txt` (four pinned packages) is what CI installs; `requirements.txt` adds the server's |
 | 7 | Weather tints sit outside the colour tokens | An agreed exception, noted in HANDOFF and beside `WEATHER_TINTS` |
 
-### Structure pass (proposed)
+### Structure pass (2026-12-05)
 
-These work today but are where the code reads as patched on. Each is a refactor with no change a listener would see.
+Refactors with no change a listener or viewer would see, one commit per row on the `structure-pass` branch. Checked after each row with `selfTest.core()` and a pixel fingerprint: the clock and `Math.random` frozen, then every city scene (8 dates, with weather), the holiday cities on their holiday nights, the sigils in every kind and dot style, every map range, the backdrop (with a tune's rings), all 20 displays and every station palette over every mode, hashed before and after. All matched.
 
-| Area | Now | Better |
+| Area | Result | What changed |
 |---|---|---|
-| Map pointer events | Three `pointermove`, two `pointerdown` and two `pointerleave` handlers, each partly mouse or touch, with the same position maths five times | One handler per event and a `mapXY(e)` helper |
-| Long functions | `drawMap` (seven jobs), `drawBackdrop` (170 lines, a dozen closures rebuilt each frame), `drawSigilOn` (8 parameters, genre branches inline), `render()` | Split into named parts |
-| Early state | Eight `var`s exist so `render()` can run before their line | One `ui` state object created first |
-| Repeated city maths | "Find a landmark by name" in a dozen places; the night curve and window-light curve copied three times with drifting numbers (`.06` and `.08`); the aviation-light envelope twice; three environment objects built by hand with different fields | `markNamed`, `nightAmount`, `windowsLit`, `beaconAlpha`, `makeEnv` |
-| Holiday effects | Composite effects call each other directly, so fireworks inside Diwali draw in front of the skyline; `lamps` picks candles when no other option is set, so a new option turns candles on by accident | Expand sub-effects in `holActive`; an explicit `candles` default |
-| Two seasonal systems | Austin's seasons are code in `CITY_LIFE`; everyone else's are rows in `HOLIDAYS` | A dusk time window in `holActive` would let Austin's be rows too |
-| Shape tables | `NATURE`, `NATURE_RISE` and `TERRAIN_BASE` are parallel tables read by index; `STATION_PAL` entries are arrays read by index | Objects with named fields |
-| Naming | `st` is the station in some functions and a state object in others; `mode` is the output, `DISPLAY.state.mode` the colour mode; `mapLens` is the pointer since the lens was removed | Rename |
-| Displays | Mode names and draw functions in two parallel lists; two state conventions (module globals and per-screen state) | One table of `{ name, draw, dim }`; per-screen state throughout |
+| Map pointer events | Done | One handler per pointer event on the map and a `mapXY(e)` helper |
+| Long functions | Done | `drawMap` calls `drawMapCorners`, `mapClusters`, `drawMapMarkers`, `drawMapLabels`, `drawLocalNote`. `drawBackdrop`'s closures are top-level `bd*` helpers taking the frame, its parts `backdropGrid`, `backdropGlobe`, `backdropMask`, `backdropWaves`, `backdropCrosshairs`, `backdropRings`, `backdropRulers`. `drawSigilOn` keeps its signature and calls `sigilMatrix`, `sigilBehind`, `sigilRings` (`sigilMark` for dot styles). `render()` calls `renderListening`, `renderTransport`, `renderLines`, `renderTuning`, `renderVolume` |
+| Early state | Done | `ui`, made first, holds `listen`, `drag`, `tuneEdit`, `tapeDrag`, `sleep`, `presets`, `favs`, `view`, `favOnly`; `selftest.js` reads `ui.presets` |
+| Repeated city maths | Done | `markNamed`, `nightAmount(sun, edge = .06)`, `windowsLit`, `beaconAlpha`, `makeEnv`. Yumi Co. Radio's scene keeps its `.08` as `nightAmount(sun, .08)` |
+| Holiday effects | Partly | `lamps` draws candles only when asked; Nauryz (Almaty, Bishkek), Ramadan and Tabaski (Dakar) now say `candles: 1`. Sub-effects are not expanded: fireworks and sky lanterns are back-layer effects drawn from inside front-layer ones (Diwali, Orthodox Easter, Loy Krathong), so expanding them would move them behind the skyline. That fix is a visible change, for Robert to decide |
+| Two seasonal systems | Skipped | Austin's bats and grackles fade on hours since sunset rather than a time window, and draw before `SHAPE_LIFE` while front holidays draw after it; as `HOLIDAYS` rows they would draw in a different order |
+| Shape tables | Done | `NATURE` entries are `{ peakX, rise }` (`NATURE_RISE` is gone); `TERRAIN_BASE` entries `{ peakX, shape }`; `STATION_PAL` entries `{ bg, screen, amber, mid, dim, ghost, gglass, line, hueTurn }` via `stationPal()` |
+| Naming | Partly | `mode` is `outputMode` (`setOutputMode`, `drawOutputMode`); `mapLens` is `mapPointer`; `mapLensStep` is `mapBlinkStep`. `st` is left: it is the station in about 400 places and an effect's state across `FX` and the scenes, too many to rename safely by hand |
+| Displays | Partly | `VIS_DISPLAYS` of `{ name, draw, dim }` and `LEVEL_DISPLAYS` of `{ name, draw }` (the Level branches are now `drawTrace`, `drawMeter`, `drawNeedle`, `drawLoudness`); `VIS_MODES` and `LEVEL_MODES` remain as the names. Per-screen state is not done: Spectrum's peaks and VU's needles are shared by both screens, so splitting them would change a display shown on both |
