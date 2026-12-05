@@ -1444,6 +1444,17 @@ let S = null;            // last state from the server
 let order = [];          // flat station ids in dial order
 let volDragging = false;
 let schedule = {};
+/* Interface state that render() and other early callers read before the code that owns it runs (structure pass):
+   one object, made first. presets and favs are filled where the presets and hearts are built */
+const ui = {
+  listen: null,    // { id, since } while a station is playing
+  drag: null,      // a turn of the dial in progress
+  tuneEdit: null,  // typing a station number on the tuner
+  tapeDrag: null,  // a drag, fling or wheel on the tape
+  sleep: null,     // the sleep timer: { step, until }
+  presets: null, favs: null,
+  view: store.get("piRadioView", "group"), favOnly: store.get("piRadioFavOnly", false),
+};
 const pad = (n) => String(n).padStart(2, "0");
 const hhmm = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });  // h23: midnight is 00:00, never 24:00
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -2189,17 +2200,17 @@ function drawProgress(now) {
 function render(s) {
   if (!s) return;
   S = s;
-  if (drag || tapeDrag || tuneEdit) return;  // mid-turn on the dial or tape, or typing a number; release repaints
+  if (ui.drag || ui.tapeDrag || ui.tuneEdit) return;  // mid-turn on the dial or tape, or typing a number; release repaints
   if (s.player !== "phone") setNote(s.player === "mock" ? "MOCK PLAYER: NO SOUND. START MPD OR RUN ON THE PI." : "");
   mediaMeta(s);
 
   const on = s.playing, id = s.station.id;
   // Listening timer: starts when a station starts playing, restarts on a new station, clears on stop.
-  if (!on) { flushListen(); listen = null; endSleep(); }
-  else if (!listen || listen.id !== id) {
+  if (!on) { flushListen(); ui.listen = null; endSleep(); }
+  else if (!ui.listen || ui.listen.id !== id) {
     flushListen();
-    listen = { id, since: Date.now() };
-    listen.saved = listen.since;
+    ui.listen = { id, since: Date.now() };
+    ui.listen.saved = ui.listen.since;
     const st0 = statFor(id);
     st0.prevLast = st0.last; st0.last = new Date().toISOString(); st0.sessions++;
     store.set("piRadioListen", listenStats);
@@ -2312,7 +2323,7 @@ function stationGroup(g, startN) {
 const fold = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function searchStations() {
   const q = fold($("stSearch").value).trim(), words = q.split(/\s+/).filter(Boolean), list = document.querySelector(".list");
-  const narrowed = words.length || favOnly;
+  const narrowed = words.length || ui.favOnly;
   $("stClear").hidden = !q;
   list.classList.toggle("searching", !!words.length);  // a search opens every group and sets the schedule aside
   list.classList.toggle("narrowed", !!narrowed);
@@ -2321,7 +2332,7 @@ function searchStations() {
     let n = 0;
     sec.querySelectorAll(".rw").forEach(w => {
       const r = w.querySelector(".row"), hay = r.dataset.q + " " + fold(r.querySelector(".sub").textContent);  // what's on now counts too
-      const hit = words.every(x => hay.includes(x)) && (!favOnly || favs.has(w.dataset.id));
+      const hit = words.every(x => hay.includes(x)) && (!ui.favOnly || ui.favs.has(w.dataset.id));
       w.classList.toggle("miss", !hit); if (hit) n++;
     });
     sec.classList.toggle("miss", !n);
@@ -2404,7 +2415,7 @@ async function loadRecent() {
   const key = JSON.stringify(d.slice(0, 16));
   if (key === recentKey) return;  // rewriting it would restart the scroll
   recentKey = key;
-  if (view === "recent") setView("recent", false);  // the Recent sort follows what's been played
+  if (ui.view === "recent") setView("recent", false);  // the Recent sort follows what's been played
   const sep = `<span class="sep" aria-hidden="true">◆</span>`;
   const items = d.slice(0, 16).map(h =>
     `<button class="rp" data-name="${esc(h.station)}"><span class="t">${hhmm(h.at)}</span>${esc(h.station.toUpperCase())}` +
@@ -2425,23 +2436,22 @@ async function loadRecent() {
 }
 
 /* Clock */
-var listen = null;  // { id, since } while a station is playing (var: render() can run first)
 function elapsed() {
-  if (!listen) return "";
-  const t = Math.floor((Date.now() - listen.since) / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60;
+  if (!ui.listen) return "";
+  const t = Math.floor((Date.now() - ui.listen.since) / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60;
   return (h ? h + ":" + pad(m) : m) + ":" + pad(t % 60);
 }
 function tick() {
   const d = new Date();
-  if (listen && $("timer")) $("timer").textContent = elapsed();
-  if (d.getSeconds() === 0 && view === "time" && timeSlots() !== timeKey) setView("time", false);
+  if (ui.listen && $("timer")) $("timer").textContent = elapsed();
+  if (d.getSeconds() === 0 && ui.view === "time" && timeSlots() !== timeKey) setView("time", false);
   if (d.getSeconds() === 0) { const st = STN[selectedId()]; if (st && st.tz) document.querySelectorAll(".roTime").forEach(e => e.textContent = localTime(st.tz)); }
   if (d.getSeconds() % 15 === 0) drawNext();
   if (d.getSeconds() % 5 === 0 && S) drawSignal(S.signal || {}, S.playing);  // picks up the temperature once the weather has come in
   if (d.getSeconds() % 30 === 0) flushListen();
-  if (sleep) sleepTick();
+  if (ui.sleep) sleepTick();
   $("clock").innerHTML = `${pad(d.getHours())}<i>:</i>${pad(d.getMinutes())}`;
-  if (d.getSeconds() % 10 === 0 && S && S.now && !drag) drawProgress(S.now);
+  if (d.getSeconds() % 10 === 0 && S && S.now && !ui.drag) drawProgress(S.now);
 }
 
 /* Keys and play/stop */
@@ -2453,7 +2463,6 @@ $("outPhone").addEventListener("click", () => setMode("phone"));
    While dragging only the dial and the station name move. Nothing plays until release, so the
    keys above stay put, and the phone starts audio inside the release gesture as Safari requires. */
 const STEP_DEG = 24;
-var drag = null;  // var: render() checks it and can run before this line
 function dialGeom(e) {
   const r = $("dial").getBoundingClientRect();
   const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
@@ -2491,38 +2500,38 @@ $("dial").addEventListener("pointerdown", e => {
   if (e.button > 0) return;
   e.preventDefault();  // no text selection or focus jumps while dragging with a mouse
   const g = dialGeom(e);
-  drag = { last: g.angle, acc: 0, x: e.clientX, y: e.clientY, moved: false, idx: currentIndex(), start: currentIndex() };
+  ui.drag = { last: g.angle, acc: 0, x: e.clientX, y: e.clientY, moved: false, idx: currentIndex(), start: currentIndex() };
   try { $("dial").setPointerCapture(e.pointerId); } catch (_) {}
 });
 $("dial").addEventListener("pointermove", e => {
-  if (!drag) return;
+  if (!ui.drag) return;
   e.preventDefault();
   const g = dialGeom(e);
-  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) drag.moved = true;
+  if (Math.hypot(e.clientX - ui.drag.x, e.clientY - ui.drag.y) > 8) ui.drag.moved = true;
   // Near the centre a tiny finger movement is a huge angle; ignore it there.
-  if (g.dist < g.radius * 0.3) { drag.last = g.angle; return; }
-  let d = g.angle - drag.last;
+  if (g.dist < g.radius * 0.3) { ui.drag.last = g.angle; return; }
+  let d = g.angle - ui.drag.last;
   if (d > 180) d -= 360;
   if (d < -180) d += 360;
-  drag.last = g.angle;
-  if (!drag.moved) return;
-  drag.acc += d;
-  while (Math.abs(drag.acc) >= STEP_DEG) {
-    const turn = drag.acc > 0 ? 1 : -1;  // 1 = the hand moved clockwise
-    drag.acc -= turn * STEP_DEG;
+  ui.drag.last = g.angle;
+  if (!ui.drag.moved) return;
+  ui.drag.acc += d;
+  while (Math.abs(ui.drag.acc) >= STEP_DEG) {
+    const turn = ui.drag.acc > 0 ? 1 : -1;  // 1 = the hand moved clockwise
+    ui.drag.acc -= turn * STEP_DEG;
     // The ring follows the hand: turning it clockwise brings up the station on the left (the previous one)
-    drag.idx = ((drag.idx < 0 ? 0 : drag.idx) - turn + order.length) % order.length;
-    previewDial(drag.idx);
+    ui.drag.idx = ((ui.drag.idx < 0 ? 0 : ui.drag.idx) - turn + order.length) % order.length;
+    previewDial(ui.drag.idx);
   }
 });
 $("dial").addEventListener("pointerup", () => {
-  if (!drag) return;
-  const d = drag; drag = null;
+  if (!ui.drag) return;
+  const d = ui.drag; ui.drag = null;
   if (!d.moved) act.toggle();
   else if (d.idx !== d.start && d.idx >= 0) act.play(order[d.idx]);
   else if (S) render(S);  // turned and came back: restore the display
 });
-$("dial").addEventListener("pointercancel", () => { drag = null; if (S) render(S); });
+$("dial").addEventListener("pointercancel", () => { ui.drag = null; if (S) render(S); });
 
 /* Scrolling over the dial (mouse wheel or trackpad, either direction) steps through stations: down or
    right for the next, up or left for the previous. It previews as it goes and tunes once the
@@ -2531,19 +2540,19 @@ let dialWheelAcc = 0, dialWheelTimer = null;
 $("dial").addEventListener("wheel", e => {
   e.preventDefault();
   const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-  if (!tapeDrag) { const i = currentIndex(); tapeDrag = { wheel: true, start: i < 0 ? 0 : i, idx: i < 0 ? 0 : i }; }
+  if (!ui.tapeDrag) { const i = currentIndex(); ui.tapeDrag = { wheel: true, start: i < 0 ? 0 : i, idx: i < 0 ? 0 : i }; }
   // A mouse wheel notch (line mode, or a big jump) is one station; a trackpad needs ~40px per station
   dialWheelAcc += e.deltaMode === 1 || Math.abs(d) >= 80 ? Math.sign(d) * 40 : d;
   while (Math.abs(dialWheelAcc) >= 40) {
     const dir = dialWheelAcc > 0 ? 1 : -1;
     dialWheelAcc -= dir * 40;
-    tapeDrag.idx = (tapeDrag.idx + dir + order.length) % order.length;
-    previewDial(tapeDrag.idx);
+    ui.tapeDrag.idx = (ui.tapeDrag.idx + dir + order.length) % order.length;
+    previewDial(ui.tapeDrag.idx);
   }
   clearTimeout(dialWheelTimer);
   dialWheelTimer = setTimeout(() => {
-    const t = tapeDrag;
-    tapeDrag = null; dialWheelAcc = 0;
+    const t = ui.tapeDrag;
+    ui.tapeDrag = null; dialWheelAcc = 0;
     if (!t || !t.wheel) return;
     if (t.idx !== t.start) act.play(order[t.idx]); else if (S) render(S);
   }, 380);
@@ -2553,7 +2562,7 @@ $("dial").addEventListener("wheel", e => {
    which iPhones need before they'll start audio. */
 function randomPlay() {  // any station but the current one; only favorites while the list shows favorites
   haptic();
-  const cur = order[currentIndex()], fav = favOnly ? order.filter(id => favs.has(id)) : [];
+  const cur = order[currentIndex()], fav = ui.favOnly ? order.filter(id => ui.favs.has(id)) : [];
   const pool = (fav.length > 1 || (fav.length === 1 && fav[0] !== cur) ? fav : order).filter(id => id !== cur);
   act.play(pool[Math.floor(Math.random() * pool.length)]);
 }
@@ -2569,10 +2578,9 @@ $("dialNext").addEventListener("click", () => stepPlay(1));
 $("tuneNext").addEventListener("click", () => stepPlay(1));
 // Tap the readout to type a station number (v0.164), like a remote: it tunes when you pause, or at once when no
 // further digit could make a station; Go tunes, Esc or tapping away with nothing typed leaves it. PLAY/STOP is above
-var tuneEdit = null;  // var: render() checks it
 function tuneEditStop(commit) {
-  const ed = tuneEdit; if (!ed) return;
-  tuneEdit = null; clearTimeout(ed.timer);
+  const ed = ui.tuneEdit; if (!ed) return;
+  ui.tuneEdit = null; clearTimeout(ed.timer);
   const inp = $("tuneIn"); inp.hidden = true; if (document.activeElement === inp) inp.blur();
   $("tuneRead").classList.remove("editing", "full");
   const n = parseInt(ed.digits, 10), ok = commit && n >= 1 && n <= order.length;
@@ -2580,16 +2588,16 @@ function tuneEditStop(commit) {
   else if (S) render(S);
 }
 $("tuneRead").addEventListener("click", () => {
-  if (tuneEdit) return tuneEditStop(true);
+  if (ui.tuneEdit) return tuneEditStop(true);
   const inp = $("tuneIn");
-  tuneEdit = { digits: "", timer: 0 };
+  ui.tuneEdit = { digits: "", timer: 0 };
   inp.value = ""; inp.hidden = false; inp.focus();  // in the tap itself, or iOS won't raise the keyboard
   $("tuneRead").classList.add("editing"); $("tuneNum").textContent = "";
   setLine($("line2"), "TYPE A STATION NUMBER");
   haptic();
 });
 $("tuneIn").addEventListener("input", () => {
-  const ed = tuneEdit, inp = $("tuneIn"); if (!ed) return;
+  const ed = ui.tuneEdit, inp = $("tuneIn"); if (!ed) return;
   const max = String(order.length).length, digits = inp.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, max);
   inp.value = ed.digits = digits; clearTimeout(ed.timer);
   const n = parseInt(digits, 10), full = !digits ? false : n * 10 > order.length;
@@ -2601,12 +2609,12 @@ $("tuneIn").addEventListener("input", () => {
   setLine($("line2"), full ? "TUNING" : "TUNES WHEN YOU PAUSE");
   ed.timer = setTimeout(() => tuneEditStop(true), full ? 350 : 1200);
 });
-$("tuneRead").addEventListener("pointerdown", e => { if (tuneEdit) e.preventDefault(); });  // keep the field focused so this tap tunes
+$("tuneRead").addEventListener("pointerdown", e => { if (ui.tuneEdit) e.preventDefault(); });  // keep the field focused so this tap tunes
 $("tuneIn").addEventListener("keydown", e => {
   if (e.key === "Enter") { e.preventDefault(); tuneEditStop(true); }
   else if (e.key === "Escape") { e.preventDefault(); tuneEditStop(false); }
 });
-$("tuneIn").addEventListener("blur", () => { if (tuneEdit) tuneEditStop(!!tuneEdit.digits); });  // the keyboard's Done, or a tap elsewhere
+$("tuneIn").addEventListener("blur", () => { if (ui.tuneEdit) tuneEditStop(!!ui.tuneEdit.digits); });  // the keyboard's Done, or a tap elsewhere
 /* Tap, hold and swipe on one element (v0.168): a hold fires at 480 ms with a tick, a swipe needs 40 px sideways */
 function gestures(el, { tap, hold, swipe }) {
   let p = null;
@@ -2644,16 +2652,16 @@ $("artScreen").addEventListener("pointermove", e => { if (e.pointerType === "mou
 /* Presets 1-12 (six on show, swipe for 7-12), like a car radio. Tap plays the slot; hold (or tap an empty slot) stores the
    station that's selected now. Slots 1 and 2 start as NTS 1 and 2. Kept on this device. */
 const PRESET_COUNT = 12;  // one row of six on screen, 7-12 a swipe away
-var presets = store.get("piRadioPresets", ["nts1", "nts2"]);
-presets = presets.concat(Array(PRESET_COUNT).fill(null)).slice(0, PRESET_COUNT);  // older saves had six
+ui.presets = store.get("piRadioPresets", ["nts1", "nts2"]);
+ui.presets = ui.presets.concat(Array(PRESET_COUNT).fill(null)).slice(0, PRESET_COUNT);  // older saves had six
 const HOLD_MS = 600;
 function shortName(id) {
   return (NAMES[id] || id).replace(/^The /, "").replace(/ Radio$/, "").toUpperCase();
 }
 function selectedId() { return (mode === "phone" && local.id) || (S && S.station.id) || null; }
 function buildPresets() {
-  presets = presets.map(id => (id && URLS[id] ? id : null));  // drop stations that no longer exist
-  $("presets").innerHTML = presets.map((_, i) => `<button class="preset cham" data-slot="${i}"><b>${i + 1}</b><small></small></button>`).join("");
+  ui.presets = ui.presets.map(id => (id && URLS[id] ? id : null));  // drop stations that no longer exist
+  $("presets").innerHTML = ui.presets.map((_, i) => `<button class="preset cham" data-slot="${i}"><b>${i + 1}</b><small></small></button>`).join("");
   [...$("presets").children].forEach((b, i) => {
     let hold = null;
     b.addEventListener("pointerdown", e => {
@@ -2688,7 +2696,7 @@ $("presets").addEventListener("wheel", e => {
 }, { passive: false });
 function drawPresets(cur, on) {
   [...$("presets").children].forEach((b, i) => {
-    const id = presets[i];
+    const id = ui.presets[i];
     b.classList.toggle("empty", !id);
     b.classList.toggle("on", !!(on && id && id === cur));
     if (!b.classList.contains("saved")) b.querySelector("small").textContent = id ? shortName(id) : "--";
@@ -2698,13 +2706,13 @@ function drawPresets(cur, on) {
 function pressPreset(i) {
   haptic();
   showPresetPage(i);
-  if (presets[i]) act.play(presets[i]);
+  if (ui.presets[i]) act.play(ui.presets[i]);
   else savePreset(i);
 }
 function savePreset(i, id = selectedId()) {
   if (!id) return;
-  presets[i] = id;
-  store.set("piRadioPresets", presets);
+  ui.presets[i] = id;
+  store.set("piRadioPresets", ui.presets);
   setFav(id, true);  // a saved station is a favorite
   showPresetPage(i);
   if (navigator.vibrate) navigator.vibrate(20);
@@ -2725,14 +2733,14 @@ function rowHold(b, id) {
   b.addEventListener("contextmenu", e => { e.preventDefault(); stop(); if (!b._held) openSheet(id); });
 }
 function openSheet(id) {
-  const st = STN[id] || {}, n = order.indexOf(id) + 1, playing = id === selectedId() && S && S.playing, fav = favs.has(id);
+  const st = STN[id] || {}, n = order.indexOf(id) + 1, playing = id === selectedId() && S && S.playing, fav = ui.favs.has(id);
   $("sheetCard").innerHTML = `<div class="sh-head"><b class="glow">${pad(n)}</b><div><h3>${esc((st.name || id).toUpperCase())}</h3>` +
     `<div class="sub">${esc([st.city || st.place, st.genre].filter(Boolean).join(" · ").toUpperCase())}</div></div></div>` +
     `<div class="sh-keys"><button class="key cham" data-sa="play">${playing ? "STOP" : "PLAY"}</button>` +
     `<button class="key cham${fav ? " on" : ""}" data-sa="fav">${HEART}${fav ? "HEARTED" : "HEART"}</button>` +
     `<button class="key cham" data-sa="share">SHARE</button><button class="key cham" data-sa="about">ABOUT</button></div>` +
     `<span class="label">Save to a preset</span><div class="sh-presets">` +
-    presets.map((p, i) => `<button class="preset cham${p === id ? " on" : ""}${p ? "" : " empty"}" data-sp="${i}"><b>${i + 1}</b><small>${p ? esc(shortName(p)) : "--"}</small></button>`).join("") +
+    ui.presets.map((p, i) => `<button class="preset cham${p === id ? " on" : ""}${p ? "" : " empty"}" data-sp="${i}"><b>${i + 1}</b><small>${p ? esc(shortName(p)) : "--"}</small></button>`).join("") +
     `</div><button class="key cham" data-sa="close">CLOSE</button>`;
   $("rowSheet").dataset.id = id; $("rowSheet").hidden = false;
   $("sheetCard").querySelector("[data-sa=play]").focus({ preventScroll: true });
@@ -2750,7 +2758,7 @@ $("rowSheet").addEventListener("click", e => {
   haptic();
   const k = a.dataset.sa;
   if (k === "play") { closeSheet(); if (id === selectedId()) act.toggle(); else act.play(id); }
-  else if (k === "fav") { setFav(id, !favs.has(id)); openSheet(id); }
+  else if (k === "fav") { setFav(id, !ui.favs.has(id)); openSheet(id); }
   else if (k === "share") shareOrCopy(a, stationLink(id), (NAMES[id] || id) + " on Per Annum Sound");
   else if (k === "about") { closeSheet(); openAbout(id); }
   else closeSheet();
@@ -2877,27 +2885,27 @@ setAwake(wakeOn);
 
 /* Favorites (v0.105): a heart on each row. The first time, the presets are hearted; after that a
    preset saved is hearted too, and any heart can be taken off. Kept on this device */
-var favs = new Set(store.get("piRadioFavs", null) || presets.filter(Boolean));
+ui.favs = new Set(store.get("piRadioFavs", null) || ui.presets.filter(Boolean));
 const HEART = '<svg viewBox="0 0 7 6" aria-hidden="true"><path class="edge" fill="currentColor" d="M1 0h2v1H1zM4 0h2v1H4zM0 1h1v2H0zM3 1h1v1H3zM6 1h1v2H6zM1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3z"/>' +
   '<path class="fill" fill="currentColor" d="M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z"/></svg>';
 function favButton(id) {
   const b = document.createElement("button");
   b.className = "fav"; b.dataset.fav = id; b.innerHTML = HEART;
-  b.onclick = () => setFav(id, !favs.has(id));
+  b.onclick = () => setFav(id, !ui.favs.has(id));
   drawFav(b, id);
   return b;
 }
 function drawFav(b, id) {
-  const on = favs.has(id);
+  const on = ui.favs.has(id);
   b.classList.toggle("on", on);
   b.setAttribute("aria-pressed", on);
   b.setAttribute("aria-label", `${on ? "Remove" : "Add"} ${NAMES[id] || id} ${on ? "from" : "to"} favorites`);
 }
 function setFav(id, on) {
-  on ? favs.add(id) : favs.delete(id);
-  store.set("piRadioFavs", [...favs]);
+  on ? ui.favs.add(id) : ui.favs.delete(id);
+  store.set("piRadioFavs", [...ui.favs]);
   document.querySelectorAll(`.fav[data-fav="${id}"]`).forEach(b => drawFav(b, id));
-  if (favOnly) searchStations();
+  if (ui.favOnly) searchStations();
 }
 
 /* Favorites on another device (v0.106): a link holding the hearts and presets. COPY LINK shares or
@@ -2924,7 +2932,7 @@ async function unpack(code) {
 let syncCached = "";
 async function syncLink() {
   const others = Object.assign({}, store.get("piRadioYearsFrom", {}));
-  syncCached = location.origin + location.pathname + "#sync2=" + await pack({ v: 2, d: DEVICE, f: [...favs], p: presets, c: crate, y: getYears(), o: others });
+  syncCached = location.origin + location.pathname + "#sync2=" + await pack({ v: 2, d: DEVICE, f: [...ui.favs], p: ui.presets, c: crate, y: getYears(), o: others });
   return syncCached;
 }
 async function readSync(text) {
@@ -2949,7 +2957,7 @@ function askSync(data) {
   const newTracks = (data.crate || []).filter(c => !inCrate(c.title)).length, devs = Object.keys(logs).length;
   if (!data.favs.length && !data.presets.some(Boolean) && !newTracks && !devs) return false;
   syncPending = Object.assign({}, data, { logs });
-  const add = data.favs.filter(id => !favs.has(id)).length, set = data.presets.filter(Boolean).length;
+  const add = data.favs.filter(id => !ui.favs.has(id)).length, set = data.presets.filter(Boolean).length;
   let ms = 0; for (const d in logs) for (const y in logs[d]) for (const id in logs[d][y].ms || {}) ms += logs[d][y].ms[id];
   $("syncText").innerHTML = `LOAD FROM THIS LINK?<br><br><b>${add}</b> HEART${add === 1 ? "" : "S"} ADDED TO YOURS` +
     `<br><b>${set}</b> PRESET${set === 1 ? "" : "S"} SET` + (set ? `, THE REST KEPT` : `: YOURS ARE KEPT`) +
@@ -2965,10 +2973,10 @@ $("syncAsk").addEventListener("click", e => { if (e.target === $("syncAsk")) clo
 $("syncYes").addEventListener("click", () => {
   const d = syncPending;
   if (!d) return closeSync();
-  d.favs.forEach(id => favs.add(id));
-  store.set("piRadioFavs", [...favs]);
-  presets = presets.map((id, i) => d.presets[i] || id);  // the link's filled slots; its empty ones leave this device's alone
-  store.set("piRadioPresets", presets);
+  d.favs.forEach(id => ui.favs.add(id));
+  store.set("piRadioFavs", [...ui.favs]);
+  ui.presets = ui.presets.map((id, i) => d.presets[i] || id);  // the link's filled slots; its empty ones leave this device's alone
+  store.set("piRadioPresets", ui.presets);
   (d.crate || []).forEach(c => { if (!inCrate(c.title)) crate.push(c); });  // tracks join, oldest kept first
   crate.sort((a, b) => (b.at || "").localeCompare(a.at || "")); store.set("piRadioCrate", crate);
   if (d.logs && Object.keys(d.logs).length) store.set("piRadioYearsFrom", Object.assign(store.get("piRadioYearsFrom", {}), d.logs));  // a device's newer log replaces its older one
@@ -3011,7 +3019,6 @@ window.addEventListener("hashchange", syncFromAddress);
 
 /* Sort: regroups the board by genre family, place, name or when last played. The rows move into
    the other columns and back, so there's one of each. Groups is the board as built */
-var view = store.get("piRadioView", "group"), favOnly = store.get("piRadioFavOnly", false);
 const VIEW_NAMES = { group: "GROUP", genre: "GENRE", place: "PLACE", az: "A–Z", recent: "RECENT", time: "TIME" };
 // Time: what time of day it is at each station now, so breakfast shows or late nights can be found
 // round the world. Earliest first within each part of the day; it regroups as the hours turn
@@ -3089,17 +3096,17 @@ let viewCall = 0;
 const altClosed = new Set();  // "view:section" closed by hand in the other views, for this visit
 async function setView(v, save = true) {
   const call = ++viewCall;
-  view = VIEW_NAMES[v] ? v : "group";
-  if (save) store.set("piRadioView", view);
+  ui.view = VIEW_NAMES[v] ? v : "group";
+  if (save) store.set("piRadioView", ui.view);
   const main = $("colsMain"), alt = $("colsAlt");
   if (SCHED) SCHED._home.appendChild(SCHED);  // home first, so clearing the other columns can't take it with them
-  if (view === "group") {
+  if (ui.view === "group") {
     order.forEach(id => STATION[id].el._home.appendChild(STATION[id].el));  // back where they were built
     if (SCHED) SCHED._home.appendChild(SCHED);  // after NTS Live's rows
     [...alt.children].forEach(c => c.replaceChildren());
     main.hidden = false; alt.hidden = true;
   } else {
-    const buckets = await viewBuckets(view), cols = [...alt.children];
+    const buckets = await viewBuckets(ui.view), cols = [...alt.children];
     if (call !== viewCall) return;  // another view was picked while this one waited
     // A regroup (the Time sort on the hour) keeps the scroll, the focus and any sections closed by hand
     const y = scrollY, focused = document.activeElement && alt.contains(document.activeElement) ? document.activeElement : null;
@@ -3107,14 +3114,14 @@ async function setView(v, save = true) {
     const colOf = splitColumns(buckets.map(([, l]) => l.length + 2));  // a heading weighs about two rows
     buckets.forEach((b, k) => {
       const sec = document.createElement("section");
-      const open = !altClosed.has(view + ":" + b[0]);
+      const open = !altClosed.has(ui.view + ":" + b[0]);
       sec.className = "group" + (open ? " open" : "");
       sec.innerHTML = `<button class="g-head" aria-expanded="${open}"><span>${esc(b[0].toUpperCase())}</span>` +
         `<span class="g-count">${pad(b[1].length)}</span><span class="chev" aria-hidden="true">▸</span></button>` +
         `<div class="g-body"><div class="g-inner"></div></div>`;
       const head = sec.querySelector(".g-head");
       head.onclick = () => {
-        const isOpen = sec.classList.toggle("open"), key = view + ":" + b[0];
+        const isOpen = sec.classList.toggle("open"), key = ui.view + ":" + b[0];
         head.setAttribute("aria-expanded", isOpen);
         isOpen ? altClosed.delete(key) : altClosed.add(key);
       };
@@ -3130,28 +3137,28 @@ async function setView(v, save = true) {
   }
   drawFilter();
   searchStations();
-  timeKey = view === "time" ? timeSlots() : "";
+  timeKey = ui.view === "time" ? timeSlots() : "";
 }
 // The Time sort regroups on the minute, but only when a station's hour has turned
 let timeKey = "";
 const timeSlots = () => { const now = new Date(); return order.map(id => Math.floor(daypart(STATION[id].st, now).at)).join(); };
 function drawFilter() {
-  document.querySelectorAll("#fpanel [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view));
-  document.querySelectorAll("#fpanel [data-fav]").forEach(b => b.classList.toggle("on", !!+b.dataset.fav === favOnly));
+  document.querySelectorAll("#fpanel [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === ui.view));
+  document.querySelectorAll("#fpanel [data-fav]").forEach(b => b.classList.toggle("on", !!+b.dataset.fav === ui.favOnly));
   const btn = $("filterBtn");
   if (!btn.firstChild) btn.innerHTML = FILTER_MARK;
-  btn.classList.toggle("set", view !== "group");
-  btn.setAttribute("aria-label", `Sort and filter: sorted by ${VIEW_NAMES[view].toLowerCase()}`);
-  btn.title = view !== "group" ? `Sorted by ${VIEW_NAMES[view].toLowerCase()}` : "Sort and filter";
+  btn.classList.toggle("set", ui.view !== "group");
+  btn.setAttribute("aria-label", `Sort and filter: sorted by ${VIEW_NAMES[ui.view].toLowerCase()}`);
+  btn.title = ui.view !== "group" ? `Sorted by ${VIEW_NAMES[ui.view].toLowerCase()}` : "Sort and filter";
   const fb = $("favBtn");
   if (!fb.firstChild) fb.innerHTML = HEART;
-  fb.setAttribute("aria-pressed", favOnly);
+  fb.setAttribute("aria-pressed", ui.favOnly);
   fb.setAttribute("aria-label", "Favorites only");  // a toggle: aria-pressed says whether it's on
 }
 // Three lines, each shorter than the last: the filter mark, drawn in pixels like the heart
 const FILTER_MARK = '<svg viewBox="0 0 7 6" aria-hidden="true"><path fill="currentColor" d="M0 0h7v1H0zM1 2.5h5v1H1zM2.5 5h2v1h-2z"/></svg>';
-function setFavOnly(on) { favOnly = on; store.set("piRadioFavOnly", favOnly); drawFilter(); searchStations(); }
-$("favBtn").addEventListener("click", () => setFavOnly(!favOnly));
+function setFavOnly(on) { ui.favOnly = on; store.set("piRadioFavOnly", ui.favOnly); drawFilter(); searchStations(); }
+$("favBtn").addEventListener("click", () => setFavOnly(!ui.favOnly));
 function toggleFilter(open = $("fpanel").hidden) {
   $("fpanel").hidden = !open;
   if (open) syncLink();  // ready before COPY LINK is tapped
@@ -3165,7 +3172,6 @@ document.addEventListener("pointerdown", e => { if (!$("fpanel").hidden && !e.ta
 /* Sleep timer: tap ZZ (or press S) while playing to cycle 15, 30, 60, 90 min, off.
    The countdown shows in the header; the last 10 s fade out where the device allows volume. */
 const SLEEP_MIN = [15, 30, 60, 90];
-var sleep = null;  // { step, until }
 function clockOf(ms) {
   const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60;
   return (h ? h + ":" + pad(m) : m) + ":" + pad(t % 60);
@@ -3232,23 +3238,23 @@ document.addEventListener("pointerdown", e => {
 setDisplay({});
 function cycleSleep() {
   if (!S || !S.playing) return;
-  const step = sleep ? sleep.step + 1 : 0;
-  if (step < SLEEP_MIN.length) sleep = { step, until: Date.now() + SLEEP_MIN[step] * 60000 };
+  const step = ui.sleep ? ui.sleep.step + 1 : 0;
+  if (step < SLEEP_MIN.length) ui.sleep = { step, until: Date.now() + SLEEP_MIN[step] * 60000 };
   else endSleep();
   drawSleep();
 }
 function drawSleep() {
-  $("sleepBtn").classList.toggle("on", !!sleep);
-  $("sleepBtn").textContent = sleep ? "ZZ " + clockOf(sleep.until - Date.now()) : "ZZ";
-  $("sleepBtn").classList.toggle("warn", !!sleep && sleep.until - Date.now() < 60000);
+  $("sleepBtn").classList.toggle("on", !!ui.sleep);
+  $("sleepBtn").textContent = ui.sleep ? "ZZ " + clockOf(ui.sleep.until - Date.now()) : "ZZ";
+  $("sleepBtn").classList.toggle("warn", !!ui.sleep && ui.sleep.until - Date.now() < 60000);
 }
 function endSleep() {
-  if (sleep && mode === "phone" && canSetVolume) audio.volume = local.volume / 100;  // undo any fade
-  sleep = null;
+  if (ui.sleep && mode === "phone" && canSetVolume) audio.volume = local.volume / 100;  // undo any fade
+  ui.sleep = null;
   drawSleep();
 }
 function sleepTick() {
-  const left = sleep.until - Date.now();
+  const left = ui.sleep.until - Date.now();
   if (left <= 0) { endSleep(); act.stop(); return; }
   if (left < 10000 && mode === "phone" && canSetVolume) audio.volume = (local.volume / 100) * left / 10000;
   drawSleep();
@@ -3266,7 +3272,7 @@ const KEYS = [
   [[], "SHIFT + KEY", "Save this station to that preset"],
   [["s"], "S", "Sleep timer: 15, 30, 60, 90 min, off", () => cycleSleep()],
   [["r"], "R", "Random station", () => randomPlay()],
-  [["f"], "F", "Heart this station, or unheart it", () => { const id = selectedId(); if (id) setFav(id, !favs.has(id)); }],
+  [["f"], "F", "Heart this station, or unheart it", () => { const id = selectedId(); if (id) setFav(id, !ui.favs.has(id)); }],
   [["a"], "A", "About this station", () => $("about").hidden ? openAbout() : closeAbout()],
   [["t"], "T", "Display mode: Lunar, Eclipse, Solar", () => cycleTheme()],
   [["[", "]"], "[ ]", "Brightness down / up", e => setDisplay({ lum: DISPLAY.state.lum + (e.key === "]" ? 5 : -5) })],
@@ -3351,7 +3357,6 @@ function buildTapes() {
     }).join("");
   });
 }
-var tapeDrag = null;  // var: render() checks it
 // v0.164: the tape follows the finger to the pixel (it used to jump a station at a time behind a .35 s ease), keeps going
 // when flicked, slows like a weighted wheel, and settles on a station; each station it passes ticks the haptic
 let tapeFling = 0;
@@ -3360,31 +3365,31 @@ const tapeRubber = x => { const m = tapeMax(); return x < 0 ? x / 3 : x > m ? m 
 function tapeTo(px, live) {  // px: the tape's offset; marks and previews the station nearest the needle
   const idx = Math.max(0, Math.min(order.length - 1, Math.round(px / TAPE_STEP)));
   drawTapes(idx, px, live);
-  if (tapeDrag && idx !== tapeDrag.idx) { tapeDrag.idx = idx; previewDial(idx, true); }
+  if (ui.tapeDrag && idx !== ui.tapeDrag.idx) { ui.tapeDrag.idx = idx; previewDial(idx, true); }
 }
 document.querySelectorAll(".tape").forEach(tape => {
   tape.addEventListener("pointerdown", e => {
     if (e.button > 0) return;
     cancelAnimationFrame(tapeFling);
-    const i = tapeDrag && tapeDrag.flinging ? tapeDrag.idx : currentIndex(), base = tapeDrag && tapeDrag.flinging ? tapeDrag.px : (i < 0 ? 0 : i) * TAPE_STEP;
-    const start = tapeDrag && tapeDrag.flinging ? tapeDrag.start : (i < 0 ? 0 : i);
-    tapeDrag = { x: e.clientX, base, px: base, start, idx: i < 0 ? 0 : i, moved: !!(tapeDrag && tapeDrag.flinging), trail: [[e.timeStamp, e.clientX]] };
+    const i = ui.tapeDrag && ui.tapeDrag.flinging ? ui.tapeDrag.idx : currentIndex(), base = ui.tapeDrag && ui.tapeDrag.flinging ? ui.tapeDrag.px : (i < 0 ? 0 : i) * TAPE_STEP;
+    const start = ui.tapeDrag && ui.tapeDrag.flinging ? ui.tapeDrag.start : (i < 0 ? 0 : i);
+    ui.tapeDrag = { x: e.clientX, base, px: base, start, idx: i < 0 ? 0 : i, moved: !!(ui.tapeDrag && ui.tapeDrag.flinging), trail: [[e.timeStamp, e.clientX]] };
     try { tape.setPointerCapture(e.pointerId); } catch (_) {}
   });
   tape.addEventListener("pointermove", e => {
-    if (!tapeDrag || tapeDrag.wheel) return;
-    const dx = (e.clientX - tapeDrag.x) / scaleOf(tape);
-    if (Math.abs(dx) > 4) tapeDrag.moved = true;
-    if (!tapeDrag.moved) return;
-    tapeDrag.trail.push([e.timeStamp, e.clientX]); if (tapeDrag.trail.length > 6) tapeDrag.trail.shift();
-    tapeDrag.px = tapeRubber(tapeDrag.base - dx);  // drag left = higher
-    tapeTo(tapeDrag.px, true);
+    if (!ui.tapeDrag || ui.tapeDrag.wheel) return;
+    const dx = (e.clientX - ui.tapeDrag.x) / scaleOf(tape);
+    if (Math.abs(dx) > 4) ui.tapeDrag.moved = true;
+    if (!ui.tapeDrag.moved) return;
+    ui.tapeDrag.trail.push([e.timeStamp, e.clientX]); if (ui.tapeDrag.trail.length > 6) ui.tapeDrag.trail.shift();
+    ui.tapeDrag.px = tapeRubber(ui.tapeDrag.base - dx);  // drag left = higher
+    tapeTo(ui.tapeDrag.px, true);
   });
   tape.addEventListener("pointerup", e => {
-    if (!tapeDrag || tapeDrag.wheel) return;
-    const d = tapeDrag;
+    if (!ui.tapeDrag || ui.tapeDrag.wheel) return;
+    const d = ui.tapeDrag;
     if (!d.moved) {  // a tap: tune to the tick under the pointer
-      tapeDrag = null;
+      ui.tapeDrag = null;
       const b = tape.getBoundingClientRect();
       const idx = Math.max(0, Math.min(order.length - 1, d.start + Math.round((e.clientX - (b.left + b.width / 2)) / scaleOf(tape) / TAPE_STEP)));
       if (idx !== d.start) act.play(order[idx]); else if (S) render(S);
@@ -3397,34 +3402,34 @@ document.querySelectorAll(".tape").forEach(tape => {
     const dur = reduceMotion ? 0 : Math.min(900, 260 + Math.sqrt(Math.abs(goal - from)) * 22), t0 = performance.now();
     d.flinging = true;
     const step = now => {
-      if (tapeDrag !== d) return;
+      if (ui.tapeDrag !== d) return;
       const f = dur ? Math.min(1, (now - t0) / dur) : 1, ease = 1 - Math.pow(1 - f, 3);  // fast then settling, like the dial
       d.px = from + (goal - from) * ease; tapeTo(d.px, true);
       if (f < 1) { tapeFling = requestAnimationFrame(step); return; }
-      tapeDrag = null; drawTapes(d.idx);
+      ui.tapeDrag = null; drawTapes(d.idx);
       if (d.idx !== d.start) act.play(order[d.idx]); else if (S) render(S);
     };
     tapeFling = requestAnimationFrame(step);
   });
-  tape.addEventListener("pointercancel", () => { if (tapeDrag && tapeDrag.flinging) return; tapeDrag = null; if (S) render(S); });
+  tape.addEventListener("pointercancel", () => { if (ui.tapeDrag && ui.tapeDrag.flinging) return; ui.tapeDrag = null; if (S) render(S); });
   // Two-finger horizontal swipe (trackpad) scrubs the tape; it tunes once the swipe settles.
   // Vertical scrolling is left alone so the page still scrolls.
   let wheelAcc = 0, wheelTimer = null;
   tape.addEventListener("wheel", e => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
-    if (!tapeDrag) { const i = currentIndex(); tapeDrag = { wheel: true, start: i < 0 ? 0 : i, idx: i < 0 ? 0 : i }; }
+    if (!ui.tapeDrag) { const i = currentIndex(); ui.tapeDrag = { wheel: true, start: i < 0 ? 0 : i, idx: i < 0 ? 0 : i }; }
     wheelAcc += e.deltaX;
     while (Math.abs(wheelAcc) >= 28) {  // about one station per 28px of swipe; swiping left moves to higher stations
       const dir = wheelAcc > 0 ? 1 : -1;
       wheelAcc -= dir * 28;
-      tapeDrag.idx = Math.max(0, Math.min(order.length - 1, tapeDrag.idx + dir));
-      drawTapes(tapeDrag.idx); previewDial(tapeDrag.idx);
+      ui.tapeDrag.idx = Math.max(0, Math.min(order.length - 1, ui.tapeDrag.idx + dir));
+      drawTapes(ui.tapeDrag.idx); previewDial(ui.tapeDrag.idx);
     }
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(() => {
-      const d = tapeDrag;
-      tapeDrag = null; wheelAcc = 0;
+      const d = ui.tapeDrag;
+      ui.tapeDrag = null; wheelAcc = 0;
       if (!d || !d.wheel) return;
       if (d.idx !== d.start) act.play(order[d.idx]); else if (S) render(S);
     }, 380);
@@ -4864,10 +4869,10 @@ const listenStats = store.get("piRadioListen", {});
 function statFor(id) { return (listenStats[id] = listenStats[id] || { ms: 0, sessions: 0, last: null, prevLast: null }); }
 const localDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;  // the listener's own date (v0.160): UTC split evenings in two
 function flushListen() {
-  if (!listen) return;
-  const now = Date.now(), add = Math.min(now - (listen.saved || listen.since), 120e3);  // at most two minutes a flush: a laptop asleep isn't listening (v0.160)
-  logYear(listen.id, add);  // the dated log is the one record of time listened (v0.128); totals are summed from it
-  listen.saved = now;
+  if (!ui.listen) return;
+  const now = Date.now(), add = Math.min(now - (ui.listen.saved || ui.listen.since), 120e3);  // at most two minutes a flush: a laptop asleep isn't listening (v0.160)
+  logYear(ui.listen.id, add);  // the dated log is the one record of time listened (v0.128); totals are summed from it
+  ui.listen.saved = now;
   store.set("piRadioListen", listenStats);
 }
 function ago(iso) {
@@ -4877,7 +4882,7 @@ function ago(iso) {
 }
 function listenSummary(id) {
   const s = { ...(listenStats[id] || { sessions: 0 }), ms: totalMs(id) };
-  const live = listen && listen.id === id ? Date.now() - (listen.saved || listen.since) : 0;
+  const live = ui.listen && ui.listen.id === id ? Date.now() - (ui.listen.saved || ui.listen.since) : 0;
   const t = Math.floor((s.ms + live) / 60000), dur = t >= 60 ? `${Math.floor(t / 60)}H ${t % 60}M` : `${t}M`;
   if (!s.sessions) return `<span class="ro"><i>Status</i>FIRST TIME HERE</span>`;
   return `<span class="ro"><i>Total</i>${dur}</span><span class="ro"><i>Sessions</i>${s.sessions}</span>` +
@@ -8039,7 +8044,7 @@ async function poll() {
 }
 build().then(async () => {
   buildPresets();
-  setView(view, false);
+  setView(ui.view, false);
   if (!/^#st=/.test(location.hash)) syncFromAddress();  // a station link is read below and opens stopped (v0.160)
   buildTapes();
   LAND = decodeLand();
