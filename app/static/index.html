@@ -5610,6 +5610,25 @@ function dots(g, rows, x, y, p, opts = {}) {
 }
 // The Christmas friends, anchored at a left x and a right x on a floor: a tree and the snowman on the left; the terrier,
 // the gift with the canary on it and a second tree on the right. Used in the margins and in the panel band
+// The forest behind Christmas (v0.173, cleaned up from the mockup): plain snowy pines, not the decorated tree, at two depths,
+// spaced and sized irregularly from a fixed seed so each margin is a stand of trees rather than a repeated row
+const SNOWPINE = [".....w.....", "....wgw....", "...gwggw...", "....gwg....", "...wggwg...", "..gwgggwg..", "...gggwg...", "..wgggggw..", ".gwggwgggw.",
+                  "..ggwgggg..", ".wgggggwgg.", "gwggwgggwgg", ".....t.....", ".....t....."];
+function xmasForest(e, m, floor, p) {
+  for (const [side, x0, x1] of [[0, 0, m], [1, e.u.right, e.W]]) {
+    const span = x1 - x0;
+    for (const [depth, k, a] of [[0, .5, .32], [1, .78, .55]]) {
+      const pp = Math.max(1.5, p * k), w = 11 * pp; let x = x0 + hash1(side * 7 + depth * 3) * w * .8;
+      for (let i = 0; x < x1 - w * .6; i++) {
+        const s = .75 + hash1(side * 101 + depth * 37 + i * 13) * .5, ps = pp * s;
+        e.g.globalAlpha = a * (.8 + .2 * hash1(i + depth * 9));
+        dots(e.g, SNOWPINE, Math.round(x), Math.round(floor - SNOWPINE.length * ps - (depth ? 2 : 8)), ps);
+        x += w * s * (.55 + hash1(side * 53 + depth * 17 + i * 29) * .9);  // uneven gaps: some trees touch, some stand alone
+      }
+    }
+  }
+  e.g.globalAlpha = 1;
+}
 function xmasBuddies(e, xl, xr, floor, p) {
   const blink = e.still ? 0 : Math.floor(e.now * 2), T = e.still ? 0 : e.now, pp = p * .85, pw = p * .7;
   dots(e.g, SPRITES.tree, xl, floor - 17 * p, p, { blink });
@@ -6495,15 +6514,15 @@ const SHAPE_LIFE = {
 const HOL_INK = { red: "#ff4a3d", green: "#46d46b", orange: "#ff8c1a", gold: "#ffd24a", blue: "#5a8cff", purple: "#a15cff", pink: "#ffa8c8", white: "#ffffff" };
 const hink = c => HOL_INK[c] || c;
 // Dates that follow the moon, from published calendars: refresh this table before 2031
-const HOL_MOVING = {
-  lny:         { 2026: "02-17", 2027: "02-06", 2028: "01-26", 2029: "02-13", 2030: "02-03" },
-  diwali:      { 2026: "11-08", 2027: "10-29", 2028: "10-17", 2029: "11-05", 2030: "10-26" },
-  midautumn:   { 2026: "09-25", 2027: "09-15", 2028: "10-03", 2029: "09-22", 2030: "09-12" },
-  loykrathong: { 2026: "11-24", 2027: "11-13", 2028: "11-01", 2029: "11-20", 2030: "11-09" },
-  ramadan:     { 2026: "02-18", 2027: "02-08", 2028: "01-28", 2029: "01-16", 2030: ["01-05", "12-26"] },  // the Islamic year is 11 days short: 2030 has two
-  eid:         { 2026: "03-20", 2027: "03-09", 2028: "02-26", 2029: "02-14", 2030: "02-04" },
-  eidadha:     { 2026: "05-27", 2027: "05-16", 2028: "05-05", 2029: "04-24", 2030: "04-13" },
-  matariki:    { 2026: "07-10", 2027: "06-25", 2028: "07-14", 2029: "07-06", 2030: "06-21" },
+const HOL_MOVING = {  // through 2040 (v0.173; sources in dev/hol_moving_2031_2040.json); Islamic dates are expected and can shift a day
+  lny:         { 2026: "02-17", 2027: "02-06", 2028: "01-26", 2029: "02-13", 2030: "02-03", 2031: "01-23", 2032: "02-11", 2033: "01-31", 2034: "02-19", 2035: "02-08", 2036: "01-28", 2037: "02-15", 2038: "02-04", 2039: "01-24", 2040: "02-12" },
+  diwali:      { 2026: "11-08", 2027: "10-29", 2028: "10-17", 2029: "11-05", 2030: "10-26", 2031: "11-14", 2032: "11-02", 2033: "10-22", 2034: "11-10", 2035: "10-30", 2036: "10-18", 2037: "11-07", 2038: "10-27", 2039: "11-15", 2040: "11-04" },
+  midautumn:   { 2026: "09-25", 2027: "09-15", 2028: "10-03", 2029: "09-22", 2030: "09-12", 2031: "10-01", 2032: "09-19", 2033: "09-08", 2034: "09-27", 2035: "09-16", 2036: "10-04", 2037: "09-24", 2038: "09-13", 2039: "10-02", 2040: "09-20" },
+  loykrathong: { 2026: "11-24", 2027: "11-13", 2028: "11-01", 2029: "11-20", 2030: "11-09", 2031: "11-28", 2032: "11-17", 2033: "11-06", 2034: "11-25", 2035: "11-15", 2036: "11-03", 2037: "11-22", 2038: "11-11", 2039: "10-31", 2040: "11-18" },
+  ramadan:     { 2026: "02-18", 2027: "02-08", 2028: "01-28", 2029: "01-16", 2030: ["01-05", "12-26"], 2031: "12-15", 2032: "12-04", 2033: "11-23", 2034: "11-12", 2035: "11-01", 2036: "10-20", 2037: "10-10", 2038: "09-30", 2039: "09-19", 2040: "09-07" },  // the Islamic year is 11 days short: 2030 has two
+  eid:         { 2026: "03-20", 2027: "03-09", 2028: "02-26", 2029: "02-14", 2030: "02-04", 2031: "01-24", 2032: "01-14", 2033: ["01-02", "12-23"], 2034: "12-12", 2035: "12-01", 2036: "11-19", 2037: "11-08", 2038: "10-29", 2039: "10-19", 2040: "10-07" },
+  eidadha:     { 2026: "05-27", 2027: "05-16", 2028: "05-05", 2029: "04-24", 2030: "04-13", 2031: "04-02", 2032: "03-22", 2033: "03-11", 2034: "03-01", 2035: "02-18", 2036: "02-07", 2037: "01-26", 2038: "01-16", 2039: ["01-05", "12-26"], 2040: "12-14" },
+  matariki:    { 2026: "07-10", 2027: "06-25", 2028: "07-14", 2029: "07-06", 2030: "06-21", 2031: "07-11", 2032: "07-02", 2033: "06-24", 2034: "07-07", 2035: "06-29", 2036: "07-18", 2037: "07-10", 2038: "06-25", 2039: "07-15", 2040: "07-06" },
 };
 const DAY_MS = 864e5, dayNum = (y, m, d) => Date.UTC(y, m - 1, d) / DAY_MS;
 function easterNum(y) {  // Western Easter (the anonymous Gregorian computus)
@@ -7253,6 +7272,7 @@ const SPECIAL_THEMES = {
       if (e.desktop && m >= 110) {
         ground(e, "#ffffff", .45);
         const p = Math.max(3, Math.min(7, Math.floor(m / 30)));
+        xmasForest(e, m, e.H - 18, p);  // behind the friends (v0.173)
         xmasBuddies(e, m * .1, e.W - m * .1, e.H - 18, p);
       }
       this.santa(e);
@@ -7521,14 +7541,47 @@ const SPECIAL_THEMES = {
       e.g.globalAlpha = 1;
       const m = e.u.left;
       if (m >= 60) {
+        // Irie owns the margins (v0.173, as mocked): the Caribbean along the floor with the sun's (or moon's) glitter on it,
+        // a sail on the horizon, and big palms in front, swaying from the trunk up
+        const floor = e.H - 18, p = Math.max(4, Math.min(10, Math.floor(m / 18)));
+        irieSea(e, floor - 6, e.H * .2, x, sun.day);
         ground(e, "#f4c542", .35);
-        const p = Math.max(3, Math.min(7, Math.floor(m / 26))), floor = e.H - 18;
-        dots(e.g, SPRITES.palm, m * .15, floor - 13 * p, p);
-        dots(e.g, SPRITES.palm, e.W - m * .15 - 13 * p, floor - 13 * p, p, { flip: true });
+        palmSway(e, m * .04, floor - 13 * p, p, false);
+        palmSway(e, e.W - m * .04 - 13 * p, floor - 13 * p, p, true);
       }
+    },
+    band(e, st) {  // phones: the sea across the band, the sun or moon over it, a palm at each end
+      const sun = localSun(e.st, st), floor = e.H - 4, x = e.W * (.15 + .7 * sun.prog), y = e.H * .42 - Math.sin(Math.PI * sun.prog) * e.H * .3;
+      if (!sun.day) FX.stars(e, st.s || (st.s = {}), 24, "#fff6d8");
+      VG.disc(e.g, x, y, sun.day ? 9 : 6, 3, () => [sun.day ? "#f4c542" : "#e8eef5", sun.day ? .75 : .55]);
+      irieSea(e, floor, e.H * .42, x, sun.day);
+      const p = Math.max(2, Math.min(5, Math.floor(e.H / 18)));
+      palmSway(e, e.W * .02, floor - 13 * p, p, false); palmSway(e, e.W * .98 - 13 * p, floor - 13 * p, p, true);
+      e.g.globalAlpha = 1;
     },
   },
 };
+// Irie's sea: rows of waves from the horizon down, a glitter path under the sun or moon, a white sail drifting along
+function irieSea(e, floor, depth, sx, day) {
+  const g = e.g, t = e.still ? 0 : e.now, top = floor - depth, rows = Math.max(3, Math.round(depth / 7));
+  for (let k = 0; k < rows; k++) {
+    const f = k / (rows - 1), y0 = top + f * depth;
+    for (let x = 2; x < e.W; x += 4) {
+      const y = y0 + Math.sin(x * (.02 + f * .02) + t * (.6 + f) + k) * (1 + f * 2); if (!e.outside(x, y)) continue;
+      const crest = Math.sin(x * .05 - t * 1.4 + k * 2) > .92, glit = Math.abs(x - sx) < 10 + f * 30 && hash1(x + k * 31 + Math.floor(t * 6)) > .6;
+      g.globalAlpha = glit ? .85 : crest ? .65 : .24 + f * .28; g.fillStyle = glit ? (day ? "#ffe9a0" : "#e8eef5") : crest ? "#e8fbff" : f < .4 ? "#2f9e9e" : "#1f7a86";
+      g.fillRect(Math.round(x), Math.round(y), 2, 2);
+    }
+  }
+  const bx = ((t * 6) % (e.W + 40)) - 20, by = top - 2;  // the sail, small and white, crossing every few minutes
+  if (e.outside(bx, by)) { g.globalAlpha = .8; g.fillStyle = "#f4f4ee"; for (let j = 0; j < 4; j++) g.fillRect(Math.round(bx + j), Math.round(by - 8 + j * 2), 2, 2 + j); g.fillStyle = "#9a6a3a"; g.fillRect(Math.round(bx - 3), Math.round(by), 10, 2); }
+  g.globalAlpha = 1;
+}
+// A palm drawn row by row, the crown swaying more than the trunk
+function palmSway(e, x, y, p, flip) {
+  const rows = SPRITES.palm, t = e.still ? 0 : e.now, sw = Math.sin(t * .7 + x * .01) * p * .9 + Math.sin(t * 1.9 + x) * p * .2;
+  rows.forEach((row, j) => dots(e.g, [row], Math.round(x + sw * Math.pow(1 - j / rows.length, 1.6)), y + j * p, p, { flip }));
+}
 const FAN_GOLD = "#ffb81c", FAN_TICK = "HERE WE GO STEELERS  ·  LET'S GO PENS  ·  RAISE IT, BUCCOS  ·  93.7 THE FAN  ·  ";
 // Pittsburgh's stadiums in dots (v0.173). Each is a side profile: stands in black and gold, rim lights and a spill after dark
 function fanStadiums(e, night, lv, t, floor, m, mr) {
