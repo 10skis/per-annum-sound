@@ -1747,15 +1747,32 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
   // A genre's dot style (most genre stations show a sigil, not art): ring dots become rave diamonds that
   // the lasers cross, or flyer dots with a misprinted pass; the matrix behind takes the same shape
   const run = style === "rave" ? laserRun(size, size, t, size / 195) : [], DS = style && DOT_STYLE[style];
-  const mark = (x, y, r, col, lit) => {
-    if (style === "rave") {
-      const gl = lit ? laserAt(run, x, y) : 0;
-      g.fillStyle = gl > .8 ? (pal ? "#5fe0ff" : DS.cool) : col; diamond(g, x, y, r * 1.25 * (1 + gl * .35));
-    } else {
-      if (style === "xerox" && lit) { g.fillStyle = pal ? "#ff9a3c" : DS.misprint; g.globalAlpha = .35; g.beginPath(); g.arc(x + 1.5 * S * 2, y + S * 2, r * 1.15, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
-      g.fillStyle = col; g.beginPath(); g.arc(x, y, style === "xerox" && lit ? r * 1.15 : r, 0, Math.PI * 2); g.fill();
-    }
-  };
+  const C = { g, size, S, cx, cy, T, lv, ON, ON2, OFF, INK, style, run, DS, pal };  // what the parts below share (structure pass)
+  sigilMatrix(C, m, swell);
+  sigilBehind(C, m, kind);
+  sigilRings(C, m, swell, kind, grow, flow);
+  if (kind === "christmas") drawWreath(g, cx, cy, S, 150 * S, 186 * S, T, grow);  // a full band inside the plate, room for the bow below
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = ON; g.font = `${Math.round(54 * S)}px "VT323", monospace`;
+  g.fillText(m.code, cx, cy - 8 * S);
+  g.fillStyle = INK; g.font = `${Math.round(17 * S)}px "VT323", monospace`;
+  g.fillText(m.city.toUpperCase(), cx, cy + 26 * S);
+  for (const [L, pos, wd] of run) { g.fillStyle = DS.cool; g.globalAlpha = .12 + wd * .004; L.dir === "across" ? g.fillRect(pos, 0, .7, size) : g.fillRect(0, pos, size, .7); }
+  g.globalAlpha = 1;
+}
+// One ring dot in the genre's dot style: a rave diamond the lasers cross, or a flyer dot with a misprinted pass
+function sigilMark(C, x, y, r, col, lit) {
+  const { g, S, style, run, DS, pal } = C;
+  if (style === "rave") {
+    const gl = lit ? laserAt(run, x, y) : 0;
+    g.fillStyle = gl > .8 ? (pal ? "#5fe0ff" : DS.cool) : col; diamond(g, x, y, r * 1.25 * (1 + gl * .35));
+  } else {
+    if (style === "xerox" && lit) { g.fillStyle = pal ? "#ff9a3c" : DS.misprint; g.globalAlpha = .35; g.beginPath(); g.arc(x + 1.5 * S * 2, y + S * 2, r * 1.15, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
+    g.fillStyle = col; g.beginPath(); g.arc(x, y, style === "xerox" && lit ? r * 1.15 : r, 0, Math.PI * 2); g.fill();
+  }
+}
+function sigilMatrix(C, m, swell) {
+  const { g, size, S, cx, cy, ON, style, pal } = C;
   // A dot matrix behind the rings, like an unlit display that still glows faintly, fading toward
   // the corners: a soft round halo under each dot, then the dot. Since v0.155 the matrix is a map: the land round the
   // station lit, the sea dimmer, about 28° of longitude across, with the city just under its name (its marker is below)
@@ -1774,6 +1791,9 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
     g.globalAlpha = .95; g.beginPath(); g.arc(mx, my, 2.6 * S, 0, Math.PI * 2); g.fill();
     g.globalAlpha = .5; g.strokeStyle = ON; g.lineWidth = Math.max(.6, 1 * S); g.beginPath(); g.arc(mx, my, 6.5 * S, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
   }
+}
+function sigilBehind(C, m, kind) {
+  const { g, S, cx, cy, ON, OFF } = C;
   // Behind the rings: a record's grooves and label for Hip-hop; a striped sunset for Yumi. (The city's landmark behind
   // the code, v0.119-0.153, came out at Robert's call: it read as buildings stuck behind the letters)
   if (kind === "hiphop") {
@@ -1788,6 +1808,9 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
       for (let x = cx - half; x < cx + half; x += 4 * S) { g.globalAlpha = .28; g.fillStyle = y < cy ? "#ffb36c" : "#ff6c8a"; g.fillRect(x, y, 2.4 * S, 2.4 * S); } }
     g.globalAlpha = 1;
   }
+}
+function sigilRings(C, m, swell, kind, grow, flow) {
+  const { g, size, S, cx, cy, T, lv, ON, ON2, OFF, style } = C;
   const NR = m.rings.length;
   for (const r of m.rings) {
     // Each genre dresses its rings its own way: broadcast arcs (Talk), engraved fine lines (Classical), bubbles swelling
@@ -1831,18 +1854,10 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
         if (on && hq < .09) { const lift = ((T * 5 + hq * 400) % 36) * S; g.globalAlpha = .45 * (1 - lift / (36 * S)) * fadeOut; g.fillStyle = col; g.beginPath(); g.arc(x + Math.sin(T + hq * 9) * 2 * S, y - lift, rr * .8, 0, Math.PI * 2); g.fill(); }
       }
       g.globalAlpha = fo;
-      if (style) mark(x, y, rr, col, on); else { g.fillStyle = col; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); }
+      if (style) sigilMark(C, x, y, rr, col, on); else { g.fillStyle = col; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); }
     }
     g.shadowBlur = 0; g.globalAlpha = 1;
   }
-  if (kind === "christmas") drawWreath(g, cx, cy, S, 150 * S, 186 * S, T, grow);  // a full band inside the plate, room for the bow below
-  g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillStyle = ON; g.font = `${Math.round(54 * S)}px "VT323", monospace`;
-  g.fillText(m.code, cx, cy - 8 * S);
-  g.fillStyle = INK; g.font = `${Math.round(17 * S)}px "VT323", monospace`;
-  g.fillText(m.city.toUpperCase(), cx, cy + 26 * S);
-  for (const [L, pos, wd] of run) { g.fillStyle = DS.cool; g.globalAlpha = .12 + wd * .004; L.dir === "across" ? g.fillRect(pos, 0, .7, size) : g.fillRect(0, pos, size, .7); }
-  g.globalAlpha = 1;
 }
 function placeholderArt(name) {
   const c = document.createElement("canvas");
@@ -2206,6 +2221,19 @@ function render(s) {
   mediaMeta(s);
 
   const on = s.playing, id = s.station.id;
+  renderListening(on, id);
+  renderTransport(s, on, id);
+  renderLines(s, on, id);
+  useSigil(id);
+  const img = $("art");
+  if (img.dataset.src !== s.art) { img.dataset.src = s.art; setArt(img, s); }
+  renderTuning(id);
+  renderVolume(s);
+  document.querySelectorAll(".row").forEach(r => r.classList.toggle("active", r.dataset.id === id));
+  drawMini(s); syncWake(on);
+}
+// The parts of render() (structure pass)
+function renderListening(on, id) {
   // Listening timer: starts when a station starts playing, restarts on a new station, clears on stop.
   if (!on) { flushListen(); ui.listen = null; endSleep(); }
   else if (!ui.listen || ui.listen.id !== id) {
@@ -2216,6 +2244,9 @@ function render(s) {
     st0.prevLast = st0.last; st0.last = new Date().toISOString(); st0.sessions++;
     store.set("piRadioListen", listenStats);
   }
+}
+// The status word and timer, play and stop, the power dim, presets and the sleep key
+function renderTransport(s, on, id) {
   $("status").innerHTML = on ? `● <span class="st-word">${s.player === "phone" && !STATIC ? "ON DEVICE" : "ON AIR"}</span>` +
     ` <span class="timer" id="timer" title="Listening to this station for">${elapsed()}</span>` : "○ STANDBY";
   $("status").className = on ? "glow" : "";
@@ -2227,7 +2258,9 @@ function render(s) {
   setPower(on);
   drawPresets(id, on);
   $("sleepBtn").hidden = !on;
-
+}
+// The title and subtitle, the track line, the detail and what's next, the signal panel
+function renderLines(s, on, id) {
   // Phones (v0.127): a station's playing track gets its own line with a heart, so the title is just the station
   const track = on && (STN[id] || {}).kind === "radio" && s.now.title && !fileLike(s.now.title) ? s.now.title : "";
   drawTrkLine(track, id);
@@ -2240,26 +2273,22 @@ function render(s) {
   if (on && s.now && s.now.title && (STN[id] || {}).kind === "radio") logTrack(id, s.now.title);
   drawNext();
   drawSignal(s.signal, on);
-
-  useSigil(id);
-  const img = $("art");
-  if (img.dataset.src !== s.art) { img.dataset.src = s.art; setArt(img, s); }
-
+}
+// The dial's number, the tape, the map's foot and the ring
+function renderTuning(id) {
   const idx = order.indexOf(id);
   $("dialNum").textContent = $("tuneNum").textContent = idx >= 0 ? pad(idx + 1) : "--";
   if (idx >= 0) drawTapes(idx);
   if (!mapSel) drawMapFoot();
   if (idx >= 0) drawRing(idx);
-
+}
+function renderVolume(s) {
   if (!volDragging) {
     $("vol").disabled = s.volume === null;
     document.querySelector(".vol").classList.toggle("hw", s.volume === null && s.player === "phone");
     if (s.volume !== null) $("vol").value = s.volume;
     drawVolume(s.volume);
   }
-
-  document.querySelectorAll(".row").forEach(r => r.classList.toggle("active", r.dataset.id === id));
-  drawMini(s); syncWake(on);
 }
 
 /* Power off and on: .unit.idle holds the dim, and the CSS transitions run the fall and the warm-up */
@@ -3638,7 +3667,15 @@ function drawMap(t) {
   if (!mapField(g, w, h, z, tx, ty, t, offs)) for (const o of offs) g.drawImage(base, o, 0, w, h);  // still: the cached picture
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const bare = mapRange === "local" && !localState().data;  // LOCAL with no map: just the message (v0.143)
-  // Corner coordinates, like a plotter's frame (they follow the drift)
+  drawMapCorners(g, r, w, h, z, tx, ty, bare);
+  const clusters = mapHits = mapClusters(r, w, h, zx, zy, bare);
+  drawMapMarkers(g, clusters, t);
+  drawMapLabels(g, clusters, w, h, mdt);
+  if (mapRange === "local") drawLocalNote(g, w, h);  // what the map is, and whose data it is
+  mapLast = { r, w, h, zx, zy };  // for a station theme drawing over the map in its own colours
+}
+// The map's corner coordinates, like a plotter's frame; they follow the drift and the zoom
+function drawMapCorners(g, r, w, h, z, tx, ty, bare) {
   const fmt = (v, pos, neg) => Math.abs(Math.round(v)) + (v >= 0 ? pos : neg);
   const wrap = v => ((v + 540) % 360) - 180;
   const unLon = x => r.lon0 + x / w * (r.lon1 - r.lon0) - (mapRange === "world" ? mapPan : 0);
@@ -3650,9 +3687,9 @@ function drawMap(t) {
   g.textAlign = "right"; g.textBaseline = "bottom";
   g.fillText(`${fmt(bottom, "N", "S")} ${fmt(right, "E", "W")}`, w - 2, h - 1);
   g.textAlign = "left";
-
-  // Cities, clustered where they'd overlap at this range
-  const cur = selectedId(), playing = S && S.playing;
+}
+// The cities on screen, clustered where they'd overlap at this range
+function mapClusters(r, w, h, zx, zy, bare) {
   const pts = bare ? [] : CITIES.map(ci => {
       const p = project(r, ci.lat, ci.lon, w, h);
       if (mapRange === "world") p[1] = Math.max(6, Math.min(h - 6, p[1]));
@@ -3667,9 +3704,12 @@ function drawMap(t) {
     if (near) near.cities.push(o.ci);
     else clusters.push({ x: o.p[0], y: o.p[1], cities: [o.ci] });
   }
-  mapHits = clusters;
-  // Markers first, labels on top. A city shows just its dot until the pointer is over it (or it's
-  // selected); then its label wipes out from the dot, and wipes back when the pointer leaves.
+  return clusters;
+}
+// Markers first, labels on top. A city shows just its dot until the pointer is over it (or it's
+// selected); then its label wipes out from the dot, and wipes back when the pointer leaves.
+function drawMapMarkers(g, clusters, t) {
+  const cur = selectedId(), playing = S && S.playing;
   for (const k of clusters) {
     k.ids = k.cities.flatMap(ci => ci.ids);
     k.key = k.cities[0].name;
@@ -3686,6 +3726,9 @@ function drawMap(t) {
     g.fillRect(x - 3.5, y - 3.5, 8, 8);
     g.shadowBlur = 0;
   }
+}
+// The labels: each wipes out from its dot while hovered or selected, and keeps its spot while it fits
+function drawMapLabels(g, clusters, w, h, mdt) {
   const labels = [];
   g.font = "15px VT323, monospace"; g.textBaseline = "middle";
   for (const k of clusters) {
@@ -3711,14 +3754,14 @@ function drawMap(t) {
     else { g.clearRect(spot[0], spot[1], tw, 16); g.fillStyle = MARK; g.fillText(text, spot[0] + 3, spot[1] + 8); }
     g.restore();
   }
-  if (mapRange === "local") {  // what the map is, and whose data it is
-    const L = localState();
-    g.font = "12px VT323, monospace"; g.fillStyle = "#9c6c22"; g.textBaseline = "bottom"; g.textAlign = "left";
-    g.fillText(L.data ? "© OPENSTREETMAP CONTRIBUTORS" : "", 2, h - 1);
-    if (!L.data) { g.textAlign = "center"; g.textBaseline = "middle"; g.font = "16px VT323, monospace"; g.fillText(L.slug ? (L.data === false ? "NO LOCAL MAP FOR " + L.name.toUpperCase() + " YET" : "LOADING " + L.name.toUpperCase()) : "THIS STATION IS OFF THE MAP", w / 2, h / 2); }
-    g.textAlign = "left";
-  }
-  mapLast = { r, w, h, zx, zy };  // for a station theme drawing over the map in its own colours
+}
+// LOCAL's credit line, or the message while its map loads or when there is none
+function drawLocalNote(g, w, h) {
+  const L = localState();
+  g.font = "12px VT323, monospace"; g.fillStyle = "#9c6c22"; g.textBaseline = "bottom"; g.textAlign = "left";
+  g.fillText(L.data ? "© OPENSTREETMAP CONTRIBUTORS" : "", 2, h - 1);
+  if (!L.data) { g.textAlign = "center"; g.textBaseline = "middle"; g.font = "16px VT323, monospace"; g.fillText(L.slug ? (L.data === false ? "NO LOCAL MAP FOR " + L.name.toUpperCase() + " YET" : "LOADING " + L.name.toUpperCase()) : "THIS STATION IS OFF THE MAP", w / 2, h / 2); }
+  g.textAlign = "left";
 }
 var mapLast = null;
 /* LOCAL (v0.121): the current station's city from OpenStreetMap, baked by dev/make_local.py into
@@ -5434,110 +5477,143 @@ function drawBackdrop(t) {
   const boxes = [u, document.querySelector(".list").getBoundingClientRect()].map(r => ({ l: r.left, r: r.right, t: r.top, b: r.bottom }));
   const cx = (u.left + u.right) / 2, gy = H / 2, R = cx - m * .56, lane = m * .25, hu = cx - m;
   const bands = [[lane - 58, lane + 14], [W - lane - 14, W - lane + 58]];
-  const clearance = (x, y) => {
-    let d = Infinity;
-    for (const b of boxes) d = Math.min(d, Math.hypot(Math.max(b.l - x, 0, x - b.r), Math.max(b.t - y, 0, y - b.b)));
-    return Math.max(0, Math.min(1, (d - 18) / 90));
-  };
-  const shield = x => { let f = 1; for (const [a0, a1] of bands) { const d = Math.max(a0 - x, x - a1, 0) / 40; f = Math.min(f, d >= 1 ? 1 : d * d * (3 - 2 * d)); } return f; };
-  const put = (ctx, x, y, a, size = 1.2, col = ink, shielded = true) => {
-    const k = clearance(x, y) * a * (shielded ? shield(x) : 1);
-    if (k < .01) return;
-    ctx.globalAlpha = Math.min(1, k); ctx.fillStyle = col; ctx.fillRect(x - size / 2, y - size / 2, size, size);
-  };
-  const sizeTo = cv => { if (cv.width !== c.width || cv.height !== c.height) { cv.width = c.width; cv.height = c.height; } const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return x; };
-  const edgeFade = (x, y) => Math.min(1, Math.min(x, W - x) / (m * .5)) * Math.min(1, (Math.min(y, H - y) + 40) / 160);
+  const F = { g, c, dpr, W, H, u, m, ink, hot, boxes, bands, cx, gy, R, lane, hu };  // this frame, for the parts below
   // 1. The grid, cached until the window, the console or the colours change
-  // The grid and globe layers leave the console and list to the live mask below, so scrolling
-  // doesn't rebuild them; the grid only changes with the window, the console's width and the colours
-  const free = (ctx, x, y, a, size = 1.2, col = ink) => {
-    const k = a * shield(x); if (k < .01) return;
-    ctx.globalAlpha = Math.min(1, k); ctx.fillStyle = col; ctx.fillRect(x - size / 2, y - size / 2, size, size);
-  };
-  const key = [W, H, dpr, Math.round(u.left), ink].join();
-  if (key !== bd.key) {
-    bd.key = key;
-    const x2 = sizeTo(bd.grid); x2.clearRect(0, 0, W, H);
-    for (let x = 12; x < W; x += 24) for (let y = 0; y < H; y += 4) free(x2, x, y, .05 * edgeFade(x, y), 1);
-    for (let y = 12; y < H; y += 24) for (let x = 0; x < W; x += 4) free(x2, x, y, .05 * edgeFade(x, y), 1);
-    bd.globeAt = 0;
-  }
+  backdropGrid(F);
   // 2. The globe, ten times a second: mirrored, meridians drifting outward, the station's latitude lit
-  if (t - bd.globeAt > 100) {
-    bd.globeAt = t;
-    const x2 = sizeTo(bd.globe); x2.clearRect(0, 0, W, H);
-    const tilt = 12 * Math.PI / 180, drift = still ? 7.5 : (now * 1.5) % 15;
-    const proj = (la, lo) => {
-      la *= Math.PI / 180; lo *= Math.PI / 180;
-      const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
-      return [cx - Math.abs(x) * R, gy - (y * Math.cos(tilt) - z * Math.sin(tilt)) * R, y * Math.sin(tilt) + z * Math.cos(tilt)];
-    };
-    const both = (x, y, a, size, col) => { free(x2, x, y, a, size, col); free(x2, 2 * cx - x, y, a, size, col); };
-    for (let lo = drift; lo < 90; lo += 15) for (let la = -88; la <= 88; la += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
-    for (let la = -75; la <= 75; la += 15) for (let lo = 0; lo < 90; lo += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
-    if (st && st.geo) for (let lo = 0; lo < 90; lo += .8) { const [x, y, z] = proj(st.geo[0], lo); if (z > 0) both(x, y, .55, 1.6, hot); }
-  }
+  if (t - bd.globeAt > 100) { bd.globeAt = t; backdropGlobe(F, now, still, st); }
   g.globalAlpha = bd.power; g.drawImage(bd.grid, 0, 0, W, H);
   g.globalAlpha = bd.power * (.85 + bass * .15); g.drawImage(bd.globe, 0, 0, W, H);
-  // The live mask: clear the console and list with a soft edge, wherever they are on screen now
+  backdropMask(F);
+  // 3. A tune: five rings out from the rim, fast and easing, shimmering; the rim flashes
+  const waves = backdropWaves(F, sinceTune);
+  // 4. Crosshairs on every fourth grid line, swelling with the bass and lighting as a wave passes
+  backdropCrosshairs(F, waves, bass);
+  // 5. Ripples from the rim, a little quicker with the music, then the tune's rings and the rim
+  if (!still) bd.phase += (8 + level * 16) / 30;
+  backdropRings(F, waves, sinceTune);
+  // 6. The rulers, as tall as the console on screen
+  backdropRulers(F, { now, still, bass, kick, idx, n, st });
+  g.globalAlpha = 1;
+}
+/* The backdrop's parts (structure pass: they were a dozen closures rebuilt every frame inside drawBackdrop).
+   Each takes the frame F: the canvas, the window, the console's and list's boxes, the colours and the layout */
+// How far a point is from the console and list, 0 at their edge (plus 18 px) to 1 at 108 px away
+function bdClearance(F, x, y) {
+  let d = Infinity;
+  for (const b of F.boxes) d = Math.min(d, Math.hypot(Math.max(b.l - x, 0, x - b.r), Math.max(b.t - y, 0, y - b.b)));
+  return Math.max(0, Math.min(1, (d - 18) / 90));
+}
+// Keeps the grid and rings out of the rulers' lanes
+function bdShield(F, x) { let f = 1; for (const [a0, a1] of F.bands) { const d = Math.max(a0 - x, x - a1, 0) / 40; f = Math.min(f, d >= 1 ? 1 : d * d * (3 - 2 * d)); } return f; }
+function bdPut(F, ctx, x, y, a, size = 1.2, col = F.ink, shielded = true) {
+  const k = bdClearance(F, x, y) * a * (shielded ? bdShield(F, x) : 1);
+  if (k < .01) return;
+  ctx.globalAlpha = Math.min(1, k); ctx.fillStyle = col; ctx.fillRect(x - size / 2, y - size / 2, size, size);
+}
+// A dot on the live canvas, dimmed with the power
+function bdDot(F, x, y, a, size, col, shielded) { bdPut(F, F.g, x, y, a * bd.power, size, col, shielded); }
+// The cached layers leave the console and list to the live mask, so scrolling doesn't rebuild them
+function bdFree(F, ctx, x, y, a, size = 1.2, col = F.ink) {
+  const k = a * bdShield(F, x); if (k < .01) return;
+  ctx.globalAlpha = Math.min(1, k); ctx.fillStyle = col; ctx.fillRect(x - size / 2, y - size / 2, size, size);
+}
+function bdSizeTo(F, cv) { if (cv.width !== F.c.width || cv.height !== F.c.height) { cv.width = F.c.width; cv.height = F.c.height; } const x = cv.getContext("2d"); x.setTransform(F.dpr, 0, 0, F.dpr, 0, 0); return x; }
+const bdEdgeFade = (F, x, y) => Math.min(1, Math.min(x, F.W - x) / (F.m * .5)) * Math.min(1, (Math.min(y, F.H - y) + 40) / 160);
+// The grid only changes with the window, the console's width and the colours
+function backdropGrid(F) {
+  const { W, H, dpr, u, ink } = F, key = [W, H, dpr, Math.round(u.left), ink].join();
+  if (key === bd.key) return;
+  bd.key = key;
+  const x2 = bdSizeTo(F, bd.grid); x2.clearRect(0, 0, W, H);
+  for (let x = 12; x < W; x += 24) for (let y = 0; y < H; y += 4) bdFree(F, x2, x, y, .05 * bdEdgeFade(F, x, y), 1);
+  for (let y = 12; y < H; y += 24) for (let x = 0; x < W; x += 4) bdFree(F, x2, x, y, .05 * bdEdgeFade(F, x, y), 1);
+  bd.globeAt = 0;
+}
+function backdropGlobe(F, now, still, st) {
+  const { W, H, cx, gy, R, hot } = F;
+  const x2 = bdSizeTo(F, bd.globe); x2.clearRect(0, 0, W, H);
+  const tilt = 12 * Math.PI / 180, drift = still ? 7.5 : (now * 1.5) % 15;
+  const proj = (la, lo) => {
+    la *= Math.PI / 180; lo *= Math.PI / 180;
+    const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
+    return [cx - Math.abs(x) * R, gy - (y * Math.cos(tilt) - z * Math.sin(tilt)) * R, y * Math.sin(tilt) + z * Math.cos(tilt)];
+  };
+  const both = (x, y, a, size, col) => { bdFree(F, x2, x, y, a, size, col); bdFree(F, x2, 2 * cx - x, y, a, size, col); };
+  for (let lo = drift; lo < 90; lo += 15) for (let la = -88; la <= 88; la += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
+  for (let la = -75; la <= 75; la += 15) for (let lo = 0; lo < 90; lo += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
+  if (st && st.geo) for (let lo = 0; lo < 90; lo += .8) { const [x, y, z] = proj(st.geo[0], lo); if (z > 0) both(x, y, .55, 1.6, hot); }
+}
+// The live mask: clear the console and list with a soft edge, wherever they are on screen now
+function backdropMask(F) {
+  const { g, H } = F;
   g.globalCompositeOperation = "destination-out"; g.fillStyle = "#000";
-  for (const b of boxes) {
+  for (const b of F.boxes) {
     if (b.b < -110 || b.t > H + 110) continue;
     g.globalAlpha = 1; g.fillRect(b.l - 18, b.t - 18, b.r - b.l + 36, b.b - b.t + 36);
     g.globalAlpha = .16;
     for (let d = 8; d <= 88; d += 8) g.fillRect(b.l - 18 - d, b.t - 18 - d, b.r - b.l + 36 + 2 * d, b.b - b.t + 36 + 2 * d);
   }
   g.globalCompositeOperation = "source-over";
-  const dot = (x, y, a, size, col, shielded) => put(g, x, y, a * bd.power, size, col, shielded);
-  // A ring, drawn only where it crosses the margins
-  const ring = (r, a, step, size, col) => {
-    if (r <= hu) return;
-    const span = Math.acos(Math.min(1, hu / r)), k = Math.max(4, Math.ceil(span * r / step));
-    for (let i = -k; i <= k; i++) {
-      const th = span * i / k, y = gy + Math.sin(th) * r;
-      if (y < -10 || y > H + 10) continue;
-      const dx = Math.cos(th) * r;
-      dot(cx + dx, y, a, size, col); dot(cx - dx, y, a, size, col);
-    }
-  };
-  // 3. A tune: five rings out from the rim, fast and easing, shimmering; the rim flashes
+}
+// A ring, drawn only where it crosses the margins
+function bdRing(F, r, a, step, size, col) {
+  const { hu, gy, H, cx } = F;
+  if (r <= hu) return;
+  const span = Math.acos(Math.min(1, hu / r)), k = Math.max(4, Math.ceil(span * r / step));
+  for (let i = -k; i <= k; i++) {
+    const th = span * i / k, y = gy + Math.sin(th) * r;
+    if (y < -10 || y > H + 10) continue;
+    const dx = Math.cos(th) * r;
+    bdDot(F, cx + dx, y, a, size, col); bdDot(F, cx - dx, y, a, size, col);
+  }
+}
+function backdropWaves(F, sinceTune) {
   const BURST = 2.8, waves = [];
   if (sinceTune < BURST + .8) for (let k = 0; k < 5; k++) {
     const p = (sinceTune - k * .16) / BURST;
-    if (p > 0 && p < 1) waves.push({ r: R + (m * .56 + 70) * (1 - (1 - p) ** 2.2), a: .5 * (1 - p) ** 1.6 * (1 - k * .14), k });
+    if (p > 0 && p < 1) waves.push({ r: F.R + (F.m * .56 + 70) * (1 - (1 - p) ** 2.2), a: .5 * (1 - p) ** 1.6 * (1 - k * .14), k });
   }
-  // 4. Crosshairs on every fourth grid line, swelling with the bass and lighting as a wave passes
+  return waves;
+}
+function backdropCrosshairs(F, waves, bass) {
+  const { W, H, cx, gy, ink, hot } = F;
   for (let x = 12; x < W; x += 96) for (let y = 12; y < H; y += 96) {
     const d = Math.hypot(x - cx, y - gy);
     let flare = 0; for (const wv of waves) flare = Math.max(flare, wv.a * 1.6 * Math.max(0, 1 - Math.abs(d - wv.r) / 26));
-    const a = (.1 + bass * .06) * edgeFade(x, y) + flare, arm = 3 + Math.round(flare * 4), col = flare > .15 ? hot : ink;
-    for (let k = -arm; k <= arm; k++) { dot(x + k, y, a, 1, col); dot(x, y + k, a, 1, col); }
+    const a = (.1 + bass * .06) * bdEdgeFade(F, x, y) + flare, arm = 3 + Math.round(flare * 4), col = flare > .15 ? hot : ink;
+    for (let k = -arm; k <= arm; k++) { bdDot(F, x + k, y, a, 1, col); bdDot(F, x, y + k, a, 1, col); }
   }
-  // 5. Ripples from the rim, a little quicker with the music
-  if (!still) bd.phase += (8 + level * 16) / 30;
+}
+function backdropRings(F, waves, sinceTune) {
+  const { W, H, R, cx, gy, ink, hot } = F;
   const reach = Math.hypot(W, H) / 2;
-  for (let r = R + bd.phase % 34; r < reach; r += 34) ring(r, .22 * (1 - (r - R) / (reach - R)), 8, 1.2, ink);
+  for (let r = R + bd.phase % 34; r < reach; r += 34) bdRing(F, r, .22 * (1 - (r - R) / (reach - R)), 8, 1.2, ink);
   for (const wv of waves) {
     const shimmer = .78 + .22 * Math.sin(sinceTune * 12 - wv.k * 1.3);
-    ring(wv.r, wv.a * 2 * shimmer, 5, 1.6, hot);
-    ring(wv.r - 5, wv.a * .5 * shimmer, 5, 1.2, hot);
+    bdRing(F, wv.r, wv.a * 2 * shimmer, 5, 1.6, hot);
+    bdRing(F, wv.r - 5, wv.a * .5 * shimmer, 5, 1.2, hot);
   }
   // The rim, flashing on a tune
   const flash = sinceTune < 3 ? .6 * Math.exp(-sinceTune * 2.5) : 0;
   for (let i = 0; i <= 180; i++) {
     const th = (i / 180 - .5) * Math.PI, x = cx - Math.cos(th) * R, y = gy + Math.sin(th) * R;
-    dot(x, y, .4 + flash, flash > .1 ? 1.6 : 1.2, flash > .1 ? hot : ink); dot(2 * cx - x, y, .4 + flash, flash > .1 ? 1.6 : 1.2, flash > .1 ? hot : ink);
+    bdDot(F, x, y, .4 + flash, flash > .1 ? 1.6 : 1.2, flash > .1 ? hot : ink); bdDot(F, 2 * cx - x, y, .4 + flash, flash > .1 ? 1.6 : 1.2, flash > .1 ? hot : ink);
   }
-  // 6. The rulers, as tall as the console on screen
+}
+// Right, a ruler for the dial; left, the station's day, sunrise to sunset brighter. Each with its needle
+function backdropRulers(F, { now, still, bass, kick, idx, n, st }) {
+  const { g, H, W, u, lane, ink, hot } = F;
   const top = Math.max(u.top, 0) + 30, bot = Math.min(u.bottom, H) - 30;
-  if (bot - top < 120) { g.globalAlpha = 1; return; }
+  if (bot - top < 120) return;
+  const dot = (x, y, a, size, col, shielded) => bdDot(F, x, y, a, size, col, shielded);
   const ease = (cur, to) => cur == null || still ? to : cur + (to - cur) * .15;
   const label = (txt, x, y, a, align) => {
-    const k = clearance(x, y) * a * bd.power; if (k < .02) return;
+    const k = bdClearance(F, x, y) * a * bd.power; if (k < .02) return;
     g.globalAlpha = Math.min(1, k); g.fillStyle = ink; g.font = "14px VT323, monospace"; g.textAlign = align; g.fillText(txt, x, y + 4);
   };
   const needle = (x, y, w0) => {
-    const k = clearance(x, y) * bd.power; if (k < .02) return;
+    const k = bdClearance(F, x, y) * bd.power; if (k < .02) return;
     g.globalAlpha = Math.min(1, k); g.fillStyle = hot; g.shadowColor = hot; g.shadowBlur = 4 + kick * 10;
     g.fillRect(x, y - 1, w0, 2); g.shadowBlur = 0;
   };
@@ -5571,7 +5647,6 @@ function drawBackdrop(t) {
     bd.tneedle = ease(bd.tneedle, hy(sun.now));
     needle(xl - 30 - bass * 8, bd.tneedle, 40 + bass * 8);
   }
-  g.globalAlpha = 1;
 }
 function setBackdrop(on) {
   bd.on = on; store.set("piRadioBackdrop", on);
