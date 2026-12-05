@@ -93,24 +93,25 @@ const DISPLAY = (() => {
   }
   // Station themes (v0.110, moved here from CSS in v0.129 so the mode, tint, brightness and colour settings
   // apply on top of them): chassis, glass, three strengths of lettering, unlit ghosts, ghost glass, lines, and
-  // how far the amber-drawn displays turn round the colour wheel to the palette's lights
+  // how far the amber-drawn displays turn round the colour wheel to the palette's lights (hueTurn, degrees)
+  const stationPal = (bg, screen, amber, mid, dim, ghost, gglass, line, hueTurn) => ({ bg, screen, amber, mid, dim, ghost, gglass, line, hueTurn });
   const STATION_PAL = {
-    christmas: ["#3a0b0f", "#1e0507", "#74f08a", "#4fd36a", "#3a9c54", "#52161b", "#2c0a0d", "#9c7a2c"].concat(70),
-    nightride: ["#120720", "#0a0314", "#ff5fd2", "#e04cb8", "#9a3a86", "#2a1238", "#1a0a26", "#3ad6ff"].concat(280),
-    sleeping: ["#070b18", "#03060f", "#b9b4ff", "#9590d8", "#5f5a96", "#161b34", "#0d1124", "#3a3f6e"].concat(207),
-    yumi: ["#2a0f2a", "#170818", "#ff9a6c", "#e07a5a", "#9a5448", "#3c1838", "#230d22", "#3fc1c9"].concat(341),
-    irie: ["#0c1a10", "#061008", "#f4c542", "#d9a830", "#8f7a2a", "#1c2c1a", "#122014", "#2f9e4b"].concat(7),
-    electronic: ["#0b0716", "#06030e", "#d36bff", "#a854d6", "#6e3a8e", "#1f1432", "#140c22", "#4a2f70"].concat(245),
-    hiphop: ["#121212", "#080808", "#ffd24a", "#d9ad3a", "#8a7230", "#262116", "#18150e", "#4a4030"].concat(8),
-    jazz: ["#0b1424", "#050b16", "#8fc4ff", "#6f9fd6", "#46689a", "#172338", "#0e1726", "#2c4466"].concat(174),
-    indie: ["#16130c", "#0c0a06", "#f2dfa8", "#cdbb8a", "#8a7c58", "#2a2518", "#1a170f", "#4a4230"].concat(7),
-    pop: ["#08201f", "#031211", "#ff8fb8", "#d8749a", "#8a4c66", "#143230", "#0c2221", "#2a5a56"].concat(301),
-    classical: ["#1e0c08", "#120604", "#e8c27a", "#c49e5e", "#84683c", "#33180f", "#220f09", "#5a3a22"].concat(2),
-    ambient: ["#041416", "#020b0c", "#6ff0e0", "#55c8ba", "#36857c", "#0f2a2a", "#08191a", "#1f4a48"].concat(135),
-    poolside: ["#0a1a1e", "#05100f", "#ffc89a", "#e0a67c", "#8f6a52", "#14302f", "#0c2120", "#4fd6d0"].concat(350),
-    pit: ["#0e0e0e", "#060606", "#ececec", "#c4c4c4", "#767676", "#222222", "#151515", "#d8322c"].concat(175),
-    fan: ["#0b0a07", "#050504", "#ffb81c", "#d99a17", "#8a6a18", "#1c1910", "#12100a", "#ffffff"].concat(5),
-    talk: ["#10141a", "#080b10", "#e8eef5", "#b9c3cf", "#75808c", "#1e252e", "#131820", "#3a4552"].concat(175),
+    christmas: stationPal("#3a0b0f", "#1e0507", "#74f08a", "#4fd36a", "#3a9c54", "#52161b", "#2c0a0d", "#9c7a2c", 70),
+    nightride: stationPal("#120720", "#0a0314", "#ff5fd2", "#e04cb8", "#9a3a86", "#2a1238", "#1a0a26", "#3ad6ff", 280),
+    sleeping: stationPal("#070b18", "#03060f", "#b9b4ff", "#9590d8", "#5f5a96", "#161b34", "#0d1124", "#3a3f6e", 207),
+    yumi: stationPal("#2a0f2a", "#170818", "#ff9a6c", "#e07a5a", "#9a5448", "#3c1838", "#230d22", "#3fc1c9", 341),
+    irie: stationPal("#0c1a10", "#061008", "#f4c542", "#d9a830", "#8f7a2a", "#1c2c1a", "#122014", "#2f9e4b", 7),
+    electronic: stationPal("#0b0716", "#06030e", "#d36bff", "#a854d6", "#6e3a8e", "#1f1432", "#140c22", "#4a2f70", 245),
+    hiphop: stationPal("#121212", "#080808", "#ffd24a", "#d9ad3a", "#8a7230", "#262116", "#18150e", "#4a4030", 8),
+    jazz: stationPal("#0b1424", "#050b16", "#8fc4ff", "#6f9fd6", "#46689a", "#172338", "#0e1726", "#2c4466", 174),
+    indie: stationPal("#16130c", "#0c0a06", "#f2dfa8", "#cdbb8a", "#8a7c58", "#2a2518", "#1a170f", "#4a4230", 7),
+    pop: stationPal("#08201f", "#031211", "#ff8fb8", "#d8749a", "#8a4c66", "#143230", "#0c2221", "#2a5a56", 301),
+    classical: stationPal("#1e0c08", "#120604", "#e8c27a", "#c49e5e", "#84683c", "#33180f", "#220f09", "#5a3a22", 2),
+    ambient: stationPal("#041416", "#020b0c", "#6ff0e0", "#55c8ba", "#36857c", "#0f2a2a", "#08191a", "#1f4a48", 135),
+    poolside: stationPal("#0a1a1e", "#05100f", "#ffc89a", "#e0a67c", "#8f6a52", "#14302f", "#0c2120", "#4fd6d0", 350),
+    pit: stationPal("#0e0e0e", "#060606", "#ececec", "#c4c4c4", "#767676", "#222222", "#151515", "#d8322c", 175),
+    fan: stationPal("#0b0a07", "#050504", "#ffb81c", "#d99a17", "#8a6a18", "#1c1910", "#12100a", "#ffffff", 5),
+    talk: stationPal("#10141a", "#080b10", "#e8eef5", "#b9c3cf", "#75808c", "#1e252e", "#131820", "#3a4552", 175),
   };
   // A city's own colours over any theme (v0.118): Pittsburgh's near-black chassis and gold lines
   const CITY_PAL = { pittsburgh: { bg: "#0b0a07", line: "#6b5520" } };
@@ -134,7 +135,7 @@ const DISPLAY = (() => {
   // the mode's pale glass and chassis, with the theme's lights darkened to ink. Brightness and colour then
   // apply as on any mode
   function themed(mode, t, name) {
-    const [bg, screen, amber, mid, dim, ghost, gglass, line] = STATION_PAL[name], f = t / last(mode), base = palette(mode, t);
+    const { bg, screen, amber, mid, dim, ghost, gglass, line } = STATION_PAL[name], f = t / last(mode), base = palette(mode, t);
     let P;
     if (mode === "solar") {
       const ink = c => mix(c, "#000000", .5);
@@ -178,8 +179,8 @@ const DISPLAY = (() => {
     const th = state.station, pal = th ? themed(m, state.tint, th) : palette(m, state.tint), cp = CITY_PAL[state.city];
     if (cp) Object.assign(pal, m === "solar" ? { line: mix(cp.line, pal.bg, .3) } : { line: cp.line });  // gold lines over the genre's chassis (v0.144)
     // The colour setting turns amber toward green; a theme with lights of its own keeps them
-    const amberish = !th || turn(STATION_PAL[th][2], 1) !== STATION_PAL[th][2];
-    const deg = (th ? STATION_PAL[th][8] : 0) + (amberish ? state.hue * HUE_ROT[m] : 0);
+    const amberish = !th || turn(STATION_PAL[th].amber, 1) !== STATION_PAL[th].amber;
+    const deg = (th ? STATION_PAL[th].hueTurn : 0) + (amberish ? state.hue * HUE_ROT[m] : 0);
     if (state.hue && amberish) ACCENT.forEach(k => { if (pal[k]) pal[k] = turn(pal[k], state.hue); });
     const r = document.documentElement, f = state.lum / 100, peak = m === "solar" ? "#000000" : "#ffffff";
     r.dataset.theme = m;
@@ -1444,6 +1445,17 @@ let S = null;            // last state from the server
 let order = [];          // flat station ids in dial order
 let volDragging = false;
 let schedule = {};
+/* Interface state that render() and other early callers read before the code that owns it runs (structure pass):
+   one object, made first. presets and favs are filled where the presets and hearts are built */
+const ui = {
+  listen: null,    // { id, since } while a station is playing
+  drag: null,      // a turn of the dial in progress
+  tuneEdit: null,  // typing a station number on the tuner
+  tapeDrag: null,  // a drag, fling or wheel on the tape
+  sleep: null,     // the sleep timer: { step, until }
+  presets: null, favs: null,
+  view: store.get("piRadioView", "group"), favOnly: store.get("piRadioFavOnly", false),
+};
 const pad = (n) => String(n).padStart(2, "0");
 const hhmm = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });  // h23: midnight is 00:00, never 24:00
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1735,15 +1747,32 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
   // A genre's dot style (most genre stations show a sigil, not art): ring dots become rave diamonds that
   // the lasers cross, or flyer dots with a misprinted pass; the matrix behind takes the same shape
   const run = style === "rave" ? laserRun(size, size, t, size / 195) : [], DS = style && DOT_STYLE[style];
-  const mark = (x, y, r, col, lit) => {
-    if (style === "rave") {
-      const gl = lit ? laserAt(run, x, y) : 0;
-      g.fillStyle = gl > .8 ? (pal ? "#5fe0ff" : DS.cool) : col; diamond(g, x, y, r * 1.25 * (1 + gl * .35));
-    } else {
-      if (style === "xerox" && lit) { g.fillStyle = pal ? "#ff9a3c" : DS.misprint; g.globalAlpha = .35; g.beginPath(); g.arc(x + 1.5 * S * 2, y + S * 2, r * 1.15, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
-      g.fillStyle = col; g.beginPath(); g.arc(x, y, style === "xerox" && lit ? r * 1.15 : r, 0, Math.PI * 2); g.fill();
-    }
-  };
+  const C = { g, size, S, cx, cy, T, lv, ON, ON2, OFF, INK, style, run, DS, pal };  // what the parts below share (structure pass)
+  sigilMatrix(C, m, swell);
+  sigilBehind(C, m, kind);
+  sigilRings(C, m, swell, kind, grow, flow);
+  if (kind === "christmas") drawWreath(g, cx, cy, S, 150 * S, 186 * S, T, grow);  // a full band inside the plate, room for the bow below
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = ON; g.font = `${Math.round(54 * S)}px "VT323", monospace`;
+  g.fillText(m.code, cx, cy - 8 * S);
+  g.fillStyle = INK; g.font = `${Math.round(17 * S)}px "VT323", monospace`;
+  g.fillText(m.city.toUpperCase(), cx, cy + 26 * S);
+  for (const [L, pos, wd] of run) { g.fillStyle = DS.cool; g.globalAlpha = .12 + wd * .004; L.dir === "across" ? g.fillRect(pos, 0, .7, size) : g.fillRect(0, pos, size, .7); }
+  g.globalAlpha = 1;
+}
+// One ring dot in the genre's dot style: a rave diamond the lasers cross, or a flyer dot with a misprinted pass
+function sigilMark(C, x, y, r, col, lit) {
+  const { g, S, style, run, DS, pal } = C;
+  if (style === "rave") {
+    const gl = lit ? laserAt(run, x, y) : 0;
+    g.fillStyle = gl > .8 ? (pal ? "#5fe0ff" : DS.cool) : col; diamond(g, x, y, r * 1.25 * (1 + gl * .35));
+  } else {
+    if (style === "xerox" && lit) { g.fillStyle = pal ? "#ff9a3c" : DS.misprint; g.globalAlpha = .35; g.beginPath(); g.arc(x + 1.5 * S * 2, y + S * 2, r * 1.15, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
+    g.fillStyle = col; g.beginPath(); g.arc(x, y, style === "xerox" && lit ? r * 1.15 : r, 0, Math.PI * 2); g.fill();
+  }
+}
+function sigilMatrix(C, m, swell) {
+  const { g, size, S, cx, cy, ON, style, pal } = C;
   // A dot matrix behind the rings, like an unlit display that still glows faintly, fading toward
   // the corners: a soft round halo under each dot, then the dot. Since v0.155 the matrix is a map: the land round the
   // station lit, the sea dimmer, about 28° of longitude across, with the city just under its name (its marker is below)
@@ -1762,6 +1791,9 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
     g.globalAlpha = .95; g.beginPath(); g.arc(mx, my, 2.6 * S, 0, Math.PI * 2); g.fill();
     g.globalAlpha = .5; g.strokeStyle = ON; g.lineWidth = Math.max(.6, 1 * S); g.beginPath(); g.arc(mx, my, 6.5 * S, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
   }
+}
+function sigilBehind(C, m, kind) {
+  const { g, S, cx, cy, ON, OFF } = C;
   // Behind the rings: a record's grooves and label for Hip-hop; a striped sunset for Yumi. (The city's landmark behind
   // the code, v0.119-0.153, came out at Robert's call: it read as buildings stuck behind the letters)
   if (kind === "hiphop") {
@@ -1776,6 +1808,9 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
       for (let x = cx - half; x < cx + half; x += 4 * S) { g.globalAlpha = .28; g.fillStyle = y < cy ? "#ffb36c" : "#ff6c8a"; g.fillRect(x, y, 2.4 * S, 2.4 * S); } }
     g.globalAlpha = 1;
   }
+}
+function sigilRings(C, m, swell, kind, grow, flow) {
+  const { g, size, S, cx, cy, T, lv, ON, ON2, OFF, style } = C;
   const NR = m.rings.length;
   for (const r of m.rings) {
     // Each genre dresses its rings its own way: broadcast arcs (Talk), engraved fine lines (Classical), bubbles swelling
@@ -1819,18 +1854,10 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
         if (on && hq < .09) { const lift = ((T * 5 + hq * 400) % 36) * S; g.globalAlpha = .45 * (1 - lift / (36 * S)) * fadeOut; g.fillStyle = col; g.beginPath(); g.arc(x + Math.sin(T + hq * 9) * 2 * S, y - lift, rr * .8, 0, Math.PI * 2); g.fill(); }
       }
       g.globalAlpha = fo;
-      if (style) mark(x, y, rr, col, on); else { g.fillStyle = col; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); }
+      if (style) sigilMark(C, x, y, rr, col, on); else { g.fillStyle = col; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); }
     }
     g.shadowBlur = 0; g.globalAlpha = 1;
   }
-  if (kind === "christmas") drawWreath(g, cx, cy, S, 150 * S, 186 * S, T, grow);  // a full band inside the plate, room for the bow below
-  g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillStyle = ON; g.font = `${Math.round(54 * S)}px "VT323", monospace`;
-  g.fillText(m.code, cx, cy - 8 * S);
-  g.fillStyle = INK; g.font = `${Math.round(17 * S)}px "VT323", monospace`;
-  g.fillText(m.city.toUpperCase(), cx, cy + 26 * S);
-  for (const [L, pos, wd] of run) { g.fillStyle = DS.cool; g.globalAlpha = .12 + wd * .004; L.dir === "across" ? g.fillRect(pos, 0, .7, size) : g.fillRect(0, pos, size, .7); }
-  g.globalAlpha = 1;
 }
 function placeholderArt(name) {
   const c = document.createElement("canvas");
@@ -1901,9 +1928,9 @@ function setNote(html) {
 
 /* Output mode. "radio" drives the speakers at home through the server.
    "phone" plays the stream on this device and only asks the server what's on. */
-let mode = "radio";
-try { mode = localStorage.getItem("piRadioOutput") || "radio"; } catch (_) {}
-if (STATIC) mode = "phone";
+let outputMode = "radio";
+try { outputMode = localStorage.getItem("piRadioOutput") || "radio"; } catch (_) {}
+if (STATIC) outputMode = "phone";
 const URLS = {}, NAMES = {};   // station id -> stream URL, display name
 const audio = new Audio();
 audio.preload = "none";
@@ -2021,7 +2048,7 @@ if ("mediaSession" in navigator) {
   const ms = navigator.mediaSession;
   // Headphones and the lock screen: the same paths as the on-screen keys (v0.143). Some earbuds send seek
   // instead of next/previous, so those step stations too
-  const on = (action, fn) => { try { ms.setActionHandler(action, () => { if (mode === "phone") fn(); }); } catch (_) { /* an action this browser doesn't know */ } };
+  const on = (action, fn) => { try { ms.setActionHandler(action, () => { if (outputMode === "phone") fn(); }); } catch (_) { /* an action this browser doesn't know */ } };
   on("play", () => { if (!local.playing) act.toggle(); });
   on("pause", () => act.stop());
   on("stop", () => act.stop());
@@ -2044,31 +2071,31 @@ function mediaMeta(s) {
 
 /* Every control goes through here, so each one works in both output modes. */
 const act = {
-  play: (id) => mode === "phone" ? phonePlay(id) : api(`/api/play/${id}`).then(render),
-  toggle: () => mode === "phone"
+  play: (id) => outputMode === "phone" ? phonePlay(id) : api(`/api/play/${id}`).then(render),
+  toggle: () => outputMode === "phone"
     ? (local.playing ? phoneStop() : phonePlay(local.id || (S && S.station.id) || order[0]))
     : api("/api/toggle").then(render),
-  stop: () => mode === "phone" ? phoneStop() : api("/api/stop").then(render),
+  stop: () => outputMode === "phone" ? phoneStop() : api("/api/stop").then(render),
   volume: (v) => {
-    if (mode !== "phone") return api("/api/volume", { value: v }).then(render);
+    if (outputMode !== "phone") return api("/api/volume", { value: v }).then(render);
     local.volume = v; audio.volume = v / 100; store.set("piRadioVolume", v); phoneRender();
   },
 };
 
-function setMode(m) {
-  if (m === mode) return;
+function setOutputMode(m) {
+  if (m === outputMode) return;
   if (m === "radio") phoneStop();
   else if (S) { local.id = local.id || S.station.id; local.desc = local.desc || { ...S }; }
-  mode = m;
+  outputMode = m;
   try { localStorage.setItem("piRadioOutput", m); } catch (_) {}
-  drawMode();
+  drawOutputMode();
   poll();
 }
-function drawMode() {
+function drawOutputMode() {
   document.body.classList.toggle("static", STATIC);
-  $("outRadio").classList.toggle("on", mode === "radio");
-  $("outPhone").classList.toggle("on", mode === "phone");
-  if (mode === "phone" && needsHlsJs) loadHlsJs().catch(() => {});
+  $("outRadio").classList.toggle("on", outputMode === "radio");
+  $("outPhone").classList.toggle("on", outputMode === "phone");
+  if (outputMode === "phone" && needsHlsJs) loadHlsJs().catch(() => {});
 }
 
 function setLine(el, text, pace = 0.35) {  // pace: seconds per character of scroll
@@ -2189,21 +2216,37 @@ function drawProgress(now) {
 function render(s) {
   if (!s) return;
   S = s;
-  if (drag || tapeDrag || tuneEdit) return;  // mid-turn on the dial or tape, or typing a number; release repaints
+  if (ui.drag || ui.tapeDrag || ui.tuneEdit) return;  // mid-turn on the dial or tape, or typing a number; release repaints
   if (s.player !== "phone") setNote(s.player === "mock" ? "MOCK PLAYER: NO SOUND. START MPD OR RUN ON THE PI." : "");
   mediaMeta(s);
 
   const on = s.playing, id = s.station.id;
+  renderListening(on, id);
+  renderTransport(s, on, id);
+  renderLines(s, on, id);
+  useSigil(id);
+  const img = $("art");
+  if (img.dataset.src !== s.art) { img.dataset.src = s.art; setArt(img, s); }
+  renderTuning(id);
+  renderVolume(s);
+  document.querySelectorAll(".row").forEach(r => r.classList.toggle("active", r.dataset.id === id));
+  drawMini(s); syncWake(on);
+}
+// The parts of render() (structure pass)
+function renderListening(on, id) {
   // Listening timer: starts when a station starts playing, restarts on a new station, clears on stop.
-  if (!on) { flushListen(); listen = null; endSleep(); }
-  else if (!listen || listen.id !== id) {
+  if (!on) { flushListen(); ui.listen = null; endSleep(); }
+  else if (!ui.listen || ui.listen.id !== id) {
     flushListen();
-    listen = { id, since: Date.now() };
-    listen.saved = listen.since;
+    ui.listen = { id, since: Date.now() };
+    ui.listen.saved = ui.listen.since;
     const st0 = statFor(id);
     st0.prevLast = st0.last; st0.last = new Date().toISOString(); st0.sessions++;
     store.set("piRadioListen", listenStats);
   }
+}
+// The status word and timer, play and stop, the power dim, presets and the sleep key
+function renderTransport(s, on, id) {
   $("status").innerHTML = on ? `● <span class="st-word">${s.player === "phone" && !STATIC ? "ON DEVICE" : "ON AIR"}</span>` +
     ` <span class="timer" id="timer" title="Listening to this station for">${elapsed()}</span>` : "○ STANDBY";
   $("status").className = on ? "glow" : "";
@@ -2215,7 +2258,9 @@ function render(s) {
   setPower(on);
   drawPresets(id, on);
   $("sleepBtn").hidden = !on;
-
+}
+// The title and subtitle, the track line, the detail and what's next, the signal panel
+function renderLines(s, on, id) {
   // Phones (v0.127): a station's playing track gets its own line with a heart, so the title is just the station
   const track = on && (STN[id] || {}).kind === "radio" && s.now.title && !fileLike(s.now.title) ? s.now.title : "";
   drawTrkLine(track, id);
@@ -2228,26 +2273,22 @@ function render(s) {
   if (on && s.now && s.now.title && (STN[id] || {}).kind === "radio") logTrack(id, s.now.title);
   drawNext();
   drawSignal(s.signal, on);
-
-  useSigil(id);
-  const img = $("art");
-  if (img.dataset.src !== s.art) { img.dataset.src = s.art; setArt(img, s); }
-
+}
+// The dial's number, the tape, the map's foot and the ring
+function renderTuning(id) {
   const idx = order.indexOf(id);
   $("dialNum").textContent = $("tuneNum").textContent = idx >= 0 ? pad(idx + 1) : "--";
   if (idx >= 0) drawTapes(idx);
   if (!mapSel) drawMapFoot();
   if (idx >= 0) drawRing(idx);
-
+}
+function renderVolume(s) {
   if (!volDragging) {
     $("vol").disabled = s.volume === null;
     document.querySelector(".vol").classList.toggle("hw", s.volume === null && s.player === "phone");
     if (s.volume !== null) $("vol").value = s.volume;
     drawVolume(s.volume);
   }
-
-  document.querySelectorAll(".row").forEach(r => r.classList.toggle("active", r.dataset.id === id));
-  drawMini(s); syncWake(on);
 }
 
 /* Power off and on: .unit.idle holds the dim, and the CSS transitions run the fall and the warm-up */
@@ -2312,7 +2353,7 @@ function stationGroup(g, startN) {
 const fold = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function searchStations() {
   const q = fold($("stSearch").value).trim(), words = q.split(/\s+/).filter(Boolean), list = document.querySelector(".list");
-  const narrowed = words.length || favOnly;
+  const narrowed = words.length || ui.favOnly;
   $("stClear").hidden = !q;
   list.classList.toggle("searching", !!words.length);  // a search opens every group and sets the schedule aside
   list.classList.toggle("narrowed", !!narrowed);
@@ -2321,7 +2362,7 @@ function searchStations() {
     let n = 0;
     sec.querySelectorAll(".rw").forEach(w => {
       const r = w.querySelector(".row"), hay = r.dataset.q + " " + fold(r.querySelector(".sub").textContent);  // what's on now counts too
-      const hit = words.every(x => hay.includes(x)) && (!favOnly || favs.has(w.dataset.id));
+      const hit = words.every(x => hay.includes(x)) && (!ui.favOnly || ui.favs.has(w.dataset.id));
       w.classList.toggle("miss", !hit); if (hit) n++;
     });
     sec.classList.toggle("miss", !n);
@@ -2404,7 +2445,7 @@ async function loadRecent() {
   const key = JSON.stringify(d.slice(0, 16));
   if (key === recentKey) return;  // rewriting it would restart the scroll
   recentKey = key;
-  if (view === "recent") setView("recent", false);  // the Recent sort follows what's been played
+  if (ui.view === "recent") setView("recent", false);  // the Recent sort follows what's been played
   const sep = `<span class="sep" aria-hidden="true">◆</span>`;
   const items = d.slice(0, 16).map(h =>
     `<button class="rp" data-name="${esc(h.station)}"><span class="t">${hhmm(h.at)}</span>${esc(h.station.toUpperCase())}` +
@@ -2425,42 +2466,40 @@ async function loadRecent() {
 }
 
 /* Clock */
-var listen = null;  // { id, since } while a station is playing (var: render() can run first)
 function elapsed() {
-  if (!listen) return "";
-  const t = Math.floor((Date.now() - listen.since) / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60;
+  if (!ui.listen) return "";
+  const t = Math.floor((Date.now() - ui.listen.since) / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60;
   return (h ? h + ":" + pad(m) : m) + ":" + pad(t % 60);
 }
 function tick() {
   const d = new Date();
-  if (listen && $("timer")) $("timer").textContent = elapsed();
-  if (d.getSeconds() === 0 && view === "time" && timeSlots() !== timeKey) setView("time", false);
+  if (ui.listen && $("timer")) $("timer").textContent = elapsed();
+  if (d.getSeconds() === 0 && ui.view === "time" && timeSlots() !== timeKey) setView("time", false);
   if (d.getSeconds() === 0) { const st = STN[selectedId()]; if (st && st.tz) document.querySelectorAll(".roTime").forEach(e => e.textContent = localTime(st.tz)); }
   if (d.getSeconds() % 15 === 0) drawNext();
   if (d.getSeconds() % 5 === 0 && S) drawSignal(S.signal || {}, S.playing);  // picks up the temperature once the weather has come in
   if (d.getSeconds() % 30 === 0) flushListen();
-  if (sleep) sleepTick();
+  if (ui.sleep) sleepTick();
   $("clock").innerHTML = `${pad(d.getHours())}<i>:</i>${pad(d.getMinutes())}`;
-  if (d.getSeconds() % 10 === 0 && S && S.now && !drag) drawProgress(S.now);
+  if (d.getSeconds() % 10 === 0 && S && S.now && !ui.drag) drawProgress(S.now);
 }
 
 /* Keys and play/stop */
 $("btnPlayStop").addEventListener("click", () => { haptic(); act.toggle(); });
-$("outRadio").addEventListener("click", () => setMode("radio"));
-$("outPhone").addEventListener("click", () => setMode("phone"));
+$("outRadio").addEventListener("click", () => setOutputMode("radio"));
+$("outPhone").addEventListener("click", () => setOutputMode("phone"));
 
 /* Dial: drag round to pick a station (one step per 24°), release to play it; tap to play/stop.
    While dragging only the dial and the station name move. Nothing plays until release, so the
    keys above stay put, and the phone starts audio inside the release gesture as Safari requires. */
 const STEP_DEG = 24;
-var drag = null;  // var: render() checks it and can run before this line
 function dialGeom(e) {
   const r = $("dial").getBoundingClientRect();
   const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
   return { angle: Math.atan2(dy, dx) * 180 / Math.PI, dist: Math.hypot(dx, dy), radius: r.width / 2 };
 }
 function currentIndex() {
-  return order.indexOf((mode === "phone" && local.id) || (S && S.station.id));
+  return order.indexOf((outputMode === "phone" && local.id) || (S && S.station.id));
 }
 /* Haptics on phones: a tick as the tuner passes a station or the volume steps. Android has
    navigator.vibrate; iPhones (Safari 18+) give a tick when a switch-style checkbox toggles, so a
@@ -2491,38 +2530,38 @@ $("dial").addEventListener("pointerdown", e => {
   if (e.button > 0) return;
   e.preventDefault();  // no text selection or focus jumps while dragging with a mouse
   const g = dialGeom(e);
-  drag = { last: g.angle, acc: 0, x: e.clientX, y: e.clientY, moved: false, idx: currentIndex(), start: currentIndex() };
+  ui.drag = { last: g.angle, acc: 0, x: e.clientX, y: e.clientY, moved: false, idx: currentIndex(), start: currentIndex() };
   try { $("dial").setPointerCapture(e.pointerId); } catch (_) {}
 });
 $("dial").addEventListener("pointermove", e => {
-  if (!drag) return;
+  if (!ui.drag) return;
   e.preventDefault();
   const g = dialGeom(e);
-  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) drag.moved = true;
+  if (Math.hypot(e.clientX - ui.drag.x, e.clientY - ui.drag.y) > 8) ui.drag.moved = true;
   // Near the centre a tiny finger movement is a huge angle; ignore it there.
-  if (g.dist < g.radius * 0.3) { drag.last = g.angle; return; }
-  let d = g.angle - drag.last;
+  if (g.dist < g.radius * 0.3) { ui.drag.last = g.angle; return; }
+  let d = g.angle - ui.drag.last;
   if (d > 180) d -= 360;
   if (d < -180) d += 360;
-  drag.last = g.angle;
-  if (!drag.moved) return;
-  drag.acc += d;
-  while (Math.abs(drag.acc) >= STEP_DEG) {
-    const turn = drag.acc > 0 ? 1 : -1;  // 1 = the hand moved clockwise
-    drag.acc -= turn * STEP_DEG;
+  ui.drag.last = g.angle;
+  if (!ui.drag.moved) return;
+  ui.drag.acc += d;
+  while (Math.abs(ui.drag.acc) >= STEP_DEG) {
+    const turn = ui.drag.acc > 0 ? 1 : -1;  // 1 = the hand moved clockwise
+    ui.drag.acc -= turn * STEP_DEG;
     // The ring follows the hand: turning it clockwise brings up the station on the left (the previous one)
-    drag.idx = ((drag.idx < 0 ? 0 : drag.idx) - turn + order.length) % order.length;
-    previewDial(drag.idx);
+    ui.drag.idx = ((ui.drag.idx < 0 ? 0 : ui.drag.idx) - turn + order.length) % order.length;
+    previewDial(ui.drag.idx);
   }
 });
 $("dial").addEventListener("pointerup", () => {
-  if (!drag) return;
-  const d = drag; drag = null;
+  if (!ui.drag) return;
+  const d = ui.drag; ui.drag = null;
   if (!d.moved) act.toggle();
   else if (d.idx !== d.start && d.idx >= 0) act.play(order[d.idx]);
   else if (S) render(S);  // turned and came back: restore the display
 });
-$("dial").addEventListener("pointercancel", () => { drag = null; if (S) render(S); });
+$("dial").addEventListener("pointercancel", () => { ui.drag = null; if (S) render(S); });
 
 /* Scrolling over the dial (mouse wheel or trackpad, either direction) steps through stations: down or
    right for the next, up or left for the previous. It previews as it goes and tunes once the
@@ -2531,19 +2570,19 @@ let dialWheelAcc = 0, dialWheelTimer = null;
 $("dial").addEventListener("wheel", e => {
   e.preventDefault();
   const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-  if (!tapeDrag) { const i = currentIndex(); tapeDrag = { wheel: true, start: i < 0 ? 0 : i, idx: i < 0 ? 0 : i }; }
+  if (!ui.tapeDrag) { const i = currentIndex(); ui.tapeDrag = { wheel: true, start: i < 0 ? 0 : i, idx: i < 0 ? 0 : i }; }
   // A mouse wheel notch (line mode, or a big jump) is one station; a trackpad needs ~40px per station
   dialWheelAcc += e.deltaMode === 1 || Math.abs(d) >= 80 ? Math.sign(d) * 40 : d;
   while (Math.abs(dialWheelAcc) >= 40) {
     const dir = dialWheelAcc > 0 ? 1 : -1;
     dialWheelAcc -= dir * 40;
-    tapeDrag.idx = (tapeDrag.idx + dir + order.length) % order.length;
-    previewDial(tapeDrag.idx);
+    ui.tapeDrag.idx = (ui.tapeDrag.idx + dir + order.length) % order.length;
+    previewDial(ui.tapeDrag.idx);
   }
   clearTimeout(dialWheelTimer);
   dialWheelTimer = setTimeout(() => {
-    const t = tapeDrag;
-    tapeDrag = null; dialWheelAcc = 0;
+    const t = ui.tapeDrag;
+    ui.tapeDrag = null; dialWheelAcc = 0;
     if (!t || !t.wheel) return;
     if (t.idx !== t.start) act.play(order[t.idx]); else if (S) render(S);
   }, 380);
@@ -2553,7 +2592,7 @@ $("dial").addEventListener("wheel", e => {
    which iPhones need before they'll start audio. */
 function randomPlay() {  // any station but the current one; only favorites while the list shows favorites
   haptic();
-  const cur = order[currentIndex()], fav = favOnly ? order.filter(id => favs.has(id)) : [];
+  const cur = order[currentIndex()], fav = ui.favOnly ? order.filter(id => ui.favs.has(id)) : [];
   const pool = (fav.length > 1 || (fav.length === 1 && fav[0] !== cur) ? fav : order).filter(id => id !== cur);
   act.play(pool[Math.floor(Math.random() * pool.length)]);
 }
@@ -2569,10 +2608,9 @@ $("dialNext").addEventListener("click", () => stepPlay(1));
 $("tuneNext").addEventListener("click", () => stepPlay(1));
 // Tap the readout to type a station number (v0.164), like a remote: it tunes when you pause, or at once when no
 // further digit could make a station; Go tunes, Esc or tapping away with nothing typed leaves it. PLAY/STOP is above
-var tuneEdit = null;  // var: render() checks it
 function tuneEditStop(commit) {
-  const ed = tuneEdit; if (!ed) return;
-  tuneEdit = null; clearTimeout(ed.timer);
+  const ed = ui.tuneEdit; if (!ed) return;
+  ui.tuneEdit = null; clearTimeout(ed.timer);
   const inp = $("tuneIn"); inp.hidden = true; if (document.activeElement === inp) inp.blur();
   $("tuneRead").classList.remove("editing", "full");
   const n = parseInt(ed.digits, 10), ok = commit && n >= 1 && n <= order.length;
@@ -2580,16 +2618,16 @@ function tuneEditStop(commit) {
   else if (S) render(S);
 }
 $("tuneRead").addEventListener("click", () => {
-  if (tuneEdit) return tuneEditStop(true);
+  if (ui.tuneEdit) return tuneEditStop(true);
   const inp = $("tuneIn");
-  tuneEdit = { digits: "", timer: 0 };
+  ui.tuneEdit = { digits: "", timer: 0 };
   inp.value = ""; inp.hidden = false; inp.focus();  // in the tap itself, or iOS won't raise the keyboard
   $("tuneRead").classList.add("editing"); $("tuneNum").textContent = "";
   setLine($("line2"), "TYPE A STATION NUMBER");
   haptic();
 });
 $("tuneIn").addEventListener("input", () => {
-  const ed = tuneEdit, inp = $("tuneIn"); if (!ed) return;
+  const ed = ui.tuneEdit, inp = $("tuneIn"); if (!ed) return;
   const max = String(order.length).length, digits = inp.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, max);
   inp.value = ed.digits = digits; clearTimeout(ed.timer);
   const n = parseInt(digits, 10), full = !digits ? false : n * 10 > order.length;
@@ -2601,12 +2639,12 @@ $("tuneIn").addEventListener("input", () => {
   setLine($("line2"), full ? "TUNING" : "TUNES WHEN YOU PAUSE");
   ed.timer = setTimeout(() => tuneEditStop(true), full ? 350 : 1200);
 });
-$("tuneRead").addEventListener("pointerdown", e => { if (tuneEdit) e.preventDefault(); });  // keep the field focused so this tap tunes
+$("tuneRead").addEventListener("pointerdown", e => { if (ui.tuneEdit) e.preventDefault(); });  // keep the field focused so this tap tunes
 $("tuneIn").addEventListener("keydown", e => {
   if (e.key === "Enter") { e.preventDefault(); tuneEditStop(true); }
   else if (e.key === "Escape") { e.preventDefault(); tuneEditStop(false); }
 });
-$("tuneIn").addEventListener("blur", () => { if (tuneEdit) tuneEditStop(!!tuneEdit.digits); });  // the keyboard's Done, or a tap elsewhere
+$("tuneIn").addEventListener("blur", () => { if (ui.tuneEdit) tuneEditStop(!!ui.tuneEdit.digits); });  // the keyboard's Done, or a tap elsewhere
 /* Tap, hold and swipe on one element (v0.168): a hold fires at 480 ms with a tick, a swipe needs 40 px sideways */
 function gestures(el, { tap, hold, swipe }) {
   let p = null;
@@ -2644,16 +2682,16 @@ $("artScreen").addEventListener("pointermove", e => { if (e.pointerType === "mou
 /* Presets 1-12 (six on show, swipe for 7-12), like a car radio. Tap plays the slot; hold (or tap an empty slot) stores the
    station that's selected now. Slots 1 and 2 start as NTS 1 and 2. Kept on this device. */
 const PRESET_COUNT = 12;  // one row of six on screen, 7-12 a swipe away
-var presets = store.get("piRadioPresets", ["nts1", "nts2"]);
-presets = presets.concat(Array(PRESET_COUNT).fill(null)).slice(0, PRESET_COUNT);  // older saves had six
+ui.presets = store.get("piRadioPresets", ["nts1", "nts2"]);
+ui.presets = ui.presets.concat(Array(PRESET_COUNT).fill(null)).slice(0, PRESET_COUNT);  // older saves had six
 const HOLD_MS = 600;
 function shortName(id) {
   return (NAMES[id] || id).replace(/^The /, "").replace(/ Radio$/, "").toUpperCase();
 }
-function selectedId() { return (mode === "phone" && local.id) || (S && S.station.id) || null; }
+function selectedId() { return (outputMode === "phone" && local.id) || (S && S.station.id) || null; }
 function buildPresets() {
-  presets = presets.map(id => (id && URLS[id] ? id : null));  // drop stations that no longer exist
-  $("presets").innerHTML = presets.map((_, i) => `<button class="preset cham" data-slot="${i}"><b>${i + 1}</b><small></small></button>`).join("");
+  ui.presets = ui.presets.map(id => (id && URLS[id] ? id : null));  // drop stations that no longer exist
+  $("presets").innerHTML = ui.presets.map((_, i) => `<button class="preset cham" data-slot="${i}"><b>${i + 1}</b><small></small></button>`).join("");
   [...$("presets").children].forEach((b, i) => {
     let hold = null;
     b.addEventListener("pointerdown", e => {
@@ -2688,7 +2726,7 @@ $("presets").addEventListener("wheel", e => {
 }, { passive: false });
 function drawPresets(cur, on) {
   [...$("presets").children].forEach((b, i) => {
-    const id = presets[i];
+    const id = ui.presets[i];
     b.classList.toggle("empty", !id);
     b.classList.toggle("on", !!(on && id && id === cur));
     if (!b.classList.contains("saved")) b.querySelector("small").textContent = id ? shortName(id) : "--";
@@ -2698,13 +2736,13 @@ function drawPresets(cur, on) {
 function pressPreset(i) {
   haptic();
   showPresetPage(i);
-  if (presets[i]) act.play(presets[i]);
+  if (ui.presets[i]) act.play(ui.presets[i]);
   else savePreset(i);
 }
 function savePreset(i, id = selectedId()) {
   if (!id) return;
-  presets[i] = id;
-  store.set("piRadioPresets", presets);
+  ui.presets[i] = id;
+  store.set("piRadioPresets", ui.presets);
   setFav(id, true);  // a saved station is a favorite
   showPresetPage(i);
   if (navigator.vibrate) navigator.vibrate(20);
@@ -2725,14 +2763,14 @@ function rowHold(b, id) {
   b.addEventListener("contextmenu", e => { e.preventDefault(); stop(); if (!b._held) openSheet(id); });
 }
 function openSheet(id) {
-  const st = STN[id] || {}, n = order.indexOf(id) + 1, playing = id === selectedId() && S && S.playing, fav = favs.has(id);
+  const st = STN[id] || {}, n = order.indexOf(id) + 1, playing = id === selectedId() && S && S.playing, fav = ui.favs.has(id);
   $("sheetCard").innerHTML = `<div class="sh-head"><b class="glow">${pad(n)}</b><div><h3>${esc((st.name || id).toUpperCase())}</h3>` +
     `<div class="sub">${esc([st.city || st.place, st.genre].filter(Boolean).join(" · ").toUpperCase())}</div></div></div>` +
     `<div class="sh-keys"><button class="key cham" data-sa="play">${playing ? "STOP" : "PLAY"}</button>` +
     `<button class="key cham${fav ? " on" : ""}" data-sa="fav">${HEART}${fav ? "HEARTED" : "HEART"}</button>` +
     `<button class="key cham" data-sa="share">SHARE</button><button class="key cham" data-sa="about">ABOUT</button></div>` +
     `<span class="label">Save to a preset</span><div class="sh-presets">` +
-    presets.map((p, i) => `<button class="preset cham${p === id ? " on" : ""}${p ? "" : " empty"}" data-sp="${i}"><b>${i + 1}</b><small>${p ? esc(shortName(p)) : "--"}</small></button>`).join("") +
+    ui.presets.map((p, i) => `<button class="preset cham${p === id ? " on" : ""}${p ? "" : " empty"}" data-sp="${i}"><b>${i + 1}</b><small>${p ? esc(shortName(p)) : "--"}</small></button>`).join("") +
     `</div><button class="key cham" data-sa="close">CLOSE</button>`;
   $("rowSheet").dataset.id = id; $("rowSheet").hidden = false;
   $("sheetCard").querySelector("[data-sa=play]").focus({ preventScroll: true });
@@ -2750,7 +2788,7 @@ $("rowSheet").addEventListener("click", e => {
   haptic();
   const k = a.dataset.sa;
   if (k === "play") { closeSheet(); if (id === selectedId()) act.toggle(); else act.play(id); }
-  else if (k === "fav") { setFav(id, !favs.has(id)); openSheet(id); }
+  else if (k === "fav") { setFav(id, !ui.favs.has(id)); openSheet(id); }
   else if (k === "share") shareOrCopy(a, stationLink(id), (NAMES[id] || id) + " on Per Annum Sound");
   else if (k === "about") { closeSheet(); openAbout(id); }
   else closeSheet();
@@ -2877,27 +2915,27 @@ setAwake(wakeOn);
 
 /* Favorites (v0.105): a heart on each row. The first time, the presets are hearted; after that a
    preset saved is hearted too, and any heart can be taken off. Kept on this device */
-var favs = new Set(store.get("piRadioFavs", null) || presets.filter(Boolean));
+ui.favs = new Set(store.get("piRadioFavs", null) || ui.presets.filter(Boolean));
 const HEART = '<svg viewBox="0 0 7 6" aria-hidden="true"><path class="edge" fill="currentColor" d="M1 0h2v1H1zM4 0h2v1H4zM0 1h1v2H0zM3 1h1v1H3zM6 1h1v2H6zM1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3z"/>' +
   '<path class="fill" fill="currentColor" d="M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z"/></svg>';
 function favButton(id) {
   const b = document.createElement("button");
   b.className = "fav"; b.dataset.fav = id; b.innerHTML = HEART;
-  b.onclick = () => setFav(id, !favs.has(id));
+  b.onclick = () => setFav(id, !ui.favs.has(id));
   drawFav(b, id);
   return b;
 }
 function drawFav(b, id) {
-  const on = favs.has(id);
+  const on = ui.favs.has(id);
   b.classList.toggle("on", on);
   b.setAttribute("aria-pressed", on);
   b.setAttribute("aria-label", `${on ? "Remove" : "Add"} ${NAMES[id] || id} ${on ? "from" : "to"} favorites`);
 }
 function setFav(id, on) {
-  on ? favs.add(id) : favs.delete(id);
-  store.set("piRadioFavs", [...favs]);
+  on ? ui.favs.add(id) : ui.favs.delete(id);
+  store.set("piRadioFavs", [...ui.favs]);
   document.querySelectorAll(`.fav[data-fav="${id}"]`).forEach(b => drawFav(b, id));
-  if (favOnly) searchStations();
+  if (ui.favOnly) searchStations();
 }
 
 /* Favorites on another device (v0.106): a link holding the hearts and presets. COPY LINK shares or
@@ -2924,7 +2962,7 @@ async function unpack(code) {
 let syncCached = "";
 async function syncLink() {
   const others = Object.assign({}, store.get("piRadioYearsFrom", {}));
-  syncCached = location.origin + location.pathname + "#sync2=" + await pack({ v: 2, d: DEVICE, f: [...favs], p: presets, c: crate, y: getYears(), o: others });
+  syncCached = location.origin + location.pathname + "#sync2=" + await pack({ v: 2, d: DEVICE, f: [...ui.favs], p: ui.presets, c: crate, y: getYears(), o: others });
   return syncCached;
 }
 async function readSync(text) {
@@ -2949,7 +2987,7 @@ function askSync(data) {
   const newTracks = (data.crate || []).filter(c => !inCrate(c.title)).length, devs = Object.keys(logs).length;
   if (!data.favs.length && !data.presets.some(Boolean) && !newTracks && !devs) return false;
   syncPending = Object.assign({}, data, { logs });
-  const add = data.favs.filter(id => !favs.has(id)).length, set = data.presets.filter(Boolean).length;
+  const add = data.favs.filter(id => !ui.favs.has(id)).length, set = data.presets.filter(Boolean).length;
   let ms = 0; for (const d in logs) for (const y in logs[d]) for (const id in logs[d][y].ms || {}) ms += logs[d][y].ms[id];
   $("syncText").innerHTML = `LOAD FROM THIS LINK?<br><br><b>${add}</b> HEART${add === 1 ? "" : "S"} ADDED TO YOURS` +
     `<br><b>${set}</b> PRESET${set === 1 ? "" : "S"} SET` + (set ? `, THE REST KEPT` : `: YOURS ARE KEPT`) +
@@ -2965,10 +3003,10 @@ $("syncAsk").addEventListener("click", e => { if (e.target === $("syncAsk")) clo
 $("syncYes").addEventListener("click", () => {
   const d = syncPending;
   if (!d) return closeSync();
-  d.favs.forEach(id => favs.add(id));
-  store.set("piRadioFavs", [...favs]);
-  presets = presets.map((id, i) => d.presets[i] || id);  // the link's filled slots; its empty ones leave this device's alone
-  store.set("piRadioPresets", presets);
+  d.favs.forEach(id => ui.favs.add(id));
+  store.set("piRadioFavs", [...ui.favs]);
+  ui.presets = ui.presets.map((id, i) => d.presets[i] || id);  // the link's filled slots; its empty ones leave this device's alone
+  store.set("piRadioPresets", ui.presets);
   (d.crate || []).forEach(c => { if (!inCrate(c.title)) crate.push(c); });  // tracks join, oldest kept first
   crate.sort((a, b) => (b.at || "").localeCompare(a.at || "")); store.set("piRadioCrate", crate);
   if (d.logs && Object.keys(d.logs).length) store.set("piRadioYearsFrom", Object.assign(store.get("piRadioYearsFrom", {}), d.logs));  // a device's newer log replaces its older one
@@ -3011,7 +3049,6 @@ window.addEventListener("hashchange", syncFromAddress);
 
 /* Sort: regroups the board by genre family, place, name or when last played. The rows move into
    the other columns and back, so there's one of each. Groups is the board as built */
-var view = store.get("piRadioView", "group"), favOnly = store.get("piRadioFavOnly", false);
 const VIEW_NAMES = { group: "GROUP", genre: "GENRE", place: "PLACE", az: "A–Z", recent: "RECENT", time: "TIME" };
 // Time: what time of day it is at each station now, so breakfast shows or late nights can be found
 // round the world. Earliest first within each part of the day; it regroups as the hours turn
@@ -3089,17 +3126,17 @@ let viewCall = 0;
 const altClosed = new Set();  // "view:section" closed by hand in the other views, for this visit
 async function setView(v, save = true) {
   const call = ++viewCall;
-  view = VIEW_NAMES[v] ? v : "group";
-  if (save) store.set("piRadioView", view);
+  ui.view = VIEW_NAMES[v] ? v : "group";
+  if (save) store.set("piRadioView", ui.view);
   const main = $("colsMain"), alt = $("colsAlt");
   if (SCHED) SCHED._home.appendChild(SCHED);  // home first, so clearing the other columns can't take it with them
-  if (view === "group") {
+  if (ui.view === "group") {
     order.forEach(id => STATION[id].el._home.appendChild(STATION[id].el));  // back where they were built
     if (SCHED) SCHED._home.appendChild(SCHED);  // after NTS Live's rows
     [...alt.children].forEach(c => c.replaceChildren());
     main.hidden = false; alt.hidden = true;
   } else {
-    const buckets = await viewBuckets(view), cols = [...alt.children];
+    const buckets = await viewBuckets(ui.view), cols = [...alt.children];
     if (call !== viewCall) return;  // another view was picked while this one waited
     // A regroup (the Time sort on the hour) keeps the scroll, the focus and any sections closed by hand
     const y = scrollY, focused = document.activeElement && alt.contains(document.activeElement) ? document.activeElement : null;
@@ -3107,14 +3144,14 @@ async function setView(v, save = true) {
     const colOf = splitColumns(buckets.map(([, l]) => l.length + 2));  // a heading weighs about two rows
     buckets.forEach((b, k) => {
       const sec = document.createElement("section");
-      const open = !altClosed.has(view + ":" + b[0]);
+      const open = !altClosed.has(ui.view + ":" + b[0]);
       sec.className = "group" + (open ? " open" : "");
       sec.innerHTML = `<button class="g-head" aria-expanded="${open}"><span>${esc(b[0].toUpperCase())}</span>` +
         `<span class="g-count">${pad(b[1].length)}</span><span class="chev" aria-hidden="true">▸</span></button>` +
         `<div class="g-body"><div class="g-inner"></div></div>`;
       const head = sec.querySelector(".g-head");
       head.onclick = () => {
-        const isOpen = sec.classList.toggle("open"), key = view + ":" + b[0];
+        const isOpen = sec.classList.toggle("open"), key = ui.view + ":" + b[0];
         head.setAttribute("aria-expanded", isOpen);
         isOpen ? altClosed.delete(key) : altClosed.add(key);
       };
@@ -3130,28 +3167,28 @@ async function setView(v, save = true) {
   }
   drawFilter();
   searchStations();
-  timeKey = view === "time" ? timeSlots() : "";
+  timeKey = ui.view === "time" ? timeSlots() : "";
 }
 // The Time sort regroups on the minute, but only when a station's hour has turned
 let timeKey = "";
 const timeSlots = () => { const now = new Date(); return order.map(id => Math.floor(daypart(STATION[id].st, now).at)).join(); };
 function drawFilter() {
-  document.querySelectorAll("#fpanel [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view));
-  document.querySelectorAll("#fpanel [data-fav]").forEach(b => b.classList.toggle("on", !!+b.dataset.fav === favOnly));
+  document.querySelectorAll("#fpanel [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === ui.view));
+  document.querySelectorAll("#fpanel [data-fav]").forEach(b => b.classList.toggle("on", !!+b.dataset.fav === ui.favOnly));
   const btn = $("filterBtn");
   if (!btn.firstChild) btn.innerHTML = FILTER_MARK;
-  btn.classList.toggle("set", view !== "group");
-  btn.setAttribute("aria-label", `Sort and filter: sorted by ${VIEW_NAMES[view].toLowerCase()}`);
-  btn.title = view !== "group" ? `Sorted by ${VIEW_NAMES[view].toLowerCase()}` : "Sort and filter";
+  btn.classList.toggle("set", ui.view !== "group");
+  btn.setAttribute("aria-label", `Sort and filter: sorted by ${VIEW_NAMES[ui.view].toLowerCase()}`);
+  btn.title = ui.view !== "group" ? `Sorted by ${VIEW_NAMES[ui.view].toLowerCase()}` : "Sort and filter";
   const fb = $("favBtn");
   if (!fb.firstChild) fb.innerHTML = HEART;
-  fb.setAttribute("aria-pressed", favOnly);
+  fb.setAttribute("aria-pressed", ui.favOnly);
   fb.setAttribute("aria-label", "Favorites only");  // a toggle: aria-pressed says whether it's on
 }
 // Three lines, each shorter than the last: the filter mark, drawn in pixels like the heart
 const FILTER_MARK = '<svg viewBox="0 0 7 6" aria-hidden="true"><path fill="currentColor" d="M0 0h7v1H0zM1 2.5h5v1H1zM2.5 5h2v1h-2z"/></svg>';
-function setFavOnly(on) { favOnly = on; store.set("piRadioFavOnly", favOnly); drawFilter(); searchStations(); }
-$("favBtn").addEventListener("click", () => setFavOnly(!favOnly));
+function setFavOnly(on) { ui.favOnly = on; store.set("piRadioFavOnly", ui.favOnly); drawFilter(); searchStations(); }
+$("favBtn").addEventListener("click", () => setFavOnly(!ui.favOnly));
 function toggleFilter(open = $("fpanel").hidden) {
   $("fpanel").hidden = !open;
   if (open) syncLink();  // ready before COPY LINK is tapped
@@ -3165,7 +3202,6 @@ document.addEventListener("pointerdown", e => { if (!$("fpanel").hidden && !e.ta
 /* Sleep timer: tap ZZ (or press S) while playing to cycle 15, 30, 60, 90 min, off.
    The countdown shows in the header; the last 10 s fade out where the device allows volume. */
 const SLEEP_MIN = [15, 30, 60, 90];
-var sleep = null;  // { step, until }
 function clockOf(ms) {
   const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60;
   return (h ? h + ":" + pad(m) : m) + ":" + pad(t % 60);
@@ -3232,25 +3268,25 @@ document.addEventListener("pointerdown", e => {
 setDisplay({});
 function cycleSleep() {
   if (!S || !S.playing) return;
-  const step = sleep ? sleep.step + 1 : 0;
-  if (step < SLEEP_MIN.length) sleep = { step, until: Date.now() + SLEEP_MIN[step] * 60000 };
+  const step = ui.sleep ? ui.sleep.step + 1 : 0;
+  if (step < SLEEP_MIN.length) ui.sleep = { step, until: Date.now() + SLEEP_MIN[step] * 60000 };
   else endSleep();
   drawSleep();
 }
 function drawSleep() {
-  $("sleepBtn").classList.toggle("on", !!sleep);
-  $("sleepBtn").textContent = sleep ? "ZZ " + clockOf(sleep.until - Date.now()) : "ZZ";
-  $("sleepBtn").classList.toggle("warn", !!sleep && sleep.until - Date.now() < 60000);
+  $("sleepBtn").classList.toggle("on", !!ui.sleep);
+  $("sleepBtn").textContent = ui.sleep ? "ZZ " + clockOf(ui.sleep.until - Date.now()) : "ZZ";
+  $("sleepBtn").classList.toggle("warn", !!ui.sleep && ui.sleep.until - Date.now() < 60000);
 }
 function endSleep() {
-  if (sleep && mode === "phone" && canSetVolume) audio.volume = local.volume / 100;  // undo any fade
-  sleep = null;
+  if (ui.sleep && outputMode === "phone" && canSetVolume) audio.volume = local.volume / 100;  // undo any fade
+  ui.sleep = null;
   drawSleep();
 }
 function sleepTick() {
-  const left = sleep.until - Date.now();
+  const left = ui.sleep.until - Date.now();
   if (left <= 0) { endSleep(); act.stop(); return; }
-  if (left < 10000 && mode === "phone" && canSetVolume) audio.volume = (local.volume / 100) * left / 10000;
+  if (left < 10000 && outputMode === "phone" && canSetVolume) audio.volume = (local.volume / 100) * left / 10000;
   drawSleep();
 }
 $("sleepBtn").addEventListener("click", cycleSleep);
@@ -3266,7 +3302,7 @@ const KEYS = [
   [[], "SHIFT + KEY", "Save this station to that preset"],
   [["s"], "S", "Sleep timer: 15, 30, 60, 90 min, off", () => cycleSleep()],
   [["r"], "R", "Random station", () => randomPlay()],
-  [["f"], "F", "Heart this station, or unheart it", () => { const id = selectedId(); if (id) setFav(id, !favs.has(id)); }],
+  [["f"], "F", "Heart this station, or unheart it", () => { const id = selectedId(); if (id) setFav(id, !ui.favs.has(id)); }],
   [["a"], "A", "About this station", () => $("about").hidden ? openAbout() : closeAbout()],
   [["t"], "T", "Display mode: Lunar, Eclipse, Solar", () => cycleTheme()],
   [["[", "]"], "[ ]", "Brightness down / up", e => setDisplay({ lum: DISPLAY.state.lum + (e.key === "]" ? 5 : -5) })],
@@ -3351,7 +3387,6 @@ function buildTapes() {
     }).join("");
   });
 }
-var tapeDrag = null;  // var: render() checks it
 // v0.164: the tape follows the finger to the pixel (it used to jump a station at a time behind a .35 s ease), keeps going
 // when flicked, slows like a weighted wheel, and settles on a station; each station it passes ticks the haptic
 let tapeFling = 0;
@@ -3360,31 +3395,31 @@ const tapeRubber = x => { const m = tapeMax(); return x < 0 ? x / 3 : x > m ? m 
 function tapeTo(px, live) {  // px: the tape's offset; marks and previews the station nearest the needle
   const idx = Math.max(0, Math.min(order.length - 1, Math.round(px / TAPE_STEP)));
   drawTapes(idx, px, live);
-  if (tapeDrag && idx !== tapeDrag.idx) { tapeDrag.idx = idx; previewDial(idx, true); }
+  if (ui.tapeDrag && idx !== ui.tapeDrag.idx) { ui.tapeDrag.idx = idx; previewDial(idx, true); }
 }
 document.querySelectorAll(".tape").forEach(tape => {
   tape.addEventListener("pointerdown", e => {
     if (e.button > 0) return;
     cancelAnimationFrame(tapeFling);
-    const i = tapeDrag && tapeDrag.flinging ? tapeDrag.idx : currentIndex(), base = tapeDrag && tapeDrag.flinging ? tapeDrag.px : (i < 0 ? 0 : i) * TAPE_STEP;
-    const start = tapeDrag && tapeDrag.flinging ? tapeDrag.start : (i < 0 ? 0 : i);
-    tapeDrag = { x: e.clientX, base, px: base, start, idx: i < 0 ? 0 : i, moved: !!(tapeDrag && tapeDrag.flinging), trail: [[e.timeStamp, e.clientX]] };
+    const i = ui.tapeDrag && ui.tapeDrag.flinging ? ui.tapeDrag.idx : currentIndex(), base = ui.tapeDrag && ui.tapeDrag.flinging ? ui.tapeDrag.px : (i < 0 ? 0 : i) * TAPE_STEP;
+    const start = ui.tapeDrag && ui.tapeDrag.flinging ? ui.tapeDrag.start : (i < 0 ? 0 : i);
+    ui.tapeDrag = { x: e.clientX, base, px: base, start, idx: i < 0 ? 0 : i, moved: !!(ui.tapeDrag && ui.tapeDrag.flinging), trail: [[e.timeStamp, e.clientX]] };
     try { tape.setPointerCapture(e.pointerId); } catch (_) {}
   });
   tape.addEventListener("pointermove", e => {
-    if (!tapeDrag || tapeDrag.wheel) return;
-    const dx = (e.clientX - tapeDrag.x) / scaleOf(tape);
-    if (Math.abs(dx) > 4) tapeDrag.moved = true;
-    if (!tapeDrag.moved) return;
-    tapeDrag.trail.push([e.timeStamp, e.clientX]); if (tapeDrag.trail.length > 6) tapeDrag.trail.shift();
-    tapeDrag.px = tapeRubber(tapeDrag.base - dx);  // drag left = higher
-    tapeTo(tapeDrag.px, true);
+    if (!ui.tapeDrag || ui.tapeDrag.wheel) return;
+    const dx = (e.clientX - ui.tapeDrag.x) / scaleOf(tape);
+    if (Math.abs(dx) > 4) ui.tapeDrag.moved = true;
+    if (!ui.tapeDrag.moved) return;
+    ui.tapeDrag.trail.push([e.timeStamp, e.clientX]); if (ui.tapeDrag.trail.length > 6) ui.tapeDrag.trail.shift();
+    ui.tapeDrag.px = tapeRubber(ui.tapeDrag.base - dx);  // drag left = higher
+    tapeTo(ui.tapeDrag.px, true);
   });
   tape.addEventListener("pointerup", e => {
-    if (!tapeDrag || tapeDrag.wheel) return;
-    const d = tapeDrag;
+    if (!ui.tapeDrag || ui.tapeDrag.wheel) return;
+    const d = ui.tapeDrag;
     if (!d.moved) {  // a tap: tune to the tick under the pointer
-      tapeDrag = null;
+      ui.tapeDrag = null;
       const b = tape.getBoundingClientRect();
       const idx = Math.max(0, Math.min(order.length - 1, d.start + Math.round((e.clientX - (b.left + b.width / 2)) / scaleOf(tape) / TAPE_STEP)));
       if (idx !== d.start) act.play(order[idx]); else if (S) render(S);
@@ -3397,34 +3432,34 @@ document.querySelectorAll(".tape").forEach(tape => {
     const dur = reduceMotion ? 0 : Math.min(900, 260 + Math.sqrt(Math.abs(goal - from)) * 22), t0 = performance.now();
     d.flinging = true;
     const step = now => {
-      if (tapeDrag !== d) return;
+      if (ui.tapeDrag !== d) return;
       const f = dur ? Math.min(1, (now - t0) / dur) : 1, ease = 1 - Math.pow(1 - f, 3);  // fast then settling, like the dial
       d.px = from + (goal - from) * ease; tapeTo(d.px, true);
       if (f < 1) { tapeFling = requestAnimationFrame(step); return; }
-      tapeDrag = null; drawTapes(d.idx);
+      ui.tapeDrag = null; drawTapes(d.idx);
       if (d.idx !== d.start) act.play(order[d.idx]); else if (S) render(S);
     };
     tapeFling = requestAnimationFrame(step);
   });
-  tape.addEventListener("pointercancel", () => { if (tapeDrag && tapeDrag.flinging) return; tapeDrag = null; if (S) render(S); });
+  tape.addEventListener("pointercancel", () => { if (ui.tapeDrag && ui.tapeDrag.flinging) return; ui.tapeDrag = null; if (S) render(S); });
   // Two-finger horizontal swipe (trackpad) scrubs the tape; it tunes once the swipe settles.
   // Vertical scrolling is left alone so the page still scrolls.
   let wheelAcc = 0, wheelTimer = null;
   tape.addEventListener("wheel", e => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
-    if (!tapeDrag) { const i = currentIndex(); tapeDrag = { wheel: true, start: i < 0 ? 0 : i, idx: i < 0 ? 0 : i }; }
+    if (!ui.tapeDrag) { const i = currentIndex(); ui.tapeDrag = { wheel: true, start: i < 0 ? 0 : i, idx: i < 0 ? 0 : i }; }
     wheelAcc += e.deltaX;
     while (Math.abs(wheelAcc) >= 28) {  // about one station per 28px of swipe; swiping left moves to higher stations
       const dir = wheelAcc > 0 ? 1 : -1;
       wheelAcc -= dir * 28;
-      tapeDrag.idx = Math.max(0, Math.min(order.length - 1, tapeDrag.idx + dir));
-      drawTapes(tapeDrag.idx); previewDial(tapeDrag.idx);
+      ui.tapeDrag.idx = Math.max(0, Math.min(order.length - 1, ui.tapeDrag.idx + dir));
+      drawTapes(ui.tapeDrag.idx); previewDial(ui.tapeDrag.idx);
     }
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(() => {
-      const d = tapeDrag;
-      tapeDrag = null; wheelAcc = 0;
+      const d = ui.tapeDrag;
+      ui.tapeDrag = null; wheelAcc = 0;
       if (!d || !d.wheel) return;
       if (d.idx !== d.start) act.play(order[d.idx]); else if (S) render(S);
     }, 380);
@@ -3625,14 +3660,22 @@ function drawMap(t) {
   const { mdt, z, tx, ty } = zoomStep(t, w, h);
   const zx = v => v * z + tx, zy = v => v * z + ty;
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, c.width, c.height); mapLens.fresh = true;
+  g.clearRect(0, 0, c.width, c.height); mapPointer.fresh = true;
   const base = mapBaseLayer(c, w, h, dpr);
   g.setTransform(dpr * z, 0, 0, dpr * z, dpr * tx, dpr * ty);  // zoom about the focus point, plus any panning
   const offs = mapRange === "world" ? (o => [o, o - w])((((mapPan / 360) % 1) + 1) % 1 * w) : [0];  // the world wraps: two copies
   if (!mapField(g, w, h, z, tx, ty, t, offs)) for (const o of offs) g.drawImage(base, o, 0, w, h);  // still: the cached picture
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const bare = mapRange === "local" && !localState().data;  // LOCAL with no map: just the message (v0.143)
-  // Corner coordinates, like a plotter's frame (they follow the drift)
+  drawMapCorners(g, r, w, h, z, tx, ty, bare);
+  const clusters = mapHits = mapClusters(r, w, h, zx, zy, bare);
+  drawMapMarkers(g, clusters, t);
+  drawMapLabels(g, clusters, w, h, mdt);
+  if (mapRange === "local") drawLocalNote(g, w, h);  // what the map is, and whose data it is
+  mapLast = { r, w, h, zx, zy };  // for a station theme drawing over the map in its own colours
+}
+// The map's corner coordinates, like a plotter's frame; they follow the drift and the zoom
+function drawMapCorners(g, r, w, h, z, tx, ty, bare) {
   const fmt = (v, pos, neg) => Math.abs(Math.round(v)) + (v >= 0 ? pos : neg);
   const wrap = v => ((v + 540) % 360) - 180;
   const unLon = x => r.lon0 + x / w * (r.lon1 - r.lon0) - (mapRange === "world" ? mapPan : 0);
@@ -3644,9 +3687,9 @@ function drawMap(t) {
   g.textAlign = "right"; g.textBaseline = "bottom";
   g.fillText(`${fmt(bottom, "N", "S")} ${fmt(right, "E", "W")}`, w - 2, h - 1);
   g.textAlign = "left";
-
-  // Cities, clustered where they'd overlap at this range
-  const cur = selectedId(), playing = S && S.playing;
+}
+// The cities on screen, clustered where they'd overlap at this range
+function mapClusters(r, w, h, zx, zy, bare) {
   const pts = bare ? [] : CITIES.map(ci => {
       const p = project(r, ci.lat, ci.lon, w, h);
       if (mapRange === "world") p[1] = Math.max(6, Math.min(h - 6, p[1]));
@@ -3661,9 +3704,12 @@ function drawMap(t) {
     if (near) near.cities.push(o.ci);
     else clusters.push({ x: o.p[0], y: o.p[1], cities: [o.ci] });
   }
-  mapHits = clusters;
-  // Markers first, labels on top. A city shows just its dot until the pointer is over it (or it's
-  // selected); then its label wipes out from the dot, and wipes back when the pointer leaves.
+  return clusters;
+}
+// Markers first, labels on top. A city shows just its dot until the pointer is over it (or it's
+// selected); then its label wipes out from the dot, and wipes back when the pointer leaves.
+function drawMapMarkers(g, clusters, t) {
+  const cur = selectedId(), playing = S && S.playing;
   for (const k of clusters) {
     k.ids = k.cities.flatMap(ci => ci.ids);
     k.key = k.cities[0].name;
@@ -3680,6 +3726,9 @@ function drawMap(t) {
     g.fillRect(x - 3.5, y - 3.5, 8, 8);
     g.shadowBlur = 0;
   }
+}
+// The labels: each wipes out from its dot while hovered or selected, and keeps its spot while it fits
+function drawMapLabels(g, clusters, w, h, mdt) {
   const labels = [];
   g.font = "15px VT323, monospace"; g.textBaseline = "middle";
   for (const k of clusters) {
@@ -3705,14 +3754,14 @@ function drawMap(t) {
     else { g.clearRect(spot[0], spot[1], tw, 16); g.fillStyle = MARK; g.fillText(text, spot[0] + 3, spot[1] + 8); }
     g.restore();
   }
-  if (mapRange === "local") {  // what the map is, and whose data it is
-    const L = localState();
-    g.font = "12px VT323, monospace"; g.fillStyle = "#9c6c22"; g.textBaseline = "bottom"; g.textAlign = "left";
-    g.fillText(L.data ? "© OPENSTREETMAP CONTRIBUTORS" : "", 2, h - 1);
-    if (!L.data) { g.textAlign = "center"; g.textBaseline = "middle"; g.font = "16px VT323, monospace"; g.fillText(L.slug ? (L.data === false ? "NO LOCAL MAP FOR " + L.name.toUpperCase() + " YET" : "LOADING " + L.name.toUpperCase()) : "THIS STATION IS OFF THE MAP", w / 2, h / 2); }
-    g.textAlign = "left";
-  }
-  mapLast = { r, w, h, zx, zy };  // for a station theme drawing over the map in its own colours
+}
+// LOCAL's credit line, or the message while its map loads or when there is none
+function drawLocalNote(g, w, h) {
+  const L = localState();
+  g.font = "12px VT323, monospace"; g.fillStyle = "#9c6c22"; g.textBaseline = "bottom"; g.textAlign = "left";
+  g.fillText(L.data ? "© OPENSTREETMAP CONTRIBUTORS" : "", 2, h - 1);
+  if (!L.data) { g.textAlign = "center"; g.textBaseline = "middle"; g.font = "16px VT323, monospace"; g.fillText(L.slug ? (L.data === false ? "NO LOCAL MAP FOR " + L.name.toUpperCase() + " YET" : "LOADING " + L.name.toUpperCase()) : "THIS STATION IS OFF THE MAP", w / 2, h / 2); }
+  g.textAlign = "left";
 }
 var mapLast = null;
 /* LOCAL (v0.121): the current station's city from OpenStreetMap, baked by dev/make_local.py into
@@ -3776,10 +3825,12 @@ function setMapRange(rng) {
    the pointer each one rises on its own spring, overshooting a touch and settling, lit from the top left with a
    soft shadow falling away from it; when it leaves they sink back in turn, so the pointer leaves a wake. While a
    station plays, its marker sends a slow ripple through the pins on the beat. Picking a dot blinks it */
-const mapLens = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, fresh: false }, mapBlink = { x: 0, y: 0, at: -9 };
-function mapLensStep(t) {
-  const c = $("navMap"); if (!c || !c.width || !mapLens.fresh) return;  // only on a frame the map drew afresh
-  mapLens.fresh = false;
+// A pointer's position on the map canvas in CSS pixels, undoing the desktop fit's zoom
+function mapXY(e) { const c = $("navMap"), b = c.getBoundingClientRect(), k = scaleOf(c); return { x: (e.clientX - b.left) / k, y: (e.clientY - b.top) / k }; }
+const mapPointer = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, fresh: false }, mapBlink = { x: 0, y: 0, at: -9 };
+function mapBlinkStep(t) {
+  const c = $("navMap"); if (!c || !c.width || !mapPointer.fresh) return;  // only on a frame the map drew afresh
+  mapPointer.fresh = false;
   const g = c.getContext("2d"), dpr = window.devicePixelRatio || 1;
   const age = (t / 1000) - mapBlink.at;
   if (age >= 0 && age < .8) {  // three quick blinks and a ring opening out from the dot
@@ -3790,25 +3841,12 @@ function mapLensStep(t) {
     g.globalAlpha = 1;
   }
 }
-$("navMap").addEventListener("pointermove", e => {
-  if (e.pointerType !== "mouse") return;
-  const b = $("navMap").getBoundingClientRect(), k = scaleOf($("navMap")), x = (e.clientX - b.left) / k, y = (e.clientY - b.top) / k;
-  if (!mapLens.on) { mapLens.x = x; mapLens.y = y; } mapLens.tx = x; mapLens.ty = y; mapLens.on = true;
-});
-$("navMap").addEventListener("pointerleave", () => { mapLens.on = false; });
-// Touch (v0.130): the raise follows a finger held on the map, and settles when it lifts
-$("navMap").addEventListener("pointerdown", e => {
-  if (e.pointerType === "mouse") return;
-  const b = $("navMap").getBoundingClientRect(), k = scaleOf($("navMap"));
-  mapLens.x = mapLens.tx = (e.clientX - b.left) / k; mapLens.y = mapLens.ty = (e.clientY - b.top) / k; mapLens.on = true;
-});
-for (const ev of ["pointerup", "pointercancel"]) $("navMap").addEventListener(ev, e => { if (e.pointerType !== "mouse") mapLens.on = false; });
 const PIN_R = 34, pins = { m: new Map(), rip: [], last: 0, dt: 0, bass: 0, ripAt: 0 };
 function pinsTick(t, src) {  // once a frame: ease the pointer's pull in and out, age the ripples, maybe start one
   const dt = pins.dt = Math.min(.05, Math.max(0, (t - pins.last) / 1000)); pins.last = t;
-  const want = mapLens.on && !reduceMotion && !(mapDrag && mapDrag.moved) ? 1 : 0;  // a finger held still gets the loupe; a drag pans (v0.160)
-  mapLens.k += (want - mapLens.k) * (1 - Math.exp(-dt * 7));
-  const f = 1 - Math.exp(-dt * 9); mapLens.x += (mapLens.tx - mapLens.x) * f; mapLens.y += (mapLens.ty - mapLens.y) * f;  // the glass has a little weight (v0.151)
+  const want = mapPointer.on && !reduceMotion && !(mapDrag && mapDrag.moved) ? 1 : 0;  // a finger held still gets the loupe; a drag pans (v0.160)
+  mapPointer.k += (want - mapPointer.k) * (1 - Math.exp(-dt * 7));
+  const f = 1 - Math.exp(-dt * 9); mapPointer.x += (mapPointer.tx - mapPointer.x) * f; mapPointer.y += (mapPointer.ty - mapPointer.y) * f;  // the glass has a little weight (v0.151)
   pins.rip = pins.rip.filter(r => (r.age += dt) < 1.8); pins.rip.forEach(r => r.r += dt * 62);
   const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2); pins.bass += (bass - pins.bass) * .12;
   if (src && !reduceMotion && S && S.playing && bass - pins.bass > .24 && t - pins.ripAt > 3000) { pins.ripAt = t; pins.rip.push({ x: src[0], y: src[1], r: 3, age: 0, a: .55 + Math.min(.4, (bass - pins.bass) * 1.5) }); }
@@ -3825,7 +3863,7 @@ function pinH(key, x, y) {  // a spring per pin, k 170, critically damped
   if (target < .01 && Math.abs(p.h) < .004 && Math.abs(p.v) < .02) { pins.m.delete(key); return 0; }
   return p.h;
 }
-const pinsLive = () => mapLens.k > .005 || pins.rip.length > 0 || pins.m.size > 0;
+const pinsLive = () => mapPointer.k > .005 || pins.rip.length > 0 || pins.m.size > 0;
 // The map's dots as one field (v0.157). Each frame every dot is drawn where the forces put it: under the pointer a loupe
 // spreads them as glass over a printed map, with a smooth Gaussian falloff and no edge anywhere (Robert's pick of the
 // hover try-out, v0.159), and the beat's ripple pushes a ring through them. Each dot eases to its place on its own, so the field springs back as the pointer moves on. When nothing is
@@ -3834,20 +3872,20 @@ function mapField(g, w, h, z, tx, ty, t, offs) {
   const live = (mapHits || []).find(k => k.live);
   pinsTick(t, live ? [live.x, live.y] : null);
   const D = mapBase && mapBase.dots; if (!D || !D.n) return false;
-  const lens = mapLens.k > .005 && !reduceMotion;
+  const lens = mapPointer.k > .005 && !reduceMotion;
   const N = D.n * offs.length;
   if (!mapField.F || mapField.F.n !== N) mapField.F = { n: N, dx: new Float32Array(N), dy: new Float32Array(N), max: 0 };
   const F = mapField.F;
   // Zoomed in, the dots are always drawn crisp from the field, so the loupe engaging doesn't make them pop (v0.160)
   if (!lens && !pins.rip.length && F.max < .02 && z < 1.01) { if (F.max) { F.dx.fill(0); F.dy.fill(0); F.max = 0; } return false; }
-  const ease = 1 - Math.exp(-pins.dt * 12), R = 18, R2 = R * R, k = EASE.inOut(mapLens.k), pull = -.3;  // the glass: 18 px (v0.158), pushing the dots out
+  const ease = 1 - Math.exp(-pins.dt * 12), R = 18, R2 = R * R, k = EASE.inOut(mapPointer.k), pull = -.3;  // the glass: 18 px (v0.158), pushing the dots out
   let max = 0, col = "";
   g.globalAlpha = 1; g.globalCompositeOperation = "source-over";  // as the cached picture is drawn, whatever the last frame left set
   offs.forEach((o, ci) => {
     for (let i = 0; i < D.n; i++) {
       const idx = ci * D.n + i, sx = (D.x[i] + D.w[i] / 2 + o) * z + tx, sy = (D.y[i] + D.h[i] / 2) * z + ty;
       let gx = 0, gy = 0;
-      if (lens) { const ex = mapLens.x - sx, ey = mapLens.y - sy, d2 = ex * ex + ey * ey; if (d2 < 9 * R2) { const f = Math.exp(-d2 / R2) * k * pull; gx += ex * f; gy += ey * f; } }
+      if (lens) { const ex = mapPointer.x - sx, ey = mapPointer.y - sy, d2 = ex * ex + ey * ey; if (d2 < 9 * R2) { const f = Math.exp(-d2 / R2) * k * pull; gx += ex * f; gy += ey * f; } }
       for (const r of pins.rip) { const ex = sx - r.x, ey = sy - r.y, d = Math.hypot(ex, ey) || 1, e = d - r.r; if (e > -18 && e < 18) { const f = r.a * (1 - r.age / 1.8) ** 1.5 * Math.exp(-((e / 6) ** 2)) * 3; gx += ex / d * f; gy += ey / d * f; } }
       F.dx[idx] += (gx - F.dx[idx]) * ease; F.dy[idx] += (gy - F.dy[idx]) * ease;
       const m = Math.abs(F.dx[idx]) + Math.abs(F.dy[idx]); if (m > max) max = m;
@@ -3866,7 +3904,7 @@ const blinkAt = (x, y) => { mapBlink.x = x; mapBlink.y = y; mapBlink.at = perfor
 function inRange(r, ci) { return ci.lon >= r.lon0 && ci.lon <= r.lon1 && ci.lat <= r.lat0 && ci.lat >= r.lat1; }
 $("navMap").addEventListener("click", e => {
   if (mapDragMoved) { mapDragMoved = false; return; }  // that was the end of a pan, not a click
-  const b = $("navMap").getBoundingClientRect(), k = scaleOf($("navMap")), x = (e.clientX - b.left) / k, y = (e.clientY - b.top) / k;
+  const { x, y } = mapXY(e);
   if (mapRange === "galaxy") { const id = galaxyHit(e); if (id) { blinkAt(x, y); act.play(id); } else toggleZoom(x, y); return; }
   let best = null, bd = 16;
   for (const k of mapHits) { const d = Math.hypot(k.x - x, k.y - y); if (d < bd) { bd = d; best = k; } }
@@ -3885,15 +3923,6 @@ $("navMap").addEventListener("click", e => {
 });
 $("rngWorld").addEventListener("click", () => setMapRange("world"));
 $("rngLocal").addEventListener("click", () => setMapRange("local"));
-$("navMap").addEventListener("pointerenter", () => { mapHover = true; });
-$("navMap").addEventListener("pointerleave", () => { mapHover = false; mapHoverKey = null; galHover = null; });
-$("navMap").addEventListener("pointermove", e => {
-  if (mapRange === "galaxy") { galHover = galaxyHit(e); return; }  // the canvas keeps its crosshair in every range (v0.136)
-  const b = $("navMap").getBoundingClientRect(), k = scaleOf($("navMap")), x = (e.clientX - b.left) / k, y = (e.clientY - b.top) / k;
-  let best = null, bd = 14;
-  for (const k of mapHits) { const d = Math.hypot(k.x - x, k.y - y); if (d < bd) { bd = d; best = k; } }
-  mapHoverKey = best ? best.cities[0].name : null;
-});
 /* Drag or two-finger scroll moves around the map. Unzoomed, sideways movement turns the world
    view's globe (it wraps) and vertical scrolling is left to the page; zoomed, it moves in both
    directions, staying inside the map's edges except the world view's sideways wrap. */
@@ -3903,20 +3932,35 @@ function panMap(dx, dy) {
   else mapZ.px += dx;
   mapZ.py += dy;  // clamped when drawn
 }
+/* One handler per pointer event (structure pass). The loupe follows a mouse, or a finger held on the map
+   (v0.130) and settles when it lifts; hover finds the marker under the pointer; a drag pans */
+$("navMap").addEventListener("pointerenter", () => { mapHover = true; });
+$("navMap").addEventListener("pointerleave", () => { mapPointer.on = false; mapHover = false; mapHoverKey = null; galHover = null; });
+$("navMap").addEventListener("pointermove", e => {
+  const { x, y } = mapXY(e);
+  if (e.pointerType === "mouse") { if (!mapPointer.on) { mapPointer.x = x; mapPointer.y = y; } mapPointer.tx = x; mapPointer.ty = y; mapPointer.on = true; }
+  if (mapRange === "galaxy") galHover = galaxyHit(e);  // the canvas keeps its crosshair in every range (v0.136)
+  else {
+    let best = null, bd = 14;
+    for (const h of mapHits) { const d = Math.hypot(h.x - x, h.y - y); if (d < bd) { bd = d; best = h; } }
+    mapHoverKey = best ? best.cities[0].name : null;
+  }
+  if (mapDrag) {
+    const k = scaleOf($("navMap")), dx = (e.clientX - mapDrag.x) / k, dy = (e.clientY - mapDrag.y) / k;
+    if (mapDrag.moved || Math.hypot(dx, dy) >= 4) { mapDrag.moved = true; mapDrag.x = e.clientX; mapDrag.y = e.clientY; panMap(dx, dy); }
+  }
+});
 $("navMap").addEventListener("pointerdown", e => {
+  if (e.pointerType !== "mouse") { const { x, y } = mapXY(e); mapPointer.x = mapPointer.tx = x; mapPointer.y = mapPointer.ty = y; mapPointer.on = true; }
   if (e.button > 0) return;
   mapDrag = { x: e.clientX, y: e.clientY, moved: false };
   try { $("navMap").setPointerCapture(e.pointerId); } catch (_) {}
 });
-$("navMap").addEventListener("pointermove", e => {
-  if (!mapDrag) return;
-  const k = scaleOf($("navMap")), dx = (e.clientX - mapDrag.x) / k, dy = (e.clientY - mapDrag.y) / k;
-  if (!mapDrag.moved && Math.hypot(dx, dy) < 4) return;
-  mapDrag.moved = true; mapDrag.x = e.clientX; mapDrag.y = e.clientY;
-  panMap(dx, dy);
+$("navMap").addEventListener("pointerup", e => {
+  if (e.pointerType !== "mouse") mapPointer.on = false;
+  mapDragMoved = !!(mapDrag && mapDrag.moved); mapDrag = null; setTimeout(() => { mapDragMoved = false; }, 0);  // touch fires no click after a drag: the flag mustn't outlive it (v0.160)
 });
-$("navMap").addEventListener("pointerup", () => { mapDragMoved = !!(mapDrag && mapDrag.moved); mapDrag = null; setTimeout(() => { mapDragMoved = false; }, 0); });  // touch fires no click after a drag: the flag mustn't outlive it (v0.160)
-$("navMap").addEventListener("pointercancel", () => { mapDrag = null; });
+$("navMap").addEventListener("pointercancel", e => { if (e.pointerType !== "mouse") mapPointer.on = false; mapDrag = null; });
 $("navMap").addEventListener("wheel", e => {
   // Not zoomed: only a sideways swipe moves the map; up and down still scroll the page
   if (mapZ.target <= 1 && (mapRange === "galaxy" || Math.abs(e.deltaX) <= Math.abs(e.deltaY))) return;  // the galaxy has nothing to pan until zoomed
@@ -4010,7 +4054,7 @@ function buildGalaxy() {
   GAL = { table, stars, counts: sizes };
 }
 function galaxyHit(e) {
-  const b = $("navMap").getBoundingClientRect(), s = scaleOf($("navMap")), x = (e.clientX - b.left) / s, y = (e.clientY - b.top) / s;
+  const { x, y } = mapXY(e);
   let best = null, bd = 12;
   for (const p of galPts) { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p.id; } }
   return best;
@@ -4026,7 +4070,7 @@ function drawGalaxy(t) {
   // markers, dotted lines, dim plotter text. Fixed colours like the maps, so each mode's canvas
   // filter treats them the same; the CSS tokens are already bright and went white under Lunar's
   const g = c.getContext("2d");
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); mapLens.fresh = true;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); mapPointer.fresh = true;
   const { z, tx, ty } = zoomStep(t, W, H);
   const tilt = .5, R0 = Math.min(W * .44, (H - 30) * .5 / tilt), R = R0 * z, cx = W / 2 * z + tx, cy = (H / 2 + 3) * z + ty;  // zoom folded into centre and radius
   const spin = reduceMotion ? 0 : (t / 1000) * TAU / 300;  // one turn every five minutes
@@ -4350,7 +4394,13 @@ if (STATIC && "serviceWorker" in navigator) navigator.serviceWorker.register("sw
    Goniometer: the stereo image as a cloud of dots. Loudness: a rolling bar per quarter second.
    Then eye candy: Phosphor (a glowing scope trace), Fluid (cornstarch on a speaker) and Reels.
    Left = low bands, right = high bands (MPD's real levels when there, otherwise the simulation). */
-const LEVEL_MODES = ["Trace", "Meter", "Needle", "Goniometer", "Loudness", "Phosphor", "Fluid", "Reels"];
+const LEVEL_DISPLAYS = [  // new ones go last, so saved choices keep their place
+  { name: "Trace", draw: drawTrace }, { name: "Meter", draw: drawMeter }, { name: "Needle", draw: drawNeedle },
+  { name: "Goniometer", draw: (g, w, h, t, dt, L, R) => drawGonio(g, w, h, L, R) }, { name: "Loudness", draw: drawLoudness },
+  { name: "Phosphor", draw: (g, w, h, t, dt) => drawPhosphor(g, w, h, t, dt) }, { name: "Fluid", draw: (g, w, h, t, dt) => drawFluid(g, w, h, t, dt) },
+  { name: "Reels", draw: drawReels },
+];
+const LEVEL_MODES = LEVEL_DISPLAYS.map(d => d.name);
 let lvlMode = store.get("piRadioLevelMode", 0), lvlHist = [], lvlLast = 0, lvlPeak = [0, 0], lvlNeedle = 0, loudHist = [], loudLast = 0, lvlS = [0, 0], lvlT = 0;
 function cycleLevel() {
   lvlMode = (lvlMode + 1) % LEVEL_MODES.length;
@@ -4418,65 +4468,61 @@ function drawLevel(t) {
   const [g, w, h] = fit;
   if (!(S && S.playing) && Math.max(...visLevels) < .02) return drawIdle(g, w, h);
   g.font = "13px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "alphabetic";
-  const mode = LEVEL_MODES[lvlMode];
-  if (mode === "Trace") {
-    g.fillStyle = "#241907";
-    [.25, .5, .75].forEach(f => { for (let x = 0; x < w; x += 6) g.fillRect(x, Math.round(h * f), 2, 1); });
-    g.fillStyle = "#9c6c22";
-    ["0 dB", "-12", "-24"].forEach((l, i) => g.fillText(l, 2, h * (.25 + i * .25) - 3));
-    // Glide between samples instead of jumping 3 px every tenth of a second; the newest point is live
-    const off = Math.min(1, (t - lvlLast) / 100) * 3, n = Math.min(lvlHist.length, Math.floor(w / 3));
-    const pts = lvlHist.slice(lvlHist.length - n).concat([[L, R]]);
-    for (let i = 0; i < pts.length; i++) {
-      const [l, r] = pts[i], x = w - (pts.length - 1 - i) * 3 - off - 2;
-      g.fillStyle = "#ffb02e"; g.fillRect(x, (1 - l) * (h - 10) + 2, 2, 2);
-      g.fillStyle = "#c4841f"; g.fillRect(x, (1 - r) * (h - 10) + 6, 2, 2);
+  LEVEL_DISPLAYS[lvlMode].draw(g, w, h, t, dt, L, R);
+}
+// The Level screen's displays (structure pass: the names and the draw code were a list and a chain of branches)
+function drawTrace(g, w, h, t, dt, L, R) {
+  g.fillStyle = "#241907";
+  [.25, .5, .75].forEach(f => { for (let x = 0; x < w; x += 6) g.fillRect(x, Math.round(h * f), 2, 1); });
+  g.fillStyle = "#9c6c22";
+  ["0 dB", "-12", "-24"].forEach((l, i) => g.fillText(l, 2, h * (.25 + i * .25) - 3));
+  // Glide between samples instead of jumping 3 px every tenth of a second; the newest point is live
+  const off = Math.min(1, (t - lvlLast) / 100) * 3, n = Math.min(lvlHist.length, Math.floor(w / 3));
+  const pts = lvlHist.slice(lvlHist.length - n).concat([[L, R]]);
+  for (let i = 0; i < pts.length; i++) {
+    const [l, r] = pts[i], x = w - (pts.length - 1 - i) * 3 - off - 2;
+    g.fillStyle = "#ffb02e"; g.fillRect(x, (1 - l) * (h - 10) + 2, 2, 2);
+    g.fillStyle = "#c4841f"; g.fillRect(x, (1 - r) * (h - 10) + 6, 2, 2);
+  }
+}
+function drawMeter(g, w, h, t, dt, L, R) {
+  const segs = 30, gap = 3, bh = Math.min(22, (h - 40) / 2), sw = (w - 30 - gap * (segs - 1)) / segs;
+  [L, R].forEach((v, k) => {
+    lvlPeak[k] = Math.max(v, lvlPeak[k] - dt * .25);
+    const y = 8 + k * (bh + 14), pk = Math.min(segs - 1, Math.round(lvlPeak[k] * segs));
+    g.fillStyle = "#9c6c22"; g.fillText(k ? "R" : "L", 2, y + bh - 4);
+    for (let i = 0; i < segs; i++) {
+      // The top lit segment fades in with the level, so the bar slides rather than clicks
+      const f = Math.max(0, Math.min(1, v * segs - i));
+      g.fillStyle = "#241907"; g.fillRect(24 + i * (sw + gap), y, sw, bh);
+      if (i === pk && pk > 0) { g.fillStyle = "#ffd27a"; g.fillRect(24 + i * (sw + gap), y, sw, bh); continue; }
+      if (!f) continue;
+      g.globalAlpha = f; g.fillStyle = i > segs * .8 ? "#ffd27a" : "#ffb02e";
+      g.fillRect(24 + i * (sw + gap), y, sw, bh); g.globalAlpha = 1;
     }
-  } else if (mode === "Meter") {
-    const segs = 30, gap = 3, bh = Math.min(22, (h - 40) / 2), sw = (w - 30 - gap * (segs - 1)) / segs;
-    [L, R].forEach((v, k) => {
-      lvlPeak[k] = Math.max(v, lvlPeak[k] - dt * .25);
-      const y = 8 + k * (bh + 14), pk = Math.min(segs - 1, Math.round(lvlPeak[k] * segs));
-      g.fillStyle = "#9c6c22"; g.fillText(k ? "R" : "L", 2, y + bh - 4);
-      for (let i = 0; i < segs; i++) {
-        // The top lit segment fades in with the level, so the bar slides rather than clicks
-        const f = Math.max(0, Math.min(1, v * segs - i));
-        g.fillStyle = "#241907"; g.fillRect(24 + i * (sw + gap), y, sw, bh);
-        if (i === pk && pk > 0) { g.fillStyle = "#ffd27a"; g.fillRect(24 + i * (sw + gap), y, sw, bh); continue; }
-        if (!f) continue;
-        g.globalAlpha = f; g.fillStyle = i > segs * .8 ? "#ffd27a" : "#ffb02e";
-        g.fillRect(24 + i * (sw + gap), y, sw, bh); g.globalAlpha = 1;
-      }
-    });
-    g.fillStyle = "#9c6c22";
-    ["-40", "-20", "-10", "-3", "0"].forEach((l, i) => g.fillText(l, 24 + [0, .4, .6, .8, .94][i] * (w - 30), h - 4));
-  } else if (mode === "Needle") {
-    lvlNeedle += ((L + R) / 2 - lvlNeedle) * (1 - Math.exp(-dt * 9));  // needle ballistics
-    const cx = w / 2, R0 = Math.min(w * .45, h * .9), cy = h - 8;
-    for (let i = 0; i <= 30; i++) {
-      const f = i / 30, a = Math.PI + f * Math.PI, big = i % 5 === 0;
-      g.fillStyle = f > .8 ? "#ffd27a" : f <= lvlNeedle ? "#ffb02e" : "#3d2a0c";
-      g.fillRect(cx + Math.cos(a) * R0 - 1, cy + Math.sin(a) * R0 - 1, big ? 3 : 2, big ? 3 : 2);
-    }
-    const a = Math.PI + Math.min(1, lvlNeedle) * Math.PI;
-    g.fillStyle = "#ffb02e";
-    for (let r = R0 * .15; r < R0 * .95; r += 3) g.fillRect(cx + Math.cos(a) * r - 1, cy + Math.sin(a) * r - 1, 2, 2);
-    g.fillStyle = "#9c6c22"; g.textAlign = "center"; g.fillText("VU", cx, cy - R0 * .35);
-  } else if (mode === "Goniometer") {
-    drawGonio(g, w, h, L, R);
-  } else if (mode === "Phosphor") {
-    drawPhosphor(g, w, h, t, dt);
-  } else if (mode === "Fluid") {
-    drawFluid(g, w, h, t, dt);
-  } else if (mode === "Reels") {
-    drawReels(g, w, h, t, dt, L, R);
-  } else {  // Loudness
-    const bw = 4, off = Math.min(1, (t - loudLast) / 250) * bw, n = Math.min(loudHist.length, Math.floor(w / bw));
-    const bars = loudHist.slice(loudHist.length - n).concat([(L + R) / 2]);
-    for (let i = 0; i < bars.length; i++) {
-      const v = bars[i], x = w - (bars.length - 1 - i) * bw - off - bw, hh = v * (h - 8);
-      for (let y = h - 2; y > h - 2 - hh; y -= 4) { g.fillStyle = tier(.3 + (h - y) / h * .7); g.fillRect(x, y, bw - 1, 3); }
-    }
+  });
+  g.fillStyle = "#9c6c22";
+  ["-40", "-20", "-10", "-3", "0"].forEach((l, i) => g.fillText(l, 24 + [0, .4, .6, .8, .94][i] * (w - 30), h - 4));
+}
+function drawNeedle(g, w, h, t, dt, L, R) {
+  lvlNeedle += ((L + R) / 2 - lvlNeedle) * (1 - Math.exp(-dt * 9));  // needle ballistics
+  const cx = w / 2, R0 = Math.min(w * .45, h * .9), cy = h - 8;
+  for (let i = 0; i <= 30; i++) {
+    const f = i / 30, a = Math.PI + f * Math.PI, big = i % 5 === 0;
+    g.fillStyle = f > .8 ? "#ffd27a" : f <= lvlNeedle ? "#ffb02e" : "#3d2a0c";
+    g.fillRect(cx + Math.cos(a) * R0 - 1, cy + Math.sin(a) * R0 - 1, big ? 3 : 2, big ? 3 : 2);
+  }
+  const a = Math.PI + Math.min(1, lvlNeedle) * Math.PI;
+  g.fillStyle = "#ffb02e";
+  for (let r = R0 * .15; r < R0 * .95; r += 3) g.fillRect(cx + Math.cos(a) * r - 1, cy + Math.sin(a) * r - 1, 2, 2);
+  g.fillStyle = "#9c6c22"; g.textAlign = "center"; g.fillText("VU", cx, cy - R0 * .35);
+}
+function drawLoudness(g, w, h, t, dt, L, R) {
+  const bw = 4, off = Math.min(1, (t - loudLast) / 250) * bw, n = Math.min(loudHist.length, Math.floor(w / bw));
+  const bars = loudHist.slice(loudHist.length - n).concat([(L + R) / 2]);
+  for (let i = 0; i < bars.length; i++) {
+    const v = bars[i], x = w - (bars.length - 1 - i) * bw - off - bw, hh = v * (h - 8);
+    for (let y = h - 2; y > h - 2 - hh; y -= 4) { g.fillStyle = tier(.3 + (h - y) / h * .7); g.fillRect(x, y, bw - 1, 3); }
   }
 }
 
@@ -4869,10 +4915,10 @@ const listenStats = store.get("piRadioListen", {});
 function statFor(id) { return (listenStats[id] = listenStats[id] || { ms: 0, sessions: 0, last: null, prevLast: null }); }
 const localDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;  // the listener's own date (v0.160): UTC split evenings in two
 function flushListen() {
-  if (!listen) return;
-  const now = Date.now(), add = Math.min(now - (listen.saved || listen.since), 120e3);  // at most two minutes a flush: a laptop asleep isn't listening (v0.160)
-  logYear(listen.id, add);  // the dated log is the one record of time listened (v0.128); totals are summed from it
-  listen.saved = now;
+  if (!ui.listen) return;
+  const now = Date.now(), add = Math.min(now - (ui.listen.saved || ui.listen.since), 120e3);  // at most two minutes a flush: a laptop asleep isn't listening (v0.160)
+  logYear(ui.listen.id, add);  // the dated log is the one record of time listened (v0.128); totals are summed from it
+  ui.listen.saved = now;
   store.set("piRadioListen", listenStats);
 }
 function ago(iso) {
@@ -4882,7 +4928,7 @@ function ago(iso) {
 }
 function listenSummary(id) {
   const s = { ...(listenStats[id] || { sessions: 0 }), ms: totalMs(id) };
-  const live = listen && listen.id === id ? Date.now() - (listen.saved || listen.since) : 0;
+  const live = ui.listen && ui.listen.id === id ? Date.now() - (ui.listen.saved || ui.listen.since) : 0;
   const t = Math.floor((s.ms + live) / 60000), dur = t >= 60 ? `${Math.floor(t / 60)}H ${t % 60}M` : `${t}M`;
   if (!s.sessions) return `<span class="ro"><i>Status</i>FIRST TIME HERE</span>`;
   return `<span class="ro"><i>Total</i>${dur}</span><span class="ro"><i>Sessions</i>${s.sessions}</span>` +
@@ -5018,7 +5064,7 @@ $("vol").addEventListener("input", e => {
   const step5 = Math.round(+e.target.value / 5); if (step5 !== volTick) { volTick = step5; haptic(); }  // a tick each time a segment lights or goes out
   drawVolume(+e.target.value);
   clearTimeout(volTimer);
-  if (mode === "phone") { local.volume = +e.target.value; audio.volume = local.volume / 100; }  // the sound follows the finger at once; the full redraw waits (v0.168)
+  if (outputMode === "phone") { local.volume = +e.target.value; audio.volume = local.volume / 100; }  // the sound follows the finger at once; the full redraw waits (v0.168)
   volTimer = setTimeout(async () => { await act.volume(+e.target.value); volDragging = false; }, 150);
 });
 
@@ -5038,7 +5084,23 @@ function simLevels(t) {
 }
 /* Two visualizer screens; clicking either steps it to its next display. Stopped, they rest on a flat
    line with NO CARRIER. Levels are MPD's when it's there, otherwise the labelled simulation. */
-const VIS_MODES = ["Spectrum", "Waterfall", "Scope", "VU", "Polar", "Mirror", "Ridges", "Glyph Rain", "Lissajous", "Starfield", "Tunnel", "Spectrogram"];  // new ones go last, so saved choices keep their place
+// The spectrum screens' displays (structure pass: one table where the names and draw functions were two lists).
+// dim: drawn that much darker; Spectrum and Mirror ran bright next to the rest, 10% down (Robert, v0.117)
+const VIS_DISPLAYS = [
+  { name: "Spectrum", draw: drawBars, dim: .1 },
+  { name: "Waterfall", draw: drawWaterfall, dim: 0 },
+  { name: "Scope", draw: drawScope, dim: 0 },
+  { name: "VU", draw: drawVU, dim: 0 },
+  { name: "Polar", draw: drawPolar, dim: 0 },
+  { name: "Mirror", draw: drawMirror, dim: .1 },
+  { name: "Ridges", draw: drawRidges, dim: 0 },
+  { name: "Glyph Rain", draw: drawRain, dim: 0 },
+  { name: "Lissajous", draw: drawLissajous, dim: 0 },
+  { name: "Starfield", draw: drawStars, dim: 0 },
+  { name: "Tunnel", draw: drawTunnel, dim: 0 },
+  { name: "Spectrogram", draw: drawSpectrogram, dim: 0 }
+];  // new ones go last, so saved choices keep their place
+const VIS_MODES = VIS_DISPLAYS.map(d => d.name);
 let visMode = store.get("piRadioVisModes", [0, 1]), peaks = new Array(BANDS).fill(0), vu = [0, 0];
 const TIERS = ["#1c1407", "#3d2a0c", "#7a5419", "#c4841f", "#ffb02e"];
 const tier = v => TIERS[v < .12 ? 0 : v < .35 ? 1 : v < .6 ? 2 : v < .85 ? 3 : 4];
@@ -5337,19 +5399,14 @@ function drawTunnel(g, w, h, t, slot) {
     for (let y = cy - hh; y <= cy + hh; y += 4) { g.fillRect(cx - hw, y, 2, 2); g.fillRect(cx + hw, y, 2, 2); }
   }
 }
-const VIS_DRAW = { Spectrum: drawBars, Waterfall: drawWaterfall, Scope: drawScope, VU: drawVU, Polar: drawPolar, Mirror: drawMirror,
-                   Ridges: drawRidges, "Glyph Rain": drawRain, Lissajous: drawLissajous, Starfield: drawStars, Tunnel: drawTunnel,
-                   Spectrogram: drawSpectrogram };
 function drawVisScreen(c, slot, t) {
   const fit = fitCanvas(c);
   if (!fit) return;
   const [g, w, h] = fit;
   if (!(S && S.playing) && Math.max(...visLevels) < .02) return drawIdle(g, w, h);
-  const mode = VIS_MODES[visMode[slot]];
-  VIS_DRAW[mode](g, w, h, t, slot);
-  if (mode === "Spectrum" || mode === "Mirror") {  // these two ran bright next to the rest: 10% down (Robert, v0.117)
-    g.save(); g.globalCompositeOperation = "destination-out"; g.globalAlpha = .1; g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.restore();
-  }
+  const d = VIS_DISPLAYS[visMode[slot]];
+  d.draw(g, w, h, t, slot);
+  if (d.dim) { g.save(); g.globalCompositeOperation = "destination-out"; g.globalAlpha = d.dim; g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.restore(); }
 }
 
 let visFetching = false;
@@ -5382,7 +5439,7 @@ function visLoop(t) {
 const frameFailed = new Set();
 const FRAME_LAYERS = [
   ["Spectrum screen 1", t => drawVisScreen($("vis"), 0, t)], ["Spectrum screen 2", t => drawVisScreen($("fall"), 1, t)],
-  ["Level", drawLevel], ["Sigil", drawSigil], ["Art dots", drawArtDots], ["Map", t => { drawMap(t); mapLensStep(t); }],
+  ["Level", drawLevel], ["Sigil", drawSigil], ["Art dots", drawArtDots], ["Map", t => { drawMap(t); mapBlinkStep(t); }],
   ["Backdrop", drawBackdrop], ["Station theme", drawStationTheme], ["City band", drawCityBand],
 ];
 
@@ -5433,110 +5490,143 @@ function drawBackdrop(t) {
   const boxes = [u, document.querySelector(".list").getBoundingClientRect()].map(r => ({ l: r.left, r: r.right, t: r.top, b: r.bottom }));
   const cx = (u.left + u.right) / 2, gy = H / 2, R = cx - m * .56, lane = m * .25, hu = cx - m;
   const bands = [[lane - 58, lane + 14], [W - lane - 14, W - lane + 58]];
-  const clearance = (x, y) => {
-    let d = Infinity;
-    for (const b of boxes) d = Math.min(d, Math.hypot(Math.max(b.l - x, 0, x - b.r), Math.max(b.t - y, 0, y - b.b)));
-    return Math.max(0, Math.min(1, (d - 18) / 90));
-  };
-  const shield = x => { let f = 1; for (const [a0, a1] of bands) { const d = Math.max(a0 - x, x - a1, 0) / 40; f = Math.min(f, d >= 1 ? 1 : d * d * (3 - 2 * d)); } return f; };
-  const put = (ctx, x, y, a, size = 1.2, col = ink, shielded = true) => {
-    const k = clearance(x, y) * a * (shielded ? shield(x) : 1);
-    if (k < .01) return;
-    ctx.globalAlpha = Math.min(1, k); ctx.fillStyle = col; ctx.fillRect(x - size / 2, y - size / 2, size, size);
-  };
-  const sizeTo = cv => { if (cv.width !== c.width || cv.height !== c.height) { cv.width = c.width; cv.height = c.height; } const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return x; };
-  const edgeFade = (x, y) => Math.min(1, Math.min(x, W - x) / (m * .5)) * Math.min(1, (Math.min(y, H - y) + 40) / 160);
+  const F = { g, c, dpr, W, H, u, m, ink, hot, boxes, bands, cx, gy, R, lane, hu };  // this frame, for the parts below
   // 1. The grid, cached until the window, the console or the colours change
-  // The grid and globe layers leave the console and list to the live mask below, so scrolling
-  // doesn't rebuild them; the grid only changes with the window, the console's width and the colours
-  const free = (ctx, x, y, a, size = 1.2, col = ink) => {
-    const k = a * shield(x); if (k < .01) return;
-    ctx.globalAlpha = Math.min(1, k); ctx.fillStyle = col; ctx.fillRect(x - size / 2, y - size / 2, size, size);
-  };
-  const key = [W, H, dpr, Math.round(u.left), ink].join();
-  if (key !== bd.key) {
-    bd.key = key;
-    const x2 = sizeTo(bd.grid); x2.clearRect(0, 0, W, H);
-    for (let x = 12; x < W; x += 24) for (let y = 0; y < H; y += 4) free(x2, x, y, .05 * edgeFade(x, y), 1);
-    for (let y = 12; y < H; y += 24) for (let x = 0; x < W; x += 4) free(x2, x, y, .05 * edgeFade(x, y), 1);
-    bd.globeAt = 0;
-  }
+  backdropGrid(F);
   // 2. The globe, ten times a second: mirrored, meridians drifting outward, the station's latitude lit
-  if (t - bd.globeAt > 100) {
-    bd.globeAt = t;
-    const x2 = sizeTo(bd.globe); x2.clearRect(0, 0, W, H);
-    const tilt = 12 * Math.PI / 180, drift = still ? 7.5 : (now * 1.5) % 15;
-    const proj = (la, lo) => {
-      la *= Math.PI / 180; lo *= Math.PI / 180;
-      const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
-      return [cx - Math.abs(x) * R, gy - (y * Math.cos(tilt) - z * Math.sin(tilt)) * R, y * Math.sin(tilt) + z * Math.cos(tilt)];
-    };
-    const both = (x, y, a, size, col) => { free(x2, x, y, a, size, col); free(x2, 2 * cx - x, y, a, size, col); };
-    for (let lo = drift; lo < 90; lo += 15) for (let la = -88; la <= 88; la += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
-    for (let la = -75; la <= 75; la += 15) for (let lo = 0; lo < 90; lo += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
-    if (st && st.geo) for (let lo = 0; lo < 90; lo += .8) { const [x, y, z] = proj(st.geo[0], lo); if (z > 0) both(x, y, .55, 1.6, hot); }
-  }
+  if (t - bd.globeAt > 100) { bd.globeAt = t; backdropGlobe(F, now, still, st); }
   g.globalAlpha = bd.power; g.drawImage(bd.grid, 0, 0, W, H);
   g.globalAlpha = bd.power * (.85 + bass * .15); g.drawImage(bd.globe, 0, 0, W, H);
-  // The live mask: clear the console and list with a soft edge, wherever they are on screen now
+  backdropMask(F);
+  // 3. A tune: five rings out from the rim, fast and easing, shimmering; the rim flashes
+  const waves = backdropWaves(F, sinceTune);
+  // 4. Crosshairs on every fourth grid line, swelling with the bass and lighting as a wave passes
+  backdropCrosshairs(F, waves, bass);
+  // 5. Ripples from the rim, a little quicker with the music, then the tune's rings and the rim
+  if (!still) bd.phase += (8 + level * 16) / 30;
+  backdropRings(F, waves, sinceTune);
+  // 6. The rulers, as tall as the console on screen
+  backdropRulers(F, { now, still, bass, kick, idx, n, st });
+  g.globalAlpha = 1;
+}
+/* The backdrop's parts (structure pass: they were a dozen closures rebuilt every frame inside drawBackdrop).
+   Each takes the frame F: the canvas, the window, the console's and list's boxes, the colours and the layout */
+// How far a point is from the console and list, 0 at their edge (plus 18 px) to 1 at 108 px away
+function bdClearance(F, x, y) {
+  let d = Infinity;
+  for (const b of F.boxes) d = Math.min(d, Math.hypot(Math.max(b.l - x, 0, x - b.r), Math.max(b.t - y, 0, y - b.b)));
+  return Math.max(0, Math.min(1, (d - 18) / 90));
+}
+// Keeps the grid and rings out of the rulers' lanes
+function bdShield(F, x) { let f = 1; for (const [a0, a1] of F.bands) { const d = Math.max(a0 - x, x - a1, 0) / 40; f = Math.min(f, d >= 1 ? 1 : d * d * (3 - 2 * d)); } return f; }
+function bdPut(F, ctx, x, y, a, size = 1.2, col = F.ink, shielded = true) {
+  const k = bdClearance(F, x, y) * a * (shielded ? bdShield(F, x) : 1);
+  if (k < .01) return;
+  ctx.globalAlpha = Math.min(1, k); ctx.fillStyle = col; ctx.fillRect(x - size / 2, y - size / 2, size, size);
+}
+// A dot on the live canvas, dimmed with the power
+function bdDot(F, x, y, a, size, col, shielded) { bdPut(F, F.g, x, y, a * bd.power, size, col, shielded); }
+// The cached layers leave the console and list to the live mask, so scrolling doesn't rebuild them
+function bdFree(F, ctx, x, y, a, size = 1.2, col = F.ink) {
+  const k = a * bdShield(F, x); if (k < .01) return;
+  ctx.globalAlpha = Math.min(1, k); ctx.fillStyle = col; ctx.fillRect(x - size / 2, y - size / 2, size, size);
+}
+function bdSizeTo(F, cv) { if (cv.width !== F.c.width || cv.height !== F.c.height) { cv.width = F.c.width; cv.height = F.c.height; } const x = cv.getContext("2d"); x.setTransform(F.dpr, 0, 0, F.dpr, 0, 0); return x; }
+const bdEdgeFade = (F, x, y) => Math.min(1, Math.min(x, F.W - x) / (F.m * .5)) * Math.min(1, (Math.min(y, F.H - y) + 40) / 160);
+// The grid only changes with the window, the console's width and the colours
+function backdropGrid(F) {
+  const { W, H, dpr, u, ink } = F, key = [W, H, dpr, Math.round(u.left), ink].join();
+  if (key === bd.key) return;
+  bd.key = key;
+  const x2 = bdSizeTo(F, bd.grid); x2.clearRect(0, 0, W, H);
+  for (let x = 12; x < W; x += 24) for (let y = 0; y < H; y += 4) bdFree(F, x2, x, y, .05 * bdEdgeFade(F, x, y), 1);
+  for (let y = 12; y < H; y += 24) for (let x = 0; x < W; x += 4) bdFree(F, x2, x, y, .05 * bdEdgeFade(F, x, y), 1);
+  bd.globeAt = 0;
+}
+function backdropGlobe(F, now, still, st) {
+  const { W, H, cx, gy, R, hot } = F;
+  const x2 = bdSizeTo(F, bd.globe); x2.clearRect(0, 0, W, H);
+  const tilt = 12 * Math.PI / 180, drift = still ? 7.5 : (now * 1.5) % 15;
+  const proj = (la, lo) => {
+    la *= Math.PI / 180; lo *= Math.PI / 180;
+    const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
+    return [cx - Math.abs(x) * R, gy - (y * Math.cos(tilt) - z * Math.sin(tilt)) * R, y * Math.sin(tilt) + z * Math.cos(tilt)];
+  };
+  const both = (x, y, a, size, col) => { bdFree(F, x2, x, y, a, size, col); bdFree(F, x2, 2 * cx - x, y, a, size, col); };
+  for (let lo = drift; lo < 90; lo += 15) for (let la = -88; la <= 88; la += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
+  for (let la = -75; la <= 75; la += 15) for (let lo = 0; lo < 90; lo += 1.5) { const [x, y, z] = proj(la, lo); if (z > 0) both(x, y, .12 + z * .25); }
+  if (st && st.geo) for (let lo = 0; lo < 90; lo += .8) { const [x, y, z] = proj(st.geo[0], lo); if (z > 0) both(x, y, .55, 1.6, hot); }
+}
+// The live mask: clear the console and list with a soft edge, wherever they are on screen now
+function backdropMask(F) {
+  const { g, H } = F;
   g.globalCompositeOperation = "destination-out"; g.fillStyle = "#000";
-  for (const b of boxes) {
+  for (const b of F.boxes) {
     if (b.b < -110 || b.t > H + 110) continue;
     g.globalAlpha = 1; g.fillRect(b.l - 18, b.t - 18, b.r - b.l + 36, b.b - b.t + 36);
     g.globalAlpha = .16;
     for (let d = 8; d <= 88; d += 8) g.fillRect(b.l - 18 - d, b.t - 18 - d, b.r - b.l + 36 + 2 * d, b.b - b.t + 36 + 2 * d);
   }
   g.globalCompositeOperation = "source-over";
-  const dot = (x, y, a, size, col, shielded) => put(g, x, y, a * bd.power, size, col, shielded);
-  // A ring, drawn only where it crosses the margins
-  const ring = (r, a, step, size, col) => {
-    if (r <= hu) return;
-    const span = Math.acos(Math.min(1, hu / r)), k = Math.max(4, Math.ceil(span * r / step));
-    for (let i = -k; i <= k; i++) {
-      const th = span * i / k, y = gy + Math.sin(th) * r;
-      if (y < -10 || y > H + 10) continue;
-      const dx = Math.cos(th) * r;
-      dot(cx + dx, y, a, size, col); dot(cx - dx, y, a, size, col);
-    }
-  };
-  // 3. A tune: five rings out from the rim, fast and easing, shimmering; the rim flashes
+}
+// A ring, drawn only where it crosses the margins
+function bdRing(F, r, a, step, size, col) {
+  const { hu, gy, H, cx } = F;
+  if (r <= hu) return;
+  const span = Math.acos(Math.min(1, hu / r)), k = Math.max(4, Math.ceil(span * r / step));
+  for (let i = -k; i <= k; i++) {
+    const th = span * i / k, y = gy + Math.sin(th) * r;
+    if (y < -10 || y > H + 10) continue;
+    const dx = Math.cos(th) * r;
+    bdDot(F, cx + dx, y, a, size, col); bdDot(F, cx - dx, y, a, size, col);
+  }
+}
+function backdropWaves(F, sinceTune) {
   const BURST = 2.8, waves = [];
   if (sinceTune < BURST + .8) for (let k = 0; k < 5; k++) {
     const p = (sinceTune - k * .16) / BURST;
-    if (p > 0 && p < 1) waves.push({ r: R + (m * .56 + 70) * (1 - (1 - p) ** 2.2), a: .5 * (1 - p) ** 1.6 * (1 - k * .14), k });
+    if (p > 0 && p < 1) waves.push({ r: F.R + (F.m * .56 + 70) * (1 - (1 - p) ** 2.2), a: .5 * (1 - p) ** 1.6 * (1 - k * .14), k });
   }
-  // 4. Crosshairs on every fourth grid line, swelling with the bass and lighting as a wave passes
+  return waves;
+}
+function backdropCrosshairs(F, waves, bass) {
+  const { W, H, cx, gy, ink, hot } = F;
   for (let x = 12; x < W; x += 96) for (let y = 12; y < H; y += 96) {
     const d = Math.hypot(x - cx, y - gy);
     let flare = 0; for (const wv of waves) flare = Math.max(flare, wv.a * 1.6 * Math.max(0, 1 - Math.abs(d - wv.r) / 26));
-    const a = (.1 + bass * .06) * edgeFade(x, y) + flare, arm = 3 + Math.round(flare * 4), col = flare > .15 ? hot : ink;
-    for (let k = -arm; k <= arm; k++) { dot(x + k, y, a, 1, col); dot(x, y + k, a, 1, col); }
+    const a = (.1 + bass * .06) * bdEdgeFade(F, x, y) + flare, arm = 3 + Math.round(flare * 4), col = flare > .15 ? hot : ink;
+    for (let k = -arm; k <= arm; k++) { bdDot(F, x + k, y, a, 1, col); bdDot(F, x, y + k, a, 1, col); }
   }
-  // 5. Ripples from the rim, a little quicker with the music
-  if (!still) bd.phase += (8 + level * 16) / 30;
+}
+function backdropRings(F, waves, sinceTune) {
+  const { W, H, R, cx, gy, ink, hot } = F;
   const reach = Math.hypot(W, H) / 2;
-  for (let r = R + bd.phase % 34; r < reach; r += 34) ring(r, .22 * (1 - (r - R) / (reach - R)), 8, 1.2, ink);
+  for (let r = R + bd.phase % 34; r < reach; r += 34) bdRing(F, r, .22 * (1 - (r - R) / (reach - R)), 8, 1.2, ink);
   for (const wv of waves) {
     const shimmer = .78 + .22 * Math.sin(sinceTune * 12 - wv.k * 1.3);
-    ring(wv.r, wv.a * 2 * shimmer, 5, 1.6, hot);
-    ring(wv.r - 5, wv.a * .5 * shimmer, 5, 1.2, hot);
+    bdRing(F, wv.r, wv.a * 2 * shimmer, 5, 1.6, hot);
+    bdRing(F, wv.r - 5, wv.a * .5 * shimmer, 5, 1.2, hot);
   }
   // The rim, flashing on a tune
   const flash = sinceTune < 3 ? .6 * Math.exp(-sinceTune * 2.5) : 0;
   for (let i = 0; i <= 180; i++) {
     const th = (i / 180 - .5) * Math.PI, x = cx - Math.cos(th) * R, y = gy + Math.sin(th) * R;
-    dot(x, y, .4 + flash, flash > .1 ? 1.6 : 1.2, flash > .1 ? hot : ink); dot(2 * cx - x, y, .4 + flash, flash > .1 ? 1.6 : 1.2, flash > .1 ? hot : ink);
+    bdDot(F, x, y, .4 + flash, flash > .1 ? 1.6 : 1.2, flash > .1 ? hot : ink); bdDot(F, 2 * cx - x, y, .4 + flash, flash > .1 ? 1.6 : 1.2, flash > .1 ? hot : ink);
   }
-  // 6. The rulers, as tall as the console on screen
+}
+// Right, a ruler for the dial; left, the station's day, sunrise to sunset brighter. Each with its needle
+function backdropRulers(F, { now, still, bass, kick, idx, n, st }) {
+  const { g, H, W, u, lane, ink, hot } = F;
   const top = Math.max(u.top, 0) + 30, bot = Math.min(u.bottom, H) - 30;
-  if (bot - top < 120) { g.globalAlpha = 1; return; }
+  if (bot - top < 120) return;
+  const dot = (x, y, a, size, col, shielded) => bdDot(F, x, y, a, size, col, shielded);
   const ease = (cur, to) => cur == null || still ? to : cur + (to - cur) * .15;
   const label = (txt, x, y, a, align) => {
-    const k = clearance(x, y) * a * bd.power; if (k < .02) return;
+    const k = bdClearance(F, x, y) * a * bd.power; if (k < .02) return;
     g.globalAlpha = Math.min(1, k); g.fillStyle = ink; g.font = "14px VT323, monospace"; g.textAlign = align; g.fillText(txt, x, y + 4);
   };
   const needle = (x, y, w0) => {
-    const k = clearance(x, y) * bd.power; if (k < .02) return;
+    const k = bdClearance(F, x, y) * bd.power; if (k < .02) return;
     g.globalAlpha = Math.min(1, k); g.fillStyle = hot; g.shadowColor = hot; g.shadowBlur = 4 + kick * 10;
     g.fillRect(x, y - 1, w0, 2); g.shadowBlur = 0;
   };
@@ -5570,7 +5660,6 @@ function drawBackdrop(t) {
     bd.tneedle = ease(bd.tneedle, hy(sun.now));
     needle(xl - 30 - bass * 8, bd.tneedle, 40 + bass * 8);
   }
-  g.globalAlpha = 1;
 }
 function setBackdrop(on) {
   bd.on = on; store.set("piRadioBackdrop", on);
@@ -6245,16 +6334,17 @@ function grownCity(name) {  // a city not drawn yet: blocks and roofs grown from
   return out;
 }
 const cityName = st => (st && st.geo && st.tz && st.tz !== "UTC") ? st.city || st.place || "" : "";  // made-up places have none
-const NATURE = { hill: .44, peak: .5, mesa: .48, sugarloaf: .42 };
-// Landmarks that stand on a hill: the hill part, drawn as terrain under the building (v0.122), and where its top sits
+// Terrain shapes (structure pass: one table where NATURE and NATURE_RISE were read side by side): where the
+// summit sits across the width, for the light and shade, and the tallest each can stand against its width
+const NATURE = { hill: { peakX: .44, rise: .42 }, peak: { peakX: .5, rise: .95 }, mesa: { peakX: .48, rise: .6 }, sugarloaf: { peakX: .42, rise: 1.1 } };
+// Landmarks that stand on a hill (v0.122): where the hill's top sits across the width, and the hill part, drawn as terrain under the building
 const TERRAIN_BASE = {
-  mtwash: [.3, (g, x, w, f, h) => { g.moveTo(x, f); g.lineTo(x, f - h * .84); g.quadraticCurveTo(x + w * .3, f - h * .98, x + w * .52, f - h * .92); g.lineTo(x + w, f); g.closePath(); }],
-  mtatsminda: [.5, (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * .8, x + w, f); g.closePath(); }],
-  fortress: [.5, (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * 1.1, x + w, f); g.closePath(); }],
-  sacrecoeur: [.5, (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * .7, x + w, f); g.closePath(); }],
-  redeemer: [.46, (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .4, f - h * .95, x + w * .5, f - h * .86); g.quadraticCurveTo(x + w * .7, f - h * .7, x + w, f); g.closePath(); }],
+  mtwash: { peakX: .3, shape: (g, x, w, f, h) => { g.moveTo(x, f); g.lineTo(x, f - h * .84); g.quadraticCurveTo(x + w * .3, f - h * .98, x + w * .52, f - h * .92); g.lineTo(x + w, f); g.closePath(); } },
+  mtatsminda: { peakX: .5, shape: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * .8, x + w, f); g.closePath(); } },
+  fortress: { peakX: .5, shape: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * 1.1, x + w, f); g.closePath(); } },
+  sacrecoeur: { peakX: .5, shape: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * .7, x + w, f); g.closePath(); } },
+  redeemer: { peakX: .46, shape: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .4, f - h * .95, x + w * .5, f - h * .86); g.quadraticCurveTo(x + w * .7, f - h * .7, x + w, f); g.closePath(); } },
 };
-const NATURE_RISE = { hill: .42, peak: .95, mesa: .6, sugarloaf: 1.1 };  // the tallest each can stand against its width
 function buildCity(e, name, hz, scale) {  // masks to dots, once per size and place; landmark boxes for life and pointing
   const plan = CITY_PLANS[name] || grownCity(name), W = Math.ceil(e.W), H = Math.ceil(e.H);
   const mk = () => { const k = document.createElement("canvas"); k.width = W; k.height = H; return k.getContext("2d", { willReadFrequently: true }); };
@@ -6262,7 +6352,7 @@ function buildCity(e, name, hz, scale) {  // masks to dots, once per size and pl
   // An item's seventh field can set { front: 1 } (its own layer, outlined against what's behind, like a bridge
   // before the skyline) and { lift } (a base raised off the horizon, as a fraction of the city's height)
   for (const side of ["L", "R"]) for (const [sh, px, pw, ph, hw, nm, opt = {}] of plan[side]) {
-    let x0 = side === "L" ? px * m : e.u.right + px * mr, w = pw * (side === "L" ? m : mr); const hh = Math.min(ph * ch, NATURE[sh] ? w * NATURE_RISE[sh] : 1e9);  // terrain keeps a believable slope in a narrow margin
+    let x0 = side === "L" ? px * m : e.u.right + px * mr, w = pw * (side === "L" ? m : mr); const hh = Math.min(ph * ch, NATURE[sh] ? w * NATURE[sh].rise : 1e9);  // terrain keeps a believable slope in a narrow margin
     if (e.band) { const k = Math.min(1, Math.sqrt((ch / (side === "L" ? m : mr)) / .84)); x0 += w * (1 - k) / 2; w *= k; }  // a short band keeps each landmark's proportions
     const fl = hz - (opt.lift || 0) * ch;
     if (MOTION[sh] && !opt.front) {  // things that move (v0.136) stay out of the skyline's masks: what's behind them stays whole
@@ -6270,13 +6360,13 @@ function buildCity(e, name, hz, scale) {  // masks to dots, once per size and pl
       marks.push(mv); movers.push(mv); continue;
     }
     if (NATURE[sh] && !opt.front) {  // hills and mountains: their own mask, read as terrain rather than a wall (v0.122)
-      land.beginPath(); SKY_SHAPES[sh](land, x0, w, fl, hh); land.fill(); hills.push({ x: x0 + w * NATURE[sh], x0, x1: x0 + w, top: fl - hh, h: hh, sh });
+      land.beginPath(); SKY_SHAPES[sh](land, x0, w, fl, hh); land.fill(); hills.push({ x: x0 + w * NATURE[sh].peakX, x0, x1: x0 + w, top: fl - hh, h: hh, sh });
       if (sh === "peak" && ph >= .45) { snow.save(); snow.beginPath(); snow.rect(x0, fl - hh, w, hh * (.26 + .05 * Math.sin(x0))); snow.clip(); snow.beginPath(); SKY_SHAPES[sh](snow, x0, w, fl, hh); snow.fill(); snow.restore(); }
     } else for (const g of opt.front ? [front] : hw ? [body, win] : [body]) { g.beginPath(); SKY_SHAPES[sh](g, x0, w, fl, hh); g.fill(); }
     const tb = !opt.front && TERRAIN_BASE[sh];
     if (tb) {  // the hill comes out of the building's mask and goes on the terrain's
-      body.save(); body.globalCompositeOperation = "destination-out"; body.beginPath(); tb[1](body, x0, w, fl, hh); body.fill(); body.restore();
-      land.beginPath(); tb[1](land, x0, w, fl, hh); land.fill(); hills.push({ x: x0 + w * tb[0], x0, x1: x0 + w, top: fl - hh, h: hh, sh: "hill" });
+      body.save(); body.globalCompositeOperation = "destination-out"; body.beginPath(); tb.shape(body, x0, w, fl, hh); body.fill(); body.restore();
+      land.beginPath(); tb.shape(land, x0, w, fl, hh); land.fill(); hills.push({ x: x0 + w * tb.peakX, x0, x1: x0 + w, top: fl - hh, h: hh, sh: "hill" });
     }
     marks.push({ name: nm || "", shape: sh, x: x0, w, top: fl - hh, h: hh, f: fl, j: marks.length });
   }
@@ -6337,7 +6427,7 @@ function buildCity(e, name, hz, scale) {  // masks to dots, once per size and pl
 // Things that move or light in particular cities, after dark unless noted; `s` carries time, night and level
 const CITY_LIFE = {
   Paris(e, C, P, s) {
-    const m = C.marks.find(k => k.name === "Eiffel Tower"); if (!m || s.night < .3) return;
+    const m = markNamed(C, "Eiffel Tower"); if (!m || s.night < .3) return;
     const tx = m.x + m.w * .5, ty = m.top + 2;
     if (!e.still) for (const off of [0, Math.PI]) { const a = s.t * .6 + off, L = e.W * .16; for (let r = 6; r < L; r += 5) { const f = 1 - r / L; cityDot(e, tx + Math.cos(a) * r, ty + Math.sin(a) * r * .25, 2, P.light, .32 * f * f * s.night * s.fade); } }
     if (s.min < 5 && !e.still) for (const d of C.cells) {  // the hourly sparkle: each light flashes and fades on its own beat
@@ -6351,7 +6441,7 @@ const CITY_LIFE = {
     runLights(e, C, P, s, "Bridge of Peace");
   },
   Berlin(e, C, P, s) {
-    const tv = C.marks.find(k => k.name === "Fernsehturm"), ob = C.marks.find(k => k.name === "Oberbaum Bridge");
+    const tv = markNamed(C, "Fernsehturm"), ob = markNamed(C, "Oberbaum Bridge");
     if (tv && s.night > .3) { const cx = tv.x + tv.w * .5, cy = tv.f - tv.h * .7, br = .45 + .25 * Math.sin(s.t * .9); for (const d of C.cells) { const q = Math.hypot(d.x - cx, d.y - cy) / (tv.w * .3); if (q < 1) cityDot(e, d.x, d.y, 2.4, P.lit, br * (1 - q * q * .6) * s.fade); } }
     if (ob && !e.still) {  // the U1: eases in, crosses, eases out; a brighter headlight
       const ph = (s.t / 22) % 1, k = ph < .7 ? EASE.inOut(ph / .7) * 1.6 - .3 : 2, y = ob.f - ob.h * .3 - 3;
@@ -6362,7 +6452,7 @@ const CITY_LIFE = {
   Seattle(e, C, P, s) { wheelTurn(e, C, P, s, "Great Wheel"); mastLights(e, C, P, s, "Space Needle", .8, 1); },
   "Cape Town"(e, C, P, s) { wheelTurn(e, C, P, s, "Cape Wheel"); },
   Pittsburgh(e, C, P, s) {
-    const mw = C.marks.find(k => k.name === "Mount Washington"), pt = C.marks.find(k => k.name === "Point State Park fountain");
+    const mw = markNamed(C, "Mount Washington"), pt = markNamed(C, "Point State Park fountain");
     if (mw) {  // the Duquesne Incline: a straight track up the face; two cars, counterweighted, pass halfway and wait at each end
       const x0 = mw.x + mw.w * .93, y0 = mw.f - 3, x1 = mw.x + mw.w * .5, y1 = mw.f - mw.h * .86;
       for (let k = 0; k <= 1; k += .025) cityDot(e, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 2, P.lit, .5 * s.fade);
@@ -6379,7 +6469,7 @@ const CITY_LIFE = {
     runLights(e, C, P, s, "Three Sisters bridges");
   },
   Austin(e, C, P, s) {
-    const day = localDay(e.st), mo = day.mo, mt = C.marks.find(k => k.name === "Moonlight tower");
+    const day = localDay(e.st), mo = day.mo, mt = markNamed(C, "Moonlight tower");
     // The moonlight tower: its crown of lamps glows after dark; in December it's the Zilker Holiday Tree (lit the first weekend of December)
     if (mt) {
       const tx = mt.x + mt.w * .5, ty = mt.top + 1, n = clamp01((s.night - .3) / .3) * s.fade;
@@ -6388,7 +6478,7 @@ const CITY_LIFE = {
     }
     if (e.still) return;
     // Bats, March to October: the Congress Avenue Bridge colony pours out at dusk (they winter in Mexico)
-    const m = C.marks.find(k => k.name === "Congress Avenue Bridge"), env = clamp01((s.sinceSet + .15) / .25) * clamp01((1.1 - s.sinceSet) / .4);
+    const m = markNamed(C, "Congress Avenue Bridge"), env = clamp01((s.sinceSet + .15) / .25) * clamp01((1.1 - s.sinceSet) / .4);
     if (m && mo >= 3 && mo <= 10 && env > 0) {
       const bx = m.x + m.w * .5, by = m.f - m.h * .3, dir = m.x > e.W / 2 ? 1 : -1, N = 110;
       for (let i = 0; i < N; i++) {
@@ -6398,7 +6488,7 @@ const CITY_LIFE = {
       }
     }
     // Grackles, November to February: at dusk the winter roost wheels over the city as one flock, then drops into the live oaks
-    const oak = C.marks.find(k => k.name === "Live oaks"), gk = clamp01((s.sinceSet + .5) / .3), land = clamp01((s.sinceSet - .2) / .5);
+    const oak = markNamed(C, "Live oaks"), gk = clamp01((s.sinceSet + .5) / .3), land = clamp01((s.sinceSet - .2) / .5);
     if (oak && (mo >= 11 || mo <= 2) && s.sinceSet > -.5 && land < 1) {
       const rx = oak.x + oak.w * .5, ry = oak.f - oak.h * .65, k = EASE.inOut(land);
       const rad0 = (1 - k) * Math.min(e.u.left * .22, 90) + 4, cx = Math.max(rad0 + 6, Math.min(e.u.left - rad0 - 10, rx + (1 - k) * Math.sin(s.t * .13) * e.u.left * .3)), cy = ry - (1 - k) * e.H * (.32 + .06 * Math.sin(s.t * .21)), rad = rad0;
@@ -6420,8 +6510,18 @@ const CITY_LIFE = {
 function cityDot(e, x, y, r, col, a) { if (a <= .01 || !e.outside(x, y)) return; e.g.globalAlpha = Math.min(1, a); e.g.fillStyle = col; e.g.fillRect(Math.round(x - r / 2), Math.round(y - r / 2), r, r); }  // whole pixels: no shimmer
 const EASE = { out: k => 1 - (1 - k) ** 3, inOut: k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2, smoother: k => k * k * k * (k * (k * 6 - 15) + 10) };
 const clamp01 = k => Math.max(0, Math.min(1, k));
+// City maths shared by the skylines, the wings, the band and the scenes (structure pass)
+const markNamed = (C, name) => C.marks.find(k => k.name === name);  // a city plan's landmark by name
+// How dark it is, 0 by day to 1 at night, fading over `edge` of the day either side of sunrise and sunset
+const nightAmount = (sun, edge = .06) => sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / edge) : 1;
+// The share of windows lit at local hour h: a few by day, filling through the evening, thinning after midnight
+const windowsLit = h => h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12;
+// An aviation light's flash at phase 0-1 of its cycle: a quick rise, then a decay
+const beaconAlpha = ph => ph < .06 ? ph / .06 : Math.exp(-(ph - .06) * 8);
+// The environment a scene draws into: the fields every caller sets, with each caller's own on top
+const makeEnv = (g, W, H, now, dt, st, own) => Object.assign({ g, W, H, now, dt, still: reduceMotion, st, desktop: true, kick: 0, outside: () => true }, own);
 function cableCar(e, C, P, s, name, a, b) {  // a dotted cable from a's corner of the hill to b's; the car eases between stations and waits at each
-  const m = C.marks.find(k => k.name === name); if (!m) return;
+  const m = markNamed(C, name); if (!m) return;
   const x0 = m.x + m.w * a[0], y0 = m.f - 4 - m.h * a[1], x1 = m.x + m.w * b[0], y1 = m.top + m.h * b[1];
   for (let k = 0; k <= 1; k += .03) cityDot(e, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * 6, 1.4, P.edge, .45 * s.fade);
   const ph = e.still ? .25 : (s.t / 40) % 1, tri = ph < .5 ? ph * 2 : (1 - ph) * 2, k = EASE.smoother(clamp01((tri - .12) / .76));
@@ -6575,7 +6675,7 @@ function holActive(st, s) {  // today's holidays for a station's city, worked ou
     return h >= when[0] && h < when[1];
   });
 }
-const holMarks = (C, names) => [].concat(names || []).map(n => C.marks.find(m => m.name === n)).filter(Boolean);
+const holMarks = (C, names) => [].concat(names || []).map(n => markNamed(C, n)).filter(Boolean);
 const holCols = (o, d) => (o.colours || d).map(hink);
 const holSide = (e, r) => r < .5 ? r * 2 * e.u.left : e.u.right + (r - .5) * 2 * (e.W - e.u.right);  // a spot in either margin
 function swag(e, x0, x1, y, sag, step, draw) {  // a hanging line from x0 to x1, a point every `step`
@@ -6661,7 +6761,7 @@ const HOL_FX = {
     const night = s.night > .3, n = s.fade;
     if (o.warm || o.windows) for (const d of C.win) if (night) cityDot(e, d.x, d.y, 2.2, o.windows ? HOL_INK.gold : P.lit, (o.windows ? .9 : .7) * n);
     if (o.colour) { const c = hink(o.colour); swagRows(e, s, 2, (a, b, y) => swag(e, a, b, y, 6, 5, (x, yy, q) => cityDot(e, x, yy + (Math.round(x / 5) % 2 ? 2 : 0), 2.4, c, .9 * n))); for (const d of C.edge) if (d.r < .4) cityDot(e, d.x, d.y, 2.2, c, .8 * n); }
-    if (o.diyas || o.candles || o.marigold || o.torches || o.lanterns || (!o.warm && !o.windows && !o.colour && !o.bells && !o.stars && !o.procession && !o.water && !o.flowers)) {
+    if (o.diyas || o.candles || o.marigold || o.torches || o.lanterns) {  // candles are asked for (structure pass): a new option no longer turns them on by accident
       let i = 0; for (const d of C.edgeWin) if (d.r < .18 + .2 * k && night) flame(e, s, d.x, d.y, .9, i++);
       for (let x = 6; x < e.W; x += o.diyas ? 7 : 11) if (e.outside(x, s.hz - 2)) { if (o.marigold) cityDot(e, x, s.hz - 1, 2.4, HOL_INK.orange, .9 * n); if (night) flame(e, s, x + 3, s.hz - 4, .8, x); }
     }
@@ -6843,12 +6943,12 @@ const HOLIDAYS = {
   Tbilisi: [["Orthodox Christmas", "01-07", "lamps", { candles: 1 }], NYE(1, { scattered: 1 })],  // everyone's own fireworks fill the sky
   Istanbul: [["Ramadan", { table: "ramadan", span: [0, 29] }, "mahya", {}], ["Republic Day", "10-29", "fireworks", { from: "Bosphorus Bridge" }], NYE(.6)],
   Ankara: [["Ramadan", { table: "ramadan", span: [0, 29] }, "mahya", {}], ["Republic Day", "10-29", "fireworks", { from: "Atakule", k: .9 }], NYE(.5)],
-  Almaty: [["Nauryz", "03-21..03-23", "lamps", { k: .5 }], ["Independence Day", "12-16", "fireworks", {}], ["New Year tree", "12-20..01-07", "tree", {}], NYE(.8)],
-  Bishkek: [["Nauryz", "03-21..03-23", "lamps", { k: .5 }], ["Independence Day", "08-31", "fireworks", {}], ["New Year tree", "12-20..01-07", "tree", { on: "Ala-Too Square flagpole" }], NYE(.7)],
+  Almaty: [["Nauryz", "03-21..03-23", "lamps", { candles: 1, k: .5 }], ["Independence Day", "12-16", "fireworks", {}], ["New Year tree", "12-20..01-07", "tree", {}], NYE(.8)],
+  Bishkek: [["Nauryz", "03-21..03-23", "lamps", { candles: 1, k: .5 }], ["Independence Day", "08-31", "fireworks", {}], ["New Year tree", "12-20..01-07", "tree", { on: "Ala-Too Square flagpole" }], NYE(.7)],
   Bethlehem: [["Christmas", "12-20..01-07", "tree", { modest: 1, on: "Church of the Nativity" }]],  // scaled back since 2023: a modest tree and the star
   Accra: [["Independence Day", "03-06", "fireworks", { from: "Independence Arch" }], ["Homowo", "08-08..08-31", "parade", { at: [10, 16] }], XMAS(), NYE(.8)],
   Kumasi: [XMAS(), NYE(.5)],
-  Dakar: [["Independence Day", "04-04", "parade", { at: [9, 13] }], ["Ramadan", { table: "ramadan", span: [0, 29] }, "lamps", { k: .4 }], ["Tabaski", { table: "eidadha", span: [0, 1] }, "lamps", { k: .6 }], NYE(.5)],
+  Dakar: [["Independence Day", "04-04", "parade", { at: [9, 13] }], ["Ramadan", { table: "ramadan", span: [0, 29] }, "lamps", { candles: 1, k: .4 }], ["Tabaski", { table: "eidadha", span: [0, 1] }, "lamps", { candles: 1, k: .6 }], NYE(.5)],
   Tangier: [["Ramadan", { table: "ramadan", span: [0, 29] }, "lamps", { lanterns: 1, k: .4 }], ["Eid", { table: "eid", span: [0, 2] }, "fireworks", { k: .4 }], NYE(.4)],
   Kinshasa: [["Independence Day", "06-30", "fireworks", {}], XMAS(), NYE(.5)],
   "Port Harcourt": [XMAS({ strands: 1 }), NYE(.7)],
@@ -6874,19 +6974,19 @@ const HOLIDAYS = {
   "Pointe-à-Pitre": [["Carnival", { easter: -47, span: [-3, 0] }, "parade", { at: [11, 20] }], XMAS(), NYE(.6)],
 };
 function mastLights(e, C, P, s, name, from, to) {  // a pulse of light climbs a tower's centre line, with a soft tail
-  const m = C.marks.find(k => k.name === name); if (!m || s.night < .3) return;
+  const m = markNamed(C, name); if (!m || s.night < .3) return;
   const pos = e.still ? 2 : (s.t * .45) % 1.4 - .2;
   for (let i = 0; i < 9; i++) { const f = i / 8, b = Math.exp(-(((f - pos) / .13) ** 2)) + (f < pos ? Math.exp(-(pos - f) * 5) * .35 : 0); cityDot(e, m.x + m.w * .5, m.f - m.h * (from + (to - from) * f), 2.6, i % 2 ? P.light : P.lit, (.18 + .8 * Math.min(1, b)) * s.fade); }
 }
 function runLights(e, C, P, s, name) {  // a run of light along a bridge's top: a bright head and a fading tail
-  const m = C.marks.find(k => k.name === name); if (!m || s.night < .3) return;
+  const m = markNamed(C, name); if (!m || s.night < .3) return;
   for (const d of C.edgeFront) if (d.x > m.x && d.x < m.x + m.w && d.y > m.top - 2) {
     const ph = ((((d.x - m.x) / m.w) - (e.still ? .5 : s.t * .22)) % 1 + 1) % 1, b = ph < .02 ? 1 : ph < .45 ? Math.exp(-(ph - .02) * 9) : 0;
     if (b > .03) cityDot(e, d.x, d.y, 2.6, P.light, .9 * b * s.fade);
   }
 }
 function wheelTurn(e, C, P, s, name) {  // capsules round a wheel, turning slowly; lit after dark
-  const m = C.marks.find(k => k.name === name); if (!m) return;
+  const m = markNamed(C, name); if (!m) return;
   const r = Math.min(m.w, m.h) * .5, cx = m.x + m.w * .5, cy = m.top + r;
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + (e.still ? 0 : s.t * .05); cityDot(e, cx + Math.cos(a) * r * .93, cy + Math.sin(a) * r * .93, 2.6, s.night > .3 ? P.lit : P.edge, .9 * s.fade); }
 }
@@ -7022,7 +7122,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
     st.top = st.c.cells.reduce((a, d) => Math.min(a, d.y), hz); st.bornAt = changed && !e.still ? e.now : -99;
   }
   const C = st.c, g = e.g, sun = localSun(e.st, st), t = e.still ? 0 : e.now, dt = Math.min(.1, e.dt || .03);
-  const P = st.pal = cityPal(name), night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1;
+  const P = st.pal = cityPal(name), night = nightAmount(sun);
   const lvl = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2);
   const wx = (weatherCache[placeKey(STN[selectedId()])] || {}).cur || {}, ws = Number.isFinite(wx.wind_speed_10m) ? wx.wind_speed_10m : 8, wd = Number.isFinite(wx.wind_direction_10m) ? wx.wind_direction_10m : 270;
   const rise = EASE.out(clamp01((e.now - st.bornAt) / 1.2)), s = { t, h: sun.h, min: (sun.h % 1) * 60, night, fade: EASE.inOut(clamp01((e.now - st.bornAt - .5) / .8)),
@@ -7031,7 +7131,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   // A plane every 45 s, easing in altitude; after dark a double white strobe and a steady red light
   if (!e.still && !e.band) { const k = (t / 45) % 1, px = -40 + k * (e.W + 80), py = e.H * (.1 + .05 * EASE.inOut(k)), ph = t % 1.3, strobe = ph < .05 || (ph > .17 && ph < .22);
     if (night > .3) { cityDot(e, px, py, 2.2, "#ffffff", strobe ? .95 : 0); cityDot(e, px - 6, py + 1, 2, "#ff5a4a", .6); } else cityDot(e, px, py, 2.2, P.edge, .5); }
-  const lit = sun.h < 5 ? .3 - sun.h * .04 : sun.h < 16 ? .06 : sun.h < 21 ? .06 + (sun.h - 16) / 5 * .6 : .66 - (sun.h - 21) * .12;
+  const lit = windowsLit(sun.h);
   const draw = (C, wb, mul, cut) => {  // the silhouette, then its cells; `cut` hides what hasn't risen yet, with a soft edge
     g.globalAlpha = mul; g.fillStyle = P.bg;
     // Cells behind the console are skipped as they're drawn (v0.161), so the city stays built while the page scrolls
@@ -7069,7 +7169,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   }
   draw(C, st.wb, 1, hz - rise * (hz - st.top + 10));
   // Aviation lights: a quick flash and a slow fade, each on its own beat
-  if (night > .3) C.marks.forEach((m, j) => { if (m.h < e.H * scale * .7 && m.shape !== "mast") return; const ph = e.still ? 0 : ((t + j * .37) % 1.6) / 1.6, b = ph < .06 ? ph / .06 : Math.exp(-(ph - .06) * 8); cityDot(e, m.x + m.w * .5, m.top + 1, 2.6, "#ff5a4a", .95 * b * s.fade); });
+  if (night > .3) C.marks.forEach((m, j) => { if (m.h < e.H * scale * .7 && m.shape !== "mast") return; const b = beaconAlpha(e.still ? 0 : ((t + j * .37) % 1.6) / 1.6); cityDot(e, m.x + m.w * .5, m.top + 1, 2.6, "#ff5a4a", .95 * b * s.fade); });
   const life = CITY_LIFE[name]; if (life && s.fade > 0) life(e, C, P, s);
   if (s.fade > 0) for (const m of C.marks) { const f = SHAPE_LIFE[m.shape]; if (f) f(e, m, P, s); }  // every lighthouse, every tram (v0.136)
   if (s.fade > 0) holidayLife(e, C, P, s, false);  // lights, lanterns, lamps, parades: over the city
@@ -7133,13 +7233,12 @@ function drawCityBand(t) {
   const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2), name = cityName(st), hz = Math.round(h * .8), T = reduceMotion ? 0 : now;
   if (ownBand) {  // a special station's own scene in the band: its `band` if it has one (Christmas), else its scene drawn to the band's size
     if (cityBandState.wings) cityBandState.wings.hidden = true;
-    const e = { g, W: w, H: h, now, dt, still: reduceMotion, u: { left: w / 2, right: w / 2, top: -99 }, st, desktop: true, band: true, bass, kick: 0, outside: () => true,
-                mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k };
+    const e = makeEnv(g, w, h, now, dt, st, { u: { left: w / 2, right: w / 2, top: -99 }, band: true, bass, mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k });
     const own = cityBandState.ownFor === id ? cityBandState.own : (cityBandState.ownFor = id, cityBandState.own = {});
     (want.band || want.draw).call(want, e, own); sceneFacts(e, id); g.globalAlpha = 1; return;  // tap the band for a fact (v0.170)
   }
-  const e = { g, W: w, H: h, now, dt, still: reduceMotion, u: { left: w / 2, right: w / 2, top: 0 }, st, desktop: true, band: true, bass, kick: 0, boxes: [], weather: false, defer: [],
-              mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k, outside: () => true };
+  const e = makeEnv(g, w, h, now, dt, st, { u: { left: w / 2, right: w / 2, top: 0 }, band: true, bass, boxes: [], weather: false, defer: [],
+                                            mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k });
   const P = cityPal(name);
   if (themeKinds.genre && GENRE_SKY[family(st)]) { GENRE_SKY[family(st)](e, cityBandState.gsky || (cityBandState.gsky = {})); g.globalAlpha = 1; }  // genre in the sky, behind the towers (v0.172)
   // A far row behind the landmarks, low and faint, grown from the city's name (v0.118)
@@ -7195,11 +7294,11 @@ function drawCityWings(st, name, hy, k, u, P, T, dt) {
       if (tallest) S.wingCells.push({ beacon: true, ...tallest });
     }
   }
-  const sun = localSun(st, S.sunCache || (S.sunCache = {})), h = sun.h, night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1;  // dusk fades, as on the city
-  const lit = h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12, z = Math.max(1.6, p * .5);
+  const sun = localSun(st, S.sunCache || (S.sunCache = {})), h = sun.h, night = nightAmount(sun);  // dusk fades, as on the city
+  const lit = windowsLit(h), z = Math.max(1.6, p * .5);
   for (const d of S.wingCells) {
     const dy = Math.round(hy + d.y);
-    if (d.beacon) { if (night > .3) { const ph = (T % 1.6) / 1.6, b = ph < .06 ? ph / .06 : Math.exp(-(ph - .06) * 8); g.globalAlpha = .9 * b * d.fade * night; g.fillStyle = "#ff5a4a"; g.fillRect(Math.round(d.x) - 1, dy - 3, 3, 3); } continue; }
+    if (d.beacon) { if (night > .3) { const b = beaconAlpha((T % 1.6) / 1.6); g.globalAlpha = .9 * b * d.fade * night; g.fillStyle = "#ff5a4a"; g.fillRect(Math.round(d.x) - 1, dy - 3, 3, 3); } continue; }
     const on = d.win && d.r < lit / .7, a = d.fade;
     g.fillStyle = on ? P.lit : d.top ? P.edge : P.body; g.globalAlpha = (on ? .75 : d.top ? .5 : .2) * a; g.fillRect(d.x, dy, z, z);
     // the reflection: mirrored below the horizon, fainter, rippling a pixel or two
@@ -7215,7 +7314,7 @@ function drawCityWings(st, name, hy, k, u, P, T, dt) {
 // music's level and folding on the low end; strongest at night in the station's time, a pale haze by day
 FX.ambient = function (e, st) {
   if (!e.desktop) return;
-  const sun = localSun(e.st, st), night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1, t = e.still ? 0 : e.now, hz = e.H * .72;
+  const sun = localSun(e.st, st), night = nightAmount(sun), t = e.still ? 0 : e.now, hz = e.H * .72;
   const lvl = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2); st.lvl = (st.lvl || 0) + (lvl - (st.lvl || 0)) * .03;
   const hot = DISPLAY.ink.amber, violet = "#b9b4ff", pale = "#c9fff6";
   if (night > 0 && !e.weather) FX.stars(e, st.s || (st.s = {}), 120, "#e8fffb");
@@ -7426,8 +7525,8 @@ const SPECIAL_THEMES = {
       // neon signs that stutter on at dusk; an elevated expressway with sodium lamps; and a white 80s coupe that
       // drifts through each margin, tail lights trailing, tyre smoke curling behind it
       const g = e.g, t = e.still ? 0 : e.now, dt = Math.min(.1, e.dt || .03), h = sun.h, P6 = 6;
-      const lit = h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12;  // share of windows on
-      const night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .08) : 1;
+      const lit = windowsLit(h);  // share of windows on
+      const night = nightAmount(sun, .08);
       const lv = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2); st.lv = (st.lv || 0) + (lv - (st.lv || 0)) * (1 - Math.exp(-dt * 3));
       const deck = Math.round(e.H - Math.min(120, e.H * .13));
       if (!st.city || st.W !== e.W || st.H !== e.H) {
@@ -7636,7 +7735,7 @@ function fanStadiums(e, night, lv, t, floor, m, mr) {
 function fanScene(e, st) {
   if (!e.desktop) return;
   const g = e.g, t = e.still ? 0 : e.now, floor = e.band ? Math.round(e.H * .8) : e.H - 16, m = e.u.left, mr = e.W - e.u.right;
-  const sun = localSun(e.st, st), night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1, lv = Math.min(1, avgOf(visLevels) * 2);
+  const sun = localSun(e.st, st), night = nightAmount(sun), lv = Math.min(1, avgOf(visLevels) * 2);
   FX.city(e, st.city || (st.city = {}), e.band ? floor : floor - 2, e.band ? .72 : .42);
   if (!e.band && m < 110) return;  // under 110 px the band carries the scene (v0.160)
   // The three home grounds (v0.173), as they stand today: Acrisure Stadium (Heinz Field until 2022) in the left margin;
@@ -8053,8 +8152,8 @@ function drawStationTheme(t) {
   const boxes = [u, l].map(r => ({ l: r.left - 6, r: r.right + 6, t: r.top - 6, b: r.bottom + 6 })), [b0, b1] = boxes;
   const avg = avgOf, bass = Math.min(1, avg(visLevels.slice(0, 6)) * 1.2);
   themeState.bassSm = (themeState.bassSm || 0) + (bass - (themeState.bassSm || 0)) * .15;
-  const e = { g, W, H, now, dt, still: reduceMotion, u, st: st.kind === "nts_mixtape" ? ownClock(st) : st, weather: !!cur, desktop: !phoneLayout.matches, bass, kick: Math.min(1, Math.max(0, bass - themeState.bassSm) * 4),
-              ink: DISPLAY.ink["amber-dim"], hot: DISPLAY.ink.amber, outside: (x, y) => !((x > b0.l && x < b0.r && y > b0.t && y < b0.b) || (x > b1.l && x < b1.r && y > b1.t && y < b1.b)) };  // the console and the list, unrolled (v0.161)
+  const e = makeEnv(g, W, H, now, dt, st.kind === "nts_mixtape" ? ownClock(st) : st, { u, weather: !!cur, desktop: !phoneLayout.matches, bass, kick: Math.min(1, Math.max(0, bass - themeState.bassSm) * 4),
+              ink: DISPLAY.ink["amber-dim"], hot: DISPLAY.ink.amber, outside: (x, y) => !((x > b0.l && x < b0.r && y > b0.t && y < b0.b) || (x > b1.l && x < b1.r && y > b1.t && y < b1.b)) });  // the console and the list, unrolled (v0.161)
   e.boxes = boxes;
   let topG = null; e.top = () => topG || (topG = themeTopCtx(u));
   if (cityOn && themeKinds.genre && GENRE_SKY[family(st)]) GENRE_SKY[family(st)](e, themeState.gsky || (themeState.gsky = {}));  // the genre in the sky, behind the city (v0.172)
@@ -8092,12 +8191,12 @@ setThemeKind("special", themeKinds.special);
 
 /* Poll so the app follows the physical controls and show changes. */
 async function poll() {
-  if (mode === "phone") return phoneDescribe();
+  if (outputMode === "phone") return phoneDescribe();
   render(await api("/api/state"));
 }
 build().then(async () => {
   buildPresets();
-  setView(view, false);
+  setView(ui.view, false);
   if (!/^#st=/.test(location.hash)) syncFromAddress();  // a station link is read below and opens stopped (v0.160)
   buildTapes();
   LAND = decodeLand();
@@ -8107,7 +8206,7 @@ build().then(async () => {
   drawLevelLabel();
   drawMapFoot();
   offlineNote();
-  drawMode();
+  drawOutputMode();
   requestAnimationFrame(visLoop);  // the displays start now, not after the first station's data (a slow feed left them dead, v0.160)
   if (STATIC) {
     // Start on the last station played here, stopped, until a station is tapped.
@@ -8118,7 +8217,7 @@ build().then(async () => {
     local.desc = await DATA.now(local.id);
     phoneRender();
     setInterval(logLocalHistory, 15000);
-  } else if (mode === "phone") {
+  } else if (outputMode === "phone") {
     // Start from whatever the radio was last on, stopped, until a station is tapped.
     const s = await api("/api/state");
     if (s) { local.id = s.station.id; local.desc = s; phoneRender(); }

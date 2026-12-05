@@ -15,7 +15,7 @@ window.selfTest = {
   async core() {
     const errs = [], wait = ms => new Promise(r => setTimeout(r, ms));
     const tryit = (name, fn) => { try { fn(); } catch (e) { errs.push(`${name}: ${e.message}`); } };
-    const savedPresets = presets.slice(), savedLevel = lvlMode, savedVis = visMode.slice();
+    const savedPresets = ui.presets.slice(), savedLevel = lvlMode, savedVis = visMode.slice();
     act.play(order[0]);
     await wait(2500);
     S.playing = true;
@@ -56,7 +56,7 @@ window.selfTest = {
     holdTitle(true); controls.titleHold = $("line1").classList.contains("held"); holdTitle(false);
     holdArt(true); controls.artHold = artHeld; holdArt(false);
     phoneStop();
-    presets.splice(0, presets.length, ...savedPresets); store.set("piRadioPresets", presets); drawPresets(local.id, local.playing);
+    ui.presets.splice(0, ui.presets.length, ...savedPresets); store.set("piRadioPresets", ui.presets); drawPresets(local.id, local.playing);
     lvlMode = savedLevel; visMode.splice(0, visMode.length, ...savedVis); drawLevelLabel();
     const failedControls = Object.entries(controls).filter(([, ok]) => !ok).map(([k]) => k);
     // v0.160: the newer features. Every sort view holds every station once; genre families came through from the catalog;
