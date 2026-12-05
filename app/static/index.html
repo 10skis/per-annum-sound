@@ -6729,7 +6729,7 @@ const HOL_FX = {
     const night = s.night > .3, n = s.fade;
     if (o.warm || o.windows) for (const d of C.win) if (night) cityDot(e, d.x, d.y, 2.2, o.windows ? HOL_INK.gold : P.lit, (o.windows ? .9 : .7) * n);
     if (o.colour) { const c = hink(o.colour); swagRows(e, s, 2, (a, b, y) => swag(e, a, b, y, 6, 5, (x, yy, q) => cityDot(e, x, yy + (Math.round(x / 5) % 2 ? 2 : 0), 2.4, c, .9 * n))); for (const d of C.edge) if (d.r < .4) cityDot(e, d.x, d.y, 2.2, c, .8 * n); }
-    if (o.diyas || o.candles || o.marigold || o.torches || o.lanterns || (!o.warm && !o.windows && !o.colour && !o.bells && !o.stars && !o.procession && !o.water && !o.flowers)) {
+    if (o.diyas || o.candles || o.marigold || o.torches || o.lanterns) {  // candles are asked for (structure pass): a new option no longer turns them on by accident
       let i = 0; for (const d of C.edgeWin) if (d.r < .18 + .2 * k && night) flame(e, s, d.x, d.y, .9, i++);
       for (let x = 6; x < e.W; x += o.diyas ? 7 : 11) if (e.outside(x, s.hz - 2)) { if (o.marigold) cityDot(e, x, s.hz - 1, 2.4, HOL_INK.orange, .9 * n); if (night) flame(e, s, x + 3, s.hz - 4, .8, x); }
     }
@@ -6911,12 +6911,12 @@ const HOLIDAYS = {
   Tbilisi: [["Orthodox Christmas", "01-07", "lamps", { candles: 1 }], NYE(1, { scattered: 1 })],  // everyone's own fireworks fill the sky
   Istanbul: [["Ramadan", { table: "ramadan", span: [0, 29] }, "mahya", {}], ["Republic Day", "10-29", "fireworks", { from: "Bosphorus Bridge" }], NYE(.6)],
   Ankara: [["Ramadan", { table: "ramadan", span: [0, 29] }, "mahya", {}], ["Republic Day", "10-29", "fireworks", { from: "Atakule", k: .9 }], NYE(.5)],
-  Almaty: [["Nauryz", "03-21..03-23", "lamps", { k: .5 }], ["Independence Day", "12-16", "fireworks", {}], ["New Year tree", "12-20..01-07", "tree", {}], NYE(.8)],
-  Bishkek: [["Nauryz", "03-21..03-23", "lamps", { k: .5 }], ["Independence Day", "08-31", "fireworks", {}], ["New Year tree", "12-20..01-07", "tree", { on: "Ala-Too Square flagpole" }], NYE(.7)],
+  Almaty: [["Nauryz", "03-21..03-23", "lamps", { candles: 1, k: .5 }], ["Independence Day", "12-16", "fireworks", {}], ["New Year tree", "12-20..01-07", "tree", {}], NYE(.8)],
+  Bishkek: [["Nauryz", "03-21..03-23", "lamps", { candles: 1, k: .5 }], ["Independence Day", "08-31", "fireworks", {}], ["New Year tree", "12-20..01-07", "tree", { on: "Ala-Too Square flagpole" }], NYE(.7)],
   Bethlehem: [["Christmas", "12-20..01-07", "tree", { modest: 1, on: "Church of the Nativity" }]],  // scaled back since 2023: a modest tree and the star
   Accra: [["Independence Day", "03-06", "fireworks", { from: "Independence Arch" }], ["Homowo", "08-08..08-31", "parade", { at: [10, 16] }], XMAS(), NYE(.8)],
   Kumasi: [XMAS(), NYE(.5)],
-  Dakar: [["Independence Day", "04-04", "parade", { at: [9, 13] }], ["Ramadan", { table: "ramadan", span: [0, 29] }, "lamps", { k: .4 }], ["Tabaski", { table: "eidadha", span: [0, 1] }, "lamps", { k: .6 }], NYE(.5)],
+  Dakar: [["Independence Day", "04-04", "parade", { at: [9, 13] }], ["Ramadan", { table: "ramadan", span: [0, 29] }, "lamps", { candles: 1, k: .4 }], ["Tabaski", { table: "eidadha", span: [0, 1] }, "lamps", { candles: 1, k: .6 }], NYE(.5)],
   Tangier: [["Ramadan", { table: "ramadan", span: [0, 29] }, "lamps", { lanterns: 1, k: .4 }], ["Eid", { table: "eid", span: [0, 2] }, "fireworks", { k: .4 }], NYE(.4)],
   Kinshasa: [["Independence Day", "06-30", "fireworks", {}], XMAS(), NYE(.5)],
   "Port Harcourt": [XMAS({ strands: 1 }), NYE(.7)],
