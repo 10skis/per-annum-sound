@@ -93,24 +93,25 @@ const DISPLAY = (() => {
   }
   // Station themes (v0.110, moved here from CSS in v0.129 so the mode, tint, brightness and colour settings
   // apply on top of them): chassis, glass, three strengths of lettering, unlit ghosts, ghost glass, lines, and
-  // how far the amber-drawn displays turn round the colour wheel to the palette's lights
+  // how far the amber-drawn displays turn round the colour wheel to the palette's lights (hueTurn, degrees)
+  const stationPal = (bg, screen, amber, mid, dim, ghost, gglass, line, hueTurn) => ({ bg, screen, amber, mid, dim, ghost, gglass, line, hueTurn });
   const STATION_PAL = {
-    christmas: ["#3a0b0f", "#1e0507", "#74f08a", "#4fd36a", "#3a9c54", "#52161b", "#2c0a0d", "#9c7a2c"].concat(70),
-    nightride: ["#120720", "#0a0314", "#ff5fd2", "#e04cb8", "#9a3a86", "#2a1238", "#1a0a26", "#3ad6ff"].concat(280),
-    sleeping: ["#070b18", "#03060f", "#b9b4ff", "#9590d8", "#5f5a96", "#161b34", "#0d1124", "#3a3f6e"].concat(207),
-    yumi: ["#2a0f2a", "#170818", "#ff9a6c", "#e07a5a", "#9a5448", "#3c1838", "#230d22", "#3fc1c9"].concat(341),
-    irie: ["#0c1a10", "#061008", "#f4c542", "#d9a830", "#8f7a2a", "#1c2c1a", "#122014", "#2f9e4b"].concat(7),
-    electronic: ["#0b0716", "#06030e", "#d36bff", "#a854d6", "#6e3a8e", "#1f1432", "#140c22", "#4a2f70"].concat(245),
-    hiphop: ["#121212", "#080808", "#ffd24a", "#d9ad3a", "#8a7230", "#262116", "#18150e", "#4a4030"].concat(8),
-    jazz: ["#0b1424", "#050b16", "#8fc4ff", "#6f9fd6", "#46689a", "#172338", "#0e1726", "#2c4466"].concat(174),
-    indie: ["#16130c", "#0c0a06", "#f2dfa8", "#cdbb8a", "#8a7c58", "#2a2518", "#1a170f", "#4a4230"].concat(7),
-    pop: ["#08201f", "#031211", "#ff8fb8", "#d8749a", "#8a4c66", "#143230", "#0c2221", "#2a5a56"].concat(301),
-    classical: ["#1e0c08", "#120604", "#e8c27a", "#c49e5e", "#84683c", "#33180f", "#220f09", "#5a3a22"].concat(2),
-    ambient: ["#041416", "#020b0c", "#6ff0e0", "#55c8ba", "#36857c", "#0f2a2a", "#08191a", "#1f4a48"].concat(135),
-    poolside: ["#0a1a1e", "#05100f", "#ffc89a", "#e0a67c", "#8f6a52", "#14302f", "#0c2120", "#4fd6d0"].concat(350),
-    pit: ["#0e0e0e", "#060606", "#ececec", "#c4c4c4", "#767676", "#222222", "#151515", "#d8322c"].concat(175),
-    fan: ["#0b0a07", "#050504", "#ffb81c", "#d99a17", "#8a6a18", "#1c1910", "#12100a", "#ffffff"].concat(5),
-    talk: ["#10141a", "#080b10", "#e8eef5", "#b9c3cf", "#75808c", "#1e252e", "#131820", "#3a4552"].concat(175),
+    christmas: stationPal("#3a0b0f", "#1e0507", "#74f08a", "#4fd36a", "#3a9c54", "#52161b", "#2c0a0d", "#9c7a2c", 70),
+    nightride: stationPal("#120720", "#0a0314", "#ff5fd2", "#e04cb8", "#9a3a86", "#2a1238", "#1a0a26", "#3ad6ff", 280),
+    sleeping: stationPal("#070b18", "#03060f", "#b9b4ff", "#9590d8", "#5f5a96", "#161b34", "#0d1124", "#3a3f6e", 207),
+    yumi: stationPal("#2a0f2a", "#170818", "#ff9a6c", "#e07a5a", "#9a5448", "#3c1838", "#230d22", "#3fc1c9", 341),
+    irie: stationPal("#0c1a10", "#061008", "#f4c542", "#d9a830", "#8f7a2a", "#1c2c1a", "#122014", "#2f9e4b", 7),
+    electronic: stationPal("#0b0716", "#06030e", "#d36bff", "#a854d6", "#6e3a8e", "#1f1432", "#140c22", "#4a2f70", 245),
+    hiphop: stationPal("#121212", "#080808", "#ffd24a", "#d9ad3a", "#8a7230", "#262116", "#18150e", "#4a4030", 8),
+    jazz: stationPal("#0b1424", "#050b16", "#8fc4ff", "#6f9fd6", "#46689a", "#172338", "#0e1726", "#2c4466", 174),
+    indie: stationPal("#16130c", "#0c0a06", "#f2dfa8", "#cdbb8a", "#8a7c58", "#2a2518", "#1a170f", "#4a4230", 7),
+    pop: stationPal("#08201f", "#031211", "#ff8fb8", "#d8749a", "#8a4c66", "#143230", "#0c2221", "#2a5a56", 301),
+    classical: stationPal("#1e0c08", "#120604", "#e8c27a", "#c49e5e", "#84683c", "#33180f", "#220f09", "#5a3a22", 2),
+    ambient: stationPal("#041416", "#020b0c", "#6ff0e0", "#55c8ba", "#36857c", "#0f2a2a", "#08191a", "#1f4a48", 135),
+    poolside: stationPal("#0a1a1e", "#05100f", "#ffc89a", "#e0a67c", "#8f6a52", "#14302f", "#0c2120", "#4fd6d0", 350),
+    pit: stationPal("#0e0e0e", "#060606", "#ececec", "#c4c4c4", "#767676", "#222222", "#151515", "#d8322c", 175),
+    fan: stationPal("#0b0a07", "#050504", "#ffb81c", "#d99a17", "#8a6a18", "#1c1910", "#12100a", "#ffffff", 5),
+    talk: stationPal("#10141a", "#080b10", "#e8eef5", "#b9c3cf", "#75808c", "#1e252e", "#131820", "#3a4552", 175),
   };
   // A city's own colours over any theme (v0.118): Pittsburgh's near-black chassis and gold lines
   const CITY_PAL = { pittsburgh: { bg: "#0b0a07", line: "#6b5520" } };
@@ -134,7 +135,7 @@ const DISPLAY = (() => {
   // the mode's pale glass and chassis, with the theme's lights darkened to ink. Brightness and colour then
   // apply as on any mode
   function themed(mode, t, name) {
-    const [bg, screen, amber, mid, dim, ghost, gglass, line] = STATION_PAL[name], f = t / last(mode), base = palette(mode, t);
+    const { bg, screen, amber, mid, dim, ghost, gglass, line } = STATION_PAL[name], f = t / last(mode), base = palette(mode, t);
     let P;
     if (mode === "solar") {
       const ink = c => mix(c, "#000000", .5);
@@ -178,8 +179,8 @@ const DISPLAY = (() => {
     const th = state.station, pal = th ? themed(m, state.tint, th) : palette(m, state.tint), cp = CITY_PAL[state.city];
     if (cp) Object.assign(pal, m === "solar" ? { line: mix(cp.line, pal.bg, .3) } : { line: cp.line });  // gold lines over the genre's chassis (v0.144)
     // The colour setting turns amber toward green; a theme with lights of its own keeps them
-    const amberish = !th || turn(STATION_PAL[th][2], 1) !== STATION_PAL[th][2];
-    const deg = (th ? STATION_PAL[th][8] : 0) + (amberish ? state.hue * HUE_ROT[m] : 0);
+    const amberish = !th || turn(STATION_PAL[th].amber, 1) !== STATION_PAL[th].amber;
+    const deg = (th ? STATION_PAL[th].hueTurn : 0) + (amberish ? state.hue * HUE_ROT[m] : 0);
     if (state.hue && amberish) ACCENT.forEach(k => { if (pal[k]) pal[k] = turn(pal[k], state.hue); });
     const r = document.documentElement, f = state.lum / 100, peak = m === "solar" ? "#000000" : "#ffffff";
     r.dataset.theme = m;
@@ -6226,16 +6227,17 @@ function grownCity(name) {  // a city not drawn yet: blocks and roofs grown from
   return out;
 }
 const cityName = st => (st && st.geo && st.tz && st.tz !== "UTC") ? st.city || st.place || "" : "";  // made-up places have none
-const NATURE = { hill: .44, peak: .5, mesa: .48, sugarloaf: .42 };
-// Landmarks that stand on a hill: the hill part, drawn as terrain under the building (v0.122), and where its top sits
+// Terrain shapes (structure pass: one table where NATURE and NATURE_RISE were read side by side): where the
+// summit sits across the width, for the light and shade, and the tallest each can stand against its width
+const NATURE = { hill: { peakX: .44, rise: .42 }, peak: { peakX: .5, rise: .95 }, mesa: { peakX: .48, rise: .6 }, sugarloaf: { peakX: .42, rise: 1.1 } };
+// Landmarks that stand on a hill (v0.122): where the hill's top sits across the width, and the hill part, drawn as terrain under the building
 const TERRAIN_BASE = {
-  mtwash: [.3, (g, x, w, f, h) => { g.moveTo(x, f); g.lineTo(x, f - h * .84); g.quadraticCurveTo(x + w * .3, f - h * .98, x + w * .52, f - h * .92); g.lineTo(x + w, f); g.closePath(); }],
-  mtatsminda: [.5, (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * .8, x + w, f); g.closePath(); }],
-  fortress: [.5, (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * 1.1, x + w, f); g.closePath(); }],
-  sacrecoeur: [.5, (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * .7, x + w, f); g.closePath(); }],
-  redeemer: [.46, (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .4, f - h * .95, x + w * .5, f - h * .86); g.quadraticCurveTo(x + w * .7, f - h * .7, x + w, f); g.closePath(); }],
+  mtwash: { peakX: .3, shape: (g, x, w, f, h) => { g.moveTo(x, f); g.lineTo(x, f - h * .84); g.quadraticCurveTo(x + w * .3, f - h * .98, x + w * .52, f - h * .92); g.lineTo(x + w, f); g.closePath(); } },
+  mtatsminda: { peakX: .5, shape: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * .8, x + w, f); g.closePath(); } },
+  fortress: { peakX: .5, shape: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * 1.1, x + w, f); g.closePath(); } },
+  sacrecoeur: { peakX: .5, shape: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .5, f - h * .7, x + w, f); g.closePath(); } },
+  redeemer: { peakX: .46, shape: (g, x, w, f, h) => { g.moveTo(x, f); g.quadraticCurveTo(x + w * .4, f - h * .95, x + w * .5, f - h * .86); g.quadraticCurveTo(x + w * .7, f - h * .7, x + w, f); g.closePath(); } },
 };
-const NATURE_RISE = { hill: .42, peak: .95, mesa: .6, sugarloaf: 1.1 };  // the tallest each can stand against its width
 function buildCity(e, name, hz, scale) {  // masks to dots, once per size and place; landmark boxes for life and pointing
   const plan = CITY_PLANS[name] || grownCity(name), W = Math.ceil(e.W), H = Math.ceil(e.H);
   const mk = () => { const k = document.createElement("canvas"); k.width = W; k.height = H; return k.getContext("2d", { willReadFrequently: true }); };
@@ -6243,7 +6245,7 @@ function buildCity(e, name, hz, scale) {  // masks to dots, once per size and pl
   // An item's seventh field can set { front: 1 } (its own layer, outlined against what's behind, like a bridge
   // before the skyline) and { lift } (a base raised off the horizon, as a fraction of the city's height)
   for (const side of ["L", "R"]) for (const [sh, px, pw, ph, hw, nm, opt = {}] of plan[side]) {
-    let x0 = side === "L" ? px * m : e.u.right + px * mr, w = pw * (side === "L" ? m : mr); const hh = Math.min(ph * ch, NATURE[sh] ? w * NATURE_RISE[sh] : 1e9);  // terrain keeps a believable slope in a narrow margin
+    let x0 = side === "L" ? px * m : e.u.right + px * mr, w = pw * (side === "L" ? m : mr); const hh = Math.min(ph * ch, NATURE[sh] ? w * NATURE[sh].rise : 1e9);  // terrain keeps a believable slope in a narrow margin
     if (e.band) { const k = Math.min(1, Math.sqrt((ch / (side === "L" ? m : mr)) / .84)); x0 += w * (1 - k) / 2; w *= k; }  // a short band keeps each landmark's proportions
     const fl = hz - (opt.lift || 0) * ch;
     if (MOTION[sh] && !opt.front) {  // things that move (v0.136) stay out of the skyline's masks: what's behind them stays whole
@@ -6251,13 +6253,13 @@ function buildCity(e, name, hz, scale) {  // masks to dots, once per size and pl
       marks.push(mv); movers.push(mv); continue;
     }
     if (NATURE[sh] && !opt.front) {  // hills and mountains: their own mask, read as terrain rather than a wall (v0.122)
-      land.beginPath(); SKY_SHAPES[sh](land, x0, w, fl, hh); land.fill(); hills.push({ x: x0 + w * NATURE[sh], x0, x1: x0 + w, top: fl - hh, h: hh, sh });
+      land.beginPath(); SKY_SHAPES[sh](land, x0, w, fl, hh); land.fill(); hills.push({ x: x0 + w * NATURE[sh].peakX, x0, x1: x0 + w, top: fl - hh, h: hh, sh });
       if (sh === "peak" && ph >= .45) { snow.save(); snow.beginPath(); snow.rect(x0, fl - hh, w, hh * (.26 + .05 * Math.sin(x0))); snow.clip(); snow.beginPath(); SKY_SHAPES[sh](snow, x0, w, fl, hh); snow.fill(); snow.restore(); }
     } else for (const g of opt.front ? [front] : hw ? [body, win] : [body]) { g.beginPath(); SKY_SHAPES[sh](g, x0, w, fl, hh); g.fill(); }
     const tb = !opt.front && TERRAIN_BASE[sh];
     if (tb) {  // the hill comes out of the building's mask and goes on the terrain's
-      body.save(); body.globalCompositeOperation = "destination-out"; body.beginPath(); tb[1](body, x0, w, fl, hh); body.fill(); body.restore();
-      land.beginPath(); tb[1](land, x0, w, fl, hh); land.fill(); hills.push({ x: x0 + w * tb[0], x0, x1: x0 + w, top: fl - hh, h: hh, sh: "hill" });
+      body.save(); body.globalCompositeOperation = "destination-out"; body.beginPath(); tb.shape(body, x0, w, fl, hh); body.fill(); body.restore();
+      land.beginPath(); tb.shape(land, x0, w, fl, hh); land.fill(); hills.push({ x: x0 + w * tb.peakX, x0, x1: x0 + w, top: fl - hh, h: hh, sh: "hill" });
     }
     marks.push({ name: nm || "", shape: sh, x: x0, w, top: fl - hh, h: hh, f: fl, j: marks.length });
   }
