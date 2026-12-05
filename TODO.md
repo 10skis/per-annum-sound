@@ -3,7 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Look over v0.173 on the Mac and iPhone: the genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, The Fan's stadiums. Added 2026-12-05
+- [ ] Look over v0.173 on the Mac and iPhone: the genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, The Fan's stadiums (Mellon Arena since v0.174). Added 2026-12-05
 
 ## Wishlist
 Light wants, not needs. Kept for later.
