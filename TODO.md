@@ -3,8 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Next themes work, from `HANDOFF.md` "Next up: themes": the six approved dot styles, Irie, the Christmas forest. Started 2026-12-05
-- [ ] Structure pass from `docs/CODE.md` (refactors with no visible change). Approved 2026-12-05, running
+- [ ] Look over v0.173 on the Mac and iPhone: the genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, The Fan's stadiums. Added 2026-12-05
 
 ## Wishlist
 Light wants, not needs. Kept for later.
@@ -12,6 +11,9 @@ Light wants, not needs. Kept for later.
 - [ ] Bogotá has holidays (Día de las Velitas, alumbrados) but no station since Radiónica failed; they show if a Bogotá station is added. Added 2026-12-03
 
 ## Done
+- [x] Next themes work: six dot styles, Irie, Christmas forest. Done 2026-12-05 (v0.173)
+- [x] Structure pass (docs/CODE.md). Done 2026-12-05 (v0.173)
+- [x] Extend `HOL_MOVING` to 2040. Done 2026-12-05 (v0.173)
 - [x] Check the 140 pending landmark facts and ship the confirmed ones. Done 2026-12-04 (v0.167)
 - [x] On the iPhone, turn it sideways and pick a StandBy view (CLOCK, STATION, SCENE; swipe between them). Added 2026-12-04 Done 2026-12-05
 - [x] Decide on the fact reveal (TRACE, BEAM, FLAP or FUSE) on the Mac, then drop the rest. Added 2026-12-04 Done 2026-12-05

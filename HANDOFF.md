@@ -121,9 +121,9 @@ Still to do, from `mockups/theme-refinements.html` (Robert's verdicts of 2026-12
 
 | Idea | Verdict |
 |---|---|
-| Dot styles for Jazz, Indie, Pop, Classical, Ambient and Talk | Approved as mocked, not built. Add each as a `dot:` style |
-| Irie owns the margins | Build as mocked (sea and bigger palms) |
-| Christmas forest | Keep, but clean up (it read cluttered: two rows of evenly spaced, repeated trees) |
+| Dot styles for Jazz, Indie, Pop, Classical, Ambient and Talk | Built v0.173: soft, print, bubble, engrave, mist, news (`FAMILY_DOTS`, `dotGlyph`); the new scenes take their family's dot |
+| Irie owns the margins | Built v0.173: sea with glitter, a sail, swaying palms (`irieSea`, `palmSway`), and its own band |
+| Christmas forest | Built v0.173, cleaned up: snowy pines at two depths, uneven spacing (`xmasForest`) |
 | Nightride mountains | Rejected, keep the current grid |
 | Yumi | Built in v0.117 as 80s city pop Tokyo: drifting far skyline, music-and-time windows, neon, expressway, drifting coupe |
 

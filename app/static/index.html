@@ -1767,6 +1767,7 @@ function sigilMark(C, x, y, r, col, lit) {
     const gl = lit ? laserAt(run, x, y) : 0;
     g.fillStyle = gl > .8 ? (pal ? "#5fe0ff" : DS.cool) : col; diamond(g, x, y, r * 1.25 * (1 + gl * .35));
   } else {
+    if (FAMILY_DOTS.has(style)) { g.fillStyle = col; dotGlyph(g, style, x, y, r, lit ? 1 : .4, x * 7 + y * 13, lit); return; }
     if (style === "xerox" && lit) { g.fillStyle = pal ? "#ff9a3c" : DS.misprint; g.globalAlpha = .35; g.beginPath(); g.arc(x + 1.5 * S * 2, y + S * 2, r * 1.15, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
     g.fillStyle = col; g.beginPath(); g.arc(x, y, style === "xerox" && lit ? r * 1.15 : r, 0, Math.PI * 2); g.fill();
   }
@@ -1783,7 +1784,9 @@ function sigilMatrix(C, m, swell) {
     if (pal) { g.globalAlpha = a * .14; g.fillStyle = pal.lit; } else g.fillStyle = `rgba(255,176,46,${(a * .14).toFixed(3)})`;
     g.beginPath(); g.arc(x, y, q * 2.6, 0, Math.PI * 2); g.fill();
     if (pal) { g.globalAlpha = a; g.fillStyle = pal.edge; } else g.fillStyle = `rgba(190,130,42,${a.toFixed(3)})`;
-    if (style === "rave") diamond(g, x, y, q * 1.3); else if (style === "xerox") { g.beginPath(); g.arc(x, y, q * 1.1, 0, Math.PI * 2); g.fill(); } else g.fillRect(x - q, y - q, 2 * q, 2 * q);
+    if (style === "rave") diamond(g, x, y, q * 1.3); else if (style === "xerox") { g.beginPath(); g.arc(x, y, q * 1.1, 0, Math.PI * 2); g.fill(); }
+    else if (FAMILY_DOTS.has(style)) dotGlyph(g, style, x, y, q * 1.15, Math.min(1, a * 1.6), i * 31 + j * 7, false);  // no glow on the matrix: too many dots
+    else g.fillRect(x - q, y - q, 2 * q, 2 * q);
   }
   g.globalAlpha = 1;
   if (land) {  // the city: a small lit dot with a ring round it, just under its name
@@ -4237,7 +4240,24 @@ function diamond(g, x, y, s) { g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s
 const DOT_STYLE = {
   rave: { hot: "#ffb02e", cool: "#ff4fa0", dim: "#241907" },   // cool turns to cyan under Electronic's 245 deg
   xerox: { hot: "#ffb02e", misprint: "#ff7a2e", dim: "#241907" },  // misprint turns to sodium orange under Hip-hop's 8 deg
+  // v0.173, as mocked in mockups/theme-refinements.html: one dot per genre family, in the palette's amber (the theme's hue turns it)
+  soft: { hot: "#ffb02e", dim: "#241907" }, print: { hot: "#ffb02e", dim: "#241907" }, bubble: { hot: "#ffb02e", dim: "#241907" },
+  engrave: { hot: "#ffb02e", dim: "#241907" }, mist: { hot: "#ffb02e", dim: "#241907" }, news: { hot: "#ffb02e", dim: "#241907" },
 };
+// The six family dots drawn one at a time, in the current fill: Jazz soft and glowing, Indie an uneven print, Pop swelling
+// bubbles, Classical an engraved line, Ambient a diffuse mist, Talk a fine newsprint dot. `v` is the dot's weight, 0-1
+const FAMILY_DOTS = new Set(["soft", "print", "bubble", "engrave", "mist", "news"]);
+function dotGlyph(g, style, x, y, r, v, seed, glow = true) {
+  if (r <= .2) return;
+  const a0 = g.globalAlpha, o = (cx, cy, rr) => { g.beginPath(); g.arc(cx, cy, Math.max(.3, rr), 0, Math.PI * 2); g.fill(); };
+  if (style === "soft") { if (glow) { g.shadowColor = g.fillStyle; g.shadowBlur = r * 2.2; } o(x, y, r * (.8 + .3 * v)); g.shadowBlur = 0; }
+  else if (style === "print") o(x + (hash1(seed) - .5) * r * .55, y + (hash1(seed * 1.7 + 3) - .5) * r * .55, r * (.7 + .45 * hash1(seed * 2.3 + 1)));
+  else if (style === "bubble") o(x, y, r * (1 + .35 * v));
+  else if (style === "engrave") { const w = r * 2.4, h = Math.max(.6, r * (.3 + .6 * v)); g.fillRect(x - w / 2, y - h / 2 + Math.sin(x * .08 + y) * r * .15, w, h); }
+  else if (style === "mist") { g.globalAlpha = a0 * .4; o(x, y, r * 1.7); g.globalAlpha = a0 * .8; o(x, y, r * .7); }
+  else if (style === "news") o(x, y, r * .68);
+  g.globalAlpha = a0;
+}
 const dotStyle = () => (stationTheme && stationTheme.dot) || null;
 const kickNow = () => { const b = visLevels.slice(0, 6).reduce((x, y) => x + y, 0) / 6; dsKick.sm += (b - dsKick.sm) * .15; return reduceMotion ? 0 : Math.min(1, Math.max(0, b - dsKick.sm) * 4); };
 const dsKick = { sm: 0 };
@@ -4341,6 +4361,13 @@ function drawArtDots(t) {
         const b = swell(x, y), rr = Math.min(pitch * .6, r * 1.1 * (1 + b));
         g.beginPath(); g.arc((x + dx) * k, (y + dy) * k, rr * k, 0, Math.PI * 2); g.fill();
       }
+    }
+  } else if (FAMILY_DOTS.has(style)) {
+    g.fillStyle = DOT_STYLE[style].hot; let n = 0;
+    for (const [x, y, r] of m.dots) {
+      const v = r / (pitch * .55), b = swell(x, y), rr = Math.min(pitch * .6, r * (1 + b));
+      if (rr < .4) { n++; continue; }
+      g.globalAlpha = style === "mist" ? .5 + v * .4 : .55 + v * .45; dotGlyph(g, style, x * k, y * k, rr * k, v, n++, style !== "soft" || v > .5);
     }
   } else {
     g.fillStyle = "#ffb02e";
@@ -5147,6 +5174,9 @@ function drawBars(g, w, h, t = performance.now()) {
           const gl = on ? laserAt(run, x, y) : 0;
           g.globalAlpha = 1; g.fillStyle = !on ? c.dim : gl > .8 ? c.cool : j >= cells - 2 ? "#ffd27a" : c.hot;
           diamond(g, x, y, on ? s * (1.05 + gl * .35) : s * .55);
+        } else if (FAMILY_DOTS.has(style)) {
+          g.globalAlpha = on ? 1 : .7; g.fillStyle = on ? (j >= cells - 2 ? "#ffd27a" : c.hot) : c.dim;
+          dotGlyph(g, style, x, y, on ? s * 1.05 : s * .5, on ? .4 + .6 * j / cells : .2, i * 97 + j * 13 + q, on);
         } else {
           if (!pass && !on) continue;
           g.globalAlpha = pass ? 1 : .35; g.fillStyle = !pass ? c.misprint : on ? (j >= cells - 2 ? "#ffd27a" : c.hot) : c.dim;
@@ -7765,12 +7795,12 @@ function fanScene(e, st) {
 const GENRE_THEMES = {  // families from the Genre sort; Freeform and community and the NTS mixtapes keep the normal look
   "Electronic and club": { name: "electronic", dot: "rave", ownCity: true, draw: (e, st) => { FX.club(e, st); FX.city(e, st.city || (st.city = {})); } },
   "Hip-hop and grime": { name: "hiphop", dot: "xerox", ownCity: true, draw: (e, st) => FX.street(e, st) },
-  "Jazz, soul and global": { name: "jazz", draw: (e, st) => FX.smoke(e, st) },
-  "Indie and folk": { name: "indie", draw: (e, st) => FX.motes(e, st, 16, "#f4e08a") },  // fireflies
-  "Pop and oldies": { name: "pop" },
-  "Classical": { name: "classical", draw: (e, st) => FX.motes(e, st, 26, "#e8c27a") },  // dust in the light
-  "Ambient and experimental": { name: "ambient", ownCity: true, draw: (e, st) => FX.ambient(e, st) },
-  "Talk and news": { name: "talk" },
+  "Jazz, soul and global": { name: "jazz", dot: "soft", draw: (e, st) => FX.smoke(e, st) },
+  "Indie and folk": { name: "indie", dot: "print", draw: (e, st) => FX.motes(e, st, 16, "#f4e08a") },  // fireflies
+  "Pop and oldies": { name: "pop", dot: "bubble" },
+  "Classical": { name: "classical", dot: "engrave", draw: (e, st) => FX.motes(e, st, 26, "#e8c27a") },  // dust in the light
+  "Ambient and experimental": { name: "ambient", dot: "mist", ownCity: true, draw: (e, st) => FX.ambient(e, st) },
+  "Talk and news": { name: "talk", dot: "news" },
 };
 // NTS's Infinite Mixtapes (v0.144): each channel takes the scene of its sound. They have no place, so the scenes run on the
 // listener's own clock. Island Time is Irie's, Otaku Yumi's city pop; Poolside and The Pit have their own
@@ -7923,62 +7953,62 @@ const tvStatic = (ctx, x, y, p) => { const { g, t, e } = ctx; const x0 = x + p, 
   for (let yy = 0; yy < h; yy += p) for (let xx = 0; xx < w; xx += p) { const n = hash1(xx * 3 + yy * 7 + k * 13); const band = Math.abs(xx - w / 2) < w * .18 && yy > h * .3; g.globalAlpha = band ? .8 : .15 + .35 * n; g.fillStyle = band ? (e.bass > .5 ? "#ffd27a" : "#efe2c2") : "#b4bcc8"; g.fillRect(x0 + xx, y0 + yy, p * .66, p * .66); } };
 
 const SCENES_V171 = {
-  "chante-france-60s": vignette({ name: "yeye", back: VB.stars("#cfe0ff"), floor: "#efe2c2", props: [
+  "chante-france-60s": vignette({ dot: "bubble", name: "yeye", back: VB.stars("#cfe0ff"), floor: "#efe2c2", props: [
     { s: VS.eiffel, x: .2, k: 1.4, fx: (c, x, y, p) => { if (c.t % 60 < 5) VG.disc(c.g, x + 5.5 * p, y + 9 * p, 7 * p, p, () => Math.random() > .93 ? ["#ffffff", 1] : null); } },  // it sparkles for a few seconds each minute, as it does on the hour
     { s: VS.cafe, x: .95 },
     { s: VS.jukebox, side: 1, x: .1, blink: true, bob: "kick" },
     { s: VS.deuxcv, side: 1, drive: 18, x: .3 } ] }),
-  "chante-france-70s": vignette({ name: "disco70", back: ctx => { const s = ctx.S; if (!s) return; const b = s[1]; VG.flecks(ctx, ["#f28c28", "#ff5fd2", "#f4c542"], ctx.band ? 30 : 70, (b.c0 + b.c1) / 2, b.top + (b.floor - b.top) * .3); }, floor: "#f28c28", props: [
+  "chante-france-70s": vignette({ dot: "bubble", name: "disco70", back: ctx => { const s = ctx.S; if (!s) return; const b = s[1]; VG.flecks(ctx, ["#f28c28", "#ff5fd2", "#f4c542"], ctx.band ? 30 : 70, (b.c0 + b.c1) / 2, b.top + (b.floor - b.top) * .3); }, floor: "#f28c28", props: [
     { s: VS.pompidou, x: .15 },
     { s: VS.concorde, side: 0, drive: -40, lift: .8, x: .2, k: .8 },
     { s: [["."]], side: 1, x: .5, fx: (c, x, y, p, w, h, s) => VG.ball(c.g, (s.c0 + s.c1) / 2, s.top + (s.floor - s.top) * .3, s.p * 4.5, c.t, s.top - 30) },
     { s: [VS.dancer, VS.dancer2], side: 1, x: .25, on: "kick", bob: "kick" }, { s: [VS.dancerP2, VS.dancerP], side: 1, x: .75, on: "kick", bob: "kick" } ] }),
-  "chante-france-80s": vignette({ name: "synth80", back: neonGrid("#ff5fd2"), floor: "#3fc1c9", props: [
+  "chante-france-80s": vignette({ dot: "rave", name: "synth80", back: neonGrid("#ff5fd2"), floor: "#3fc1c9", props: [
     { s: VS.pyramid, x: .15, k: 1.3, fx: (c, x, y, p) => { c.g.globalAlpha = .4 + .4 * c.e.bass; c.g.fillStyle = "#9be7ff"; c.g.fillRect(x + 7 * p, y - 2 * p, p * .6, p * .6); } },
     { s: [VS.minitel, VS.minitel2], x: .85, fps: 1.5 },
     { s: VS.tgv, side: 1, drive: 60, x: .1 } ] }),
-  "italia-anni-60": vignette({ name: "riviera", back: seaSun, floor: "#efe2c2", props: [
+  "italia-anni-60": vignette({ dot: "bubble", name: "riviera", back: seaSun, floor: "#efe2c2", props: [
     { s: VS.umbrellaR, x: .15 }, { s: VS.umbrellaB, x: .6 },
     { s: VS.fiat, side: 1, x: .8, bob: "kick" },
     { s: VS.vespa, side: 1, drive: 26, x: .1 } ] }),
-  "sheet-music": vignette({ name: "orchestra", back: VB.both(staffNotes, chandelier), floor: "#c9a227", props: [
+  "sheet-music": vignette({ dot: "engrave", name: "orchestra", back: VB.both(staffNotes, chandelier), floor: "#c9a227", props: [
     { s: [VS.violin, VS.violin2], x: .05, on: "bass" }, { s: [VS.violin2, VS.violin], x: .45, on: "bass" },
     { s: VS.piano, x: .95 },
     { s: [VS.conductor, VS.conductor2], side: 1, x: .1, on: "kick", fx: (c, x, y, p, w, h) => { c.g.globalAlpha = .7; c.g.fillStyle = "#8e2f2a"; c.g.fillRect(x - p, y + h, w + 2 * p, p * 1.4); } },
     { s: [VS.cello, VS.cello2], side: 1, x: .55, on: "bass" }, { s: [VS.cello2, VS.cello], side: 1, x: .95, on: "bass" } ] }),
-  "slow-focus": vignette({ name: "slowfocus", back: VB.motes(18, "#ffd27a"), floor: "#a9bddc", props: [
+  "slow-focus": vignette({ dot: "mist", name: "slowfocus", back: VB.motes(18, "#ffd27a"), floor: "#a9bddc", props: [
     { s: VS.lamp, x: .2, fx: (c, x, y, p) => { for (let i = 0; i < 9; i++) for (let j = 0; j < i; j++) { c.g.globalAlpha = .05; c.g.fillStyle = "#ffd27a"; c.g.fillRect(x + (4 - i * .5 + j) * p * 1.1, y + (3 + i) * p, p * .8, p * .8); } } },
     { s: VS.books, x: .75 }, { s: VS.mug, x: .95, fx: (c, x, y, p) => VG.steam(c.g, x + 2.5 * p, y - p, c.t, p) },
     { s: VS.plant, side: 1, x: .7, bob: .4 } ] }),
-  "field-recordings": vignette({ name: "field", back: birds, floor: "#3a9c54", props: [
+  "field-recordings": vignette({ dot: "mist", name: "field", back: birds, floor: "#3a9c54", props: [
     { s: VS.pine, x: .05, k: 1.2 }, { s: VS.pine, x: .35, k: .9 },
     { s: VS.reel, x: .95, fx: (c, x, y, p) => VG.reels(c.g, x + 4.5 * p, x + 11.5 * p, y - 2 * p, p * 2.6, c.t) },
     { s: VS.micstand, side: 1, x: .2, fx: (c, x, y, p) => VG.levels(c, x + 4 * p, y + 14 * p, 5 * p, 6 * p, p * .8, ["#74f08a", "#f4c542", "#e2333b"]) },
     { s: VS.pine, side: 1, x: .9, k: 1.3 } ] }),
-  expansions: vignette({ name: "cosmic", back: cosmos, floor: "#a27bff", props: [
+  expansions: vignette({ dot: "soft", name: "cosmic", back: cosmos, floor: "#a27bff", props: [
     { s: VS.sax, x: .5, k: 1.3, bob: "bass", fx: (c, x, y, p) => { c.g.shadowColor = "#ffd27a"; c.g.shadowBlur = 10 * c.e.bass; c.g.globalAlpha = .4 + .6 * c.e.bass; c.g.fillStyle = "#ffd27a"; c.g.fillRect(x + 5 * p, y + 10 * p, p, p); } },
     { s: VS.pyramid.map(r => r.replace(/a/g, "y").replace(/s/g, "m")), side: 1, x: .2, k: 1.1 } ] }),  // a gold pyramid, after Sun Ra
-  feelings: vignette({ name: "feelings", back: VB.smoke, floor: "#e2333b", props: [
+  feelings: vignette({ dot: "soft", name: "feelings", back: VB.smoke, floor: "#e2333b", props: [
     { s: VS.vmic, x: .3, k: 1.2 }, { s: VS.rose, x: .8 },
     { s: VS.turntable, side: 1, x: .2, fx: (c, x, y, p) => VG.record(c.g, x + 6 * p, y + 3.5 * p, p * 4.5, c.t, "#e2333b") },
     { s: [["."]], side: 1, x: .85, fx: (c, x, y, p, w, h, s) => [0, 1, 2].forEach(i => VG.flame(c.g, x + i * p * 2.5, s.floor - p * 2.4 - (i === 1 ? p : 0), c.t, p, i)) } ] }),
-  "memory-lane": vignette({ name: "psych", back: psychSwirl, floor: "#f28c28", props: [
+  "memory-lane": vignette({ dot: "print", name: "psych", back: psychSwirl, floor: "#f28c28", props: [
     { s: VS.van, x: .5, k: 1.1, bob: .9 },
     { s: VS.lava, side: 1, x: .2, k: 1.2, fx: (c, x, y, p) => { for (let i = 0; i < 2; i++) { const k = (Math.sin(c.t * .4 + i * 3) + 1) / 2; c.g.globalAlpha = .9; c.g.fillStyle = "#f4c542"; c.g.fillRect(x + (2 + i) * p, y + (3 + k * 5) * p, p * 1.4, p * 1.4); } } },
     { s: VS.flower, side: 1, x: .7, bob: .7 }, { s: VS.flower, side: 1, x: .95, bob: .5 } ] }),
-  "4-to-the-floor": vignette({ name: "house", back: VB.both(VB.club, ctx => { const s = ctx.S; if (!s) return; VG.flecks(ctx, ["#ffffff", "#3fc1c9"], ctx.band ? 20 : 50, (s[0].c0 + s[0].c1) / 2, s[0].top + 40); }), floor: "#3fc1c9", props: [
+  "4-to-the-floor": vignette({ dot: "rave", name: "house", back: VB.both(VB.club, ctx => { const s = ctx.S; if (!s) return; VG.flecks(ctx, ["#ffffff", "#3fc1c9"], ctx.band ? 20 : 50, (s[0].c0 + s[0].c1) / 2, s[0].top + 40); }), floor: "#3fc1c9", props: [
     { s: [["."]], x: .5, fx: (c, x, y, p, w, h, s) => VG.ball(c.g, (s.c0 + s.c1) / 2, s.top + (s.floor - s.top) * .25, s.p * 4, c.t, 0) },
     { s: [VS.dancer, VS.dancer2], x: .15, on: "kick", bob: "kick" }, { s: [VS.dancerP2, VS.dancerP], x: .85, on: "kick", bob: "kick" },
     { s: VS.booth, side: 1, x: .5, blink: true, fx: (c, x, y, p) => { VG.record(c.g, x + 6 * p, y + 5 * p, p * 2, c.t); VG.record(c.g, x + 13 * p, y + 5 * p, p * 2, c.t * 1.02, "#3fc1c9"); } } ] }),
-  labyrinth: vignette({ name: "labyrinth", back: labyrinthMaze, floor: "#9b6bff", props: [
+  labyrinth: vignette({ dot: "rave", name: "labyrinth", back: labyrinthMaze, floor: "#9b6bff", props: [
     { s: VS.modular, x: .5, k: 1.2, blink: true, fx: (c, x, y, p) => { const g = c.g; g.globalAlpha = .7; ["#e2333b", "#f4c542", "#3fc1c9"].forEach((col, i) => { g.fillStyle = col; for (let k = 0; k <= 12; k++) { const f = k / 12, sag = Math.sin(f * Math.PI) * (3 + i) * p * (1 + .3 * Math.sin(c.t + i)); g.fillRect(x + (2 + i * 4) * p + f * 5 * p, y + (3 + i * 2) * p + sag, p * .5, p * .5); } }); } },
     { s: VS.speaker, side: 1, x: .5, k: .8, fx: speakerCones } ] }),
-  sweat: vignette({ name: "sweat", back: strobe, floor: "#ff2d6f", props: [
+  sweat: vignette({ dot: "rave", name: "sweat", back: strobe, floor: "#ff2d6f", props: [
     { s: VS.speaker, x: .1, fx: speakerCones },
     { s: [VS.dancer, VS.dancer2], x: .6, fps: 6, bob: "kick" }, { s: [VS.dancerP2, VS.dancerP], x: .9, fps: 5, bob: "kick" },
     { s: [VS.dancer2, VS.dancer], side: 1, x: .2, fps: 7, bob: "kick" },
     { s: VS.speaker, side: 1, x: .9, fx: speakerCones } ] }),
-  "100-percent-hip-hop": vignette({ name: "lowkey", back: VB.motes(10, "#ffd27a"), floor: "#d8b48a", props: [
+  "100-percent-hip-hop": vignette({ dot: "xerox", name: "lowkey", back: VB.motes(10, "#ffd27a"), floor: "#d8b48a", props: [
     { s: VS.window, x: .3, k: 1.3, fx: (c, x, y, p) => { const g = c.g; for (let i = 0; i < 14; i++) { const f = (c.t * .6 + hash1(i)) % 1, xx = x + p + hash1(i * 7) * 14 * p, yy = y + p + f * 10 * p; g.globalAlpha = .4; g.fillStyle = "#9be7ff"; g.fillRect(xx, yy, 1.2, p); } } },
     { s: [VS.cat, VS.cat2], x: .95, fps: .8 },
     { s: VS.lamp, side: 1, x: .2 }, { s: VS.mug, side: 1, x: .6, fx: (c, x, y, p) => VG.steam(c.g, x + 2.5 * p, y - p, c.t, p) } ] }),
@@ -7987,7 +8017,7 @@ const SCENES_V171 = {
     { s: VS.spray, x: .95, fx: (c, x, y, p) => { for (let i = 0; i < 6; i++) { const k = (c.t * .8 + i / 6) % 1; c.g.globalAlpha = .4 * (1 - k); c.g.fillStyle = "#ff2d6f"; c.g.fillRect(x + 4 * p + k * 6 * p, y - k * 3 * p + Math.sin(i) * p, p * .6, p * .6); } } },
     { s: VS.turntable, side: 1, x: .3, fx: (c, x, y, p) => VG.record(c.g, x + 6 * p, y + 3.5 * p, p * 4.5, c.t) },
     { s: VS.vmic, side: 1, x: .9 } ] }),
-  "the-tube": vignette({ name: "tube", back: null, floor: "#b4bcc8", props: [
+  "the-tube": vignette({ dot: "print", name: "tube", back: null, floor: "#b4bcc8", props: [
     { s: VS.tv, x: .3, k: 1.3, fx: tvStatic },
     { s: VS.cassette, x: .95, fx: (c, x, y, p) => VG.reels(c.g, x + 5 * p, x + 9 * p, y + 4 * p, p * 1.2, c.t, "#efe2c2") },
     { s: VS.amp, side: 1, x: .3, blink: true }, { s: VS.amp, side: 1, x: .75, k: .8 } ] }),
