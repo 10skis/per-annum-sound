@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.171: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.172: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.172 | 2026-12-05 | Genre over the city: staves for classical, rising notes for jazz, signal rings for talk, fireflies for indie, faint in the sky behind the towers | [link](updates/2026-12-05-genre-sky.md) |
 | v0.171 | 2026-12-04 | Era scenes for the decade stations, an orchestra for Sheet Music, a scene for every NTS mixtape; 216 checked station facts; FUSE reveal; fact card no longer faded at the band ends | [link](updates/2026-12-04-era-genre-scenes.md) |
 | v0.170 | 2026-12-04 | StandBy on its side (clock, station, scene); facts stay in view in the band and name their subject; scene facts on phones; quicker dock; no phone volume | [link](updates/2026-12-04-standby-fact-fixes.md) |
 | v0.169 | 2026-12-04 | The wreath moves; checked facts for Christmas Vinyl, The Fan, Sleeping Pill and Nightride; every station has info | [link](updates/2026-12-04-wreath-scene-facts.md) |
