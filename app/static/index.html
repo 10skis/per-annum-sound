@@ -7714,16 +7714,16 @@ function palmSway(e, x, y, p, flip) {
 const FAN_GOLD = "#ffb81c", FAN_TICK = "HERE WE GO STEELERS  ·  LET'S GO PENS  ·  RAISE IT, BUCCOS  ·  93.7 THE FAN  ·  ";
 // Pittsburgh's stadiums in dots (v0.173). Each is a side profile: stands in black and gold, rim lights and a spill after dark
 function fanStadiums(e, night, lv, t, floor, m, mr) {
-  const g = e.g, D = e.band ? 3 : 4, lit = night > .3, body = "#4a3f28", seat = "#9a7a2e";
+  const g = e.g, D = e.band ? 3 : 4, lit = night > .3, body = e.band ? "#6e5a2c" : "#4a3f28", seat = e.band ? "#c99a34" : "#9a7a2e";  // brighter in the band, where they sit in front of a busy skyline
   const prof = {
     acrisure: f => f < .16 || f > .84 ? 1 : .56 + (f < .5 ? 0 : .04),  // the two end stands, open to the rivers in between
     pnc: f => f < .58 ? .95 - f * .9 : .2,  // stands stepping down from home plate to the low outfield wall
     mellon: f => .16 + .84 * Math.sqrt(Math.max(0, 1 - (2 * f - 1) ** 2)),  // the shallow steel dome on its low drum
   };
-  const one = (kind, name, x, w, h) => {
-    x = Math.round(x); const P = prof[kind];
+  const one = (kind, name, x, w, h, flip) => {  // flip mirrors the profile, outfield to the left
+    x = Math.round(x); const P = prof[kind], at = fx => flip ? x + w * (1 - fx) : x + w * fx;
     for (let xx = x; xx < x + w; xx += D) {
-      const f = (xx - x) / w, top = floor - Math.round(P(f) * h / D) * D;
+      const f = flip ? 1 - (xx - x) / w : (xx - x) / w, top = floor - Math.round(P(f) * h / D) * D;
       for (let y = top; y < floor; y += D) { const row = Math.round((floor - y) / D);
         let col = body, a = .9;
         if (kind === "mellon") {  // stainless steel leaves, seams running up to the crown; a lit ring along the drum after dark
@@ -7736,8 +7736,8 @@ function fanStadiums(e, night, lv, t, floor, m, mr) {
       else if (kind !== "pnc" || f < .58) cityDot(e, xx, top, D * .6, lit ? FAN_GOLD : seat, lit ? .95 : .7);  // the rim
     }
     if (kind === "pnc") {  // light towers over the stands, and green along the outfield wall
-      for (let xx = x + w * .6; xx < x + w; xx += D) cityDot(e, xx, floor - Math.round(.2 * h / D) * D - D, D * .6, "#3a9c54", .8);
-      [.08, .5, .9].forEach(fx => { const tx = Math.round(x + w * fx), ttop = floor - h * 1.6;
+      for (let xx = flip ? x : x + w * .6; xx < (flip ? x + w * .4 : x + w); xx += D) cityDot(e, xx, floor - Math.round(.2 * h / D) * D - D, D * .6, "#3a9c54", .8);
+      [.08, .5, .9].forEach(fx => { const tx = Math.round(at(fx)), ttop = floor - h * 1.6;
         for (let y = ttop + D * 3; y < floor - h * .2; y += D) cityDot(e, tx, y, D * .5, seat, .7);
         for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) cityDot(e, tx - D + i * D, ttop + j * D, D * .65, lit ? "#ffffff" : seat, lit ? .95 : .6);
         if (lit) for (let r = D * 2; r < h * .9; r += D * 1.4) for (let k = 0; k < 7; k++) cityDot(e, tx + (k / 6 - .5) * r * 1.4, ttop + D + r, D * .5, FAN_GOLD, .09 * (1 - r / h) * night); });
@@ -7761,9 +7761,10 @@ function fanStadiums(e, night, lv, t, floor, m, mr) {
       g.globalAlpha = .85; g.fillStyle = "#0a0a0a"; g.fillRect(lx - 3, ly - 17, tw + 6, 18); g.globalAlpha = 1; g.fillStyle = FAN_GOLD; g.fillText(name, lx, ly); g.restore();
     }
   };
-  if (e.band) {  // phones: the football stadium and the ballpark at the band's two ends, small, in front of the city
-    const w = e.W * .17, h = e.H * .26;
-    one("acrisure", "ACRISURE STADIUM", e.W * .015, w, h); one("pnc", "PNC PARK", e.W * .985 - w, w, h);
+  if (e.band) {  // the band: both grounds side by side in the open gap between Mount Washington and the skyline, where the
+    // North Shore really is, rather than on top of the hill and the towers (v0.175)
+    const w = e.W * .088, h = Math.min(e.H * .3, w * .62);
+    one("acrisure", "ACRISURE STADIUM", e.W * .334, w, h); one("pnc", "PNC PARK", e.W * .424, w, h, true);  // mirrored so the Point fountain falls on the low outfield wall
   } else {
     const h = (w0) => Math.min(e.H * .2, w0 * .42);
     one("acrisure", "ACRISURE STADIUM", m * .07, m * .86, h(m * .86));

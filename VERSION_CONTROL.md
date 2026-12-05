@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.174: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.175: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.175 | 2026-12-05 | The Fan in the band: both stadiums moved into the gap between Mount Washington and the skyline, larger and brighter, PNC Park mirrored under the Point fountain | [update](updates/2026-12-05-fan-band.md) |
 | v0.174 | 2026-12-05 | The Fan: Mellon Arena (the Igloo) replaces PPG Paints Arena, with its steel dome and cantilever arm | [update](updates/2026-12-05-mellon-arena.md) |
 | v0.173 | 2026-12-05 | Structure pass merged; six genre dot styles; Irie owns the margins; Christmas forest; Pittsburgh stadiums; FUSE only; StandBy without CLOCK; holidays to 2040 | [link](updates/2026-12-05-structure-themes.md) |
 | v0.172 | 2026-12-05 | Genre over the city: staves for classical, rising notes for jazz, signal rings for talk, fireflies for indie, faint in the sky behind the towers | [link](updates/2026-12-05-genre-sky.md) |
