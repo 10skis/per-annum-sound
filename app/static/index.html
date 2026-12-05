@@ -6318,7 +6318,7 @@ function buildCity(e, name, hz, scale) {  // masks to dots, once per size and pl
 // Things that move or light in particular cities, after dark unless noted; `s` carries time, night and level
 const CITY_LIFE = {
   Paris(e, C, P, s) {
-    const m = C.marks.find(k => k.name === "Eiffel Tower"); if (!m || s.night < .3) return;
+    const m = markNamed(C, "Eiffel Tower"); if (!m || s.night < .3) return;
     const tx = m.x + m.w * .5, ty = m.top + 2;
     if (!e.still) for (const off of [0, Math.PI]) { const a = s.t * .6 + off, L = e.W * .16; for (let r = 6; r < L; r += 5) { const f = 1 - r / L; cityDot(e, tx + Math.cos(a) * r, ty + Math.sin(a) * r * .25, 2, P.light, .32 * f * f * s.night * s.fade); } }
     if (s.min < 5 && !e.still) for (const d of C.cells) {  // the hourly sparkle: each light flashes and fades on its own beat
@@ -6332,7 +6332,7 @@ const CITY_LIFE = {
     runLights(e, C, P, s, "Bridge of Peace");
   },
   Berlin(e, C, P, s) {
-    const tv = C.marks.find(k => k.name === "Fernsehturm"), ob = C.marks.find(k => k.name === "Oberbaum Bridge");
+    const tv = markNamed(C, "Fernsehturm"), ob = markNamed(C, "Oberbaum Bridge");
     if (tv && s.night > .3) { const cx = tv.x + tv.w * .5, cy = tv.f - tv.h * .7, br = .45 + .25 * Math.sin(s.t * .9); for (const d of C.cells) { const q = Math.hypot(d.x - cx, d.y - cy) / (tv.w * .3); if (q < 1) cityDot(e, d.x, d.y, 2.4, P.lit, br * (1 - q * q * .6) * s.fade); } }
     if (ob && !e.still) {  // the U1: eases in, crosses, eases out; a brighter headlight
       const ph = (s.t / 22) % 1, k = ph < .7 ? EASE.inOut(ph / .7) * 1.6 - .3 : 2, y = ob.f - ob.h * .3 - 3;
@@ -6343,7 +6343,7 @@ const CITY_LIFE = {
   Seattle(e, C, P, s) { wheelTurn(e, C, P, s, "Great Wheel"); mastLights(e, C, P, s, "Space Needle", .8, 1); },
   "Cape Town"(e, C, P, s) { wheelTurn(e, C, P, s, "Cape Wheel"); },
   Pittsburgh(e, C, P, s) {
-    const mw = C.marks.find(k => k.name === "Mount Washington"), pt = C.marks.find(k => k.name === "Point State Park fountain");
+    const mw = markNamed(C, "Mount Washington"), pt = markNamed(C, "Point State Park fountain");
     if (mw) {  // the Duquesne Incline: a straight track up the face; two cars, counterweighted, pass halfway and wait at each end
       const x0 = mw.x + mw.w * .93, y0 = mw.f - 3, x1 = mw.x + mw.w * .5, y1 = mw.f - mw.h * .86;
       for (let k = 0; k <= 1; k += .025) cityDot(e, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 2, P.lit, .5 * s.fade);
@@ -6360,7 +6360,7 @@ const CITY_LIFE = {
     runLights(e, C, P, s, "Three Sisters bridges");
   },
   Austin(e, C, P, s) {
-    const day = localDay(e.st), mo = day.mo, mt = C.marks.find(k => k.name === "Moonlight tower");
+    const day = localDay(e.st), mo = day.mo, mt = markNamed(C, "Moonlight tower");
     // The moonlight tower: its crown of lamps glows after dark; in December it's the Zilker Holiday Tree (lit the first weekend of December)
     if (mt) {
       const tx = mt.x + mt.w * .5, ty = mt.top + 1, n = clamp01((s.night - .3) / .3) * s.fade;
@@ -6369,7 +6369,7 @@ const CITY_LIFE = {
     }
     if (e.still) return;
     // Bats, March to October: the Congress Avenue Bridge colony pours out at dusk (they winter in Mexico)
-    const m = C.marks.find(k => k.name === "Congress Avenue Bridge"), env = clamp01((s.sinceSet + .15) / .25) * clamp01((1.1 - s.sinceSet) / .4);
+    const m = markNamed(C, "Congress Avenue Bridge"), env = clamp01((s.sinceSet + .15) / .25) * clamp01((1.1 - s.sinceSet) / .4);
     if (m && mo >= 3 && mo <= 10 && env > 0) {
       const bx = m.x + m.w * .5, by = m.f - m.h * .3, dir = m.x > e.W / 2 ? 1 : -1, N = 110;
       for (let i = 0; i < N; i++) {
@@ -6379,7 +6379,7 @@ const CITY_LIFE = {
       }
     }
     // Grackles, November to February: at dusk the winter roost wheels over the city as one flock, then drops into the live oaks
-    const oak = C.marks.find(k => k.name === "Live oaks"), gk = clamp01((s.sinceSet + .5) / .3), land = clamp01((s.sinceSet - .2) / .5);
+    const oak = markNamed(C, "Live oaks"), gk = clamp01((s.sinceSet + .5) / .3), land = clamp01((s.sinceSet - .2) / .5);
     if (oak && (mo >= 11 || mo <= 2) && s.sinceSet > -.5 && land < 1) {
       const rx = oak.x + oak.w * .5, ry = oak.f - oak.h * .65, k = EASE.inOut(land);
       const rad0 = (1 - k) * Math.min(e.u.left * .22, 90) + 4, cx = Math.max(rad0 + 6, Math.min(e.u.left - rad0 - 10, rx + (1 - k) * Math.sin(s.t * .13) * e.u.left * .3)), cy = ry - (1 - k) * e.H * (.32 + .06 * Math.sin(s.t * .21)), rad = rad0;
@@ -6401,8 +6401,18 @@ const CITY_LIFE = {
 function cityDot(e, x, y, r, col, a) { if (a <= .01 || !e.outside(x, y)) return; e.g.globalAlpha = Math.min(1, a); e.g.fillStyle = col; e.g.fillRect(Math.round(x - r / 2), Math.round(y - r / 2), r, r); }  // whole pixels: no shimmer
 const EASE = { out: k => 1 - (1 - k) ** 3, inOut: k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2, smoother: k => k * k * k * (k * (k * 6 - 15) + 10) };
 const clamp01 = k => Math.max(0, Math.min(1, k));
+// City maths shared by the skylines, the wings, the band and the scenes (structure pass)
+const markNamed = (C, name) => C.marks.find(k => k.name === name);  // a city plan's landmark by name
+// How dark it is, 0 by day to 1 at night, fading over `edge` of the day either side of sunrise and sunset
+const nightAmount = (sun, edge = .06) => sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / edge) : 1;
+// The share of windows lit at local hour h: a few by day, filling through the evening, thinning after midnight
+const windowsLit = h => h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12;
+// An aviation light's flash at phase 0-1 of its cycle: a quick rise, then a decay
+const beaconAlpha = ph => ph < .06 ? ph / .06 : Math.exp(-(ph - .06) * 8);
+// The environment a scene draws into: the fields every caller sets, with each caller's own on top
+const makeEnv = (g, W, H, now, dt, st, own) => Object.assign({ g, W, H, now, dt, still: reduceMotion, st, desktop: true, kick: 0, outside: () => true }, own);
 function cableCar(e, C, P, s, name, a, b) {  // a dotted cable from a's corner of the hill to b's; the car eases between stations and waits at each
-  const m = C.marks.find(k => k.name === name); if (!m) return;
+  const m = markNamed(C, name); if (!m) return;
   const x0 = m.x + m.w * a[0], y0 = m.f - 4 - m.h * a[1], x1 = m.x + m.w * b[0], y1 = m.top + m.h * b[1];
   for (let k = 0; k <= 1; k += .03) cityDot(e, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * 6, 1.4, P.edge, .45 * s.fade);
   const ph = e.still ? .25 : (s.t / 40) % 1, tri = ph < .5 ? ph * 2 : (1 - ph) * 2, k = EASE.smoother(clamp01((tri - .12) / .76));
@@ -6556,7 +6566,7 @@ function holActive(st, s) {  // today's holidays for a station's city, worked ou
     return h >= when[0] && h < when[1];
   });
 }
-const holMarks = (C, names) => [].concat(names || []).map(n => C.marks.find(m => m.name === n)).filter(Boolean);
+const holMarks = (C, names) => [].concat(names || []).map(n => markNamed(C, n)).filter(Boolean);
 const holCols = (o, d) => (o.colours || d).map(hink);
 const holSide = (e, r) => r < .5 ? r * 2 * e.u.left : e.u.right + (r - .5) * 2 * (e.W - e.u.right);  // a spot in either margin
 function swag(e, x0, x1, y, sag, step, draw) {  // a hanging line from x0 to x1, a point every `step`
@@ -6855,19 +6865,19 @@ const HOLIDAYS = {
   "Pointe-à-Pitre": [["Carnival", { easter: -47, span: [-3, 0] }, "parade", { at: [11, 20] }], XMAS(), NYE(.6)],
 };
 function mastLights(e, C, P, s, name, from, to) {  // a pulse of light climbs a tower's centre line, with a soft tail
-  const m = C.marks.find(k => k.name === name); if (!m || s.night < .3) return;
+  const m = markNamed(C, name); if (!m || s.night < .3) return;
   const pos = e.still ? 2 : (s.t * .45) % 1.4 - .2;
   for (let i = 0; i < 9; i++) { const f = i / 8, b = Math.exp(-(((f - pos) / .13) ** 2)) + (f < pos ? Math.exp(-(pos - f) * 5) * .35 : 0); cityDot(e, m.x + m.w * .5, m.f - m.h * (from + (to - from) * f), 2.6, i % 2 ? P.light : P.lit, (.18 + .8 * Math.min(1, b)) * s.fade); }
 }
 function runLights(e, C, P, s, name) {  // a run of light along a bridge's top: a bright head and a fading tail
-  const m = C.marks.find(k => k.name === name); if (!m || s.night < .3) return;
+  const m = markNamed(C, name); if (!m || s.night < .3) return;
   for (const d of C.edgeFront) if (d.x > m.x && d.x < m.x + m.w && d.y > m.top - 2) {
     const ph = ((((d.x - m.x) / m.w) - (e.still ? .5 : s.t * .22)) % 1 + 1) % 1, b = ph < .02 ? 1 : ph < .45 ? Math.exp(-(ph - .02) * 9) : 0;
     if (b > .03) cityDot(e, d.x, d.y, 2.6, P.light, .9 * b * s.fade);
   }
 }
 function wheelTurn(e, C, P, s, name) {  // capsules round a wheel, turning slowly; lit after dark
-  const m = C.marks.find(k => k.name === name); if (!m) return;
+  const m = markNamed(C, name); if (!m) return;
   const r = Math.min(m.w, m.h) * .5, cx = m.x + m.w * .5, cy = m.top + r;
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + (e.still ? 0 : s.t * .05); cityDot(e, cx + Math.cos(a) * r * .93, cy + Math.sin(a) * r * .93, 2.6, s.night > .3 ? P.lit : P.edge, .9 * s.fade); }
 }
@@ -7003,7 +7013,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
     st.top = st.c.cells.reduce((a, d) => Math.min(a, d.y), hz); st.bornAt = changed && !e.still ? e.now : -99;
   }
   const C = st.c, g = e.g, sun = localSun(e.st, st), t = e.still ? 0 : e.now, dt = Math.min(.1, e.dt || .03);
-  const P = st.pal = cityPal(name), night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1;
+  const P = st.pal = cityPal(name), night = nightAmount(sun);
   const lvl = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2);
   const wx = (weatherCache[placeKey(STN[selectedId()])] || {}).cur || {}, ws = Number.isFinite(wx.wind_speed_10m) ? wx.wind_speed_10m : 8, wd = Number.isFinite(wx.wind_direction_10m) ? wx.wind_direction_10m : 270;
   const rise = EASE.out(clamp01((e.now - st.bornAt) / 1.2)), s = { t, h: sun.h, min: (sun.h % 1) * 60, night, fade: EASE.inOut(clamp01((e.now - st.bornAt - .5) / .8)),
@@ -7012,7 +7022,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   // A plane every 45 s, easing in altitude; after dark a double white strobe and a steady red light
   if (!e.still && !e.band) { const k = (t / 45) % 1, px = -40 + k * (e.W + 80), py = e.H * (.1 + .05 * EASE.inOut(k)), ph = t % 1.3, strobe = ph < .05 || (ph > .17 && ph < .22);
     if (night > .3) { cityDot(e, px, py, 2.2, "#ffffff", strobe ? .95 : 0); cityDot(e, px - 6, py + 1, 2, "#ff5a4a", .6); } else cityDot(e, px, py, 2.2, P.edge, .5); }
-  const lit = sun.h < 5 ? .3 - sun.h * .04 : sun.h < 16 ? .06 : sun.h < 21 ? .06 + (sun.h - 16) / 5 * .6 : .66 - (sun.h - 21) * .12;
+  const lit = windowsLit(sun.h);
   const draw = (C, wb, mul, cut) => {  // the silhouette, then its cells; `cut` hides what hasn't risen yet, with a soft edge
     g.globalAlpha = mul; g.fillStyle = P.bg;
     // Cells behind the console are skipped as they're drawn (v0.161), so the city stays built while the page scrolls
@@ -7050,7 +7060,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   }
   draw(C, st.wb, 1, hz - rise * (hz - st.top + 10));
   // Aviation lights: a quick flash and a slow fade, each on its own beat
-  if (night > .3) C.marks.forEach((m, j) => { if (m.h < e.H * scale * .7 && m.shape !== "mast") return; const ph = e.still ? 0 : ((t + j * .37) % 1.6) / 1.6, b = ph < .06 ? ph / .06 : Math.exp(-(ph - .06) * 8); cityDot(e, m.x + m.w * .5, m.top + 1, 2.6, "#ff5a4a", .95 * b * s.fade); });
+  if (night > .3) C.marks.forEach((m, j) => { if (m.h < e.H * scale * .7 && m.shape !== "mast") return; const b = beaconAlpha(e.still ? 0 : ((t + j * .37) % 1.6) / 1.6); cityDot(e, m.x + m.w * .5, m.top + 1, 2.6, "#ff5a4a", .95 * b * s.fade); });
   const life = CITY_LIFE[name]; if (life && s.fade > 0) life(e, C, P, s);
   if (s.fade > 0) for (const m of C.marks) { const f = SHAPE_LIFE[m.shape]; if (f) f(e, m, P, s); }  // every lighthouse, every tram (v0.136)
   if (s.fade > 0) holidayLife(e, C, P, s, false);  // lights, lanterns, lamps, parades: over the city
@@ -7114,13 +7124,12 @@ function drawCityBand(t) {
   const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2), name = cityName(st), hz = Math.round(h * .8), T = reduceMotion ? 0 : now;
   if (ownBand) {  // a special station's own scene in the band: its `band` if it has one (Christmas), else its scene drawn to the band's size
     if (cityBandState.wings) cityBandState.wings.hidden = true;
-    const e = { g, W: w, H: h, now, dt, still: reduceMotion, u: { left: w / 2, right: w / 2, top: -99 }, st, desktop: true, band: true, bass, kick: 0, outside: () => true,
-                mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k };
+    const e = makeEnv(g, w, h, now, dt, st, { u: { left: w / 2, right: w / 2, top: -99 }, band: true, bass, mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k });
     const own = cityBandState.ownFor === id ? cityBandState.own : (cityBandState.ownFor = id, cityBandState.own = {});
     (want.band || want.draw).call(want, e, own); sceneFacts(e, id); g.globalAlpha = 1; return;  // tap the band for a fact (v0.170)
   }
-  const e = { g, W: w, H: h, now, dt, still: reduceMotion, u: { left: w / 2, right: w / 2, top: 0 }, st, desktop: true, band: true, bass, kick: 0, boxes: [], weather: false, defer: [],
-              mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k, outside: () => true };
+  const e = makeEnv(g, w, h, now, dt, st, { u: { left: w / 2, right: w / 2, top: 0 }, band: true, bass, boxes: [], weather: false, defer: [],
+                                            mx: (cityMouse.x - r.left) / k, my: (cityMouse.y - r.top) / k });
   const P = cityPal(name);
   if (themeKinds.genre && GENRE_SKY[family(st)]) { GENRE_SKY[family(st)](e, cityBandState.gsky || (cityBandState.gsky = {})); g.globalAlpha = 1; }  // genre in the sky, behind the towers (v0.172)
   // A far row behind the landmarks, low and faint, grown from the city's name (v0.118)
@@ -7176,11 +7185,11 @@ function drawCityWings(st, name, hy, k, u, P, T, dt) {
       if (tallest) S.wingCells.push({ beacon: true, ...tallest });
     }
   }
-  const sun = localSun(st, S.sunCache || (S.sunCache = {})), h = sun.h, night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1;  // dusk fades, as on the city
-  const lit = h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12, z = Math.max(1.6, p * .5);
+  const sun = localSun(st, S.sunCache || (S.sunCache = {})), h = sun.h, night = nightAmount(sun);  // dusk fades, as on the city
+  const lit = windowsLit(h), z = Math.max(1.6, p * .5);
   for (const d of S.wingCells) {
     const dy = Math.round(hy + d.y);
-    if (d.beacon) { if (night > .3) { const ph = (T % 1.6) / 1.6, b = ph < .06 ? ph / .06 : Math.exp(-(ph - .06) * 8); g.globalAlpha = .9 * b * d.fade * night; g.fillStyle = "#ff5a4a"; g.fillRect(Math.round(d.x) - 1, dy - 3, 3, 3); } continue; }
+    if (d.beacon) { if (night > .3) { const b = beaconAlpha((T % 1.6) / 1.6); g.globalAlpha = .9 * b * d.fade * night; g.fillStyle = "#ff5a4a"; g.fillRect(Math.round(d.x) - 1, dy - 3, 3, 3); } continue; }
     const on = d.win && d.r < lit / .7, a = d.fade;
     g.fillStyle = on ? P.lit : d.top ? P.edge : P.body; g.globalAlpha = (on ? .75 : d.top ? .5 : .2) * a; g.fillRect(d.x, dy, z, z);
     // the reflection: mirrored below the horizon, fainter, rippling a pixel or two
@@ -7196,7 +7205,7 @@ function drawCityWings(st, name, hy, k, u, P, T, dt) {
 // music's level and folding on the low end; strongest at night in the station's time, a pale haze by day
 FX.ambient = function (e, st) {
   if (!e.desktop) return;
-  const sun = localSun(e.st, st), night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1, t = e.still ? 0 : e.now, hz = e.H * .72;
+  const sun = localSun(e.st, st), night = nightAmount(sun), t = e.still ? 0 : e.now, hz = e.H * .72;
   const lvl = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2); st.lvl = (st.lvl || 0) + (lvl - (st.lvl || 0)) * .03;
   const hot = DISPLAY.ink.amber, violet = "#b9b4ff", pale = "#c9fff6";
   if (night > 0 && !e.weather) FX.stars(e, st.s || (st.s = {}), 120, "#e8fffb");
@@ -7406,8 +7415,8 @@ const SPECIAL_THEMES = {
       // neon signs that stutter on at dusk; an elevated expressway with sodium lamps; and a white 80s coupe that
       // drifts through each margin, tail lights trailing, tyre smoke curling behind it
       const g = e.g, t = e.still ? 0 : e.now, dt = Math.min(.1, e.dt || .03), h = sun.h, P6 = 6;
-      const lit = h < 5 ? .3 - h * .04 : h < 16 ? .06 : h < 21 ? .06 + (h - 16) / 5 * .6 : .66 - (h - 21) * .12;  // share of windows on
-      const night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .08) : 1;
+      const lit = windowsLit(h);  // share of windows on
+      const night = nightAmount(sun, .08);
       const lv = Math.min(1, visLevels.reduce((a, b) => a + b, 0) / visLevels.length * 2); st.lv = (st.lv || 0) + (lv - (st.lv || 0)) * (1 - Math.exp(-dt * 3));
       const deck = Math.round(e.H - Math.min(120, e.H * .13));
       if (!st.city || st.W !== e.W || st.H !== e.H) {
@@ -7583,7 +7592,7 @@ function fanStadiums(e, night, lv, t, floor, m, mr) {
 function fanScene(e, st) {
   if (!e.desktop) return;
   const g = e.g, t = e.still ? 0 : e.now, floor = e.band ? Math.round(e.H * .8) : e.H - 16, m = e.u.left, mr = e.W - e.u.right;
-  const sun = localSun(e.st, st), night = sun.day ? Math.max(0, 1 - Math.min(sun.prog, 1 - sun.prog) / .06) : 1, lv = Math.min(1, avgOf(visLevels) * 2);
+  const sun = localSun(e.st, st), night = nightAmount(sun), lv = Math.min(1, avgOf(visLevels) * 2);
   FX.city(e, st.city || (st.city = {}), e.band ? floor : floor - 2, e.band ? .72 : .42);
   if (!e.band && m < 110) return;  // under 110 px the band carries the scene (v0.160)
   // The three home grounds (v0.173), as they stand today: Acrisure Stadium (Heinz Field until 2022) in the left margin;
@@ -8000,8 +8009,8 @@ function drawStationTheme(t) {
   const boxes = [u, l].map(r => ({ l: r.left - 6, r: r.right + 6, t: r.top - 6, b: r.bottom + 6 })), [b0, b1] = boxes;
   const avg = avgOf, bass = Math.min(1, avg(visLevels.slice(0, 6)) * 1.2);
   themeState.bassSm = (themeState.bassSm || 0) + (bass - (themeState.bassSm || 0)) * .15;
-  const e = { g, W, H, now, dt, still: reduceMotion, u, st: st.kind === "nts_mixtape" ? ownClock(st) : st, weather: !!cur, desktop: !phoneLayout.matches, bass, kick: Math.min(1, Math.max(0, bass - themeState.bassSm) * 4),
-              ink: DISPLAY.ink["amber-dim"], hot: DISPLAY.ink.amber, outside: (x, y) => !((x > b0.l && x < b0.r && y > b0.t && y < b0.b) || (x > b1.l && x < b1.r && y > b1.t && y < b1.b)) };  // the console and the list, unrolled (v0.161)
+  const e = makeEnv(g, W, H, now, dt, st.kind === "nts_mixtape" ? ownClock(st) : st, { u, weather: !!cur, desktop: !phoneLayout.matches, bass, kick: Math.min(1, Math.max(0, bass - themeState.bassSm) * 4),
+              ink: DISPLAY.ink["amber-dim"], hot: DISPLAY.ink.amber, outside: (x, y) => !((x > b0.l && x < b0.r && y > b0.t && y < b0.b) || (x > b1.l && x < b1.r && y > b1.t && y < b1.b)) });  // the console and the list, unrolled (v0.161)
   e.boxes = boxes;
   let topG = null; e.top = () => topG || (topG = themeTopCtx(u));
   if (cityOn && themeKinds.genre && GENRE_SKY[family(st)]) GENRE_SKY[family(st)](e, themeState.gsky || (themeState.gsky = {}));  // the genre in the sky, behind the city (v0.172)
