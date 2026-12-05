@@ -4394,7 +4394,13 @@ if (STATIC && "serviceWorker" in navigator) navigator.serviceWorker.register("sw
    Goniometer: the stereo image as a cloud of dots. Loudness: a rolling bar per quarter second.
    Then eye candy: Phosphor (a glowing scope trace), Fluid (cornstarch on a speaker) and Reels.
    Left = low bands, right = high bands (MPD's real levels when there, otherwise the simulation). */
-const LEVEL_MODES = ["Trace", "Meter", "Needle", "Goniometer", "Loudness", "Phosphor", "Fluid", "Reels"];
+const LEVEL_DISPLAYS = [  // new ones go last, so saved choices keep their place
+  { name: "Trace", draw: drawTrace }, { name: "Meter", draw: drawMeter }, { name: "Needle", draw: drawNeedle },
+  { name: "Goniometer", draw: (g, w, h, t, dt, L, R) => drawGonio(g, w, h, L, R) }, { name: "Loudness", draw: drawLoudness },
+  { name: "Phosphor", draw: (g, w, h, t, dt) => drawPhosphor(g, w, h, t, dt) }, { name: "Fluid", draw: (g, w, h, t, dt) => drawFluid(g, w, h, t, dt) },
+  { name: "Reels", draw: drawReels },
+];
+const LEVEL_MODES = LEVEL_DISPLAYS.map(d => d.name);
 let lvlMode = store.get("piRadioLevelMode", 0), lvlHist = [], lvlLast = 0, lvlPeak = [0, 0], lvlNeedle = 0, loudHist = [], loudLast = 0, lvlS = [0, 0], lvlT = 0;
 function cycleLevel() {
   lvlMode = (lvlMode + 1) % LEVEL_MODES.length;
@@ -4462,65 +4468,61 @@ function drawLevel(t) {
   const [g, w, h] = fit;
   if (!(S && S.playing) && Math.max(...visLevels) < .02) return drawIdle(g, w, h);
   g.font = "13px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "alphabetic";
-  const mode = LEVEL_MODES[lvlMode];
-  if (mode === "Trace") {
-    g.fillStyle = "#241907";
-    [.25, .5, .75].forEach(f => { for (let x = 0; x < w; x += 6) g.fillRect(x, Math.round(h * f), 2, 1); });
-    g.fillStyle = "#9c6c22";
-    ["0 dB", "-12", "-24"].forEach((l, i) => g.fillText(l, 2, h * (.25 + i * .25) - 3));
-    // Glide between samples instead of jumping 3 px every tenth of a second; the newest point is live
-    const off = Math.min(1, (t - lvlLast) / 100) * 3, n = Math.min(lvlHist.length, Math.floor(w / 3));
-    const pts = lvlHist.slice(lvlHist.length - n).concat([[L, R]]);
-    for (let i = 0; i < pts.length; i++) {
-      const [l, r] = pts[i], x = w - (pts.length - 1 - i) * 3 - off - 2;
-      g.fillStyle = "#ffb02e"; g.fillRect(x, (1 - l) * (h - 10) + 2, 2, 2);
-      g.fillStyle = "#c4841f"; g.fillRect(x, (1 - r) * (h - 10) + 6, 2, 2);
+  LEVEL_DISPLAYS[lvlMode].draw(g, w, h, t, dt, L, R);
+}
+// The Level screen's displays (structure pass: the names and the draw code were a list and a chain of branches)
+function drawTrace(g, w, h, t, dt, L, R) {
+  g.fillStyle = "#241907";
+  [.25, .5, .75].forEach(f => { for (let x = 0; x < w; x += 6) g.fillRect(x, Math.round(h * f), 2, 1); });
+  g.fillStyle = "#9c6c22";
+  ["0 dB", "-12", "-24"].forEach((l, i) => g.fillText(l, 2, h * (.25 + i * .25) - 3));
+  // Glide between samples instead of jumping 3 px every tenth of a second; the newest point is live
+  const off = Math.min(1, (t - lvlLast) / 100) * 3, n = Math.min(lvlHist.length, Math.floor(w / 3));
+  const pts = lvlHist.slice(lvlHist.length - n).concat([[L, R]]);
+  for (let i = 0; i < pts.length; i++) {
+    const [l, r] = pts[i], x = w - (pts.length - 1 - i) * 3 - off - 2;
+    g.fillStyle = "#ffb02e"; g.fillRect(x, (1 - l) * (h - 10) + 2, 2, 2);
+    g.fillStyle = "#c4841f"; g.fillRect(x, (1 - r) * (h - 10) + 6, 2, 2);
+  }
+}
+function drawMeter(g, w, h, t, dt, L, R) {
+  const segs = 30, gap = 3, bh = Math.min(22, (h - 40) / 2), sw = (w - 30 - gap * (segs - 1)) / segs;
+  [L, R].forEach((v, k) => {
+    lvlPeak[k] = Math.max(v, lvlPeak[k] - dt * .25);
+    const y = 8 + k * (bh + 14), pk = Math.min(segs - 1, Math.round(lvlPeak[k] * segs));
+    g.fillStyle = "#9c6c22"; g.fillText(k ? "R" : "L", 2, y + bh - 4);
+    for (let i = 0; i < segs; i++) {
+      // The top lit segment fades in with the level, so the bar slides rather than clicks
+      const f = Math.max(0, Math.min(1, v * segs - i));
+      g.fillStyle = "#241907"; g.fillRect(24 + i * (sw + gap), y, sw, bh);
+      if (i === pk && pk > 0) { g.fillStyle = "#ffd27a"; g.fillRect(24 + i * (sw + gap), y, sw, bh); continue; }
+      if (!f) continue;
+      g.globalAlpha = f; g.fillStyle = i > segs * .8 ? "#ffd27a" : "#ffb02e";
+      g.fillRect(24 + i * (sw + gap), y, sw, bh); g.globalAlpha = 1;
     }
-  } else if (mode === "Meter") {
-    const segs = 30, gap = 3, bh = Math.min(22, (h - 40) / 2), sw = (w - 30 - gap * (segs - 1)) / segs;
-    [L, R].forEach((v, k) => {
-      lvlPeak[k] = Math.max(v, lvlPeak[k] - dt * .25);
-      const y = 8 + k * (bh + 14), pk = Math.min(segs - 1, Math.round(lvlPeak[k] * segs));
-      g.fillStyle = "#9c6c22"; g.fillText(k ? "R" : "L", 2, y + bh - 4);
-      for (let i = 0; i < segs; i++) {
-        // The top lit segment fades in with the level, so the bar slides rather than clicks
-        const f = Math.max(0, Math.min(1, v * segs - i));
-        g.fillStyle = "#241907"; g.fillRect(24 + i * (sw + gap), y, sw, bh);
-        if (i === pk && pk > 0) { g.fillStyle = "#ffd27a"; g.fillRect(24 + i * (sw + gap), y, sw, bh); continue; }
-        if (!f) continue;
-        g.globalAlpha = f; g.fillStyle = i > segs * .8 ? "#ffd27a" : "#ffb02e";
-        g.fillRect(24 + i * (sw + gap), y, sw, bh); g.globalAlpha = 1;
-      }
-    });
-    g.fillStyle = "#9c6c22";
-    ["-40", "-20", "-10", "-3", "0"].forEach((l, i) => g.fillText(l, 24 + [0, .4, .6, .8, .94][i] * (w - 30), h - 4));
-  } else if (mode === "Needle") {
-    lvlNeedle += ((L + R) / 2 - lvlNeedle) * (1 - Math.exp(-dt * 9));  // needle ballistics
-    const cx = w / 2, R0 = Math.min(w * .45, h * .9), cy = h - 8;
-    for (let i = 0; i <= 30; i++) {
-      const f = i / 30, a = Math.PI + f * Math.PI, big = i % 5 === 0;
-      g.fillStyle = f > .8 ? "#ffd27a" : f <= lvlNeedle ? "#ffb02e" : "#3d2a0c";
-      g.fillRect(cx + Math.cos(a) * R0 - 1, cy + Math.sin(a) * R0 - 1, big ? 3 : 2, big ? 3 : 2);
-    }
-    const a = Math.PI + Math.min(1, lvlNeedle) * Math.PI;
-    g.fillStyle = "#ffb02e";
-    for (let r = R0 * .15; r < R0 * .95; r += 3) g.fillRect(cx + Math.cos(a) * r - 1, cy + Math.sin(a) * r - 1, 2, 2);
-    g.fillStyle = "#9c6c22"; g.textAlign = "center"; g.fillText("VU", cx, cy - R0 * .35);
-  } else if (mode === "Goniometer") {
-    drawGonio(g, w, h, L, R);
-  } else if (mode === "Phosphor") {
-    drawPhosphor(g, w, h, t, dt);
-  } else if (mode === "Fluid") {
-    drawFluid(g, w, h, t, dt);
-  } else if (mode === "Reels") {
-    drawReels(g, w, h, t, dt, L, R);
-  } else {  // Loudness
-    const bw = 4, off = Math.min(1, (t - loudLast) / 250) * bw, n = Math.min(loudHist.length, Math.floor(w / bw));
-    const bars = loudHist.slice(loudHist.length - n).concat([(L + R) / 2]);
-    for (let i = 0; i < bars.length; i++) {
-      const v = bars[i], x = w - (bars.length - 1 - i) * bw - off - bw, hh = v * (h - 8);
-      for (let y = h - 2; y > h - 2 - hh; y -= 4) { g.fillStyle = tier(.3 + (h - y) / h * .7); g.fillRect(x, y, bw - 1, 3); }
-    }
+  });
+  g.fillStyle = "#9c6c22";
+  ["-40", "-20", "-10", "-3", "0"].forEach((l, i) => g.fillText(l, 24 + [0, .4, .6, .8, .94][i] * (w - 30), h - 4));
+}
+function drawNeedle(g, w, h, t, dt, L, R) {
+  lvlNeedle += ((L + R) / 2 - lvlNeedle) * (1 - Math.exp(-dt * 9));  // needle ballistics
+  const cx = w / 2, R0 = Math.min(w * .45, h * .9), cy = h - 8;
+  for (let i = 0; i <= 30; i++) {
+    const f = i / 30, a = Math.PI + f * Math.PI, big = i % 5 === 0;
+    g.fillStyle = f > .8 ? "#ffd27a" : f <= lvlNeedle ? "#ffb02e" : "#3d2a0c";
+    g.fillRect(cx + Math.cos(a) * R0 - 1, cy + Math.sin(a) * R0 - 1, big ? 3 : 2, big ? 3 : 2);
+  }
+  const a = Math.PI + Math.min(1, lvlNeedle) * Math.PI;
+  g.fillStyle = "#ffb02e";
+  for (let r = R0 * .15; r < R0 * .95; r += 3) g.fillRect(cx + Math.cos(a) * r - 1, cy + Math.sin(a) * r - 1, 2, 2);
+  g.fillStyle = "#9c6c22"; g.textAlign = "center"; g.fillText("VU", cx, cy - R0 * .35);
+}
+function drawLoudness(g, w, h, t, dt, L, R) {
+  const bw = 4, off = Math.min(1, (t - loudLast) / 250) * bw, n = Math.min(loudHist.length, Math.floor(w / bw));
+  const bars = loudHist.slice(loudHist.length - n).concat([(L + R) / 2]);
+  for (let i = 0; i < bars.length; i++) {
+    const v = bars[i], x = w - (bars.length - 1 - i) * bw - off - bw, hh = v * (h - 8);
+    for (let y = h - 2; y > h - 2 - hh; y -= 4) { g.fillStyle = tier(.3 + (h - y) / h * .7); g.fillRect(x, y, bw - 1, 3); }
   }
 }
 
@@ -5082,7 +5084,23 @@ function simLevels(t) {
 }
 /* Two visualizer screens; clicking either steps it to its next display. Stopped, they rest on a flat
    line with NO CARRIER. Levels are MPD's when it's there, otherwise the labelled simulation. */
-const VIS_MODES = ["Spectrum", "Waterfall", "Scope", "VU", "Polar", "Mirror", "Ridges", "Glyph Rain", "Lissajous", "Starfield", "Tunnel", "Spectrogram"];  // new ones go last, so saved choices keep their place
+// The spectrum screens' displays (structure pass: one table where the names and draw functions were two lists).
+// dim: drawn that much darker; Spectrum and Mirror ran bright next to the rest, 10% down (Robert, v0.117)
+const VIS_DISPLAYS = [
+  { name: "Spectrum", draw: drawBars, dim: .1 },
+  { name: "Waterfall", draw: drawWaterfall, dim: 0 },
+  { name: "Scope", draw: drawScope, dim: 0 },
+  { name: "VU", draw: drawVU, dim: 0 },
+  { name: "Polar", draw: drawPolar, dim: 0 },
+  { name: "Mirror", draw: drawMirror, dim: .1 },
+  { name: "Ridges", draw: drawRidges, dim: 0 },
+  { name: "Glyph Rain", draw: drawRain, dim: 0 },
+  { name: "Lissajous", draw: drawLissajous, dim: 0 },
+  { name: "Starfield", draw: drawStars, dim: 0 },
+  { name: "Tunnel", draw: drawTunnel, dim: 0 },
+  { name: "Spectrogram", draw: drawSpectrogram, dim: 0 }
+];  // new ones go last, so saved choices keep their place
+const VIS_MODES = VIS_DISPLAYS.map(d => d.name);
 let visMode = store.get("piRadioVisModes", [0, 1]), peaks = new Array(BANDS).fill(0), vu = [0, 0];
 const TIERS = ["#1c1407", "#3d2a0c", "#7a5419", "#c4841f", "#ffb02e"];
 const tier = v => TIERS[v < .12 ? 0 : v < .35 ? 1 : v < .6 ? 2 : v < .85 ? 3 : 4];
@@ -5381,19 +5399,14 @@ function drawTunnel(g, w, h, t, slot) {
     for (let y = cy - hh; y <= cy + hh; y += 4) { g.fillRect(cx - hw, y, 2, 2); g.fillRect(cx + hw, y, 2, 2); }
   }
 }
-const VIS_DRAW = { Spectrum: drawBars, Waterfall: drawWaterfall, Scope: drawScope, VU: drawVU, Polar: drawPolar, Mirror: drawMirror,
-                   Ridges: drawRidges, "Glyph Rain": drawRain, Lissajous: drawLissajous, Starfield: drawStars, Tunnel: drawTunnel,
-                   Spectrogram: drawSpectrogram };
 function drawVisScreen(c, slot, t) {
   const fit = fitCanvas(c);
   if (!fit) return;
   const [g, w, h] = fit;
   if (!(S && S.playing) && Math.max(...visLevels) < .02) return drawIdle(g, w, h);
-  const mode = VIS_MODES[visMode[slot]];
-  VIS_DRAW[mode](g, w, h, t, slot);
-  if (mode === "Spectrum" || mode === "Mirror") {  // these two ran bright next to the rest: 10% down (Robert, v0.117)
-    g.save(); g.globalCompositeOperation = "destination-out"; g.globalAlpha = .1; g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.restore();
-  }
+  const d = VIS_DISPLAYS[visMode[slot]];
+  d.draw(g, w, h, t, slot);
+  if (d.dim) { g.save(); g.globalCompositeOperation = "destination-out"; g.globalAlpha = d.dim; g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.restore(); }
 }
 
 let visFetching = false;
