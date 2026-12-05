@@ -1928,9 +1928,9 @@ function setNote(html) {
 
 /* Output mode. "radio" drives the speakers at home through the server.
    "phone" plays the stream on this device and only asks the server what's on. */
-let mode = "radio";
-try { mode = localStorage.getItem("piRadioOutput") || "radio"; } catch (_) {}
-if (STATIC) mode = "phone";
+let outputMode = "radio";
+try { outputMode = localStorage.getItem("piRadioOutput") || "radio"; } catch (_) {}
+if (STATIC) outputMode = "phone";
 const URLS = {}, NAMES = {};   // station id -> stream URL, display name
 const audio = new Audio();
 audio.preload = "none";
@@ -2048,7 +2048,7 @@ if ("mediaSession" in navigator) {
   const ms = navigator.mediaSession;
   // Headphones and the lock screen: the same paths as the on-screen keys (v0.143). Some earbuds send seek
   // instead of next/previous, so those step stations too
-  const on = (action, fn) => { try { ms.setActionHandler(action, () => { if (mode === "phone") fn(); }); } catch (_) { /* an action this browser doesn't know */ } };
+  const on = (action, fn) => { try { ms.setActionHandler(action, () => { if (outputMode === "phone") fn(); }); } catch (_) { /* an action this browser doesn't know */ } };
   on("play", () => { if (!local.playing) act.toggle(); });
   on("pause", () => act.stop());
   on("stop", () => act.stop());
@@ -2071,31 +2071,31 @@ function mediaMeta(s) {
 
 /* Every control goes through here, so each one works in both output modes. */
 const act = {
-  play: (id) => mode === "phone" ? phonePlay(id) : api(`/api/play/${id}`).then(render),
-  toggle: () => mode === "phone"
+  play: (id) => outputMode === "phone" ? phonePlay(id) : api(`/api/play/${id}`).then(render),
+  toggle: () => outputMode === "phone"
     ? (local.playing ? phoneStop() : phonePlay(local.id || (S && S.station.id) || order[0]))
     : api("/api/toggle").then(render),
-  stop: () => mode === "phone" ? phoneStop() : api("/api/stop").then(render),
+  stop: () => outputMode === "phone" ? phoneStop() : api("/api/stop").then(render),
   volume: (v) => {
-    if (mode !== "phone") return api("/api/volume", { value: v }).then(render);
+    if (outputMode !== "phone") return api("/api/volume", { value: v }).then(render);
     local.volume = v; audio.volume = v / 100; store.set("piRadioVolume", v); phoneRender();
   },
 };
 
-function setMode(m) {
-  if (m === mode) return;
+function setOutputMode(m) {
+  if (m === outputMode) return;
   if (m === "radio") phoneStop();
   else if (S) { local.id = local.id || S.station.id; local.desc = local.desc || { ...S }; }
-  mode = m;
+  outputMode = m;
   try { localStorage.setItem("piRadioOutput", m); } catch (_) {}
-  drawMode();
+  drawOutputMode();
   poll();
 }
-function drawMode() {
+function drawOutputMode() {
   document.body.classList.toggle("static", STATIC);
-  $("outRadio").classList.toggle("on", mode === "radio");
-  $("outPhone").classList.toggle("on", mode === "phone");
-  if (mode === "phone" && needsHlsJs) loadHlsJs().catch(() => {});
+  $("outRadio").classList.toggle("on", outputMode === "radio");
+  $("outPhone").classList.toggle("on", outputMode === "phone");
+  if (outputMode === "phone" && needsHlsJs) loadHlsJs().catch(() => {});
 }
 
 function setLine(el, text, pace = 0.35) {  // pace: seconds per character of scroll
@@ -2486,8 +2486,8 @@ function tick() {
 
 /* Keys and play/stop */
 $("btnPlayStop").addEventListener("click", () => { haptic(); act.toggle(); });
-$("outRadio").addEventListener("click", () => setMode("radio"));
-$("outPhone").addEventListener("click", () => setMode("phone"));
+$("outRadio").addEventListener("click", () => setOutputMode("radio"));
+$("outPhone").addEventListener("click", () => setOutputMode("phone"));
 
 /* Dial: drag round to pick a station (one step per 24°), release to play it; tap to play/stop.
    While dragging only the dial and the station name move. Nothing plays until release, so the
@@ -2499,7 +2499,7 @@ function dialGeom(e) {
   return { angle: Math.atan2(dy, dx) * 180 / Math.PI, dist: Math.hypot(dx, dy), radius: r.width / 2 };
 }
 function currentIndex() {
-  return order.indexOf((mode === "phone" && local.id) || (S && S.station.id));
+  return order.indexOf((outputMode === "phone" && local.id) || (S && S.station.id));
 }
 /* Haptics on phones: a tick as the tuner passes a station or the volume steps. Android has
    navigator.vibrate; iPhones (Safari 18+) give a tick when a switch-style checkbox toggles, so a
@@ -2688,7 +2688,7 @@ const HOLD_MS = 600;
 function shortName(id) {
   return (NAMES[id] || id).replace(/^The /, "").replace(/ Radio$/, "").toUpperCase();
 }
-function selectedId() { return (mode === "phone" && local.id) || (S && S.station.id) || null; }
+function selectedId() { return (outputMode === "phone" && local.id) || (S && S.station.id) || null; }
 function buildPresets() {
   ui.presets = ui.presets.map(id => (id && URLS[id] ? id : null));  // drop stations that no longer exist
   $("presets").innerHTML = ui.presets.map((_, i) => `<button class="preset cham" data-slot="${i}"><b>${i + 1}</b><small></small></button>`).join("");
@@ -3279,14 +3279,14 @@ function drawSleep() {
   $("sleepBtn").classList.toggle("warn", !!ui.sleep && ui.sleep.until - Date.now() < 60000);
 }
 function endSleep() {
-  if (ui.sleep && mode === "phone" && canSetVolume) audio.volume = local.volume / 100;  // undo any fade
+  if (ui.sleep && outputMode === "phone" && canSetVolume) audio.volume = local.volume / 100;  // undo any fade
   ui.sleep = null;
   drawSleep();
 }
 function sleepTick() {
   const left = ui.sleep.until - Date.now();
   if (left <= 0) { endSleep(); act.stop(); return; }
-  if (left < 10000 && mode === "phone" && canSetVolume) audio.volume = (local.volume / 100) * left / 10000;
+  if (left < 10000 && outputMode === "phone" && canSetVolume) audio.volume = (local.volume / 100) * left / 10000;
   drawSleep();
 }
 $("sleepBtn").addEventListener("click", cycleSleep);
@@ -3660,7 +3660,7 @@ function drawMap(t) {
   const { mdt, z, tx, ty } = zoomStep(t, w, h);
   const zx = v => v * z + tx, zy = v => v * z + ty;
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, c.width, c.height); mapLens.fresh = true;
+  g.clearRect(0, 0, c.width, c.height); mapPointer.fresh = true;
   const base = mapBaseLayer(c, w, h, dpr);
   g.setTransform(dpr * z, 0, 0, dpr * z, dpr * tx, dpr * ty);  // zoom about the focus point, plus any panning
   const offs = mapRange === "world" ? (o => [o, o - w])((((mapPan / 360) % 1) + 1) % 1 * w) : [0];  // the world wraps: two copies
@@ -3827,10 +3827,10 @@ function setMapRange(rng) {
    station plays, its marker sends a slow ripple through the pins on the beat. Picking a dot blinks it */
 // A pointer's position on the map canvas in CSS pixels, undoing the desktop fit's zoom
 function mapXY(e) { const c = $("navMap"), b = c.getBoundingClientRect(), k = scaleOf(c); return { x: (e.clientX - b.left) / k, y: (e.clientY - b.top) / k }; }
-const mapLens = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, fresh: false }, mapBlink = { x: 0, y: 0, at: -9 };
-function mapLensStep(t) {
-  const c = $("navMap"); if (!c || !c.width || !mapLens.fresh) return;  // only on a frame the map drew afresh
-  mapLens.fresh = false;
+const mapPointer = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, fresh: false }, mapBlink = { x: 0, y: 0, at: -9 };
+function mapBlinkStep(t) {
+  const c = $("navMap"); if (!c || !c.width || !mapPointer.fresh) return;  // only on a frame the map drew afresh
+  mapPointer.fresh = false;
   const g = c.getContext("2d"), dpr = window.devicePixelRatio || 1;
   const age = (t / 1000) - mapBlink.at;
   if (age >= 0 && age < .8) {  // three quick blinks and a ring opening out from the dot
@@ -3844,9 +3844,9 @@ function mapLensStep(t) {
 const PIN_R = 34, pins = { m: new Map(), rip: [], last: 0, dt: 0, bass: 0, ripAt: 0 };
 function pinsTick(t, src) {  // once a frame: ease the pointer's pull in and out, age the ripples, maybe start one
   const dt = pins.dt = Math.min(.05, Math.max(0, (t - pins.last) / 1000)); pins.last = t;
-  const want = mapLens.on && !reduceMotion && !(mapDrag && mapDrag.moved) ? 1 : 0;  // a finger held still gets the loupe; a drag pans (v0.160)
-  mapLens.k += (want - mapLens.k) * (1 - Math.exp(-dt * 7));
-  const f = 1 - Math.exp(-dt * 9); mapLens.x += (mapLens.tx - mapLens.x) * f; mapLens.y += (mapLens.ty - mapLens.y) * f;  // the glass has a little weight (v0.151)
+  const want = mapPointer.on && !reduceMotion && !(mapDrag && mapDrag.moved) ? 1 : 0;  // a finger held still gets the loupe; a drag pans (v0.160)
+  mapPointer.k += (want - mapPointer.k) * (1 - Math.exp(-dt * 7));
+  const f = 1 - Math.exp(-dt * 9); mapPointer.x += (mapPointer.tx - mapPointer.x) * f; mapPointer.y += (mapPointer.ty - mapPointer.y) * f;  // the glass has a little weight (v0.151)
   pins.rip = pins.rip.filter(r => (r.age += dt) < 1.8); pins.rip.forEach(r => r.r += dt * 62);
   const bass = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.2); pins.bass += (bass - pins.bass) * .12;
   if (src && !reduceMotion && S && S.playing && bass - pins.bass > .24 && t - pins.ripAt > 3000) { pins.ripAt = t; pins.rip.push({ x: src[0], y: src[1], r: 3, age: 0, a: .55 + Math.min(.4, (bass - pins.bass) * 1.5) }); }
@@ -3863,7 +3863,7 @@ function pinH(key, x, y) {  // a spring per pin, k 170, critically damped
   if (target < .01 && Math.abs(p.h) < .004 && Math.abs(p.v) < .02) { pins.m.delete(key); return 0; }
   return p.h;
 }
-const pinsLive = () => mapLens.k > .005 || pins.rip.length > 0 || pins.m.size > 0;
+const pinsLive = () => mapPointer.k > .005 || pins.rip.length > 0 || pins.m.size > 0;
 // The map's dots as one field (v0.157). Each frame every dot is drawn where the forces put it: under the pointer a loupe
 // spreads them as glass over a printed map, with a smooth Gaussian falloff and no edge anywhere (Robert's pick of the
 // hover try-out, v0.159), and the beat's ripple pushes a ring through them. Each dot eases to its place on its own, so the field springs back as the pointer moves on. When nothing is
@@ -3872,20 +3872,20 @@ function mapField(g, w, h, z, tx, ty, t, offs) {
   const live = (mapHits || []).find(k => k.live);
   pinsTick(t, live ? [live.x, live.y] : null);
   const D = mapBase && mapBase.dots; if (!D || !D.n) return false;
-  const lens = mapLens.k > .005 && !reduceMotion;
+  const lens = mapPointer.k > .005 && !reduceMotion;
   const N = D.n * offs.length;
   if (!mapField.F || mapField.F.n !== N) mapField.F = { n: N, dx: new Float32Array(N), dy: new Float32Array(N), max: 0 };
   const F = mapField.F;
   // Zoomed in, the dots are always drawn crisp from the field, so the loupe engaging doesn't make them pop (v0.160)
   if (!lens && !pins.rip.length && F.max < .02 && z < 1.01) { if (F.max) { F.dx.fill(0); F.dy.fill(0); F.max = 0; } return false; }
-  const ease = 1 - Math.exp(-pins.dt * 12), R = 18, R2 = R * R, k = EASE.inOut(mapLens.k), pull = -.3;  // the glass: 18 px (v0.158), pushing the dots out
+  const ease = 1 - Math.exp(-pins.dt * 12), R = 18, R2 = R * R, k = EASE.inOut(mapPointer.k), pull = -.3;  // the glass: 18 px (v0.158), pushing the dots out
   let max = 0, col = "";
   g.globalAlpha = 1; g.globalCompositeOperation = "source-over";  // as the cached picture is drawn, whatever the last frame left set
   offs.forEach((o, ci) => {
     for (let i = 0; i < D.n; i++) {
       const idx = ci * D.n + i, sx = (D.x[i] + D.w[i] / 2 + o) * z + tx, sy = (D.y[i] + D.h[i] / 2) * z + ty;
       let gx = 0, gy = 0;
-      if (lens) { const ex = mapLens.x - sx, ey = mapLens.y - sy, d2 = ex * ex + ey * ey; if (d2 < 9 * R2) { const f = Math.exp(-d2 / R2) * k * pull; gx += ex * f; gy += ey * f; } }
+      if (lens) { const ex = mapPointer.x - sx, ey = mapPointer.y - sy, d2 = ex * ex + ey * ey; if (d2 < 9 * R2) { const f = Math.exp(-d2 / R2) * k * pull; gx += ex * f; gy += ey * f; } }
       for (const r of pins.rip) { const ex = sx - r.x, ey = sy - r.y, d = Math.hypot(ex, ey) || 1, e = d - r.r; if (e > -18 && e < 18) { const f = r.a * (1 - r.age / 1.8) ** 1.5 * Math.exp(-((e / 6) ** 2)) * 3; gx += ex / d * f; gy += ey / d * f; } }
       F.dx[idx] += (gx - F.dx[idx]) * ease; F.dy[idx] += (gy - F.dy[idx]) * ease;
       const m = Math.abs(F.dx[idx]) + Math.abs(F.dy[idx]); if (m > max) max = m;
@@ -3935,10 +3935,10 @@ function panMap(dx, dy) {
 /* One handler per pointer event (structure pass). The loupe follows a mouse, or a finger held on the map
    (v0.130) and settles when it lifts; hover finds the marker under the pointer; a drag pans */
 $("navMap").addEventListener("pointerenter", () => { mapHover = true; });
-$("navMap").addEventListener("pointerleave", () => { mapLens.on = false; mapHover = false; mapHoverKey = null; galHover = null; });
+$("navMap").addEventListener("pointerleave", () => { mapPointer.on = false; mapHover = false; mapHoverKey = null; galHover = null; });
 $("navMap").addEventListener("pointermove", e => {
   const { x, y } = mapXY(e);
-  if (e.pointerType === "mouse") { if (!mapLens.on) { mapLens.x = x; mapLens.y = y; } mapLens.tx = x; mapLens.ty = y; mapLens.on = true; }
+  if (e.pointerType === "mouse") { if (!mapPointer.on) { mapPointer.x = x; mapPointer.y = y; } mapPointer.tx = x; mapPointer.ty = y; mapPointer.on = true; }
   if (mapRange === "galaxy") galHover = galaxyHit(e);  // the canvas keeps its crosshair in every range (v0.136)
   else {
     let best = null, bd = 14;
@@ -3951,16 +3951,16 @@ $("navMap").addEventListener("pointermove", e => {
   }
 });
 $("navMap").addEventListener("pointerdown", e => {
-  if (e.pointerType !== "mouse") { const { x, y } = mapXY(e); mapLens.x = mapLens.tx = x; mapLens.y = mapLens.ty = y; mapLens.on = true; }
+  if (e.pointerType !== "mouse") { const { x, y } = mapXY(e); mapPointer.x = mapPointer.tx = x; mapPointer.y = mapPointer.ty = y; mapPointer.on = true; }
   if (e.button > 0) return;
   mapDrag = { x: e.clientX, y: e.clientY, moved: false };
   try { $("navMap").setPointerCapture(e.pointerId); } catch (_) {}
 });
 $("navMap").addEventListener("pointerup", e => {
-  if (e.pointerType !== "mouse") mapLens.on = false;
+  if (e.pointerType !== "mouse") mapPointer.on = false;
   mapDragMoved = !!(mapDrag && mapDrag.moved); mapDrag = null; setTimeout(() => { mapDragMoved = false; }, 0);  // touch fires no click after a drag: the flag mustn't outlive it (v0.160)
 });
-$("navMap").addEventListener("pointercancel", e => { if (e.pointerType !== "mouse") mapLens.on = false; mapDrag = null; });
+$("navMap").addEventListener("pointercancel", e => { if (e.pointerType !== "mouse") mapPointer.on = false; mapDrag = null; });
 $("navMap").addEventListener("wheel", e => {
   // Not zoomed: only a sideways swipe moves the map; up and down still scroll the page
   if (mapZ.target <= 1 && (mapRange === "galaxy" || Math.abs(e.deltaX) <= Math.abs(e.deltaY))) return;  // the galaxy has nothing to pan until zoomed
@@ -4070,7 +4070,7 @@ function drawGalaxy(t) {
   // markers, dotted lines, dim plotter text. Fixed colours like the maps, so each mode's canvas
   // filter treats them the same; the CSS tokens are already bright and went white under Lunar's
   const g = c.getContext("2d");
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); mapLens.fresh = true;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); mapPointer.fresh = true;
   const { z, tx, ty } = zoomStep(t, W, H);
   const tilt = .5, R0 = Math.min(W * .44, (H - 30) * .5 / tilt), R = R0 * z, cx = W / 2 * z + tx, cy = (H / 2 + 3) * z + ty;  // zoom folded into centre and radius
   const spin = reduceMotion ? 0 : (t / 1000) * TAU / 300;  // one turn every five minutes
@@ -5062,7 +5062,7 @@ $("vol").addEventListener("input", e => {
   const step5 = Math.round(+e.target.value / 5); if (step5 !== volTick) { volTick = step5; haptic(); }  // a tick each time a segment lights or goes out
   drawVolume(+e.target.value);
   clearTimeout(volTimer);
-  if (mode === "phone") { local.volume = +e.target.value; audio.volume = local.volume / 100; }  // the sound follows the finger at once; the full redraw waits (v0.168)
+  if (outputMode === "phone") { local.volume = +e.target.value; audio.volume = local.volume / 100; }  // the sound follows the finger at once; the full redraw waits (v0.168)
   volTimer = setTimeout(async () => { await act.volume(+e.target.value); volDragging = false; }, 150);
 });
 
@@ -5426,7 +5426,7 @@ function visLoop(t) {
 const frameFailed = new Set();
 const FRAME_LAYERS = [
   ["Spectrum screen 1", t => drawVisScreen($("vis"), 0, t)], ["Spectrum screen 2", t => drawVisScreen($("fall"), 1, t)],
-  ["Level", drawLevel], ["Sigil", drawSigil], ["Art dots", drawArtDots], ["Map", t => { drawMap(t); mapLensStep(t); }],
+  ["Level", drawLevel], ["Sigil", drawSigil], ["Art dots", drawArtDots], ["Map", t => { drawMap(t); mapBlinkStep(t); }],
   ["Backdrop", drawBackdrop], ["Station theme", drawStationTheme], ["City band", drawCityBand],
 ];
 
@@ -8125,7 +8125,7 @@ setThemeKind("special", themeKinds.special);
 
 /* Poll so the app follows the physical controls and show changes. */
 async function poll() {
-  if (mode === "phone") return phoneDescribe();
+  if (outputMode === "phone") return phoneDescribe();
   render(await api("/api/state"));
 }
 build().then(async () => {
@@ -8140,7 +8140,7 @@ build().then(async () => {
   drawLevelLabel();
   drawMapFoot();
   offlineNote();
-  drawMode();
+  drawOutputMode();
   requestAnimationFrame(visLoop);  // the displays start now, not after the first station's data (a slow feed left them dead, v0.160)
   if (STATIC) {
     // Start on the last station played here, stopped, until a station is tapped.
@@ -8151,7 +8151,7 @@ build().then(async () => {
     local.desc = await DATA.now(local.id);
     phoneRender();
     setInterval(logLocalHistory, 15000);
-  } else if (mode === "phone") {
+  } else if (outputMode === "phone") {
     // Start from whatever the radio was last on, stopped, until a station is tapped.
     const s = await api("/api/state");
     if (s) { local.id = s.station.id; local.desc = s; phoneRender(); }
