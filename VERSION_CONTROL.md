@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.176: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.177: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.177 | 2026-12-07 | Fact card letters start flapping while the card is still opening, clipped to the open part | [update](updates/2026-12-07-fact-card-overlap.md) |
 | v0.176 | 2026-12-07 | Fact cards open twice as fast: open by 0.24 s (was 0.48), letters start landing straight after, close in 0.2 s | [update](updates/2026-12-07-faster-fact-card.md) |
 | v0.175 | 2026-12-05 | The Fan in the band: both stadiums moved into the gap between Mount Washington and the skyline, larger and brighter, PNC Park mirrored under the Point fountain | [update](updates/2026-12-05-fan-band.md) |
 | v0.174 | 2026-12-05 | The Fan: Mellon Arena (the Igloo) replaces PPG Paints Arena, with its steel dome and cantilever arm | [update](updates/2026-12-05-mellon-arena.md) |
