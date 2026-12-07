@@ -1759,8 +1759,9 @@ function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = nu
   const C = { g, size, S, cx, cy, T, lv, ON, ON2, OFF, INK, style, run, DS, pal, variant };  // what the parts below share (structure pass)
   sigilMatrix(C, m, swell);
   sigilBehind(C, m, kind);
+  if (kind === "indie") sigilMotif(C, m, kind, C.variant);  // the cassette sits behind the rings (Robert, v0.185)
   sigilRings(C, m, swell, kind, grow, flow);
-  sigilMotif(C, m, kind, C.variant);  // over the rings, under the code: behind them it was lost in the dots
+  if (kind !== "indie") sigilMotif(C, m, kind, C.variant);  // over the rings, under the code: behind them it was lost in the dots
   if (kind === "christmas") drawWreath(g, cx, cy, S, 150 * S, 186 * S, T, grow);  // a full band inside the plate, room for the bow below
   g.textAlign = "center"; g.textBaseline = "middle";
   g.fillStyle = ON; g.font = `${Math.round(54 * S)}px "VT323", monospace`;
@@ -1911,14 +1912,14 @@ function sigilMotif(C, m, kind, v) {
     indie: [  // reworked (v0.181)
       () => {  // A: a cassette behind the code, its reels turning with the music
         // v0.182: the shell is hand-drawn now, its line boiling a few times a second, with a misprinted blue pass (as Indie B had)
-        const w = 116 * S, h = 74 * S, top = cy - 52 * S, fr = Math.floor(T * 8), P = [];
+        const w = 98 * S, h = 58 * S, top = cy - 50 * S, fr = Math.floor(T * 8), P = [];  // inside the window (v0.185)
         for (let x = -w; x <= w; x += 6 * S) P.push([cx + x, top], [cx + x, top + 2 * h]);
         for (let y = 6 * S; y < 2 * h; y += 6 * S) P.push([cx - w, top + y], [cx + w, top + y]);
         for (let x = -w * .55; x <= w * .55; x += 6 * S) P.push([cx + x, top + 2 * h - 22 * S]);
         for (const [col, ox, oy, a] of [["#5fb8ff", 3 * S, 2 * S, .35], [CREAM, 0, 0, .55]]) P.forEach(([x, y], i) =>
           dot(x + ox + (hash1(fr * 13 + i * 7.1) - .5) * 4 * S, y + oy + (hash1(fr * 17 + i * 3.3) - .5) * 4 * S, 1.7 * S, a, col));
         const rot = T * (1.2 + lv * 2.5);
-        for (const sx of [-1, 1]) { const rx = cx + sx * 70 * S, ry = cy - 8 * S, R = 22 * S;
+        for (const sx of [-1, 1]) { const rx = cx + sx * 62 * S, ry = cy - 8 * S, R = 19 * S;
           for (let i = 0; i < 24; i++) { const an = i / 24 * Math.PI * 2; dot(rx + Math.cos(an) * R, ry + Math.sin(an) * R, 1.5 * S, .4, CREAM); }
           for (let k = 0; k < 6; k++) { const an = rot + k * Math.PI / 3; dot(rx + Math.cos(an) * 10 * S, ry + Math.sin(an) * 10 * S, 2 * S, .7, CREAM); } } },
       () => {  // B: a hand-drawn star, redrawn a few times a second so the line boils like hand animation, with a misprinted blue pass
@@ -5570,7 +5571,8 @@ function drawIdle(g, w, h) {
   g.clearRect(w / 2 - tw / 2, h / 2 - 10, tw, 20);
   g.fillStyle = "#9c6c22"; g.fillText("NO CARRIER", w / 2, h / 2 + 1);
 }
-function drawBars(g, w, h, t = performance.now()) {
+function drawBars(g, w, h, t = performance.now(), slot = 2) {
+  const visLevels = visSmooth;  // v0.185: the eased levels, so the bars rise and settle instead of twitching
   const gap = 3, cells = Math.max(6, Math.floor((h + 3) / 7)), bw = (w - gap * (BANDS - 1)) / BANDS, ch = (h - gap * (cells - 1)) / cells;
   const style = dotStyle();
   if (style) {  // the genre's dot, one per cell
@@ -5600,11 +5602,19 @@ function drawBars(g, w, h, t = performance.now()) {
     g.globalAlpha = 1;
     return;
   }
+  // v0.185: the smoothed levels; each band's peak is a cap that rises with it and falls under gravity, and the top lit
+  // cell glows on the kick
+  const st = visState[slot] || (visState[slot] = {}), dt = tickState(st, t);
+  if (!st.pk) { st.pk = new Array(BANDS).fill(0); st.pv = new Array(BANDS).fill(0); }
   for (let i = 0; i < BANDS; i++) {
-    const lit = Math.round(visLevels[i] * cells);
+    const v = visSmooth[i], lit = Math.round(v * cells);
+    if (v >= st.pk[i]) { st.pk[i] = v; st.pv[i] = 0; } else { st.pv[i] += dt * 1.6; st.pk[i] = Math.max(v, st.pk[i] - st.pv[i] * dt); }
+    const pk = Math.min(cells - 1, Math.round(st.pk[i] * cells));
     for (let j = 0; j < cells; j++) {
-      g.fillStyle = j < lit ? (j >= cells - 2 ? "#ffd27a" : "#ffb02e") : "#241907";
-      g.fillRect(i * (bw + gap), h - (j + 1) * ch - j * gap, bw, ch);
+      const top = j === lit - 1, x = i * (bw + gap), y = h - (j + 1) * ch - j * gap;
+      g.fillStyle = j === pk && pk >= lit ? "#ffe3b0" : j < lit ? (j >= cells - 2 || top ? "#ffd27a" : "#ffb02e") : "#241907";
+      g.fillRect(x, y, bw, ch);
+      if (top && groove.kick > .3) { g.globalAlpha = groove.kick * .35; g.fillStyle = "#ffd27a"; g.fillRect(x - 1, y - 1, bw + 2, ch + 2); g.globalAlpha = 1; }
     }
   }
 }
@@ -5641,28 +5651,27 @@ function drawWaterfall(g, w, h) {
   }
 }
 let scopeSm = null, scopeT = 0;
-function drawScope(g, w, h, t) {
-  // Eased levels, timed by the frame: the raw levels jump every frame (twice as often at 120 Hz), which shook the trace
-  const dt = Math.max(0, Math.min(.1, (t - (scopeT || t)) / 1000));
-  scopeT = t;
-  scopeSm = scopeSm ? scopeSm.map((v, i) => v + (visLevels[i] - v) * (1 - Math.exp(-dt * 8))) : visLevels.slice();
-  const pitch = 4, cols = Math.floor(w / pitch), mid = h / 2, amp = h * .44;
-  g.fillStyle = "#241907";
-  for (let x = 0; x < w; x += 8) g.fillRect(x, Math.round(mid), 2, 1);
+function drawScope(g, w, h, t, slot = 0) {
+  // v0.185: a phosphor trace. The wave is built from the groove: the kick swings it low and slow, the bass walks its
+  // note, the snare and hats add grit on top; it holds still on the beat like a triggered scope, and what it drew a
+  // moment ago fades behind it. Steep parts draw fainter, as a real beam does when it moves fast
+  const st = visState[slot], b = phosphor(st, w, h, .22), mid = h / 2, amp = h * .42, n = Math.floor(w / 2);
+  const f0 = 1.5 + groove.note * .25, ph = (groove.beat % 1) * Math.PI * 2;
   let prev = null;
-  for (let i = 0; i < cols; i++) {
-    const x = i / cols;
-    let y = 0;
-    for (let k = 0; k < 6; k++) y += (scopeSm[k * 5] || 0) * Math.sin(2 * Math.PI * (k + 1) * 1.5 * x + t / (260 + k * 70)) / 2.4;
-    const yy = Math.round((mid - Math.max(-1, Math.min(1, y)) * amp) / 2) * 2;
-    if (prev !== null) {  // join steep steps with dimmer dots so the trace reads as one line
-      g.fillStyle = "#7a5419";
-      for (let v = Math.min(prev, yy) + 3; v < Math.max(prev, yy); v += 3) g.fillRect(i * pitch, v, 2, 2);
-    }
-    g.fillStyle = "#ffb02e";
-    g.fillRect(i * pitch, yy, 3, 3);
-    prev = yy;
+  for (let i = 0; i <= n; i++) {
+    const x = i / n * w, u = i / n * Math.PI * 2;
+    const y = groove.kick * .55 * Math.sin(u * 1 + ph * .2) + groove.bass * .32 * Math.sin(u * f0 * 2) + groove.snare * .22 * Math.sin(u * 23 + t / 40) * Math.sin(u * 3)
+      + groove.hat * .12 * Math.sin(u * 61 + t / 17) + .1 * groove.energy * Math.sin(u * 5 + t / 700);
+    const yy = mid - Math.max(-1, Math.min(1, y)) * amp;
+    if (prev) { const d = Math.hypot(x - prev[0], yy - prev[1]), steps = Math.max(1, Math.round(d / 1.5)), a = Math.max(.25, Math.min(1, 3 / d));
+      b.fillStyle = "#ffb02e"; b.globalAlpha = a;
+      for (let k = 1; k <= steps; k++) b.fillRect(prev[0] + (x - prev[0]) * k / steps - 1, prev[1] + (yy - prev[1]) * k / steps - 1, 2, 2); }
+    prev = [x, yy];
   }
+  b.globalAlpha = 1;
+  g.fillStyle = "#241907"; for (let x = 0; x < w; x += 8) g.fillRect(x, Math.round(mid), 2, 1); for (let x = 0; x < w; x += w / 10) for (let y = 0; y < h; y += 6) g.fillRect(Math.round(x), y, 1, 2);
+  g.drawImage(st.buf, 0, 0, w, h);
+  g.globalAlpha = .35; g.globalCompositeOperation = "lighter"; g.filter = "blur(2px)"; g.drawImage(st.buf, 0, 0, w, h); g.filter = "none"; g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;  // the glow
 }
 /* VU (v0.108): two meter faces side by side, each arc as wide as its half allows, the pivot just
    below the panel's edge like a real meter window (or lower in the panel when it's tall, as on a
@@ -5715,41 +5724,78 @@ function drawVU(g, w, h, t = performance.now()) {
 /* Polar (v0.108): the radial plot stretched to the panel, an ellipse as wide as the screen, so the
    spokes fan out across the whole of a wide panel; square panels keep a circle. A wide one gets more
    spokes, levels blended between bands, so the sides don't thin out. */
-function drawPolar(g, w, h, t) {
-  const cx = w / 2, cy = h / 2, ry = h / 2 * .92, rx = Math.min(w / 2 * .95, ry * 3.2), rot = t / 5000;  // no flatter than about 3:1
+function drawPolar(g, w, h, t, slot = 0) {
+  // v0.185: the ring turns with the groove (a nudge on each kick), its spokes follow the smoothed levels, a core
+  // glows at the centre, and every kick sends an echo ring out that fades as it grows
+  const st = visState[slot], dt = tickState(st, t);
+  st.rot = (st.rot || 0) + dt * (.15 + groove.energy * .25) + groove.kick * dt * 1.2;
+  const cx = w / 2, cy = h / 2, ry = h / 2 * .92, rx = Math.min(w / 2 * .95, ry * 3.2), rot = st.rot;
   const mult = Math.max(1, Math.round(rx / ry / 1.4)), spokes = BANDS * 2 * mult;
-  const lvAt = s => {  // band level at a spoke, mirrored round the circle and blended between bands
-    const p = (s / mult) % (BANDS * 2), i = p < BANDS ? p : BANDS * 2 - 1 - p, i0 = Math.floor(i), f = i - i0;
-    return (visLevels[Math.min(BANDS - 1, i0)] || 0) * (1 - f) + (visLevels[Math.min(BANDS - 1, i0 + 1)] || 0) * f;
-  };
+  const lvAt = s => { const p = (s / mult) % (BANDS * 2), i = p < BANDS ? p : BANDS * 2 - 1 - p, i0 = Math.floor(i), f = i - i0;
+    return (visSmooth[Math.min(BANDS - 1, i0)] || 0) * (1 - f) + (visSmooth[Math.min(BANDS - 1, i0 + 1)] || 0) * f; };
+  st.echo = (st.echo || []).filter(e => (e.r += dt * .9) < 1.2); if (groove.kick > .85 && (!st.lastK || t - st.lastK > 300)) { st.lastK = t; st.echo.push({ r: .3 }); }
+  for (const e of st.echo) { const n = 90; g.fillStyle = "#ffd27a"; g.globalAlpha = (1.2 - e.r) * .5; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; g.fillRect(cx + Math.cos(a) * e.r * rx - 1, cy + Math.sin(a) * e.r * ry - 1, 2, 2); } }
+  g.globalAlpha = 1;
   for (let s2 = 0; s2 < spokes; s2++) {
-    const lv = lvAt(s2), a = rot + s2 / spokes * Math.PI * 2, ux = Math.cos(a), uy = Math.sin(a);
-    const px = Math.hypot(ux * rx, uy * ry), n = Math.max(6, Math.floor(px * .67 / 4));  // dots every 4 px along the spoke
-    for (let j = 0; j < n; j++) {
-      const f = j / n, r = .33 + f * .67;
-      g.fillStyle = f < lv ? tier(.4 + f * .6) : "#1c1407";
-      g.fillRect(cx + ux * r * rx - 1, cy + uy * r * ry - 1, 2, 2);
-    }
+    const lv = lvAt(s2), a = rot + s2 / spokes * Math.PI * 2, ux = Math.cos(a), uy = Math.sin(a), px = Math.hypot(ux * rx, uy * ry), n = Math.max(6, Math.floor(px * .67 / 4));
+    for (let j = 0; j < n; j++) { const f = j / n, r = .3 + f * .7 + groove.kick * .04; if (f >= lv && j % 2) continue;
+      g.fillStyle = f < lv ? (f > lv - .08 ? "#ffe3b0" : tier(.4 + f * .6)) : "#1c1407"; g.fillRect(cx + ux * r * rx - 1, cy + uy * r * ry - 1, 2, 2); }
   }
+  const cr = ry * (.18 + groove.kick * .08); g.globalAlpha = .25 + groove.kick * .5; g.fillStyle = "#ffb02e";
+  for (let y = -cr; y <= cr; y += 3) for (let x = -cr * rx / ry; x <= cr * rx / ry; x += 3) if ((x * ry / rx) ** 2 + y * y <= cr * cr) g.fillRect(cx + x - 1, cy + y - 1, 2, 2);
+  g.globalAlpha = 1;
 }
-function drawMirror(g, w, h) {
+function drawMirror(g, w, h, t) {
+  // v0.185: the top half is the spectrum with falling peaks; the bottom half is its reflection on water, dimmer, each
+  // row nudged sideways by a ripple that quickens with the kick, and a bright waterline between them
   const gap = 3, half = Math.max(3, Math.floor(h / 2 / 6)), bw = (w - gap * (BANDS - 1)) / BANDS, ch = (h / 2 - gap * half) / half;
+  for (let i = 0; i < BANDS; i++) peaks[i] = Math.max(visSmooth[i], peaks[i] - .36 * visDt);
   for (let i = 0; i < BANDS; i++) {
-    peaks[i] = Math.max(visLevels[i], peaks[i] - .36 * visDt);
-    const lit = Math.round(visLevels[i] * half), pk = Math.min(half - 1, Math.round(peaks[i] * half));
+    const lit = Math.round(visSmooth[i] * half), pk = Math.min(half - 1, Math.round(peaks[i] * half));
     for (let j = 0; j < half; j++) {
-      g.fillStyle = j === pk && pk > 0 ? "#ffd27a" : j < lit ? tier(.4 + j / half * .6) : "#1c1407";
-      const x = i * (bw + gap), dy = j * (ch + gap) + gap / 2;
-      g.fillRect(x, h / 2 - dy - ch, bw, ch);
-      g.fillRect(x, h / 2 + dy, bw, ch);
+      const x = i * (bw + gap), dy = j * (ch + gap) + gap / 2, col = j === pk && pk > 0 ? "#ffd27a" : j < lit ? tier(.4 + j / half * .6) : "#1c1407";
+      g.fillStyle = col; g.fillRect(x, h / 2 - dy - ch, bw, ch);
+      const rip = Math.sin(j * .9 - t / (320 - groove.kick * 140) + i * .15) * (.6 + j * .22);
+      g.globalAlpha = j < lit || j === pk ? .5 * (1 - j / half * .7) : .5; g.fillRect(x + rip, h / 2 + dy, bw, ch * .85); g.globalAlpha = 1;
     }
   }
+  g.fillStyle = "#ffd27a"; g.globalAlpha = .5 + groove.kick * .4; for (let x = 0; x < w; x += 3) g.fillRect(x, h / 2 - 1, 2, 1.5); g.globalAlpha = 1;
 }
 /* Five more displays. Ridges: the recent history as stacked lines, front ones hiding those behind.
    Glyph Rain: the dial's glyphs falling, faster where that part of the spectrum is loud. Lissajous:
    low against high as a looping figure. Starfield: dots streaming out, faster with the level.
    Tunnel: nested squares pulsing outward on the bass. The moving ones keep state per screen. */
 const visState = [{}, {}];
+/* The groove (v0.185): eight displays read a beat model instead of the raw levels. In SIM the levels are noise round
+   a slope, which made them twitch; this is a steady groove at about 118 bpm, kick on the beat, snare on two and four,
+   hats on the offbeats, a bass line walking four notes, and sections that build and drop every eight bars, eased
+   against the real levels when they exist. visSmooth is the levels with a quick attack and a slow fall */
+const groove = { kick: 0, snare: 0, hat: 0, bass: 0, energy: .6, beat: 0, bar: 0, note: 0, drop: 0 };
+let visSmooth = new Array(BANDS).fill(0);
+function grooveStep(t) {
+  const bpm = 118, b = t / 1000 * bpm / 60, ph = b % 1, bar = Math.floor(b / 4), sec = Math.floor(bar / 8), inSec = (bar % 8 + (b % 4) / 4) / 8;
+  const env = (p, k) => Math.exp(-p * k);
+  groove.beat = b; groove.bar = bar;
+  groove.energy = sec % 3 === 2 ? .35 + .3 * inSec : .6 + .4 * Math.min(1, inSec * 1.5);  // every third section breaks down, then builds
+  groove.drop = sec % 3 === 0 && bar % 8 === 0 ? env(b % 4, 1.2) : 0;  // the first beats after a breakdown hit hard
+  groove.kick = (sec % 3 === 2 && inSec < .5 ? 0 : env(ph, 7)) * (.6 + .4 * groove.energy);
+  const sn = (b % 2) - 1; groove.snare = sn >= 0 ? env(sn, 9) * groove.energy : 0;
+  groove.hat = env((b + .5) % 1, 18) * .7 * groove.energy + env((b * 4) % 1, 30) * .25;
+  groove.note = [0, 3, 5, 7][Math.floor(b / 2) % 4]; groove.bass = .5 + .5 * env(ph, 3);
+  const live = visSource === "mpd" && S && S.player !== "phone";
+  visSmooth = visSmooth.map((v, i) => { const x = i / BANDS, src = live ? visLevels[i] :
+      Math.min(1, (.7 - x * .45) * groove.energy + (x < .12 ? groove.kick * .55 : 0) + (x > .3 && x < .55 ? groove.snare * .35 : 0) + (x > .7 ? groove.hat * .4 : 0)
+        + (Math.abs(x - .06 - groove.note * .012) < .04 ? .25 * groove.bass : 0) + .08 * Math.sin(t / 900 + i * 1.7) + .05 * Math.sin(t / 370 + i * 3.1));
+    return src > v ? v + (src - v) * (1 - Math.exp(-visDt * 30)) : v + (src - v) * (1 - Math.exp(-visDt * 3.2)); });
+}
+// A per-slot phosphor buffer: what was drawn fades instead of vanishing
+function phosphor(st, w, h, fade) {
+  const dpr = window.devicePixelRatio || 1;
+  if (!st.buf || st.buf.width !== Math.round(w * dpr) || st.buf.height !== Math.round(h * dpr)) { st.buf = document.createElement("canvas"); st.buf.width = Math.round(w * dpr); st.buf.height = Math.round(h * dpr); }
+  const b = st.buf.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+  b.save(); b.globalCompositeOperation = "destination-out"; b.globalAlpha = fade; b.fillRect(0, 0, w, h); b.restore();
+  return b;
+}
 function tickState(st, t) { const dt = Math.min(100, t - (st.t || t)) / 1000; st.t = t; return dt; }
 function drawRidges(g, w, h, t, slot) {
   const st = visState[slot], dt = tickState(st, t), STEP = 110;
@@ -5779,65 +5825,85 @@ function drawRidges(g, w, h, t, slot) {
   }
 }
 function drawRain(g, w, h, t, slot) {
+  // v0.185: columns fall at the speed of their band; trails fade smoothly and their glyphs change as they fall; heads
+  // flicker between glyphs; on a kick a few columns flash bright from the top
   const st = visState[slot], dt = tickState(st, t), cw = 12, rh = 13, cols = Math.floor(w / cw), rows = Math.ceil(h / rh);
-  if (!st.rain || st.rain.length !== cols) st.rain = Array.from({ length: cols }, () => ({ y: Math.random() * rows }));
+  if (!st.rain || st.rain.length !== cols) st.rain = Array.from({ length: cols }, () => ({ y: Math.random() * (rows + 12), flash: 0, len: 10 + Math.floor(Math.random() * 10) }));
+  if (groove.kick > .9 && (!st.lastK || t - st.lastK > 300)) { st.lastK = t; for (let k = 0; k < 3; k++) st.rain[Math.floor(Math.random() * cols)].flash = 1; }
   g.font = `${rh - 1}px "Hiragino Sans", "MS Gothic", "Apple Symbols", monospace`; g.textAlign = "center"; g.textBaseline = "top";
   st.rain.forEach((d, i) => {
-    d.y += dt * (2 + (visLevels[Math.floor(i / cols * BANDS)] || 0) * 24);
-    if (d.y - 10 > rows) d.y = -Math.random() * 8;
-    const head = Math.floor(d.y);
-    for (let k = 0; k < 10; k++) {
-      const row = head - k;
-      if (row < 0 || row >= rows) continue;
-      g.fillStyle = k === 0 ? "#ffe3b0" : tier(1 - k / 10);
-      g.fillText(DIAL_GLYPHS[(i * 7 + row * 13 + (k === 0 ? Math.floor(t / 300) : 0)) % DIAL_GLYPHS.length], i * cw + cw / 2, row * rh);
+    const lv = visSmooth[Math.floor(i / cols * BANDS)] || 0;
+    d.y += dt * (4 + lv * 22); d.flash = Math.max(0, d.flash - dt * 2);
+    if (d.y - d.len > rows) { d.y = -Math.random() * 4; d.len = 10 + Math.floor(Math.random() * 10); }
+    const head = Math.floor(d.y), sub = d.y - head;
+    for (let k = 0; k < d.len; k++) {
+      const row = head - k; if (row < 0 || row >= rows) continue;
+      const f = 1 - (k + sub) / d.len, gi = (i * 7 + row * 13 + Math.floor(t / (k === 0 ? 90 : 400 + k * 60) + i)) % DIAL_GLYPHS.length;
+      g.globalAlpha = Math.max(0, f) * (k === 0 ? 1 : .85) + d.flash * .4 * f; g.fillStyle = k === 0 ? "#fff3d6" : d.flash > .2 ? "#ffd27a" : tier(.25 + f * .75);
+      g.fillText(DIAL_GLYPHS[gi], i * cw + cw / 2, row * rh);
     }
   });
+  g.globalAlpha = 1;
 }
 function drawLissajous(g, w, h, t, slot) {
-  const st = visState[slot], dt = tickState(st, t), k = 1 - Math.exp(-dt * 5);
-  const cx = w / 2, cy = h / 2;
-  st.lo = (st.lo ?? 0) + (avgOf(visLevels.slice(0, 8)) - (st.lo ?? 0)) * k;  // eased, so the figure breathes instead of jittering
-  st.hi = (st.hi ?? 0) + (avgOf(visLevels.slice(16)) - (st.hi ?? 0)) * k;
-  const ax = (w / 2 - 8) * (.25 + st.lo * .75), ay = (h / 2 - 6) * (.25 + st.hi * .75);
-  // The shape steps slowly through 2, 4, 5 and 7 against 3 (never 3:3, a plain ellipse), each
-  // one melting into the next over the last third of its turn
-  const RATIOS = [2, 4, 5, 7], ph = t / 7000, i0 = Math.floor(ph) % RATIOS.length, f = ph % 1;
-  const m = f < .67 ? 0 : (f - .67) / .33, mix = m * m * (3 - 2 * m);
-  const ra = RATIOS[i0], rb = RATIOS[(i0 + 1) % RATIOS.length];
-  g.fillStyle = "#241907";
-  for (let x = 0; x < w; x += 6) g.fillRect(x, Math.round(cy), 2, 1);
-  for (let y = 0; y < h; y += 6) g.fillRect(Math.round(cx), y, 1, 2);
-  for (let i = 0; i < 260; i++) {
-    const th = i / 260 * Math.PI * 2, yv = Math.sin(ra * th) * (1 - mix) + Math.sin(rb * th) * mix;
-    g.fillStyle = i % 3 ? "#c4841f" : "#ffb02e";
-    g.fillRect(cx + Math.sin(3 * th + t / 1300) * ax - 1, cy + yv * ay - 1, 2, 2);
+  // v0.185: a phosphor figure that turns in depth. The ratio steps through 2, 4, 5 and 7 against 3 as before, but the
+  // figure is a continuous beam: it tilts as if on a turning axis (near parts brighter and wider), the bass sizes it,
+  // the kick flares it, and the last moments fade behind it
+  const st = visState[slot], dt = tickState(st, t), k = 1 - Math.exp(-dt * 5), b = phosphor(st, w, h, .2), cx = w / 2, cy = h / 2;
+  st.lo = (st.lo ?? 0) + (avgOf(visSmooth.slice(0, 8)) - (st.lo ?? 0)) * k; st.hi = (st.hi ?? 0) + (avgOf(visSmooth.slice(16)) - (st.hi ?? 0)) * k;
+  const ax = (w / 2 - 10) * (.35 + st.lo * .55 + groove.kick * .08), ay = (h / 2 - 8) * (.35 + st.hi * .5 + groove.kick * .1);
+  const RATIOS = [2, 4, 5, 7], ph = t / 7000, i0 = Math.floor(ph) % RATIOS.length, f = ph % 1, m = f < .67 ? 0 : (f - .67) / .33, mix = m * m * (3 - 2 * m);
+  const ra = RATIOS[i0], rb = RATIOS[(i0 + 1) % RATIOS.length], spin = t / 2600, N = 700;
+  for (let i = 0; i < N; i++) {
+    const th = i / N * Math.PI * 2, X = Math.sin(3 * th + t / 1300), Y = Math.sin(ra * th) * (1 - mix) + Math.sin(rb * th) * mix, Z = Math.cos(3 * th + t / 1300);
+    const xr = X * Math.cos(spin) - Z * Math.sin(spin), zr = X * Math.sin(spin) + Z * Math.cos(spin), depth = (zr + 1) / 2, sc = .85 + depth * .3;
+    b.globalAlpha = .25 + depth * .6; b.fillStyle = depth > .75 ? "#ffd27a" : "#ffb02e"; const s = 1.4 + depth * 1.2;
+    b.fillRect(cx + xr * ax * sc - s / 2, cy + Y * ay * sc - s / 2, s, s);
   }
+  b.globalAlpha = 1;
+  g.fillStyle = "#241907"; for (let x = 0; x < w; x += 6) g.fillRect(x, Math.round(cy), 2, 1); for (let y = 0; y < h; y += 6) g.fillRect(Math.round(cx), y, 1, 2);
+  g.drawImage(st.buf, 0, 0, w, h);
+  g.globalAlpha = .3 + groove.kick * .3; g.globalCompositeOperation = "lighter"; g.filter = "blur(2px)"; g.drawImage(st.buf, 0, 0, w, h); g.filter = "none"; g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
 }
 function drawStars(g, w, h, t, slot) {
+  // v0.185: warp. Stars stream past as streaks whose length is their speed; the music sets the cruise and every drop
+  // punches to warp for a moment; the view rolls slowly and drifts toward where it's heading; near stars are brighter
   const st = visState[slot], dt = tickState(st, t);
   const fresh = () => [(Math.random() - .5) * 2, (Math.random() - .5) * 2, 1];
-  if (!st.stars) st.stars = Array.from({ length: 150 }, () => { const s = fresh(); s[2] = Math.random(); return s; });
-  const speed = .12 + avgOf(visLevels) * 1.8;
+  if (!st.stars) st.stars = Array.from({ length: 220 }, () => { const s = fresh(); s[2] = .05 + Math.random() * .95; return s; });
+  const target = .15 + avgOf(visSmooth) * 1.1 + groove.kick * .5 + groove.drop * 3;
+  st.v = (st.v ?? target) + (target - (st.v ?? target)) * (1 - Math.exp(-dt * 4));
+  st.roll = (st.roll || 0) + dt * .06; const cr = Math.cos(st.roll), sr = Math.sin(st.roll);
+  const ox = w / 2 + Math.sin(t / 5200) * w * .06, oy = h / 2 + Math.sin(t / 4100) * h * .08, sc = Math.min(w, h) * .45;
+  const proj = (s, z) => { const x = s[0] * cr - s[1] * sr, y = s[0] * sr + s[1] * cr; return [ox + x / z * sc, oy + y / z * sc]; };
+  g.lineCap = "round";
   for (const s of st.stars) {
-    s[2] -= dt * speed;
-    const x = w / 2 + s[0] / Math.max(s[2], .01) * w * .22, y = h / 2 + s[1] / Math.max(s[2], .01) * h * .22;
-    if (s[2] <= .02 || x < 0 || x > w || y < 0 || y > h) { s.splice(0, 3, ...fresh()); continue; }
-    const z = 1 - s[2];
-    g.fillStyle = tier(.2 + z * .8);
-    g.fillRect(x, y, z > .75 ? 3 : 2, z > .75 ? 3 : 2);
+    const z0 = s[2]; s[2] -= dt * st.v;
+    if (s[2] <= .03) { s.splice(0, 3, ...fresh()); continue; }
+    const [x, y] = proj(s, s[2]), [px, py] = proj(s, Math.min(1, z0 + dt * st.v * 3)), near = 1 - s[2];
+    if (x < -10 || x > w + 10 || y < -10 || y > h + 10) { s.splice(0, 3, ...fresh()); continue; }
+    g.strokeStyle = near > .8 ? "#ffe3b0" : tier(.2 + near * .8); g.lineWidth = .8 + near * 2; g.globalAlpha = .4 + near * .6;
+    g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
   }
+  g.globalAlpha = 1;
 }
 function drawTunnel(g, w, h, t, slot) {
+  // v0.185: a tunnel of rounded rings rushing at you, twisting as it goes; each ring is the spectrum wrapped round it
+  // (its dots lit by the bands), the path sways as if the tunnel bends, and the kick pushes the speed
   const st = visState[slot], dt = tickState(st, t);
-  st.ph = ((st.ph || 0) + dt * (.12 + avgOf(visLevels.slice(0, 6)) * 1.1)) % 1;
-  const rings = 9, cx = w / 2, cy = h / 2;
+  st.ph = ((st.ph || 0) + dt * (.15 + groove.energy * .35 + groove.kick * .6)) % 1; st.tw = (st.tw || 0) + dt * .25;
+  const rings = 12, cx0 = w / 2, cy0 = h / 2;
   for (let k = 0; k < rings; k++) {
-    const f = (k + st.ph) / rings, s = f * f, hw = s * w / 2, hh = s * h / 2;
-    g.fillStyle = tier(.15 + f * .5 + (visLevels[Math.floor(f * (BANDS - 1))] || 0) * .4);
-    for (let x = cx - hw; x <= cx + hw; x += 4) { g.fillRect(x, cy - hh, 2, 2); g.fillRect(x, cy + hh, 2, 2); }
-    for (let y = cy - hh; y <= cy + hh; y += 4) { g.fillRect(cx - hw, y, 2, 2); g.fillRect(cx + hw, y, 2, 2); }
+    const f = (k + st.ph) / rings, s = f * f * f * 1.15, rx = s * w * .62, ry = s * h * .7, twist = st.tw + f * 2.2;
+    const cx = cx0 + Math.sin(t / 1700 + f * 3) * w * .12 * (1 - f), cy = cy0 + Math.cos(t / 2300 + f * 2.5) * h * .1 * (1 - f);
+    const n = Math.max(12, Math.floor(rx * .5));
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2 + twist, lv = visSmooth[Math.floor(Math.abs(((i / n) * 2 % 2) - 1) * (BANDS - 1))] || 0, on = (i / n * 2 % 1) < lv;
+      g.fillStyle = on ? tier(.35 + f * .65) : "#1c1407"; g.globalAlpha = Math.min(1, f * 1.6);
+      const z = 1 + f * 2.2; g.fillRect(cx + Math.cos(a) * rx - z / 2, cy + Math.sin(a) * ry - z / 2, z, z);
+    }
   }
+  g.globalAlpha = 1;
 }
 function drawVisScreen(c, slot, t) {
   const fit = fitCanvas(c);
@@ -5868,6 +5934,7 @@ function visLoop(t) {
       if (!STATIC) api("/api/spectrum").then(d => { if (d) visSource = d.source; });
     }
   }
+  if (playing) grooveStep(t); else visSmooth = visSmooth.map(v => v * .8 ** (visDt * 60));
   $("visSrc").textContent = !playing ? "" : visSource === "mpd" && S.player !== "phone" ? "LIVE" : "SIM";
   if (t - fallLast > 90) { fallLast = t; fall.unshift(visLevels.slice()); if (fall.length > 60) fall.length = 60; }
   for (const [name, draw] of FRAME_LAYERS) {
