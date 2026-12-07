@@ -3,7 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] On https://10skis.github.io/per-annum-sound/#sigils: pick Electronic (A sequencer, B speaker cone, C oscilloscope), Ambient (A breath, B aurora) and Indie (A cassette, B hand-drawn star); say whether the reworked Fan B, Yumi's palm and the 80s VHS band are right. Each goes live once settled. Added 2026-12-07
+- [ ] On https://10skis.github.io/per-annum-sound/#sigils, look at the 80s VHS motif's fuller animation (scanlines, tear every 7 s, TRACKING overlay); say go and it goes live. Added 2026-12-07
 - [ ] Look over v0.173 to v0.181 on the Mac and iPhone: the genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs. Added 2026-12-05
 
 ## Wishlist
@@ -11,6 +11,7 @@ Light wants, not needs. Kept for later.
 - (none; live scores and Bogotá's holidays dropped 2026-12-07)
 
 ## Done
+- [x] Sigil picks, second round: Electronic C, Fan B, Indie A, Ambient B, Yumi live. Done 2026-12-07 (v0.182)
 - [x] Sigil picks, first round: Jazz B, Talk B; ten motifs live. Done 2026-12-07 (v0.181)
 - [x] Next themes work: six dot styles, Irie, Christmas forest. Done 2026-12-05 (v0.173)
 - [x] Structure pass (docs/CODE.md). Done 2026-12-05 (v0.173)

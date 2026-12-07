@@ -1818,10 +1818,10 @@ function sigilBehind(C, m, kind) {
 // Sigil motifs (v0.178): one motif per genre and special station, in dots, behind the rings and the code, moving with the
 // music. The rings, bloom, flow, land and code stay as they were. Jazz, Talk, Electronic and The Fan have two variants each
 // for Robert to pick by eye (`#sigils` opens them side by side); SIGIL_VARIANT holds the pick
-const SIGIL_VARIANT = { jazz: 1, talk: 1, electronic: 0, fan: 1, ambient: 0, indie: 0 };  // Robert's picks 2026-12-07: Jazz B, Talk B
-const SIGIL_PENDING = { electronic: 3, ambient: 2, indie: 2 };  // variants still to pick on the #sigils sheet (v0.181)
+const SIGIL_VARIANT = { jazz: 1, talk: 1, electronic: 2, fan: 1, ambient: 1, indie: 0 };  // Robert's picks 2026-12-07: Jazz B, Talk B
+const SIGIL_PENDING = {};  // all picked by v0.182  // variants still to pick on the #sigils sheet (v0.181)
 // Live on the stations (v0.181): the picked and approved motifs. The rest show only on the #sigils sheet until Robert picks
-const SIGIL_LIVE = new Set(["jazz", "talk", "classical", "christmas", "irie", "nightride", "sleeping", "yeye", "riviera", "disco70"]);
+const SIGIL_LIVE = new Set(["jazz", "talk", "classical", "christmas", "irie", "nightride", "sleeping", "yeye", "riviera", "disco70", "electronic", "fan", "indie", "ambient", "yumi"]);  // v0.182: the second round
 const SIGIL_MOTIFS_LIVE = false;  // everything at once; superseded by SIGIL_LIVE
 const SIGIL_MOTIF_KINDS = ["jazz", "talk", "electronic", "fan", "indie", "classical", "ambient", "yumi", "christmas", "irie", "nightride", "sleeping", "yeye", "riviera", "disco70", "synth80"];
 function fanSeasons(d = new Date()) {  // Pittsburgh's seasons: Steelers September to January, Penguins October to April, Pirates April to September
@@ -1886,10 +1886,11 @@ function sigilMotif(C, m, kind, v) {
         const beat = T * 124 / 60, ph = beat % 1, punch = Math.exp(-ph * 6) * (.4 + lv);
         for (let k = 0; k < 5; k++) { const R = (54 + k * 17) * S + punch * (6 + k * 4) * S, n = Math.round(R * Math.PI * 2 / (8 * S));
           for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2; dot(cx + Math.cos(an) * R, cy + Math.sin(an) * R, 1.8 * S, .16 + punch * .35 * (1 - k / 6), CREAM); } } },
-      () => {  // C: an oscilloscope tracing a slow Lissajous figure, its phase drifting, bigger with the level
-        const A = (92 + lv * 24) * S, ph = T * .35;
+      () => {  // C (picked): an oscilloscope tracing a Lissajous figure, its phase drifting; each kick throws it outward and
+        // flashes it like the speaker cone, then it settles back (v0.182)
+        const ph = T * .35, punch = Math.exp(-((T * 124 / 60) % 1) * 6) * (.4 + lv), A = (84 + lv * 18 + punch * 22) * S;
         for (let i = 0; i < 160; i++) { const u = i / 160 * Math.PI * 2, x = cx + Math.sin(3 * u + ph) * A, y = cy - 8 * S + Math.sin(2 * u) * A * .82;
-          const head = ((T * .6 - i / 160) % 1 + 1) % 1; dot(x, y, 1.8 * S, .2 + .55 * Math.pow(1 - head, 6), "#9dffc8"); } },
+          const head = ((T * .6 - i / 160) % 1 + 1) % 1; dot(x, y, (1.8 + punch * .8) * S, .2 + punch * .35 + .5 * Math.pow(1 - head, 6), punch > .5 ? "#e6fff0" : "#9dffc8"); } },
     ],
     fan: [
       () => {  // A: one sport at a time, by Pittsburgh's season; where seasons overlap it swaps every few minutes
@@ -1901,10 +1902,13 @@ function sigilMotif(C, m, kind, v) {
     ],
     indie: [  // reworked (v0.181)
       () => {  // A: a cassette behind the code, its reels turning with the music
-        const w = 116 * S, h = 74 * S, top = cy - 52 * S;
-        for (let x = -w; x <= w; x += 6 * S) { dot(cx + x, top, 1.6 * S, .35, CREAM); dot(cx + x, top + 2 * h, 1.6 * S, .35, CREAM); }
-        for (let y = 0; y <= 2 * h; y += 6 * S) { dot(cx - w, top + y, 1.6 * S, .35, CREAM); dot(cx + w, top + y, 1.6 * S, .35, CREAM); }
-        line(cx - w * .55, top + 2 * h - 22 * S, cx + w * .55, top + 2 * h - 22 * S, 6 * S, 1.4 * S, .25, CREAM);
+        // v0.182: the shell is hand-drawn now, its line boiling a few times a second, with a misprinted blue pass (as Indie B had)
+        const w = 116 * S, h = 74 * S, top = cy - 52 * S, fr = Math.floor(T * 8), P = [];
+        for (let x = -w; x <= w; x += 6 * S) P.push([cx + x, top], [cx + x, top + 2 * h]);
+        for (let y = 6 * S; y < 2 * h; y += 6 * S) P.push([cx - w, top + y], [cx + w, top + y]);
+        for (let x = -w * .55; x <= w * .55; x += 6 * S) P.push([cx + x, top + 2 * h - 22 * S]);
+        for (const [col, ox, oy, a] of [["#5fb8ff", 3 * S, 2 * S, .35], [CREAM, 0, 0, .55]]) P.forEach(([x, y], i) =>
+          dot(x + ox + (hash1(fr * 13 + i * 7.1) - .5) * 4 * S, y + oy + (hash1(fr * 17 + i * 3.3) - .5) * 4 * S, 1.7 * S, a, col));
         const rot = T * (1.2 + lv * 2.5);
         for (const sx of [-1, 1]) { const rx = cx + sx * 70 * S, ry = cy - 8 * S, R = 22 * S;
           for (let i = 0; i < 24; i++) { const an = i / 24 * Math.PI * 2; dot(rx + Math.cos(an) * R, ry + Math.sin(an) * R, 1.5 * S, .4, CREAM); }
@@ -1926,8 +1930,9 @@ function sigilMotif(C, m, kind, v) {
         const br = .5 - .5 * Math.cos(T * Math.PI * 2 / 10), R = (50 + 70 * br) * S;
         for (let y = -R; y <= R; y += 8 * S) for (let x = -R; x <= R; x += 8 * S) { const d = Math.hypot(x, y) / R; if (d > 1) continue; dot(cx + x, cy + y, 1.9 * S, (1 - d * d) * (.18 + .32 * br), CREAM); } },
       () => {  // B: an aurora: curtains of light hanging in the window, drifting and brightening slowly
-        for (let x = -120; x <= 120; x += 7) { const w = Math.sin(x * .035 + T * .18) + Math.sin(x * .013 - T * .11) * .8, top = -95 + Math.sin(x * .02 + T * .07) * 18, len = 70 + w * 30, br = .5 + .5 * w / 1.8;
-          for (let y = top; y < top + len; y += 6) { const f = (y - top) / len, X = cx + (x + Math.sin(y * .05 + T * .3) * 4) * S, Y = cy + y * S; if (Math.hypot(X - cx, Y - cy) > 128 * S) continue; dot(X, Y, 1.8 * S, .1 + br * (1 - f) * .7, f < .3 ? "#b9ffe0" : "#5fd4a8"); } } },
+        // v0.182: more motion: the curtains drift faster, ripple sideways, and a shimmer runs down them
+        for (let x = -120; x <= 120; x += 7) { const w = Math.sin(x * .035 + T * .45) + Math.sin(x * .013 - T * .28) * .8, top = -95 + Math.sin(x * .02 + T * .2) * 22, len = 70 + w * 34, br = .5 + .5 * w / 1.8;
+          for (let y = top; y < top + len; y += 6) { const f = (y - top) / len, sh = Math.max(0, Math.sin(f * 9 - T * 2.2 + x * .03)) ** 3 * .3, X = cx + (x + Math.sin(y * .05 + T * .9) * 9) * S, Y = cy + y * S; if (Math.hypot(X - cx, Y - cy) > 128 * S) continue; dot(X, Y, 1.8 * S, .1 + br * (1 - f) * .7 + sh, f < .3 ? "#b9ffe0" : "#5fd4a8"); } } },
     ],
     yumi: [() => {  // a palm overlapping the sun's right edge, in the sun's own dot grid and colours so it reads as part of the
       // sunset print; it sways a little. A coupe's tail lights cross the horizon now and then (v0.181: blends in)
@@ -1959,14 +1964,25 @@ function sigilMotif(C, m, kind, v) {
       line(bx, cy - 210 * S, bx, by - R, 5 * S, 1.2 * S, .4);
       for (let y = -R; y <= R; y += 7 * S) for (let x = -R; x <= R; x += 7 * S) { if (x * x + y * y > R * R) continue; const h = hash1(Math.round((x + T * 30 * S) / (7 * S)) * 17 + Math.round(y / (7 * S)) * 5); dot(bx + x, by + y, 2.6 * S, .25 + (h > .85 ? .6 : 0)); }
       for (let i = 0; i < 14; i++) { const an = T * .3 + i * .45, r = 70 * S + hash1(i) * 130 * S; dot(cx + Math.cos(an) * r, cy + Math.sin(an) * r * .8, 2.4 * S, .25 + .45 * Math.max(0, Math.sin(T * 2 + i)), "#ffffff"); } }],
-    synth80: [() => {  // a VHS tape playing: the tracking band rolls down with a red/blue colour split and a skew, the deck's PLAY and counter in the corner (v0.181)
-      const p = (T / 7) % 1, y0 = cy - 220 * S + p * 440 * S, fr = Math.floor(T * 24);
-      for (let y = y0; y < y0 + 26 * S; y += 3.5 * S) { const f = (y - y0) / (26 * S), skew = Math.sin(f * Math.PI) * 10 * S, off = (hash1(fr + Math.round(y)) - .5) * 8 * S;
-        for (let x = cx - 205 * S; x < cx + 205 * S; x += 5 * S) { if (hash1(x * .37 + y + fr) < .5) continue; const X = x + off + skew;
-          flat(X - 2 * S, y, 1.5 * S, .35, "#ff4a5a"); flat(X + 2 * S, y, 1.5 * S, .35, "#4a8aff"); flat(X, y, 1.3 * S, .5, "#e8f0ff"); } }
+    synth80: [() => {  // a VHS tape playing (v0.182, livelier): rolling scanlines, the tracking band rolling down quicker with the
+      // music, a head-switching noise strip that never settles, a tear across the picture every few seconds while the deck's
+      // OSD reads TRACKING, and the counter running. Clipped to the window so it reads as a screen
+      const fr = Math.floor(T * 24), R = (SIGIL_WINDOW - 4) * S, inW = (x, y) => Math.hypot(x - cx, y - cy) < R;
+      const split = (x, y, a) => { if (!inW(x, y)) return; flat(x - 2 * S, y, 1.5 * S, a * .7, "#ff4a5a"); flat(x + 2 * S, y, 1.5 * S, a * .7, "#4a8aff"); flat(x, y, 1.3 * S, a, "#e8f0ff"); };
+      for (let y = cy - R + ((T * 14 * S) % (8 * S)); y < cy + R; y += 8 * S) for (let x = cx - R; x < cx + R; x += 9 * S) if (inW(x, y)) flat(x, y, .9 * S, .1, "#e8f0ff");  // scanlines
+      const p = (T * (.14 + lv * .12)) % 1, y0 = cy - R - 30 * S + p * (2 * R + 60 * S);  // the tracking band
+      for (let y = y0; y < y0 + 30 * S; y += 3.5 * S) { const f = (y - y0) / (30 * S), skew = Math.sin(f * Math.PI) * 14 * S, off = (hash1(fr + Math.round(y)) - .5) * 10 * S;
+        for (let x = cx - R; x < cx + R; x += 5 * S) if (hash1(x * .37 + y + fr) > .45) split(x + off + skew, y, .55 * Math.sin(Math.PI * f) + .15); }
+      const hs = cy + R * .78;  // head-switching noise along the bottom of the picture, always jittering
+      for (let y = hs; y < hs + 12 * S; y += 3 * S) { const off = (hash1(fr * 3 + y) - .5) * 16 * S; for (let x = cx - R; x < cx + R; x += 4 * S) if (hash1(x + y * 3 + fr * 7) > .5) split(x + off, y, .4); }
+      const cyc = T % 7, tear = cyc > 6.4;  // every seven seconds, the picture tears for a moment
+      if (tear) for (let k = 0; k < 5; k++) { const ty = cy - R + hash1(fr + k * 11) * 2 * R, sh = (hash1(fr * 5 + k) - .5) * 40 * S;
+        for (let y = ty; y < ty + 6 * S; y += 3 * S) for (let x = cx - R; x < cx + R; x += 4 * S) if (hash1(x * 1.3 + y + fr) > .35) split(x + sh, y, .7); }
       const t = Math.floor(T), hh = Math.floor(t / 3600), mm = String(Math.floor(t / 60) % 60).padStart(2, "0"), ss = String(t % 60).padStart(2, "0");
-      g.globalAlpha = .75 + .1 * Math.sin(T * 20); g.fillStyle = "#e8f0ff"; g.font = `${Math.round(18 * S)}px "VT323", monospace`; g.textAlign = "left"; g.textBaseline = "middle";
-      g.fillText("PLAY \u25B6", cx - 92 * S, cy - 86 * S); g.textAlign = "right"; g.fillText(`${hh}:${mm}:${ss}`, cx + 92 * S, cy + 76 * S); g.globalAlpha = 1; }],
+      g.globalAlpha = .8 + .1 * Math.sin(T * 20); g.fillStyle = "#e8f0ff"; g.font = `${Math.round(18 * S)}px "VT323", monospace`; g.textBaseline = "middle"; g.textAlign = "left";
+      if (cyc > 5.6) { g.fillText("TRACKING", cx - 92 * S, cy - 86 * S); const lvl = Math.round(((cyc - 5.6) / 1.4) * 10); for (let i = 0; i < 10; i++) g.fillRect(cx - 92 * S + i * 7 * S, cy - 72 * S, 5 * S, i < lvl ? 6 * S : 1.5 * S); }
+      else if (Math.floor(T * 1.2) % 2 || cyc > 1) g.fillText("PLAY \u25B6", cx - 92 * S, cy - 86 * S);
+      g.textAlign = "right"; g.fillText(`${hh}:${mm}:${ss}`, cx + 92 * S, cy + 76 * S); g.globalAlpha = 1; }],
   };
   function fanEmblem(e, x, y) {
     if (e === "steelers") {  // three hypocycloids (astroids) in the logo's colours, each glinting in turn
@@ -1974,16 +1990,16 @@ function sigilMotif(C, m, kind, v) {
         const R = 15 * S, gl = Math.max(0, Math.sin(T * 1.4 - i * 2.1)) ** 4, ox = x + dx * S, oy = y + dy * S;
         for (let a = -R; a <= R; a += 2.5 * S) for (let b = -R; b <= R; b += 2.5 * S) { if (Math.abs(a / R) ** .5 + Math.abs(b / R) ** .5 > 1) continue; dot(ox + a, oy + b, 1.3 * S, .65 + gl * .35, gl > .6 ? "#ffffff" : col); } });
     } else if (e === "pens") {  // two short crossed sticks, a puck sliding between the blades
-      const L = 24 * S; line(x - L, y - L, x + L * .6, y + L, 4 * S, 1.5 * S, .6, CREAM); line(x + L * .6, y + L, x + L * 1.1, y + L, 3 * S, 1.7 * S, .6, CREAM);
-      line(x + L, y - L, x - L * .6, y + L, 4 * S, 1.5 * S, .6, CREAM); line(x - L * .6, y + L, x - L * 1.1, y + L, 3 * S, 1.7 * S, .6, CREAM);
+      const L = 24 * S, GOLD = "#ffb612"; line(x - L, y - L, x + L * .6, y + L, 4 * S, 1.5 * S, .7, GOLD); line(x + L * .6, y + L, x + L * 1.1, y + L, 3 * S, 1.7 * S, .7, GOLD);
+      line(x + L, y - L, x - L * .6, y + L, 4 * S, 1.5 * S, .7, GOLD); line(x - L * .6, y + L, x - L * 1.1, y + L, 3 * S, 1.7 * S, .7, GOLD);  // Pittsburgh's black and gold (v0.182)
       const p = .5 - .5 * Math.cos(T * 1.6); for (let t2 = 0; t2 < 4; t2++) { const q = .5 - .5 * Math.cos(T * 1.6 - t2 * .12); dot(x - L + q * 2 * L, y + L + 8 * S, (2.6 - t2 * .4) * S, .8 * (1 - t2 / 4), "#ffffff"); } void p;
     } else {  // a diamond: base paths, the bases, a runner going round and lighting each base he reaches
       const R = 27 * S, B = [[0, R], [R, 0], [0, -R], [-R, 0]];
-      for (let i = 0; i < 4; i++) { const [ax, ay] = B[i], [bx, by] = B[(i + 1) % 4]; line(x + ax, y + ay, x + bx, y + by, 4 * S, 1.3 * S, .5, CREAM); }
+      for (let i = 0; i < 4; i++) { const [ax, ay] = B[i], [bx, by] = B[(i + 1) % 4]; line(x + ax, y + ay, x + bx, y + by, 4 * S, 1.3 * S, .6, "#ffb612"); }
       const run = (T * .5) % 4, at = Math.floor(run), f = run - at;
-      B.forEach(([bx, by], i) => { const lit = i === (at + 1) % 4 && f > .85 || i === at && f < .3; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (Math.abs(a) + Math.abs(b) < 2) dot(x + bx + a * 2.6 * S, y + by + b * 2.6 * S, 1.5 * S, lit ? .95 : .5, lit ? "#ffffff" : CREAM); });
-      dot(x, y + 2 * S, 2 * S, .45, CREAM);
-      const [ax, ay] = B[at], [bx, by] = B[(at + 1) % 4]; dot(x + ax + (bx - ax) * f, y + ay + (by - ay) * f, 2.6 * S, .95, RED);
+      B.forEach(([bx, by], i) => { const lit = i === (at + 1) % 4 && f > .85 || i === at && f < .3; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (Math.abs(a) + Math.abs(b) < 2) dot(x + bx + a * 2.6 * S, y + by + b * 2.6 * S, 1.5 * S, lit ? .95 : .6, lit ? "#ffffff" : "#ffd56a"); });
+      dot(x, y + 2 * S, 2 * S, .5, "#ffb612");
+      const [ax, ay] = B[at], [bx, by] = B[(at + 1) % 4]; dot(x + ax + (bx - ax) * f, y + ay + (by - ay) * f, 2.6 * S, .95, "#ffffff");
     }
   }
   function fanSport(s, x, y, k) {  // a sport in dots at (x, y), scale k: 1 fills behind the code, under 1 sits small on the ring

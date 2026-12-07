@@ -5,7 +5,7 @@ Paste the block below into a new Claude Code chat (working directory `~/Document
 ```
 Picking up Per Annum Sound, my internet-radio web app, in ~/Documents/per-annum-sound. Read HANDOFF.md, the top of VERSION_CONTROL.md and NEXT_SESSION.md "Up next". Don't read every update file, and don't read all of app/static/index.html: grep for what you need (CITY_PLANS, SKY_SHAPES, CITY_LIFE, SHAPE_LIFE, MOTION, HOLIDAYS, HOL_FX, FX.city, buildCity).
 
-Where it stands: v0.181 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
+Where it stands: v0.182 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
 
 How I want to work: build straight into the app, check it in the browser, push and revise. Retro-analog, tactile, alive: things should move with real time, weather and the music, never feel like an overlay. Keep replies short and save credits: targeted greps, no full-file reads, one browser check per change.
 
@@ -15,14 +15,14 @@ First: whatever I say; otherwise "Up next" in order.
 ## Up next
 Rewritten from `TODO.md` at every wrap-up (since v0.181), so it never lags behind.
 
-1. **Sigil picks on the #sigils sheet:** Electronic (A, B or C), Ambient (A or B), Indie (A or B), and a yes or tweak on the reworked Fan B, Yumi's palm and the 80s VHS band. Each goes live once settled (`SIGIL_LIVE`, `SIGIL_VARIANT`, `SIGIL_PENDING`).
-2. **Look over v0.173 to v0.181 on the Mac and iPhone:** genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs (Jazz, Talk, Classical, Christmas, Irie, Nightride, Sleeping Pill, the 60s stations, Disco).
+1. **The 80s sigil:** look at the VHS motif's fuller animation on the #sigils sheet; on a go it joins the other live motifs (`SIGIL_LIVE`).
+2. **Look over v0.173 to v0.182 on the Mac and iPhone:** genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs (Jazz, Talk, Classical, Christmas, Irie, Nightride, Sleeping Pill, the 60s stations, Disco, Electronic, The Fan, Indie, Ambient, Yumi).
 
 ## Where things are
 
 | Field | Value |
 |---|---|
-| Version | v0.181 (2026-12-07) |
+| Version | v0.182 (2026-12-07) |
 | Live site | https://10skis.github.io/per-annum-sound/, deployed on every push to `main` |
 | Rules and traps | `HANDOFF.md` |
 | History | `VERSION_CONTROL.md`, `updates/` |
@@ -31,7 +31,7 @@ Rewritten from `TODO.md` at every wrap-up (since v0.181), so it never lags behin
 | Self-test | copy `app/dev/selftest.js` to `app/web/_selftest.js`, load it in the page, run `selfTest.core()`; delete the copy before committing |
 | City gallery | in the page: build each city with `buildCity({W, H, u: {left: W/2 - 4, right: W/2 + 4, top: 0}, outside: () => true}, name, H - 6, .85)` and draw `C.cells` side by side to review skylines |
 
-## Last run (v0.173 to v0.181, 2026-12-05 to 07)
+## Last run (v0.173 to v0.182, 2026-12-05 to 07)
 
 | Version | Change |
 |---|---|
@@ -41,6 +41,7 @@ Rewritten from `TODO.md` at every wrap-up (since v0.181), so it never lags behin
 | v0.178 | Sigil motifs for every genre and special station, on the #sigils sheet |
 | v0.179 | Centre window so the quieter motifs read |
 | v0.180 | AI protection: licence, noai tag, crawler block at 10skis.github.io |
+| v0.182 | Electronic C, Fan B, Indie A, Ambient B live; 80s VHS reworked |
 | v0.181 | Jazz B and Talk B picked, ten motifs live; new Electronic, Ambient and Indie variants; Fan B, Yumi palm and VHS band reworked |
 
 ## Worth doing next (Robert's call)
