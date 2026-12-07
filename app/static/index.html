@@ -1741,16 +1741,17 @@ function drawWreath(g, cx, cy, S, r0, r1, T, grow) {
   g.restore(); g.globalAlpha = 1;
 }
 const SIGIL_STILL = new Set(["christmas", "hiphop", "ambient"]);  // kinds that keep their own ring motion: the wreath, the record, Ambient's tide
-function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = null, grow = 1, flow = 0) {  // grow: 0-1, the bloom when a station starts (v0.144); flow: how far the wave of light has travelled, in rings (v0.149)  // swell(x, y) in 0-1 units: how much the dot there grows, during a ripple
+function drawSigilOn(g, size, m, swell, style = null, t = 0, kind = "", pal = null, grow = 1, flow = 0, variant = null) {  // grow: 0-1, the bloom when a station starts (v0.144); flow: how far the wave of light has travelled, in rings (v0.149)  // swell(x, y) in 0-1 units: how much the dot there grows, during a ripple
   const S = size / 440, cx = size / 2, cy = size / 2, T = reduceMotion ? 0 : t / 1000, lv = Math.min(1, visLevels.slice(0, 6).reduce((a, b) => a + b, 0) / 6 * 1.4);
   const ON = pal ? pal.lit : "#ffb02e", ON2 = pal ? pal.light : "#ffd27a", OFF = pal ? pal.off : "#3a2a10", INK = pal ? pal.edge : "#9c6c22";
   // A genre's dot style (most genre stations show a sigil, not art): ring dots become rave diamonds that
   // the lasers cross, or flyer dots with a misprinted pass; the matrix behind takes the same shape
   const run = style === "rave" ? laserRun(size, size, t, size / 195) : [], DS = style && DOT_STYLE[style];
-  const C = { g, size, S, cx, cy, T, lv, ON, ON2, OFF, INK, style, run, DS, pal };  // what the parts below share (structure pass)
+  const C = { g, size, S, cx, cy, T, lv, ON, ON2, OFF, INK, style, run, DS, pal, variant };  // what the parts below share (structure pass)
   sigilMatrix(C, m, swell);
   sigilBehind(C, m, kind);
   sigilRings(C, m, swell, kind, grow, flow);
+  sigilMotif(C, m, kind, C.variant);  // over the rings, under the code: behind them it was lost in the dots
   if (kind === "christmas") drawWreath(g, cx, cy, S, 150 * S, 186 * S, T, grow);  // a full band inside the plate, room for the bow below
   g.textAlign = "center"; g.textBaseline = "middle";
   g.fillStyle = ON; g.font = `${Math.round(54 * S)}px "VT323", monospace`;
@@ -1796,7 +1797,7 @@ function sigilMatrix(C, m, swell) {
   }
 }
 function sigilBehind(C, m, kind) {
-  const { g, S, cx, cy, ON, OFF } = C;
+  const { g, S, cx, cy, ON, OFF, T, lv } = C;
   // Behind the rings: a record's grooves and label for Hip-hop; a striped sunset for Yumi. (The city's landmark behind
   // the code, v0.119-0.153, came out at Robert's call: it read as buildings stuck behind the letters)
   if (kind === "hiphop") {
@@ -1807,10 +1808,173 @@ function sigilBehind(C, m, kind) {
     g.globalAlpha = .85; g.fillStyle = OFF; g.beginPath(); g.arc(cx, cy, 48 * S, 0, Math.PI * 2); g.fill(); g.globalAlpha = .5; g.strokeStyle = ON; g.lineWidth = 1.5 * S; g.stroke(); g.globalAlpha = 1;
   }
   if (kind === "yumi") {
-    for (let y = cy - 46 * S; y < cy + 46 * S; y += 4 * S) { if (Math.floor((y - cy) / (4 * S)) % 4 === 3) continue; const half = Math.sqrt(Math.max(0, (46 * S) ** 2 - (y - cy) ** 2));
+    const scroll = (T * (2 + lv * 4)) % 4;  // the bands drift down, quicker with the beat (v0.178)
+    for (let y = cy - 46 * S; y < cy + 46 * S; y += 4 * S) { if ((Math.floor((y - cy) / (4 * S) - scroll) % 4 + 4) % 4 === 3) continue; const half = Math.sqrt(Math.max(0, (46 * S) ** 2 - (y - cy) ** 2));
       for (let x = cx - half; x < cx + half; x += 4 * S) { g.globalAlpha = .28; g.fillStyle = y < cy ? "#ffb36c" : "#ff6c8a"; g.fillRect(x, y, 2.4 * S, 2.4 * S); } }
     g.globalAlpha = 1;
   }
+}
+// Sigil motifs (v0.178): one motif per genre and special station, in dots, behind the rings and the code, moving with the
+// music. The rings, bloom, flow, land and code stay as they were. Jazz, Talk, Electronic and The Fan have two variants each
+// for Robert to pick by eye (`#sigils` opens them side by side); SIGIL_VARIANT holds the pick
+const SIGIL_VARIANT = { jazz: 0, talk: 0, electronic: 0, fan: 0 };
+const SIGIL_MOTIFS_LIVE = false;  // on once the variants are picked
+const SIGIL_MOTIF_KINDS = ["jazz", "talk", "electronic", "fan", "indie", "classical", "ambient", "yumi", "christmas", "irie", "nightride", "sleeping", "yeye", "riviera", "disco70", "synth80"];
+function fanSeasons(d = new Date()) {  // Pittsburgh's seasons: Steelers September to January, Penguins October to April, Pirates April to September
+  const mo = d.getMonth(), out = [];
+  if (mo >= 8 || mo === 0) out.push("football");
+  if (mo >= 9 || mo <= 3) out.push("hockey");
+  if (mo >= 3 && mo <= 8) out.push("baseball");
+  return out.length ? out : ["football", "hockey", "baseball"];
+}
+function sigilMotif(C, m, kind, v) {
+  const { g, S, cx, cy, T, lv, ON, ON2, INK } = C;
+  if (!SIGIL_MOTIF_KINDS.includes(kind)) return;
+  if (v == null && !SIGIL_MOTIFS_LIVE) return;  // only the #sigils sheet shows them until Robert picks
+  v = v == null ? (SIGIL_VARIANT[kind] || 0) : v;
+  // Each motif dot cuts a dark halo into the rings under it, then draws at double strength: over the packed rings, faint
+  // dots alone were lost (first pass of v0.178)
+  const dot = (x, y, r, a, col = ON) => { if (a <= 0) return; g.globalAlpha = Math.min(.85, a * 1.4); g.fillStyle = "#050403"; g.beginPath(); g.arc(x, y, r * 2.1, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = Math.min(1, a * 2); g.fillStyle = col; g.beginPath(); g.arc(x, y, r * 1.1, 0, Math.PI * 2); g.fill(); };
+  const line = (x0, y0, x1, y1, step, r, a, col) => { const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / step)); for (let i = 0; i <= n; i++) dot(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, r, a, col); };
+  const star4 = (x, y, R, a, col) => { for (let k = 0; k < 4; k++) { const an = k * Math.PI / 2; for (let i = 1; i <= 5; i++) { const q = i / 5; dot(x + Math.cos(an) * R * q, y + Math.sin(an) * R * q, 2.2 * S * (1.3 - q), a, col); } } dot(x, y, 3 * S, a, col); };
+  const RED = "#e0483a", CREAM = "#fff3d6";  // motifs draw in cream: in the rings' own amber they vanished
+  g.save(); g.beginPath(); g.arc(cx, cy, 208 * S, 0, Math.PI * 2); g.clip();
+  const M = {
+    jazz: [
+      () => {  // A: smoke curling up from under the code, quicker with the music
+        for (let i = 0; i < 60; i++) { const p = (T * (.04 + lv * .05) + i / 60) % 1, sx = (i % 3 - 1) * 34 * S;
+          dot(cx + sx + Math.sin(p * 7 + i * 1.7) * 26 * S * p, cy + 170 * S - p * 340 * S, (2 + 2.6 * p) * S, .5 * Math.sin(Math.PI * p), CREAM); } },
+      () => {  // B: a spotlight from above onto the code, dust turning in it; brighter with the level
+        for (let y = cy - 205 * S; y < cy + 70 * S; y += 7 * S) { const f = (y - (cy - 205 * S)) / (275 * S), half = (10 + f * 80) * S;
+          for (let x = cx - half; x <= cx + half; x += 7 * S) dot(x, y, 1.8 * S, (.14 + .14 * lv) * (1 - Math.abs(x - cx) / half * .6), CREAM); }
+        for (let i = 0; i < 18; i++) { const p = (T * .05 + i / 18) % 1, f = .2 + .8 * ((i * .618) % 1), y = cy - 205 * S + f * 275 * S, half = (10 + f * 80) * S;
+          dot(cx + Math.sin(p * 6.28 + i) * half * .8, y + Math.sin(T * .6 + i) * 6 * S, 2.6 * S, .6 * Math.sin(Math.PI * p), CREAM); } },
+    ],
+    talk: [
+      () => {  // A: a mast under the code sending arcs up and out, stronger with the voice
+        const mx = cx, top = cy + 52 * S;
+        line(mx, top, mx - 22 * S, cy + 200 * S, 6 * S, 1.8 * S, .45); line(mx, top, mx + 22 * S, cy + 200 * S, 6 * S, 1.8 * S, .45);
+        for (let y = top + 18 * S; y < cy + 196 * S; y += 22 * S) { const w = (y - top) / (148 * S) * 22 * S; line(mx - w, y, mx + w, y, 6 * S, 1.4 * S, .3); }
+        dot(mx, top, 3.4 * S, .6 + .4 * Math.sin(T * 3), RED);
+        for (let k = 0; k < 4; k++) { const p = (T * (.25 + lv * .3) + k / 4) % 1, R = 14 * S + p * 170 * S, n = Math.round(R / (6 * S));
+          for (let i = 0; i <= n; i++) { const an = -Math.PI * .85 + Math.PI * .7 * i / n; dot(mx + Math.cos(an) * R, top + Math.sin(an) * R, 1.9 * S, (1 - p) * (.25 + .35 * lv)); } } },
+      () => {  // B: a VU meter over the code, its needle riding the level
+        const px = cx, py = cy + 92 * S, R = 150 * S;
+        for (let i = 0; i <= 20; i++) { const an = -Math.PI / 2 - .7 + 1.4 * i / 20, hot = i > 15; for (let q = 0; q < (i % 5 ? 2 : 4); q++) dot(px + Math.cos(an) * (R - q * 5 * S), py + Math.sin(an) * (R - q * 5 * S), 1.8 * S, .5, hot ? RED : ON); }
+        C.vu = (C.vu || 0); const an = -Math.PI / 2 - .7 + 1.4 * Math.min(1, lv * 1.1 + Math.sin(T * 9) * .03);
+        line(px, py, px + Math.cos(an) * (R - 8 * S), py + Math.sin(an) * (R - 8 * S), 5 * S, 1.7 * S, .7, ON2); dot(px, py, 5 * S, .7); },
+    ],
+    electronic: [
+      () => {  // A: a strobe beam sweeping round from the centre, spinning faster with the bass
+        const an0 = T * (.8 + lv * 2.4);
+        for (let b = 0; b < 2; b++) for (let k = 0; k < 7; k++) { const an = an0 + b * Math.PI + (k - 3) * .05;
+          for (let r = 55 * S; r < 205 * S; r += 8 * S) dot(cx + Math.cos(an) * r, cy + Math.sin(an) * r, 2 * S, (.4 - Math.abs(k - 3) * .1) * (.9 + lv * .6), CREAM); } },
+      () => {  // B: a floor of squares flashing in patterns on the beat
+        const step = Math.floor(T * (2 + lv * 4)), N = 9, cell = 44 * S;
+        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = cx + (i - 4) * cell, y = cy + (j - 4) * cell, h = hash1(i * 31 + j * 7 + step * 13);
+          if (h < .3 + lv * .25) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) dot(x + a * 9 * S, y + b * 9 * S, 2.4 * S, .3 + .25 * lv, CREAM); } },
+    ],
+    fan: [
+      () => {  // A: one sport at a time, by Pittsburgh's season; where seasons overlap it swaps every few minutes
+        const ss = fanSeasons(), s = ss[Math.floor(T / 150) % ss.length];
+        fanSport(s, cx, cy, 1); },
+      () => {  // B: all three, small, turning slowly round the code
+        ["football", "hockey", "baseball"].forEach((s, i) => { const an = T * .05 + i * Math.PI * 2 / 3 - Math.PI / 2; fanSport(s, cx + Math.cos(an) * 122 * S, cy + Math.sin(an) * 122 * S, .6); }); },
+    ],
+    indie: [() => {  // a misregistered second print of the rings, jumping on the beat
+      const st = Math.floor(T * (1.5 + lv * 2)), ox = (hash1(st) - .5) * 8 * S, oy = (hash1(st + 9) - .5) * 8 * S;
+      for (let R = 60 * S; R < 206 * S; R += 15 * S) { const n = Math.round(R * Math.PI * 2 / (9 * S)); for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2; dot(cx + ox + Math.cos(an) * R, cy + oy + Math.sin(an) * R, 1.6 * S, .22, "#5fb8ff"); } } }],
+    classical: [() => {  // a conductor's baton beating four, its tip leaving a fading trail
+      const bp = [[0, 60], [-80, 10], [80, 10], [0, -70]], sp = .9 + lv * .6;
+      for (let k = 0; k < 26; k++) { const tt = T * sp - k * .02, ph = ((tt % 4) + 4) % 4, i = Math.floor(ph), f = EASE.inOut ? EASE.inOut(ph - i) : ph - i, a0 = bp[i], a1 = bp[(i + 1) % 4];
+        dot(cx + (a0[0] + (a1[0] - a0[0]) * f) * S, cy - 20 * S + (a0[1] + (a1[1] - a0[1]) * f - Math.sin(f * Math.PI) * 30) * S, (3 - k * .08) * S, .6 * (1 - k / 26), CREAM); } }],
+    ambient: [() => {  // a slow tide line rising and falling across the plate
+      const yl = cy + 60 * S + Math.sin(T * .25) * 50 * S;
+      for (let x = cx - 205 * S; x < cx + 205 * S; x += 6 * S) { const y = yl + Math.sin(x * .02 / S + T * .5) * 8 * S; dot(x, y, 2 * S, .45, CREAM);
+        for (let yy = y + 10 * S; yy < cy + 205 * S; yy += 10 * S) dot(x, yy, 1.2 * S, .07); } }],
+    yumi: [() => {  // a palm swaying at the sunset's side, and a coupe's tail lights crossing the horizon now and then
+      const bx = cx + 92 * S, by = cy + 150 * S, sw = Math.sin(T * .8) * 8 * S, tx = cx + 104 * S + sw, ty = cy - 52 * S;
+      for (let i = 0; i <= 26; i++) { const q = i / 26; dot(bx + (tx - bx) * q + Math.sin(q * 2.4) * 10 * S * q, by + (ty - by) * q, 2.4 * S, .55, "#e0508c"); }
+      for (let f = 0; f < 6; f++) { const an = -Math.PI + f * Math.PI / 5 + Math.sin(T * 1.1 + f) * .08; for (let i = 1; i <= 9; i++) { const q = i / 9; dot(tx + Math.cos(an) * 46 * S * q, ty + Math.sin(an) * 18 * S * q + q * q * 22 * S, 2.2 * S, .55, "#e0508c"); } }
+      const p = (T / 9) % 1; if (p < .45) { const x = cx - 200 * S + p / .45 * 400 * S; for (let k = 0; k < 8; k++) dot(x - k * 5 * S, cy + 50 * S, (2.2 - k * .2) * S, .8 * (1 - k / 8), "#ff3a4a"); } }],
+    christmas: [() => {  // snow falling through the rings
+      for (let i = 0; i < 46; i++) { const p = (T * (.05 + (i % 5) * .01) + hash1(i) ) % 1; dot(cx - 205 * S + hash1(i * 3.1) * 410 * S + Math.sin(T + i) * 8 * S, cy - 210 * S + p * 420 * S, (1.4 + (i % 3) * .6) * S, .7, "#ffffff"); } }],
+    irie: [() => {  // a rising sun behind the code, its rays turning slowly
+      const sy = cy + 10 * S - Math.sin(T * .08) * 6 * S;
+      for (let k = 0; k < 16; k++) { const an = T * .12 + k * Math.PI / 8; for (let r = 60 * S; r < 150 * S; r += 8 * S) dot(cx + Math.cos(an) * r, sy + Math.sin(an) * r, 1.9 * S, .3 * (1 - (r - 60 * S) / (90 * S)) * (.6 + lv * .6), "#ffd23a"); }
+      for (let y = -50; y <= 50; y += 6) { const h = Math.sqrt(2500 - y * y); for (let x = -h; x <= h; x += 6) dot(cx + x * S, sy + y * S, 2 * S, .2, "#ffb43a"); } }],
+    nightride: [() => {  // a grid sinking to the horizon, scrolling toward you with the bass
+      const hz = cy + 40 * S, sc = (T * (.4 + lv * .8)) % 1;
+      for (let k = 0; k < 10; k++) { const q = (k + sc) / 10, y = hz + q * q * 170 * S; for (let x = cx - 205 * S; x < cx + 205 * S; x += 7 * S) dot(x, y, 1.5 * S, .12 + q * .35, "#ff4fd8"); }
+      for (let k = -8; k <= 8; k++) line(cx + k * 6 * S, hz, cx + k * 60 * S, cy + 210 * S, 8 * S, 1.4 * S, .25, "#ff4fd8"); }],
+    sleeping: [() => {  // a crescent moon and a few slowly blinking stars
+      const mx = cx + 96 * S, my = cy - 96 * S;
+      for (let y = -32; y <= 32; y += 5) for (let x = -32; x <= 32; x += 5) { if (x * x + y * y > 1024) continue; if ((x - 13) ** 2 + (y + 8) ** 2 < 800) continue; dot(mx + x * S, my + y * S, 2.2 * S, .6, CREAM); }
+      for (let i = 0; i < 12; i++) dot(cx + (hash1(i * 5.3) - .5) * 360 * S, cy + (hash1(i * 2.9) - .5) * 360 * S, 2.2 * S, .2 + .5 * Math.max(0, Math.sin(T * .4 + i * 2.1)), CREAM); }],
+    yeye: [() => sigil45(C, dot, line)], riviera: [() => sigil45(C, dot, line)],
+    disco70: [() => {  // a mirror ball at the top, glints wandering across the plate
+      const bx = cx, by = cy - 118 * S, R = 40 * S;
+      line(bx, cy - 210 * S, bx, by - R, 5 * S, 1.2 * S, .4);
+      for (let y = -R; y <= R; y += 7 * S) for (let x = -R; x <= R; x += 7 * S) { if (x * x + y * y > R * R) continue; const h = hash1(Math.round((x + T * 30 * S) / (7 * S)) * 17 + Math.round(y / (7 * S)) * 5); dot(bx + x, by + y, 2.6 * S, .25 + (h > .85 ? .6 : 0)); }
+      for (let i = 0; i < 14; i++) { const an = T * .3 + i * .45, r = 70 * S + hash1(i) * 130 * S; dot(cx + Math.cos(an) * r, cy + Math.sin(an) * r * .8, 2.4 * S, .25 + .45 * Math.max(0, Math.sin(T * 2 + i)), "#ffffff"); } }],
+    synth80: [() => {  // a VHS tracking band rolling down the plate
+      const p = (T / 6) % 1, y0 = cy - 220 * S + p * 440 * S;
+      for (let y = y0; y < y0 + 22 * S; y += 4 * S) { const off = (hash1(Math.floor(T * 20) + y) - .5) * 14 * S; for (let x = cx - 205 * S; x < cx + 205 * S; x += 5 * S) if (hash1(x * .37 + y + Math.floor(T * 24)) > .55) dot(x + off, y, 1.6 * S, .4, "#d8e8ff"); } }],
+  };
+  function fanSport(s, x, y, k) {  // a sport in dots at (x, y), scale k: 1 fills behind the code, under 1 sits small on the ring
+    const s2 = S * k, gold = "#ffffff", flash = .4 + .5 * Math.max(0, lv - .4) * 2;
+    if (s === "football") {
+      for (let i = 0; i < 40; i++) { const an = i / 40 * Math.PI * 2; dot(x + Math.cos(an) * 110 * s2, y + 60 * s2 + Math.sin(an) * 44 * s2, 2 * s2, .3); }
+      line(x - 40 * s2, y + 60 * s2, x + 40 * s2, y + 60 * s2, 5 * s2, 1.8 * s2, .55, "#ffffff");
+      for (let i = -3; i <= 3; i++) line(x + i * 12 * s2, y + 52 * s2, x + i * 12 * s2, y + 68 * s2, 4 * s2, 1.6 * s2, .55, "#ffffff");
+      if (k === 1) [[-70, -95], [0, -120], [70, -95]].forEach(([dx, dy], i) => star4(x + dx * s2, y + dy * s2, 20 * s2, flash * (.7 + .3 * Math.sin(T * 2 + i * 2)), gold));
+      else star4(x, y - 10 * s2, 20 * s2, flash, gold);
+    } else if (s === "hockey") {
+      if (k === 1) { for (let i = 0; i < 60; i++) { const an = i / 60 * Math.PI * 2; dot(x + Math.cos(an) * 170 * S, y + Math.sin(an) * 110 * S, 1.6 * S, .22); }
+        const an = T * (.5 + lv), px = x + Math.cos(an) * 150 * S, py = y + Math.sin(an) * 94 * S;
+        for (let t2 = 0; t2 < 6; t2++) { const a2 = an - t2 * .06; dot(x + Math.cos(a2) * 150 * S, y + Math.sin(a2) * 94 * S, (4 - t2 * .5) * S, .7 * (1 - t2 / 6), "#ffffff"); }
+        void px; void py; }
+      const sy = k === 1 ? y + 70 * s2 : y;
+      line(x - 50 * s2, sy - 40 * s2, x + 30 * s2, sy + 40 * s2, 5 * s2, 2 * s2, .55); line(x + 30 * s2, sy + 40 * s2, x + 52 * s2, sy + 40 * s2, 4 * s2, 2.2 * s2, .55);
+      line(x + 50 * s2, sy - 40 * s2, x - 30 * s2, sy + 40 * s2, 5 * s2, 2 * s2, .55); line(x - 30 * s2, sy + 40 * s2, x - 52 * s2, sy + 40 * s2, 4 * s2, 2.2 * s2, .55);
+      if (k !== 1) for (let i = 0; i < 9; i++) dot(x + (i - 4) * 2 * s2, y + 52 * s2, 2.4 * s2, .7, "#ffffff");
+    } else {
+      const R = (k === 1 ? 96 : 40) * S, rot = T * .3;
+      for (let i = 0; i < 48; i++) { const an = i / 48 * Math.PI * 2; dot(x + Math.cos(an) * R, y + Math.sin(an) * R, 1.8 * S, .3, "#ffffff"); }
+      for (const side of [-1, 1]) for (let i = 0; i < 14; i++) { const q = i / 13 - .5, an = rot + side * Math.PI / 2 + q * 1.6, rr = R * (.62 + .2 * Math.cos(q * 3)), sx = x + Math.cos(an) * rr, sy = y + Math.sin(an) * rr;
+        dot(sx - Math.sin(an) * 3 * S, sy + Math.cos(an) * 3 * S, 1.5 * S, .7, RED); dot(sx + Math.sin(an) * 3 * S, sy - Math.cos(an) * 3 * S, 1.5 * S, .7, RED); }
+      if (k === 1) { const run = Math.floor(T / 1.5) % 4; [[0, 160], [160, 0], [0, -160], [-160, 0]].forEach(([dx, dy], i) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) dot(x + dx * S + a * 5 * S, y + dy * S + b * 5 * S, 2 * S, i === run ? .85 : .25, i === run ? "#ffffff" : ON); }); }
+    }
+  }
+  (M[kind][v] || M[kind][0])();
+  g.restore(); g.globalAlpha = 1;
+}
+// The sigil sheet (v0.178): open the page with #sigils to see every motif side by side, moving, both variants where there
+// are two; tap anywhere to close. For Robert to pick variants by eye on his own devices
+function sigilSheet() {
+  const c = document.createElement("canvas"); c.id = "sigilSheet"; Object.assign(c.style, { position: "fixed", inset: 0, zIndex: 99999, background: "#0b0b0b", width: "100vw", height: "100vh" });
+  document.body.appendChild(c); c.onclick = () => { c.remove(); history.replaceState(null, "", location.pathname + location.search); };
+  const tiles = []; SIGIL_MOTIF_KINDS.forEach(k => { const id = order.find(i => { const t = themeOf(i); return t && t.name === k && STN[i].kind === "radio"; }) || order[0];
+    const n = SIGIL_VARIANT[k] != null ? 2 : 1; for (let v = 0; v < n; v++) tiles.push({ k, v, n, id, model: sigilModel(NAMES[id] || id) }); });
+  const FANPAL = { lit: "#ffb612", light: "#fff0b0", off: "#2a2108", edge: "#d9a017" };
+  const frame = t => { if (!c.isConnected) return;
+    const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1, cols = Math.max(1, Math.floor(W / 300)), size = Math.floor(W / cols), rows = Math.ceil(tiles.length / cols);
+    const fullH = rows * (size + 18); if (c.width !== W * dpr || c.height !== fullH * dpr) { c.width = W * dpr; c.height = fullH * dpr; c.style.height = fullH + "px"; c.style.position = "absolute"; c.style.top = scrollY + "px"; }
+    const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#0b0b0b"; g.fillRect(0, 0, W, fullH);
+    tiles.forEach((tl, i) => { const x = (i % cols) * size, y = Math.floor(i / cols) * (size + 18);
+      g.save(); g.translate(x, y + 18); const th = GENRE_THEMES[tl.k];
+      drawSigilOn(g, size, tl.model, null, th && th.dot || null, t, tl.k, tl.k === "fan" ? FANPAL : null, 1, t / 3000, tl.v); g.restore();
+      g.fillStyle = "#c9a050"; g.font = "15px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "top"; g.fillText(tl.k.toUpperCase() + (tl.n > 1 ? " " + "AB"[tl.v] : ""), x + 6, y + 2); });
+    requestAnimationFrame(frame); };
+  requestAnimationFrame(frame);
+}
+addEventListener("load", () => { if (location.hash === "#sigils") setTimeout(sigilSheet, 800); });
+function sigil45(C, dot, line) {  // a 45 rpm single: wide centre hole and its three-armed adapter, spinning with a sheen
+  const { S, cx, cy, T } = C, rot = T * 1.2;
+  for (let R = 62 * S; R < 200 * S; R += 9 * S) { const n = Math.round(R * Math.PI * 2 / (8 * S)); for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2, sheen = Math.max(0, Math.cos(an - rot) ) ** 8;
+    dot(cx + Math.cos(an) * R, cy + Math.sin(an) * R, 1.3 * S, .1 + .3 * sheen); } }
+  for (let k = 0; k < 3; k++) { const an = rot + k * Math.PI * 2 / 3; line(cx + Math.cos(an) * 12 * S, cy + Math.sin(an) * 12 * S, cx + Math.cos(an) * 52 * S, cy + Math.sin(an) * 52 * S, 5 * S, 2.2 * S, .35); }
 }
 function sigilRings(C, m, swell, kind, grow, flow) {
   const { g, size, S, cx, cy, T, lv, ON, ON2, OFF, style } = C;
