@@ -3,6 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
+- [ ] Decide the look: maps in the North Pole style (mockup sent 2026-12-07), and the displays on the map's grid at pitch 5 or 3 (try https://10skis.github.io/per-annum-sound/?pitch=5 and ?pitch=3). The displays follow whichever map look is chosen. Added 2026-12-07
 - [ ] Look over v0.173 to v0.183 on the Mac and iPhone: the genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs. On the phone, also try the reconnect: airplane mode for a few seconds mid-play. Added 2026-12-05
 
 ## Wishlist

@@ -4139,7 +4139,6 @@ function drawOffMap(g, w, h, t) {
   if (id === "christmas-vinyl") {
     // From above the pole: latitude rings and meridians, sea ice in slow drift, open leads between the floes
     cell((x, y, i, j) => { const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy), an = Math.atan2(dy, dx) + T * .01;
-      const pw = Math.hypot((dx - 8) / 1.4, dy + 8) + Math.sin(an * 5 + 1) * 3; if (pw < 26) return pw > 22 ? ["#86601f", 1.4] : sea(i, j);  // open water round the pole, its edge rimmed with ice (v0.187: was a black box)
       const ice = Math.sin(dx * .03 + T * .05) + Math.sin(dy * .045 - T * .04) + Math.sin((dx + dy) * .02 + 1.3) + hash2(i >> 2, j >> 2) * .8;
       if (Math.abs(r % 40 - 20) > 19.2 || (Math.abs(((an * 12 / Math.PI) % 1 + 1) % 1 - .5) > .485 && r > 14)) return ["#86601f", 1.6];  // the graticule
       return ice > 1.1 ? ["#ffb02e", 2.2] : ice > .5 ? ["#c8902a", 1.8] : sea(i, j); });  // floes as LOCAL's land, leads as its water
@@ -4904,8 +4903,7 @@ function drawLevel(t) {
   if (!fit) return;
   const [g, w, h] = fit;
   if (!(S && S.playing) && Math.max(...visLevels) < .02) return drawIdle(g, w, h);
-  g.font = "13px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "alphabetic";
-  LEVEL_DISPLAYS[lvlMode].draw(g, w, h, t, dt, L, R);
+  onMatrix("lvl", g, w, h, o => { o.font = "13px VT323, monospace"; o.textAlign = "left"; o.textBaseline = "alphabetic"; LEVEL_DISPLAYS[lvlMode].draw(o, w, h, t, dt, L, R); });
 }
 // The Level screen's displays (structure pass: the names and the draw code were a list and a chain of branches)
 function drawTrace(g, w, h, t, dt, L, R) {
@@ -5553,6 +5551,30 @@ function drawVisLabels() {
   });
 }
 ["vis", "fall", "visName0", "visName1"].forEach(id => $(id).addEventListener("click", e => cycleVis(+e.currentTarget.dataset.slot)));
+/* The map's grid for every display (v0.189, Robert: the visualisers should share the map's look). Each display still
+   draws as before, into an offscreen canvas; this pass reads it back on the map's grid (square dots on a fixed pitch,
+   each cell taking the brightest thing under it) and paints it in the map's steps: unlit cells a faint dot, then deep
+   amber, the land's tone, bright amber, and the highlight. Pitch 5 is the world map's, 3 is LOCAL's */
+let DISPLAY_PITCH = +(new URLSearchParams(location.search).get("pitch") || store.get("piRadioDisplayPitch", 0));  // off until Robert picks: try ?pitch=5 or ?pitch=3
+const MATRIX_BUF = {};
+function onMatrix(key, g, w, h, draw) {
+  if (!DISPLAY_PITCH) return draw(g);
+  const b = MATRIX_BUF[key] || (MATRIX_BUF[key] = document.createElement("canvas"));
+  if (b.width !== Math.ceil(w) || b.height !== Math.ceil(h)) { b.width = Math.ceil(w); b.height = Math.ceil(h); }
+  const o = b.getContext("2d", { willReadFrequently: true }); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, b.width, b.height);
+  draw(o);
+  const P = DISPLAY_PITCH, W = b.width, d = o.getImageData(0, 0, W, b.height).data, cols = Math.floor(w / P), rows = Math.floor(h / P), ox = (w - cols * P) / 2, oy = (h - rows * P) / 2;
+  const S3 = [.2, .5, .8], big = P >= 5 ? 3 : 2.2, small = P >= 5 ? 1.2 : 1;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    let v = 0;
+    for (const a of S3) for (const c of S3) { const x = Math.floor(ox + (i + a) * P), y = Math.floor(oy + (j + c) * P), k = (y * W + x) * 4, al = d[k + 3] / 255;
+      if (al) { const m = Math.max(d[k], d[k + 1], d[k + 2]) / 255 * al; if (m > v) v = m; } }
+    const x = ox + (i + .5) * P, y = oy + (j + .5) * P;
+    if (v < .07) { g.fillStyle = "#241907"; g.fillRect(x - small / 2, y - small / 2, small, small); continue; }
+    g.fillStyle = v < .22 ? "#4a3414" : v < .45 ? "#86601f" : v < .7 ? "#c4841f" : v < .9 ? "#ffb02e" : "#ffd27a";
+    const z = v < .22 ? big * .75 : big; g.fillRect(x - z / 2, y - z / 2, z, z);
+  }
+}
 function fitCanvas(c) {
   const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
   if (!w || !h) return null;
@@ -5900,7 +5922,7 @@ function drawVisScreen(c, slot, t) {
   const [g, w, h] = fit;
   if (!(S && S.playing) && Math.max(...visLevels) < .02) return drawIdle(g, w, h);
   const d = VIS_DISPLAYS[visMode[slot]];
-  d.draw(g, w, h, t, slot);
+  onMatrix("vis" + slot, g, w, h, o => d.draw(o, w, h, t, slot));
   if (d.dim) { g.save(); g.globalCompositeOperation = "destination-out"; g.globalAlpha = d.dim; g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.restore(); }
 }
 
