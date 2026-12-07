@@ -1821,7 +1821,7 @@ function sigilBehind(C, m, kind) {
 const SIGIL_VARIANT = { jazz: 1, talk: 1, electronic: 2, fan: 1, ambient: 1, indie: 0 };  // Robert's picks 2026-12-07: Jazz B, Talk B
 const SIGIL_PENDING = {};  // all picked by v0.182  // variants still to pick on the #sigils sheet (v0.181)
 // Live on the stations (v0.181): the picked and approved motifs. The rest show only on the #sigils sheet until Robert picks
-const SIGIL_LIVE = new Set(["jazz", "talk", "classical", "christmas", "irie", "nightride", "sleeping", "yeye", "riviera", "disco70", "electronic", "fan", "indie", "ambient", "yumi"]);  // v0.182: the second round
+const SIGIL_LIVE = new Set(["jazz", "talk", "classical", "christmas", "irie", "nightride", "sleeping", "yeye", "riviera", "disco70", "electronic", "fan", "indie", "ambient", "yumi", "synth80"]);  // v0.182: the second round
 const SIGIL_MOTIFS_LIVE = false;  // everything at once; superseded by SIGIL_LIVE
 const SIGIL_MOTIF_KINDS = ["jazz", "talk", "electronic", "fan", "indie", "classical", "ambient", "yumi", "christmas", "irie", "nightride", "sleeping", "yeye", "riviera", "disco70", "synth80"];
 function fanSeasons(d = new Date()) {  // Pittsburgh's seasons: Steelers September to January, Penguins October to April, Pirates April to September
@@ -1941,6 +1941,16 @@ function sigilMotif(C, m, kind, v) {
       for (let i = 0; i <= 60; i++) { const q = i / 60, x = bx + (tx - bx) * q + Math.sin(q * 2.6) * 7 * S, y = by + (ty - by) * q; put(x, y); if (q < .7) put(x + st, y); }
       for (let f = 0; f < 7; f++) { const an = -Math.PI * 1.08 + f * Math.PI * 1.16 / 6 + Math.sin(T * 1.1 + f) * .05, L = (34 + (f % 2) * 8) * S;
         for (let i = 1; i <= 24; i++) { const q = i / 24, x = tx + Math.cos(an) * L * q, y = ty + Math.sin(an) * L * .5 * q + q * q * 18 * S; put(x, y); if (q < .5) put(x, y + st * .6); } }
+      // v0.182: less bare: a smaller palm on the left, the sun's reflection broken up on the sea, a horizon, two gulls
+      const lx = cx - 66 * S, lby = cy + 46 * S, ltx = cx - 52 * S - sw * .7, lty = cy - 10 * S;
+      for (let i = 0; i <= 40; i++) { const q = i / 40; put(lx + (ltx - lx) * q - Math.sin(q * 2.6) * 5 * S, lby + (lty - lby) * q); }
+      for (let f = 0; f < 6; f++) { const an = -Math.PI * 1.08 + f * Math.PI * 1.16 / 5 + Math.sin(T * 1.2 + f * 1.7) * .05, L = (24 + (f % 2) * 6) * S;
+        for (let i = 1; i <= 18; i++) { const q = i / 18; put(ltx + Math.cos(an) * L * q, lty + Math.sin(an) * L * .5 * q + q * q * 13 * S); } }
+      for (let x = -118; x <= 118; x += 4) cells.add(Math.round(x * S / st) + "," + Math.round(46 * S / st));  // the horizon
+      for (let r = 0; r < 9; r++) { const y = cy + (52 + r * 7) * S, half = (44 - r * 4) * S * (1 + .12 * Math.sin(T * 1.5 + r)), dx = Math.sin(T * .9 + r * 1.3) * 6 * S;
+        for (let x = -half; x <= half; x += 4 * S) if (hash1(Math.floor(x / (4 * S)) * 7 + r * 13 + Math.floor(T * 3)) > .3) { g.globalAlpha = .45 * (1 - r / 10); g.fillStyle = r < 3 ? "#ffb36c" : "#ff6c8a"; g.fillRect(cx + x + dx - 1.2 * S, y - 1.2 * S, 2.6 * S, 2.6 * S); } }
+      for (let k = 0; k < 2; k++) { const gx = cx + ((T * (6 + k * 3) + k * 90) % 260 - 130) * S, gy = cy - (70 + k * 16) * S + Math.sin(T * .7 + k) * 4 * S, fl = Math.sin(T * 5 + k * 2) * 3 * S;
+        for (const sd of [-1, 1]) for (let i = 1; i <= 3; i++) flat(gx + sd * i * 3 * S, gy - (i === 2 ? fl : fl * .4) * (i / 3) - (i === 1 ? 1 : 0) * S, 1.2 * S, .7, "#ffd9c0"); }
       for (const k of cells) { const [i, j] = k.split(",").map(Number), x = cx + i * st, y = cy + j * st; g.globalAlpha = .55; g.fillStyle = y < cy ? "#ffb36c" : "#ff6c8a"; g.fillRect(x - 1.2 * S, y - 1.2 * S, 2.6 * S, 2.6 * S); }
       g.globalAlpha = 1;
       const p = (T / 9) % 1; if (p < .45) { const x = cx - 200 * S + p / .45 * 400 * S; for (let k = 0; k < 8; k++) dot(x - k * 5 * S, cy + 50 * S, (2.2 - k * .2) * S, .8 * (1 - k / 8), "#ff3a4a"); } }],

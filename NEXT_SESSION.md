@@ -15,8 +15,8 @@ First: whatever I say; otherwise "Up next" in order.
 ## Up next
 Rewritten from `TODO.md` at every wrap-up (since v0.181), so it never lags behind.
 
-1. **The 80s sigil:** look at the VHS motif's fuller animation on the #sigils sheet; on a go it joins the other live motifs (`SIGIL_LIVE`).
-2. **Look over v0.173 to v0.182 on the Mac and iPhone:** genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs (Jazz, Talk, Classical, Christmas, Irie, Nightride, Sleeping Pill, the 60s stations, Disco, Electronic, The Fan, Indie, Ambient, Yumi).
+1. **UX audit results:** pick which fixes to build from the audit in this session's log (`updates/2026-12-07-ux-audit.md` once written).
+2. **Look over v0.173 to v0.182 on the Mac and iPhone:** genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs (Jazz, Talk, Classical, Christmas, Irie, Nightride, Sleeping Pill, the 60s stations, Disco, Electronic, The Fan, Indie, Ambient, Yumi, the 80s).
 
 ## Where things are
 

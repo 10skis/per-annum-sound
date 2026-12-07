@@ -15,3 +15,8 @@
 | 80s | More robust animation | Rolling scanlines, a quicker tracking band that speeds with the music, a head-switching noise strip at the bottom, a tear across the picture every seven seconds with the OSD reading TRACKING and a meter, PLAY blinking, the counter running. Still on the #sigils sheet only |
 
 Every motif is live on stations except the 80s. Self-test clean (129 stations, 20 displays).
+
+## Follow-ups the same day
+- The #sigils sheet is a matrix at every width (two across on a phone), and tiles not yet live say TO CHECK. A comment cut the sheet's line on the first push and left it black; fixed the same hour. The sheet also opens from a link while the app is already open.
+- Robert approved everything else, so the 80s VHS motif is live; every motif is now live.
+- Yumi was bare beside the rest: a second, smaller palm on the left, a horizon, the sun's reflection breaking up on the sea, and two gulls drifting over, all in the sunset's dot print.
