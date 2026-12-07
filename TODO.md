@@ -3,6 +3,8 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
+- [ ] Pick Christmas Vinyl's sigil centre on https://10skis.github.io/per-annum-sound/?v=184#sigils: A tree, B village, C baubles (A is live meanwhile). Added 2026-12-07
+- [ ] Visualiser displays in SIM: rework 1, 3, 5, 6, 8, 9, 10 and 11 to match the newer animation (12, 2, 4 and 7 stay). Added 2026-12-07
 - [ ] Look over v0.173 to v0.183 on the Mac and iPhone: the genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs. On the phone, also try the reconnect: airplane mode for a few seconds mid-play. Added 2026-12-05
 
 ## Wishlist
