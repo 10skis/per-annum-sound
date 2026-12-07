@@ -3866,6 +3866,12 @@ const REGIONS = ["usa", "europe", "asia", "africa", "latam", "oceania"];  // one
 const REGION_LABEL = { usa: "USA", europe: "EUROPE", asia: "ASIA", africa: "AFRICA", latam: "LATIN AMERICA", oceania: "OCEANIA" };
 const MAP_ORDER = ["local", ...REGIONS, "world", "galaxy"];
 const MAP_PITCH = 5, reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* The North Pole style (v0.190, a trial for Robert to see in practice: ?maps=np, ?maps= to go back; remembered). The
+   look of Christmas Vinyl's LOCAL chart on every map: land filled in two tones on LOCAL's finer 3 px grid, its coast
+   in the mid tone, a graticule across a nearly bare sea; LOCAL cities with the ground filled, parks brightest and
+   major roads etched dark into it */
+const MAP_STYLE = (() => { const q = new URLSearchParams(location.search).get("maps"); if (q !== null) store.set("piRadioMapStyle", q); return q !== null ? q : store.get("piRadioMapStyle", ""); })();
+const NP = MAP_STYLE === "np";
 let mapRange = store.get("piRadioMapRange", "world"), mapSel = null, mapHits = [], mapBase = null, LAND = null, CITIES = [];
 // The world range drifts slowly (content moving left) until the pointer is over the map.
 let mapPan = 0, mapHover = false, mapT = 0, labelSpot = {}, labelP = {}, mapHoverKey = null;
@@ -3914,7 +3920,7 @@ function knock(g, draw) {
   g.globalCompositeOperation = op;
 }
 function mapBaseLayer(c, w, h, dpr) {
-  const key = [mapRange, w, h, dpr, mapRange === "local" ? localKey() : ""].join();  // colours are fixed; the glass is erased, so modes don't change it
+  const key = [mapRange, w, h, dpr, mapRange === "local" ? localKey() : "", MAP_STYLE].join();  // colours are fixed; the glass is erased, so modes don't change it
   if (mapBase && mapBase.key === key) return mapBase.canvas;
   const r = mapRange === "local" ? localRange() : RANGES[mapRange], off = document.createElement("canvas");
   off.width = w * dpr; off.height = h * dpr;
@@ -3932,11 +3938,21 @@ function mapBaseLayer(c, w, h, dpr) {
     mapBase.lines = lines; mapField.F = null;
   };
   if (mapRange === "local") { drawLocalBase(g, w, h); mapBase = { key, canvas: off, grid: { ox: LOCAL_PITCH / 2, oy: LOCAL_PITCH / 2, dx: LOCAL_PITCH, dy: LOCAL_PITCH, cols: Math.ceil(w / LOCAL_PITCH), rows: Math.ceil(h / LOCAL_PITCH), size: 2.2 } }; done(null); return off; }
-  const cols = Math.round(w / MAP_PITCH), rows = Math.floor(h / MAP_PITCH), px = w / cols;
-  const oy = (h - rows * MAP_PITCH) / 2 + MAP_PITCH / 2;
-  const grid = { ox: px / 2, oy, dx: px, dy: MAP_PITCH, cols, rows, size: 3 };  // where the dots sit, for the pin field
+  const MP = NP ? LOCAL_PITCH : MAP_PITCH, cols = Math.round(w / MP), rows = Math.floor(h / MP), px = w / cols;
+  const oy = (h - rows * MP) / 2 + MP / 2;
+  const grid = { ox: px / 2, oy, dx: px, dy: MP, cols, rows, size: NP ? 2.2 : 3 };  // where the dots sit, for the pin field
+  const landAt = (i, j) => { const x = (i + .5) * px, y = oy + j * MP; return isLand(r.lat0 - y / h * (r.lat0 - r.lat1), r.lon0 + x / w * (r.lon1 - r.lon0)); };
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const x = (i + .5) * px, y = oy + j * MAP_PITCH;
+    const x = (i + .5) * px, y = oy + j * MP;
+    if (NP) {  // the North Pole style: filled land in two tones, mid-tone coast, graticule, a nearly bare sea
+      const lon = r.lon0 + x / w * (r.lon1 - r.lon0), lat = r.lat0 - y / h * (r.lat0 - r.lat1), st = (r.lon1 - r.lon0) / cols;
+      if (landAt(i, j)) { const coast = !landAt(i - 1, j) || !landAt(i + 1, j) || !landAt(i, j - 1) || !landAt(i, j + 1);
+        const tex = Math.sin(x * .05) + Math.sin(y * .07 + 1) + Math.sin((x + y) * .03) + hash2(i >> 2, j >> 2) * .8, hi = !coast && tex > .6;
+        g.fillStyle = hi ? "#ffb02e" : "#c8902a"; const z = hi ? 2.2 : 1.8; g.fillRect(x - z / 2, y - z / 2, z, z); }
+      else if (Math.abs(((lon % r.grid) + r.grid) % r.grid) < st * .9 || Math.abs(((lat % r.grid) + r.grid) % r.grid) < st * .9 * h / w * 2.4) { g.fillStyle = "#86601f"; g.fillRect(x - .8, y - .8, 1.6, 1.6); }
+      else if ((i + j) % 3 === 0) { g.fillStyle = "#2a1d0a"; g.fillRect(x - .6, y - .6, 1.2, 1.2); }
+      continue;
+    }
     const lon = r.lon0 + x / w * (r.lon1 - r.lon0), lat = r.lat0 - y / h * (r.lat0 - r.lat1);
     const step = (r.lon1 - r.lon0) / cols;
     const onGrid = Math.abs(((lon % r.grid) + r.grid) % r.grid) < step || Math.abs(((lat % r.grid) + r.grid) % r.grid) < step * h / w * 2.4;
@@ -4215,6 +4231,15 @@ function drawLocalBase(g, w, h) {
   const at = (d, x, y, ch = 3) => d[(Math.min(water.canvas.height - 1, Math.floor(y)) * W + Math.min(W - 1, Math.floor(x))) * 4 + ch];
   for (let y = LOCAL_PITCH / 2; y < h; y += LOCAL_PITCH) for (let x = LOCAL_PITCH / 2; x < w; x += LOCAL_PITCH) {
     const rv = at(rd, x, y) ? at(rd, x, y, 0) : 0;
+    if (NP) {  // ground filled, parks brightest, water nearly bare, major roads etched dark
+      const i = Math.round(x / LOCAL_PITCH), j = Math.round(y / LOCAL_PITCH);
+      if (at(wd, x, y)) { if ((i + j) % 3 === 0) { g.fillStyle = "#2a1d0a"; g.fillRect(x - .6, y - .6, 1.2, 1.2); } continue; }
+      if (rv > 140) { g.fillStyle = "#2a1d0a"; g.fillRect(x - .6, y - .6, 1.2, 1.2); continue; }
+      if (rv) { g.fillStyle = "#86601f"; g.fillRect(x - .8, y - .8, 1.6, 1.6); continue; }
+      if (at(pd, x, y)) { g.fillStyle = "#ffd56a"; g.fillRect(x - 1.1, y - 1.1, 2.2, 2.2); continue; }
+      const tex = Math.sin(x * .05) + Math.sin(y * .07 + 1) + Math.sin((x + y) * .03) + hash2(i >> 2, j >> 2) * .8, hi = tex > .6;
+      g.fillStyle = hi ? "#ffb02e" : "#c8902a"; const z = hi ? 2.2 : 1.8; g.fillRect(x - z / 2, y - z / 2, z, z); continue;
+    }
     if (rv) { g.fillStyle = rv > 200 ? "#ffb02e" : rv > 140 ? "#c8902a" : "#86601f"; const z = rv > 200 ? 2.2 : 1.8; g.fillRect(x - z / 2, y - z / 2, z, z); continue; }
     if (at(wd, x, y)) { if ((Math.round(x / LOCAL_PITCH) + Math.round(y / LOCAL_PITCH)) % 3 === 0) { g.fillStyle = "#2a1d0a"; g.fillRect(x - .5, y - .5, 1.2, 1.2); } continue; }  // water: nearly bare glass
     if (at(pd, x, y)) { g.fillStyle = "#4a3616"; g.fillRect(x - .8, y - .8, 1.6, 1.6); continue; }
@@ -4903,7 +4928,8 @@ function drawLevel(t) {
   if (!fit) return;
   const [g, w, h] = fit;
   if (!(S && S.playing) && Math.max(...visLevels) < .02) return drawIdle(g, w, h);
-  onMatrix("lvl", g, w, h, o => { o.font = "13px VT323, monospace"; o.textAlign = "left"; o.textBaseline = "alphabetic"; LEVEL_DISPLAYS[lvlMode].draw(o, w, h, t, dt, L, R); });
+  g.font = "13px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+  LEVEL_DISPLAYS[lvlMode].draw(g, w, h, t, dt, L, R);
 }
 // The Level screen's displays (structure pass: the names and the draw code were a list and a chain of branches)
 function drawTrace(g, w, h, t, dt, L, R) {
@@ -5551,30 +5577,6 @@ function drawVisLabels() {
   });
 }
 ["vis", "fall", "visName0", "visName1"].forEach(id => $(id).addEventListener("click", e => cycleVis(+e.currentTarget.dataset.slot)));
-/* The map's grid for every display (v0.189, Robert: the visualisers should share the map's look). Each display still
-   draws as before, into an offscreen canvas; this pass reads it back on the map's grid (square dots on a fixed pitch,
-   each cell taking the brightest thing under it) and paints it in the map's steps: unlit cells a faint dot, then deep
-   amber, the land's tone, bright amber, and the highlight. Pitch 5 is the world map's, 3 is LOCAL's */
-let DISPLAY_PITCH = +(new URLSearchParams(location.search).get("pitch") || store.get("piRadioDisplayPitch", 0));  // off until Robert picks: try ?pitch=5 or ?pitch=3
-const MATRIX_BUF = {};
-function onMatrix(key, g, w, h, draw) {
-  if (!DISPLAY_PITCH) return draw(g);
-  const b = MATRIX_BUF[key] || (MATRIX_BUF[key] = document.createElement("canvas"));
-  if (b.width !== Math.ceil(w) || b.height !== Math.ceil(h)) { b.width = Math.ceil(w); b.height = Math.ceil(h); }
-  const o = b.getContext("2d", { willReadFrequently: true }); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, b.width, b.height);
-  draw(o);
-  const P = DISPLAY_PITCH, W = b.width, d = o.getImageData(0, 0, W, b.height).data, cols = Math.floor(w / P), rows = Math.floor(h / P), ox = (w - cols * P) / 2, oy = (h - rows * P) / 2;
-  const S3 = [.2, .5, .8], big = P >= 5 ? 3 : 2.2, small = P >= 5 ? 1.2 : 1;
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    let v = 0;
-    for (const a of S3) for (const c of S3) { const x = Math.floor(ox + (i + a) * P), y = Math.floor(oy + (j + c) * P), k = (y * W + x) * 4, al = d[k + 3] / 255;
-      if (al) { const m = Math.max(d[k], d[k + 1], d[k + 2]) / 255 * al; if (m > v) v = m; } }
-    const x = ox + (i + .5) * P, y = oy + (j + .5) * P;
-    if (v < .07) { g.fillStyle = "#241907"; g.fillRect(x - small / 2, y - small / 2, small, small); continue; }
-    g.fillStyle = v < .22 ? "#4a3414" : v < .45 ? "#86601f" : v < .7 ? "#c4841f" : v < .9 ? "#ffb02e" : "#ffd27a";
-    const z = v < .22 ? big * .75 : big; g.fillRect(x - z / 2, y - z / 2, z, z);
-  }
-}
 function fitCanvas(c) {
   const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
   if (!w || !h) return null;
@@ -5632,7 +5634,7 @@ function drawBars(g, w, h, t = performance.now(), slot = 2) {
     if (v >= st.pk[c]) { st.pk[c] = v; st.pv[c] = 0; } else { st.pv[c] += dt * 1.6; st.pk[c] = Math.max(v, st.pk[c] - st.pv[c] * dt); }
     const pk = Math.min(rows - 1, Math.round(st.pk[c] * rows)), x = c * (cw2 + g2);
     for (let j = 0; j < rows; j++) { const y = h - (j + 1) * rh - j * 2;
-      g.fillStyle = j === pk && pk >= lit ? "#e8b860" : j < lit ? tier(.3 + .65 * (j + 1) / Math.max(1, lit) * (.6 + .4 * j / rows)) : "#1a1206";
+      g.fillStyle = j === pk && pk >= lit ? "#ffd27a" : j < lit ? tier(.3 + .65 * (j + 1) / Math.max(1, lit) * (.6 + .4 * j / rows)) : TIERS[0];  // v0.190: the approved displays' five steps only
       g.fillRect(x, y, cw2, rh); }
   }
 }
@@ -5670,26 +5672,19 @@ function drawWaterfall(g, w, h) {
 }
 let scopeSm = null, scopeT = 0;
 function drawScope(g, w, h, t, slot = 0) {
-  // v0.185: a phosphor trace. The wave is built from the groove: the kick swings it low and slow, the bass walks its
-  // note, the snare and hats add grit on top; it holds still on the beat like a triggered scope, and what it drew a
-  // moment ago fades behind it. Steep parts draw fainter, as a real beam does when it moves fast
-  const st = visState[slot], b = phosphor(st, w, h, .22), mid = h / 2, amp = h * .42, n = Math.floor(w / 2);
-  const f0 = 1.5 + Math.sin(t / 9000) * .3;
+  // v0.190, after Spectrogram, Waterfall, VU and Ridges: square dots on a 4 px pitch in the five amber steps, steep
+  // steps joined by dimmer dots; no phosphor or glow. The calm wave from v0.187 stays
+  const pitch = 4, cols = Math.floor(w / pitch), mid = h / 2, amp = h * .42, f0 = 1.5 + Math.sin(t / 9000) * .3;
+  const lo = avgOf(visSmooth.slice(0, 8)), md = avgOf(visSmooth.slice(8, 20));
+  g.fillStyle = TIERS[1]; for (let x = 0; x < w; x += 8) g.fillRect(x, Math.round(mid), 2, 1);
   let prev = null;
-  for (let i = 0; i <= n; i++) {
-    const x = i / n * w, u = i / n * Math.PI * 2;
-    const lo = avgOf(visSmooth.slice(0, 8)), md = avgOf(visSmooth.slice(8, 20));  // v0.187: a slow, calm wave, no beat pulse or high grit
-    const y = (.35 + lo * .3) * Math.sin(u * f0 + t / 2400) + md * .25 * Math.sin(u * f0 * 2.5 + t / 1700) + .08 * groove.energy * Math.sin(u * 7 + t / 900);
-    const yy = mid - Math.max(-1, Math.min(1, y)) * amp;
-    if (prev) { const d = Math.hypot(x - prev[0], yy - prev[1]), steps = Math.max(1, Math.round(d / 1.5)), a = Math.max(.25, Math.min(1, 3 / d));
-      b.fillStyle = "#ffb02e"; b.globalAlpha = a;
-      for (let k = 1; k <= steps; k++) b.fillRect(prev[0] + (x - prev[0]) * k / steps - 1, prev[1] + (yy - prev[1]) * k / steps - 1, 2, 2); }
-    prev = [x, yy];
+  for (let i = 0; i < cols; i++) {
+    const u = i / cols * Math.PI * 2, y = (.35 + lo * .3) * Math.sin(u * f0 + t / 2400) + md * .25 * Math.sin(u * f0 * 2.5 + t / 1700) + .08 * groove.energy * Math.sin(u * 7 + t / 900);
+    const yy = Math.round((mid - Math.max(-1, Math.min(1, y)) * amp) / 2) * 2;
+    if (prev !== null) { g.fillStyle = TIERS[2]; for (let v = Math.min(prev, yy) + 3; v < Math.max(prev, yy); v += 3) g.fillRect(i * pitch, v, 2, 2); }
+    g.fillStyle = TIERS[4]; g.fillRect(i * pitch, yy, 3, 3);
+    prev = yy;
   }
-  b.globalAlpha = 1;
-  g.fillStyle = "#241907"; for (let x = 0; x < w; x += 8) g.fillRect(x, Math.round(mid), 2, 1); for (let x = 0; x < w; x += w / 10) for (let y = 0; y < h; y += 6) g.fillRect(Math.round(x), y, 1, 2);
-  g.drawImage(st.buf, 0, 0, w, h);
-  g.globalAlpha = .35; g.globalCompositeOperation = "lighter"; g.filter = "blur(2px)"; g.drawImage(st.buf, 0, 0, w, h); g.filter = "none"; g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;  // the glow
 }
 /* VU (v0.108): two meter faces side by side, each arc as wide as its half allows, the pivot just
    below the panel's edge like a real meter window (or lower in the panel when it's tall, as on a
@@ -5754,9 +5749,9 @@ function drawPolar(g, w, h, t, slot = 0) {
   for (let s2 = 0; s2 < spokes; s2++) {
     const lv = lvAt(s2), a = rot + s2 / spokes * Math.PI * 2, ux = Math.cos(a), uy = Math.sin(a), px = Math.hypot(ux * rx, uy * ry), n = Math.max(6, Math.floor(px * .67 / 4));
     for (let j = 0; j < n; j++) { const f = j / n, r = .3 + f * .7; if (f >= lv && j % 2) continue;
-      g.fillStyle = f < lv ? (f > lv - .08 ? "#ffe3b0" : tier(.4 + f * .6)) : "#1c1407"; g.fillRect(cx + ux * r * rx - 1, cy + uy * r * ry - 1, 2, 2); }
+      g.fillStyle = f < lv ? (f > lv - .08 ? "#ffd27a" : tier(.4 + f * .6)) : TIERS[0]; g.fillRect(Math.round(cx + ux * r * rx - 1), Math.round(cy + uy * r * ry - 1), 2, 2); }
   }
-  const cr = ry * .2; g.globalAlpha = .3; g.fillStyle = "#ffb02e";
+  const cr = ry * .2; g.fillStyle = TIERS[1];
   for (let y = -cr; y <= cr; y += 3) for (let x = -cr * rx / ry; x <= cr * rx / ry; x += 3) if ((x * ry / rx) ** 2 + y * y <= cr * cr) g.fillRect(cx + x - 1, cy + y - 1, 2, 2);
   g.globalAlpha = 1;
 }
@@ -5770,11 +5765,11 @@ function drawMirror(g, w, h, t) {
     for (let j = 0; j < half; j++) {
       const x = i * (bw + gap), dy = j * (ch + gap) + gap / 2, col = j === pk && pk > 0 ? "#ffd27a" : j < lit ? tier(.4 + j / half * .6) : "#1c1407";
       g.fillStyle = col; g.fillRect(x, h / 2 - dy - ch, bw, ch);
-      const rip = Math.sin(j * .9 - t / 380 + i * .15) * (.6 + j * .22);
-      g.globalAlpha = j < lit || j === pk ? .5 * (1 - j / half * .7) : .5; g.fillRect(x + rip, h / 2 + dy, bw, ch * .85); g.globalAlpha = 1;
+      const rip = Math.round(Math.sin(j * .9 - t / 380 + i * .15) * (.6 + j * .22));
+      g.fillStyle = j < lit || j === pk ? tier(Math.max(.13, (.4 + j / half * .6) * .55 * (1 - j / half * .5))) : TIERS[0]; g.fillRect(x + rip, h / 2 + dy, bw, ch);
     }
   }
-  g.fillStyle = "#ffd27a"; g.globalAlpha = .55; for (let x = 0; x < w; x += 3) g.fillRect(x, h / 2 - 1, 2, 1.5); g.globalAlpha = 1;
+  g.fillStyle = TIERS[2]; for (let x = 0; x < w; x += 3) g.fillRect(x, Math.round(h / 2) - 1, 2, 1);
 }
 /* Five more displays. Ridges: the recent history as stacked lines, front ones hiding those behind.
    Glyph Rain: the dial's glyphs falling, faster where that part of the spectrum is loud. Lissajous:
@@ -5802,14 +5797,6 @@ function grooveStep(t) {
       Math.min(1, (.7 - x * .45) * groove.energy + (x < .12 ? groove.kick * .12 : 0) + (x > .3 && x < .55 ? groove.snare * .08 : 0) + (x > .7 ? groove.hat * .08 : 0)
         + (Math.abs(x - .06 - groove.note * .012) < .04 ? .25 * groove.bass : 0) + .08 * Math.sin(t / 900 + i * 1.7) + .05 * Math.sin(t / 370 + i * 3.1));
     return src > v ? v + (src - v) * (1 - Math.exp(-visDt * 8)) : v + (src - v) * (1 - Math.exp(-visDt * 2.4)); });  // v0.187: gentler, no pulse
-}
-// A per-slot phosphor buffer: what was drawn fades instead of vanishing
-function phosphor(st, w, h, fade) {
-  const dpr = window.devicePixelRatio || 1;
-  if (!st.buf || st.buf.width !== Math.round(w * dpr) || st.buf.height !== Math.round(h * dpr)) { st.buf = document.createElement("canvas"); st.buf.width = Math.round(w * dpr); st.buf.height = Math.round(h * dpr); }
-  const b = st.buf.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0);
-  b.save(); b.globalCompositeOperation = "destination-out"; b.globalAlpha = fade; b.fillRect(0, 0, w, h); b.restore();
-  return b;
 }
 function tickState(st, t) { const dt = Math.min(100, t - (st.t || t)) / 1000; st.t = t; return dt; }
 function drawRidges(g, w, h, t, slot) {
@@ -5853,7 +5840,7 @@ function drawRain(g, w, h, t, slot) {
     for (let k = 0; k < d.len; k++) {
       const row = head - k; if (row < 0 || row >= rows) continue;
       const f = 1 - (k + sub) / d.len, gi = (i * 7 + row * 13 + Math.floor(t / (k === 0 ? 90 : 400 + k * 60) + i)) % DIAL_GLYPHS.length;
-      g.globalAlpha = Math.max(0, f) * (k === 0 ? 1 : .85) + d.flash * .4 * f; g.fillStyle = k === 0 ? "#fff3d6" : d.flash > .2 ? "#ffd27a" : tier(.25 + f * .75);
+      g.fillStyle = k === 0 ? "#ffe3b0" : tier(f);  // v0.190: the five steps, as the approved displays
       g.fillText(DIAL_GLYPHS[gi], i * cw + cw / 2, row * rh);
     }
   });
@@ -5872,7 +5859,7 @@ function drawLissajous(g, w, h, t, slot) {
   for (let i = 0; i < N; i++) {
     const th = i / N * Math.PI * 2, X = Math.sin(3 * th + t / 1300), Y = Math.sin(ra * th) * (1 - mix) + Math.sin(rb * th) * mix, Z = Math.cos(3 * th + t / 1300);
     const xr = X * Math.cos(spin) - Z * Math.sin(spin), zr = X * Math.sin(spin) + Z * Math.cos(spin), depth = (zr + 1) / 2, sc = .88 + depth * .24, sz = depth > .6 ? 3 : 2;
-    g.fillStyle = depth > .8 ? "#ffd27a" : depth > .45 ? "#ffb02e" : depth > .2 ? "#d0922a" : "#a8741f";
+    g.fillStyle = depth > .8 ? "#ffd27a" : depth > .45 ? TIERS[4] : depth > .2 ? TIERS[3] : TIERS[2];
     g.fillRect(Math.round(cx + xr * ax * sc - sz / 2), Math.round(cy + Y * ay * sc - sz / 2), sz, sz);
   }
 }
@@ -5893,8 +5880,8 @@ function drawStars(g, w, h, t, slot) {
     if (s[2] <= .03) { s.splice(0, 3, ...fresh()); continue; }
     const [x, y] = proj(s, s[2]), [px, py] = proj(s, Math.min(1, z0 + dt * st.v * 3)), near = 1 - s[2];
     if (x < -10 || x > w + 10 || y < -10 || y > h + 10) { s.splice(0, 3, ...fresh()); continue; }
-    g.strokeStyle = near > .8 ? "#ffe3b0" : tier(.2 + near * .8); g.lineWidth = .8 + near * 2; g.globalAlpha = .4 + near * .6;
-    g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
+    const L = Math.hypot(x - px, y - py), n = Math.max(1, Math.round(L / 3)), z = near > .7 ? 3 : 2;  // v0.190: the streak as square dots, brightest at the head
+    for (let q = 0; q <= n; q++) { g.fillStyle = q === 0 && near > .8 ? "#ffd27a" : tier((.25 + near * .75) * (1 - q / (n + 1) * .8)); g.fillRect(Math.round(x + (px - x) * q / n - z / 2), Math.round(y + (py - y) * q / n - z / 2), z, z); }
   }
   g.globalAlpha = 1;
 }
@@ -5910,8 +5897,8 @@ function drawTunnel(g, w, h, t, slot) {
     const n = Math.max(12, Math.floor(rx * .5));
     for (let i = 0; i < n; i++) {
       const a = i / n * Math.PI * 2 + twist, lv = visSmooth[Math.floor(Math.abs(((i / n) * 2 % 2) - 1) * (BANDS - 1))] || 0, on = (i / n * 2 % 1) < lv;
-      g.fillStyle = on ? tier(.35 + f * .65) : "#1c1407"; g.globalAlpha = fade;
-      const z = 1 + f * 2.2; g.fillRect(cx + Math.cos(a) * rx - z / 2, cy + Math.sin(a) * ry - z / 2, z, z);
+      g.fillStyle = on ? tier((.35 + f * .65) * fade) : (fade > .5 ? TIERS[0] : "transparent");
+      const z = f > .55 ? 3 : 2; g.fillRect(Math.round(cx + Math.cos(a) * rx - z / 2), Math.round(cy + Math.sin(a) * ry - z / 2), z, z);
     }
   }
   g.globalAlpha = 1;
@@ -5922,7 +5909,7 @@ function drawVisScreen(c, slot, t) {
   const [g, w, h] = fit;
   if (!(S && S.playing) && Math.max(...visLevels) < .02) return drawIdle(g, w, h);
   const d = VIS_DISPLAYS[visMode[slot]];
-  onMatrix("vis" + slot, g, w, h, o => d.draw(o, w, h, t, slot));
+  d.draw(g, w, h, t, slot);
   if (d.dim) { g.save(); g.globalCompositeOperation = "destination-out"; g.globalAlpha = d.dim; g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.restore(); }
 }
 
