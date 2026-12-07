@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.185: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.186: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.186 | 2026-12-07 | Christmas sigil: village with a smaller garland and baubles above (Robert's pick); Classical's baton with the stick, beat rings and a stave of notes | [update](updates/2026-12-07-christmas-classical.md) |
 | v0.185 | 2026-12-07 | Eight visualiser displays reworked on a shared groove model (Spectrogram, Waterfall, VU, Ridges kept); Indie's cassette inside the window and behind the rings | [update](updates/2026-12-07-visualisers.md) |
 | v0.184 | 2026-12-07 | Christmas sigil's centre filled (three to pick), Santa's flyover with a full team, imaginary LOCAL charts for the four online stations | [update](updates/2026-12-07-christmas-local.md) |
 | v0.183 | 2026-12-07 | UX audit fixes: auto-reconnect, NEXT on NO SIGNAL, Mutant Radio's new stream, persistent storage and a monthly backup reminder, bigger tap areas, help lines; Sleeping Pill's sigil filled out | [update](updates/2026-12-07-ux-fixes.md) |

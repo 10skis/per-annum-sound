@@ -1828,7 +1828,7 @@ function sigilBehind(C, m, kind) {
 // music. The rings, bloom, flow, land and code stay as they were. Jazz, Talk, Electronic and The Fan have two variants each
 // for Robert to pick by eye (`#sigils` opens them side by side); SIGIL_VARIANT holds the pick
 const SIGIL_VARIANT = { jazz: 1, talk: 1, electronic: 2, fan: 1, ambient: 1, indie: 0, christmas: 0 };  // Robert's picks 2026-12-07: Jazz B, Talk B
-const SIGIL_PENDING = { christmas: 3 };  // v0.184: Christmas's filled centre, three to pick from  // variants still to pick on the #sigils sheet (v0.181)
+const SIGIL_PENDING = {};  // v0.186: Christmas picked (B with a smaller C)  // variants still to pick on the #sigils sheet (v0.181)
 // Live on the stations (v0.181): the picked and approved motifs. The rest show only on the #sigils sheet until Robert picks
 const SIGIL_LIVE = new Set(["jazz", "talk", "classical", "christmas", "irie", "nightride", "sleeping", "yeye", "riviera", "disco70", "electronic", "fan", "indie", "ambient", "yumi", "synth80"]);  // v0.182: the second round
 const SIGIL_MOTIFS_LIVE = false;  // everything at once; superseded by SIGIL_LIVE
@@ -1930,10 +1930,21 @@ function sigilMotif(C, m, kind, v) {
             const px = Math.cos(a0) * r0 + (Math.cos(a1) * r1 - Math.cos(a0) * r0) * q, py = Math.sin(a0) * r0 + (Math.sin(a1) * r1 - Math.sin(a0) * r0) * q; void an; void rr;
             dot(cx + px + jx + ox, cy - 8 * S + py + jy + oy, 1.7 * S, a, col); } } },
     ],
-    classical: [() => {  // a conductor's baton beating four, its tip leaving a fading trail
-      const bp = [[0, 60], [-80, 10], [80, 10], [0, -70]], sp = .9 + lv * .6;
-      for (let k = 0; k < 26; k++) { const tt = T * sp - k * .02, ph = ((tt % 4) + 4) % 4, i = Math.floor(ph), f = EASE.inOut ? EASE.inOut(ph - i) : ph - i, a0 = bp[i], a1 = bp[(i + 1) % 4];
-        dot(cx + (a0[0] + (a1[0] - a0[0]) * f) * S, cy - 20 * S + (a0[1] + (a1[1] - a0[1]) * f - Math.sin(f * Math.PI) * 30) * S, (3 - k * .08) * S, .6 * (1 - k / 26), CREAM); } }],
+    classical: [() => {  // v0.186, in line with the rest: the baton still beats four with its trail (the core), now with the
+      // stick itself in the hand, a ring at each beat point where the beat lands, and a stave below where a note is
+      // written on every beat and scrolls away, the lines swaying with the music
+      const bp = [[0, 60], [-80, 10], [80, 10], [0, -70]], sp = .9 + lv * .6, beat = T * sp, at = (tt) => { const ph = ((tt % 4) + 4) % 4, i = Math.floor(ph), f = EASE.inOut ? EASE.inOut(ph - i) : ph - i, a0 = bp[i], a1 = bp[(i + 1) % 4];
+        return [cx + (a0[0] + (a1[0] - a0[0]) * f) * S, cy - 20 * S + (a0[1] + (a1[1] - a0[1]) * f - Math.sin(f * Math.PI) * 30) * S]; };
+      const s0 = cy + 58 * S, gap = 9 * S, half = 96 * S, lineY = (k, x) => s0 + k * gap + Math.sin(x * .02 / S + T * .7) * (1 + lv * 2) * S;
+      for (let k = 0; k < 5; k++) for (let x = -half; x <= half; x += 5 * S) flat(cx + x, lineY(k, x), 1.3 * S, .5 * (1 - Math.abs(x) / half * .5), CREAM);
+      for (let n = Math.floor(beat) - 10; n <= Math.floor(beat); n++) { const age = beat - n, x = half - 6 * S - age * 22 * S; if (x < -half) continue;
+        const step = Math.floor(hash1(n * 3.7) * 9), y = lineY(0, x) + (8 - step) * gap / 2, a = Math.min(1, age * 3) * (1 - Math.max(0, -x / half) * .9) * .85, up = step < 4;
+        for (let ex = -5; ex <= 5; ex += 2) for (let ey = -4; ey <= 4; ey += 2) if ((ex / 5.4) ** 2 + (ey / 3.8) ** 2 <= 1) flat(cx + x + ex * S, y + ey * S, 1.5 * S, a, "#ffffff");
+        for (let q = 1; q <= 7; q++) flat(cx + x + (up ? 5 : -5) * S, y + (up ? -q : q) * 4 * S, 1.2 * S, a, "#ffffff"); }
+      const ip = beat % 1; if (ip < .45) { const [ix, iy] = at(Math.floor(beat)), R = (4 + ip * 40) * S; for (let i = 0; i < 24; i++) { const an = i / 24 * Math.PI * 2; flat(ix + Math.cos(an) * R, iy + Math.sin(an) * R, 1.2 * S, (1 - ip / .45) * .6, CREAM); } }
+      for (let k = 0; k < 48; k++) { const [x, y] = at(beat - k * .028); dot(x, y, (3 - k * .05) * S, .7 * (1 - k / 48), CREAM); }
+      const [tx, ty] = at(beat), hx = cx + 70 * S, hy = cy + 30 * S, L = Math.hypot(hx - tx, hy - ty), ux = (hx - tx) / L, uy = (hy - ty) / L;
+      for (let q = 0; q <= 44; q += 3) flat(tx + ux * q * S, ty + uy * q * S, (1 + q / 44 * 1.2) * S, .85, q > 34 ? "#c9a070" : "#ffffff"); }],
     ambient: [  // reworked (v0.181)
       () => {  // A: a breath: a soft disc of light swelling and settling, about ten seconds a breath
         const br = .5 - .5 * Math.cos(T * Math.PI * 2 / 10), R = (50 + 70 * br) * S;
@@ -1963,24 +1974,13 @@ function sigilMotif(C, m, kind, v) {
       for (const k of cells) { const [i, j] = k.split(",").map(Number), x = cx + i * st, y = cy + j * st; g.globalAlpha = .55; g.fillStyle = y < cy ? "#ffb36c" : "#ff6c8a"; g.fillRect(x - 1.2 * S, y - 1.2 * S, 2.6 * S, 2.6 * S); }
       g.globalAlpha = 1;
       const p = (T / 9) % 1; if (p < .45) { const x = cx - 200 * S + p / .45 * 400 * S; for (let k = 0; k < 8; k++) dot(x - k * 5 * S, cy + 50 * S, (2.2 - k * .2) * S, .8 * (1 - k / 8), "#ff3a4a"); } }],
-    christmas: [  // v0.184: the centre filled; three to pick from, each with the snow falling through
-      () => {  // A: a tree behind the code, its lights twinkling in turn, the star on top glowing, presents at its foot
-        snowFall();
-        const top = cy - 112 * S, base = cy + 82 * S, GREEN = "#3fae5a";
-        for (let y = top + 10 * S; y < base; y += 6 * S) { const f = (y - top) / (base - top), tier = (f * 3) % 1, half = (18 + f * 62 + tier * 16) * S;
-          for (let x = -half; x <= half; x += 6 * S) flat(cx + x, y, 1.7 * S, .38 + .12 * hash1(x * 3 + y), GREEN); }
-        const COLS = ["#e0483a", "#ffd56a", "#4f86e0", "#ffffff"];
-        for (let i = 0; i < 34; i++) { const f = .08 + hash1(i * 2.3) * .9, y = top + f * (base - top), half = (18 + f * 62 + ((f * 3) % 1) * 16) * S * .9, x = cx + (hash1(i * 5.7) * 2 - 1) * half, on = Math.sin(T * 2.2 + i * 1.7) > -.2;
-          flat(x, y, (on ? 2.6 : 1.8) * S, on ? 1 : .35, COLS[i % 4]); if (on) { g.globalAlpha = .18; g.fillStyle = COLS[i % 4]; g.beginPath(); g.arc(x, y, 6 * S, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; } }
-        const gl = .7 + .3 * Math.sin(T * 1.5); star4(cx, top - 2 * S, 16 * S, gl, "#ffd56a");
-        for (let y = base; y < base + 14 * S; y += 5 * S) for (let x = -8; x <= 8; x += 5) flat(cx + x * S, y, 1.7 * S, .5, "#8a5a2a");
-        [[-46, "#e0483a", "#ffd56a"], [36, "#4f86e0", "#ffffff"], [-20, "#ffd56a", "#e0483a"]].forEach(([dx, col, rib], k) => { const w = (k === 2 ? 14 : 20) * S, hh = (k === 2 ? 12 : 16) * S, x0 = cx + dx * S, y0 = base + 22 * S - hh;
-          for (let y = 0; y <= hh; y += 4 * S) for (let x = 0; x <= w; x += 4 * S) flat(x0 + x, y0 + y, 1.6 * S, .8, Math.abs(x - w / 2) < 2.5 * S || Math.abs(y - hh / 2) < 2.5 * S ? rib : col); }); },
-      () => {  // B: a snowy village under a big moon: rooftops with lit windows, chimney smoke, the sleigh crossing the moon now and then
-        snowFall();
-        const mx = cx - 44 * S, my = cy - 74 * S, MR = 34 * S;
+    christmas: [() => {  // v0.186, Robert's pick: B's snowy village under the moon, with C's garland and baubles hung above it,
+      // smaller than in the preview; snow through it all
+  // B: a snowy village under a big moon: rooftops with lit windows, chimney smoke, the sleigh crossing the moon now and then
+      snowFall();
+        const mx = cx - 74 * S, my = cy - 48 * S, MR = 20 * S;  // smaller and lower-left, clear of the garland (v0.186)
         for (let y = -MR; y <= MR; y += 4 * S) for (let x = -MR; x <= MR; x += 4 * S) if (x * x + y * y <= MR * MR) flat(mx + x, my + y, 1.6 * S, .55, CREAM);
-        const sp = (T / 12) % 1; if (sp < .35) { const q = sp / .35, sx = mx - 90 * S + q * 180 * S, sy = my + 6 * S - Math.sin(q * Math.PI) * 10 * S;
+        const sp = (T / 12) % 1; if (sp < .35) { const q = sp / .35, sx = mx - 70 * S + q * 140 * S, sy = my + 6 * S - Math.sin(q * Math.PI) * 10 * S;
           for (let k = 0; k < 4; k++) { flat(sx + (8 + k * 9) * S, sy - 2 * S, 2.2 * S, .95, "#0b0805"); flat(sx + (8 + k * 9) * S, sy + 2 * S, 1.6 * S, .95, "#0b0805"); }
           for (let x = -10; x <= 2; x += 3) for (let y = -4; y <= 2; y += 3) flat(sx + x * S, sy + y * S, 2 * S, .95, "#0b0805"); flat(sx + 46 * S, sy - 3 * S, 1.8 * S, Math.floor(T * 3) % 2 ? 1 : .4, "#ff3a2a"); }
         const houses = [[-96, 30, 26], [-58, 36, 34], [-14, 30, 28], [26, 40, 38], [72, 30, 26]], ground = cy + 104 * S;
@@ -1989,18 +1989,18 @@ function sigilMotif(C, m, kind, v) {
             flat(x0 + x, ground - y, 1.6 * S, win ? .7 + .3 * Math.sin(T * 2 + k * 3 + x) : .35, win ? "#ffcf7a" : "#c9b89a"); }
           for (let r = 0; r <= roof; r += 4 * S) for (let x = r; x <= W - r; x += 4 * S) flat(x0 + x, ground - H - r, 1.6 * S, .75, "#ffffff");  // snow on the roof
           if (k % 2 === 0) for (let i = 0; i < 7; i++) { const p = (T * .18 + i / 7 + k * .3) % 1; flat(x0 + W * .75 + Math.sin(p * 6 + k) * 5 * S * p, ground - H - roof * .5 - p * 60 * S, (1.4 + p * 2) * S, .45 * (1 - p), CREAM); } });
-        for (let x = -118; x <= 118; x += 4) flat(cx + x * S, ground + 4 * S, 1.6 * S, .7, "#ffffff"); },
-      () => {  // C: a garland across the top and baubles hanging from it, swaying on their strings, light catching them as they turn
-        snowFall();
-        const sag = x => cy - 96 * S + (1 - (x / 118) ** 2) * 26 * S;
-        for (let x = -118; x <= 118; x += 4) { const y = sag(x); flat(cx + x * S, y, 2 * S, .7, "#3fae5a"); flat(cx + x * S, y - 3 * S, 1.6 * S, .5, "#2a7a40"); if ((x + 118) % 24 === 0) flat(cx + x * S, y + 2 * S, 2.2 * S, Math.sin(T * 2 + x) > 0 ? 1 : .4, x % 48 ? "#ffd56a" : "#e0483a"); }
-        [[-80, 52, "#e0483a", 15], [-40, 86, "#ffd56a", 19], [4, 64, "#4f86e0", 16], [46, 96, "#e0483a", 21], [86, 50, "#c9d6e6", 14]].forEach(([dx, len, col, R], k) => {
+        for (let x = -118; x <= 118; x += 4) flat(cx + x * S, ground + 4 * S, 1.6 * S, .7, "#ffffff"); 
+      {  // C: a garland across the top and baubles hanging from it, swaying on their strings, light catching them as they turn
+        
+        const sag = x => cy - 112 * S + (1 - (x / 96) ** 2) * 16 * S;  // v0.186: smaller than the preview, above the village
+        for (let x = -96; x <= 96; x += 4) { const y = sag(x); flat(cx + x * S, y, 2 * S, .7, "#3fae5a"); flat(cx + x * S, y - 3 * S, 1.6 * S, .5, "#2a7a40"); if ((x + 96) % 24 === 0) flat(cx + x * S, y + 2 * S, 2.2 * S, Math.sin(T * 2 + x) > 0 ? 1 : .4, x % 48 ? "#ffd56a" : "#e0483a"); }
+        [[-36, 26, "#ffd56a", 9], [-6, 40, "#e0483a", 11], [24, 30, "#4f86e0", 9], [52, 44, "#e0483a", 12], [78, 24, "#c9d6e6", 8]].forEach(([dx, len, col, R], k) => {
           const ax = cx + dx * S, ay = sag(dx), sw = Math.sin(T * (.9 + k * .13) + k * 1.9) * .12, bx = ax + Math.sin(sw) * len * S, by = ay + Math.cos(sw) * len * S, r = R * S;
           for (let q = 0; q < 1; q += .1) flat(ax + (bx - ax) * q, ay + (by - ay) * q, .9 * S, .5, CREAM);
-          for (let x = -3; x <= 3; x += 3) flat(bx + x * S, by - r - 2 * S, 1.6 * S, .9, "#ffd56a");
-          for (let y = -r; y <= r; y += 4 * S) for (let x = -r; x <= r; x += 4 * S) { const d = (x * x + y * y) / (r * r); if (d > 1) continue;
-            const lit = Math.max(0, (-x * Math.cos(T * .8 + k) - y) / r); flat(bx + x, by + y, 1.7 * S, .5 + lit * .5, lit > .85 ? "#ffffff" : col); } }); },
-    ],
+          for (let x = -2; x <= 2; x += 2) flat(bx + x * S, by - r - 1.5 * S, 1.3 * S, .9, "#ffd56a");
+          for (let y = -r; y <= r; y += 3 * S) for (let x = -r; x <= r; x += 3 * S) { const d = (x * x + y * y) / (r * r); if (d > 1) continue;
+            const lit = Math.max(0, (-x * Math.cos(T * .8 + k) - y) / r); flat(bx + x, by + y, 1.4 * S, .5 + lit * .5, lit > .85 ? "#ffffff" : col); } }); }
+    }],
     irie: [() => {  // a rising sun behind the code, its rays turning slowly
       const sy = cy + 10 * S - Math.sin(T * .08) * 6 * S;
       for (let k = 0; k < 16; k++) { const an = T * .12 + k * Math.PI / 8; for (let r = 60 * S; r < 150 * S; r += 8 * S) dot(cx + Math.cos(an) * r, sy + Math.sin(an) * r, 1.9 * S, .3 * (1 - (r - 60 * S) / (90 * S)) * (.6 + lv * .6), "#ffd23a"); }
