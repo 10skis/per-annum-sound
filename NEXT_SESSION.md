@@ -5,7 +5,7 @@ Paste the block below into a new Claude Code chat (working directory `~/Document
 ```
 Picking up Per Annum Sound, my internet-radio web app, in ~/Documents/per-annum-sound. Read HANDOFF.md, the top of VERSION_CONTROL.md and NEXT_SESSION.md "Up next". Don't read every update file, and don't read all of app/static/index.html: grep for what you need (CITY_PLANS, SKY_SHAPES, CITY_LIFE, SHAPE_LIFE, MOTION, HOLIDAYS, HOL_FX, FX.city, buildCity).
 
-Where it stands: v0.180 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
+Where it stands: v0.181 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
 
 How I want to work: build straight into the app, check it in the browser, push and revise. Retro-analog, tactile, alive: things should move with real time, weather and the music, never feel like an overlay. Keep replies short and save credits: targeted greps, no full-file reads, one browser check per change.
 
@@ -13,15 +13,16 @@ First: whatever I say; otherwise "Up next" in order.
 ```
 
 ## Up next
+Rewritten from `TODO.md` at every wrap-up (since v0.181), so it never lags behind.
 
-1. **Watch v0.143-0.147 on the Mac and phone**: Ambient stations smooth again, headphone buttons, the temperature key, mixtape scenes, sigil bloom, the new board groups, continent maps, The Fan. Then the city life and holidays (v0.136-0.139): Christmas lights are on now in most cities; on the Mac at dusk in a few cities (New Orleans, Havana, Nashville, Accra) and say what to tune. Austin changes with the season: bats March to October, grackles at dusk November to February, the Zilker tree in December.
-3. **Small checks** (in `TODO.md`): confirm La 2x4, Radio Laikorempetiko, KCAW and KKCR by ear; retry Radiónica; iPhone checks.
+1. **Sigil picks on the #sigils sheet:** Electronic (A, B or C), Ambient (A or B), Indie (A or B), and a yes or tweak on the reworked Fan B, Yumi's palm and the 80s VHS band. Each goes live once settled (`SIGIL_LIVE`, `SIGIL_VARIANT`, `SIGIL_PENDING`).
+2. **Look over v0.173 to v0.181 on the Mac and iPhone:** genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs (Jazz, Talk, Classical, Christmas, Irie, Nightride, Sleeping Pill, the 60s stations, Disco).
 
 ## Where things are
 
 | Field | Value |
 |---|---|
-| Version | v0.180 (2026-12-07) |
+| Version | v0.181 (2026-12-07) |
 | Live site | https://10skis.github.io/per-annum-sound/, deployed on every push to `main` |
 | Rules and traps | `HANDOFF.md` |
 | History | `VERSION_CONTROL.md`, `updates/` |
@@ -30,37 +31,19 @@ First: whatever I say; otherwise "Up next" in order.
 | Self-test | copy `app/dev/selftest.js` to `app/web/_selftest.js`, load it in the page, run `selfTest.core()`; delete the copy before committing |
 | City gallery | in the page: build each city with `buildCity({W, H, u: {left: W/2 - 4, right: W/2 + 4, top: 0}, outside: () => true}, name, H - 6, .85)` and draw `C.cells` side by side to review skylines |
 
-## Last run (v0.68 to v0.101, 2026-11-04 to 06)
+## Last run (v0.173 to v0.181, 2026-12-05 to 07)
 
 | Version | Change |
 |---|---|
-| v0.68 | 13 worldwide stations (79 in all); each group sorted by place |
-| v0.69 | Map switch order; two-way switches chamfered |
-| v0.70 | Map ranges USA, EUROPE, TERRA, GALAXY; galaxy view built in |
-| v0.71 | Borders, state lines, rivers and lakes on USA and EUROPE (desktop only since v0.73) |
-| v0.72 | NGT is Solarized dark; DSK panel corners fixed |
-| v0.73 | Galaxy zooms and pans; no geography on phone maps |
-| v0.74 | Signal panel drops the Day & night and listening headings |
-| v0.75 to v0.77 | Dial: full-circle ring, caret drawn without pixel rounding, tree centred |
-| v0.77 to v0.78 | Panel name tabs removed; padding evened out |
-| v0.79 | Lunar, Eclipse and Solar modes, Eclipse tint slider, brightness, display panel |
-| v0.80 | Display panel opens without flickering |
-| v0.81 | Fluid fits its panel |
-| v0.82 | Station search |
-| v0.83 | Lunar and Solar tint strips |
-| v0.84 | Lunar black to grey; taller Level panel |
-| v0.85 | Solid controls and board |
-| v0.86 to v0.87 | Textured plate behind the controls, in the panels' glass and lined up with them |
-| v0.88 | Code review fixes (ten) |
-| v0.89 | Power-off dim; Level grid |
-| v0.90 to v0.91 | Sparse dots in the now-playing panel; grid behind the spectrum |
-| v0.92 | Galaxy matches Terra |
-| v0.93, v0.96-0.101 | Power down/up: a flicker, then a smooth fall and warm-up; PLAY/STOP and the visualisers dim and warm up with the rest; PLAY breathes on standby |
-| v0.94 | Dots on the station list |
-| v0.95 | Amber-to-green colour setting |
+| v0.173 | Six genre dot styles, Irie's sea, the Christmas forest, structure pass |
+| v0.174 to v0.175 | The Fan: Mellon Arena; stadiums moved into the band's gap |
+| v0.176 to v0.177 | Fact card opens twice as fast; letters start while it opens |
+| v0.178 | Sigil motifs for every genre and special station, on the #sigils sheet |
+| v0.179 | Centre window so the quieter motifs read |
+| v0.180 | AI protection: licence, noai tag, crawler block at 10skis.github.io |
+| v0.181 | Jazz B and Talk B picked, ten motifs live; new Electronic, Ambient and Indie variants; Fan B, Yumi palm and VHS band reworked |
 
 ## Worth doing next (Robert's call)
 
-- Add the new address to the iPhone Home Screen, then check (haptics, notch, Spectrum/Level swipe).
 - Nine more dial glyphs so every station has its own.
 - Open questions in `HANDOFF.md`: Oroko Radio's hiatus, the Chillhop name.

@@ -1818,8 +1818,11 @@ function sigilBehind(C, m, kind) {
 // Sigil motifs (v0.178): one motif per genre and special station, in dots, behind the rings and the code, moving with the
 // music. The rings, bloom, flow, land and code stay as they were. Jazz, Talk, Electronic and The Fan have two variants each
 // for Robert to pick by eye (`#sigils` opens them side by side); SIGIL_VARIANT holds the pick
-const SIGIL_VARIANT = { jazz: 0, talk: 0, electronic: 0, fan: 0 };
-const SIGIL_MOTIFS_LIVE = false;  // on once the variants are picked
+const SIGIL_VARIANT = { jazz: 1, talk: 1, electronic: 0, fan: 1, ambient: 0, indie: 0 };  // Robert's picks 2026-12-07: Jazz B, Talk B
+const SIGIL_PENDING = { electronic: 3, ambient: 2, indie: 2 };  // variants still to pick on the #sigils sheet (v0.181)
+// Live on the stations (v0.181): the picked and approved motifs. The rest show only on the #sigils sheet until Robert picks
+const SIGIL_LIVE = new Set(["jazz", "talk", "classical", "christmas", "irie", "nightride", "sleeping", "yeye", "riviera", "disco70"]);
+const SIGIL_MOTIFS_LIVE = false;  // everything at once; superseded by SIGIL_LIVE
 const SIGIL_MOTIF_KINDS = ["jazz", "talk", "electronic", "fan", "indie", "classical", "ambient", "yumi", "christmas", "irie", "nightride", "sleeping", "yeye", "riviera", "disco70", "synth80"];
 function fanSeasons(d = new Date()) {  // Pittsburgh's seasons: Steelers September to January, Penguins October to April, Pirates April to September
   const mo = d.getMonth(), out = [];
@@ -1831,11 +1834,11 @@ function fanSeasons(d = new Date()) {  // Pittsburgh's seasons: Steelers Septemb
 // A motif gets a window (v0.179): the inner rings stay out of a round area behind the code, so the motif lives there and the
 // outer rings stay as they are. Drawn over packed rings, the quieter motifs were lost (v0.178)
 const SIGIL_WINDOW = 132;
-const sigilHasMotif = (kind, v) => SIGIL_MOTIF_KINDS.includes(kind) && (v != null || SIGIL_MOTIFS_LIVE);
+const sigilHasMotif = (kind, v) => SIGIL_MOTIF_KINDS.includes(kind) && (v != null || SIGIL_MOTIFS_LIVE || SIGIL_LIVE.has(kind));
 function sigilMotif(C, m, kind, v) {
   const { g, S, cx, cy, T, lv, ON, ON2, INK } = C;
   if (!sigilHasMotif(kind, v)) return;  // only the #sigils sheet shows them until Robert picks
-  { const R = (SIGIL_WINDOW + 18) * S, gr = g.createRadialGradient(cx, cy, 0, cx, cy, R);  // the window's floor: the matrix dims under it
+  if (kind !== "yumi") { const R = (SIGIL_WINDOW + 18) * S, gr = g.createRadialGradient(cx, cy, 0, cx, cy, R);  // the window's floor: the matrix dims under it
     gr.addColorStop(0, "rgba(5,4,3,.55)"); gr.addColorStop(.75, "rgba(5,4,3,.4)"); gr.addColorStop(1, "rgba(5,4,3,0)");
     g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill(); }
   v = v == null ? (SIGIL_VARIANT[kind] || 0) : v;
@@ -1843,6 +1846,7 @@ function sigilMotif(C, m, kind, v) {
   // dots alone were lost (first pass of v0.178)
   const dot = (x, y, r, a, col = ON) => { if (a <= 0) return; g.globalAlpha = Math.min(.85, a * 1.4); g.fillStyle = "#050403"; g.beginPath(); g.arc(x, y, r * 2.1, 0, Math.PI * 2); g.fill();
     g.globalAlpha = Math.min(1, a * 2); g.fillStyle = col; g.beginPath(); g.arc(x, y, r * 1.1, 0, Math.PI * 2); g.fill(); };
+  const flat = (x, y, r, a, col) => { if (a <= 0) return; g.globalAlpha = Math.min(1, a); g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
   const line = (x0, y0, x1, y1, step, r, a, col) => { const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / step)); for (let i = 0; i <= n; i++) dot(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, r, a, col); };
   const star4 = (x, y, R, a, col) => { for (let k = 0; k < 4; k++) { const an = k * Math.PI / 2; for (let i = 1; i <= 5; i++) { const q = i / 5; dot(x + Math.cos(an) * R * q, y + Math.sin(an) * R * q, 2.2 * S * (1.3 - q), a, col); } } dot(x, y, 3 * S, a, col); };
   const RED = "#e0483a", CREAM = "#fff3d6";  // motifs draw in cream: in the rings' own amber they vanished
@@ -1872,38 +1876,68 @@ function sigilMotif(C, m, kind, v) {
         C.vu = (C.vu || 0); const an = -Math.PI / 2 - .7 + 1.4 * Math.min(1, lv * 1.1 + Math.sin(T * 9) * .03);
         line(px, py, px + Math.cos(an) * (R - 8 * S), py + Math.sin(an) * (R - 8 * S), 5 * S, 1.7 * S, .7, ON2); dot(px, py, 5 * S, .7); },
     ],
-    electronic: [
-      () => {  // A: a strobe beam sweeping round from the centre, spinning faster with the bass
-        const an0 = T * (.8 + lv * 2.4);
-        for (let b = 0; b < 2; b++) for (let k = 0; k < 7; k++) { const an = an0 + b * Math.PI + (k - 3) * .05;
-          for (let r = 55 * S; r < 205 * S; r += 8 * S) dot(cx + Math.cos(an) * r, cy + Math.sin(an) * r, 2 * S, (.4 - Math.abs(k - 3) * .1) * (.9 + lv * .6), CREAM); } },
-      () => {  // B: a floor of squares flashing in patterns on the beat
-        const step = Math.floor(T * (2 + lv * 4)), N = 9, cell = 44 * S;
-        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = cx + (i - 4) * cell, y = cy + (j - 4) * cell, h = hash1(i * 31 + j * 7 + step * 13);
-          if (h < .3 + lv * .25) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) dot(x + a * 9 * S, y + b * 9 * S, 2.4 * S, .3 + .25 * lv, CREAM); } },
+    electronic: [  // back to the drawing board (v0.181): three new ideas
+      () => {  // A: a 16-step sequencer round the code, the playhead lighting each pad it crosses; the pattern changes every bar
+        const bpm = 124, step = T * bpm / 15, cur = Math.floor(step) % 16, bar = Math.floor(step / 16), R = 104 * S;
+        for (let i = 0; i < 16; i++) { const an = -Math.PI / 2 + i / 16 * Math.PI * 2, x = cx + Math.cos(an) * R, y = cy + Math.sin(an) * R, hit = i % 4 === 0 || hash1(i * 7 + bar * 31) > .62;
+          const since = ((step - i) % 16 + 16) % 16, glow = hit ? Math.max(0, 1 - since / 3) : 0, base = hit ? .3 : .1;
+          for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) dot(x + a * 6 * S, y + b * 6 * S, 2.1 * S, base + glow * (.5 + lv * .4), i === cur ? "#ffffff" : CREAM); } },
+      () => {  // B: a speaker cone: rings of dots thrown outward by each kick, settling back between them
+        const beat = T * 124 / 60, ph = beat % 1, punch = Math.exp(-ph * 6) * (.4 + lv);
+        for (let k = 0; k < 5; k++) { const R = (54 + k * 17) * S + punch * (6 + k * 4) * S, n = Math.round(R * Math.PI * 2 / (8 * S));
+          for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2; dot(cx + Math.cos(an) * R, cy + Math.sin(an) * R, 1.8 * S, .16 + punch * .35 * (1 - k / 6), CREAM); } } },
+      () => {  // C: an oscilloscope tracing a slow Lissajous figure, its phase drifting, bigger with the level
+        const A = (92 + lv * 24) * S, ph = T * .35;
+        for (let i = 0; i < 160; i++) { const u = i / 160 * Math.PI * 2, x = cx + Math.sin(3 * u + ph) * A, y = cy - 8 * S + Math.sin(2 * u) * A * .82;
+          const head = ((T * .6 - i / 160) % 1 + 1) % 1; dot(x, y, 1.8 * S, .2 + .55 * Math.pow(1 - head, 6), "#9dffc8"); } },
     ],
     fan: [
       () => {  // A: one sport at a time, by Pittsburgh's season; where seasons overlap it swaps every few minutes
         const ss = fanSeasons(), s = ss[Math.floor(T / 150) % ss.length];
         fanSport(s, cx, cy, 1); },
-      () => {  // B: all three, small, turning slowly round the code
-        ["football", "hockey", "baseball"].forEach((s, i) => { const an = T * .05 + i * Math.PI * 2 / 3 - Math.PI / 2; fanSport(s, cx + Math.cos(an) * 122 * S, cy + Math.sin(an) * 122 * S, .6); }); },
+      () => {  // B (v0.181): three emblems that stay put round the code, each with its own small motion: the Steelers'
+        // hypocycloids glinting in turn, a puck passed between two short sticks, a runner going round the diamond
+        fanEmblem("steelers", cx, cy - 92 * S); fanEmblem("pens", cx - 88 * S, cy + 66 * S); fanEmblem("pirates", cx + 88 * S, cy + 66 * S); },
     ],
-    indie: [() => {  // a misregistered second print of the rings, jumping on the beat
-      const st = Math.floor(T * (1.5 + lv * 2)), ox = (hash1(st) - .5) * 8 * S, oy = (hash1(st + 9) - .5) * 8 * S;
-      for (let R = 60 * S; R < 206 * S; R += 15 * S) { const n = Math.round(R * Math.PI * 2 / (9 * S)); for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2; dot(cx + ox + Math.cos(an) * R, cy + oy + Math.sin(an) * R, 1.6 * S, .22, "#5fb8ff"); } } }],
+    indie: [  // reworked (v0.181)
+      () => {  // A: a cassette behind the code, its reels turning with the music
+        const w = 116 * S, h = 74 * S, top = cy - 52 * S;
+        for (let x = -w; x <= w; x += 6 * S) { dot(cx + x, top, 1.6 * S, .35, CREAM); dot(cx + x, top + 2 * h, 1.6 * S, .35, CREAM); }
+        for (let y = 0; y <= 2 * h; y += 6 * S) { dot(cx - w, top + y, 1.6 * S, .35, CREAM); dot(cx + w, top + y, 1.6 * S, .35, CREAM); }
+        line(cx - w * .55, top + 2 * h - 22 * S, cx + w * .55, top + 2 * h - 22 * S, 6 * S, 1.4 * S, .25, CREAM);
+        const rot = T * (1.2 + lv * 2.5);
+        for (const sx of [-1, 1]) { const rx = cx + sx * 70 * S, ry = cy - 8 * S, R = 22 * S;
+          for (let i = 0; i < 24; i++) { const an = i / 24 * Math.PI * 2; dot(rx + Math.cos(an) * R, ry + Math.sin(an) * R, 1.5 * S, .4, CREAM); }
+          for (let k = 0; k < 6; k++) { const an = rot + k * Math.PI / 3; dot(rx + Math.cos(an) * 10 * S, ry + Math.sin(an) * 10 * S, 2 * S, .7, CREAM); } } },
+      () => {  // B: a hand-drawn star, redrawn a few times a second so the line boils like hand animation, with a misprinted blue pass
+        const fr = Math.floor(T * 8), R = 112 * S, r = 46 * S;
+        for (const [col, ox, oy, a] of [["#5fb8ff", 3 * S, 2 * S, .35], [CREAM, 0, 0, .55]]) for (let k = 0; k < 10; k++) {
+          const a0 = -Math.PI / 2 + k * Math.PI / 5, a1 = a0 + Math.PI / 5, r0 = k % 2 ? r : R, r1 = k % 2 ? R : r;
+          for (let q = 0; q < 1; q += .08) { const an = a0 + (a1 - a0) * q, rr = r0 + (r1 - r0) * q, jx = (hash1(fr * 13 + k * 7 + q * 50) - .5) * 4 * S, jy = (hash1(fr * 17 + k * 3 + q * 70) - .5) * 4 * S;
+            const px = Math.cos(a0) * r0 + (Math.cos(a1) * r1 - Math.cos(a0) * r0) * q, py = Math.sin(a0) * r0 + (Math.sin(a1) * r1 - Math.sin(a0) * r0) * q; void an; void rr;
+            dot(cx + px + jx + ox, cy - 8 * S + py + jy + oy, 1.7 * S, a, col); } } },
+    ],
     classical: [() => {  // a conductor's baton beating four, its tip leaving a fading trail
       const bp = [[0, 60], [-80, 10], [80, 10], [0, -70]], sp = .9 + lv * .6;
       for (let k = 0; k < 26; k++) { const tt = T * sp - k * .02, ph = ((tt % 4) + 4) % 4, i = Math.floor(ph), f = EASE.inOut ? EASE.inOut(ph - i) : ph - i, a0 = bp[i], a1 = bp[(i + 1) % 4];
         dot(cx + (a0[0] + (a1[0] - a0[0]) * f) * S, cy - 20 * S + (a0[1] + (a1[1] - a0[1]) * f - Math.sin(f * Math.PI) * 30) * S, (3 - k * .08) * S, .6 * (1 - k / 26), CREAM); } }],
-    ambient: [() => {  // a slow tide line rising and falling across the plate
-      const yl = cy + 60 * S + Math.sin(T * .25) * 50 * S;
-      for (let x = cx - 205 * S; x < cx + 205 * S; x += 6 * S) { const y = yl + Math.sin(x * .02 / S + T * .5) * 8 * S; dot(x, y, 2 * S, .45, CREAM);
-        for (let yy = y + 10 * S; yy < cy + 205 * S; yy += 10 * S) dot(x, yy, 1.2 * S, .07); } }],
-    yumi: [() => {  // a palm swaying at the sunset's side, and a coupe's tail lights crossing the horizon now and then
-      const bx = cx + 92 * S, by = cy + 150 * S, sw = Math.sin(T * .8) * 8 * S, tx = cx + 104 * S + sw, ty = cy - 52 * S;
-      for (let i = 0; i <= 26; i++) { const q = i / 26; dot(bx + (tx - bx) * q + Math.sin(q * 2.4) * 10 * S * q, by + (ty - by) * q, 2.4 * S, .55, "#e0508c"); }
-      for (let f = 0; f < 6; f++) { const an = -Math.PI + f * Math.PI / 5 + Math.sin(T * 1.1 + f) * .08; for (let i = 1; i <= 9; i++) { const q = i / 9; dot(tx + Math.cos(an) * 46 * S * q, ty + Math.sin(an) * 18 * S * q + q * q * 22 * S, 2.2 * S, .55, "#e0508c"); } }
+    ambient: [  // reworked (v0.181)
+      () => {  // A: a breath: a soft disc of light swelling and settling, about ten seconds a breath
+        const br = .5 - .5 * Math.cos(T * Math.PI * 2 / 10), R = (50 + 70 * br) * S;
+        for (let y = -R; y <= R; y += 8 * S) for (let x = -R; x <= R; x += 8 * S) { const d = Math.hypot(x, y) / R; if (d > 1) continue; dot(cx + x, cy + y, 1.9 * S, (1 - d * d) * (.18 + .32 * br), CREAM); } },
+      () => {  // B: an aurora: curtains of light hanging in the window, drifting and brightening slowly
+        for (let x = -120; x <= 120; x += 7) { const w = Math.sin(x * .035 + T * .18) + Math.sin(x * .013 - T * .11) * .8, top = -95 + Math.sin(x * .02 + T * .07) * 18, len = 70 + w * 30, br = .5 + .5 * w / 1.8;
+          for (let y = top; y < top + len; y += 6) { const f = (y - top) / len, X = cx + (x + Math.sin(y * .05 + T * .3) * 4) * S, Y = cy + y * S; if (Math.hypot(X - cx, Y - cy) > 128 * S) continue; dot(X, Y, 1.8 * S, .1 + br * (1 - f) * .7, f < .3 ? "#b9ffe0" : "#5fd4a8"); } } },
+    ],
+    yumi: [() => {  // a palm overlapping the sun's right edge, in the sun's own dot grid and colours so it reads as part of the
+      // sunset print; it sways a little. A coupe's tail lights cross the horizon now and then (v0.181: blends in)
+      const st = 4 * S, sw = Math.sin(T * .8) * 3 * S, bx = cx + 70 * S, by = cy + 46 * S, tx = cx + 50 * S + sw, ty = cy - 34 * S, cells = new Set();
+      const put = (x, y) => cells.add(Math.round((x - cx) / st) + "," + Math.round((y - cy) / st));
+      for (let i = 0; i <= 60; i++) { const q = i / 60, x = bx + (tx - bx) * q + Math.sin(q * 2.6) * 7 * S, y = by + (ty - by) * q; put(x, y); if (q < .7) put(x + st, y); }
+      for (let f = 0; f < 7; f++) { const an = -Math.PI * 1.08 + f * Math.PI * 1.16 / 6 + Math.sin(T * 1.1 + f) * .05, L = (34 + (f % 2) * 8) * S;
+        for (let i = 1; i <= 24; i++) { const q = i / 24, x = tx + Math.cos(an) * L * q, y = ty + Math.sin(an) * L * .5 * q + q * q * 18 * S; put(x, y); if (q < .5) put(x, y + st * .6); } }
+      for (const k of cells) { const [i, j] = k.split(",").map(Number), x = cx + i * st, y = cy + j * st; g.globalAlpha = .55; g.fillStyle = y < cy ? "#ffb36c" : "#ff6c8a"; g.fillRect(x - 1.2 * S, y - 1.2 * S, 2.6 * S, 2.6 * S); }
+      g.globalAlpha = 1;
       const p = (T / 9) % 1; if (p < .45) { const x = cx - 200 * S + p / .45 * 400 * S; for (let k = 0; k < 8; k++) dot(x - k * 5 * S, cy + 50 * S, (2.2 - k * .2) * S, .8 * (1 - k / 8), "#ff3a4a"); } }],
     christmas: [() => {  // snow falling through the rings
       for (let i = 0; i < 46; i++) { const p = (T * (.05 + (i % 5) * .01) + hash1(i) ) % 1; dot(cx - 205 * S + hash1(i * 3.1) * 410 * S + Math.sin(T + i) * 8 * S, cy - 210 * S + p * 420 * S, (1.4 + (i % 3) * .6) * S, .7, "#ffffff"); } }],
@@ -1925,10 +1959,33 @@ function sigilMotif(C, m, kind, v) {
       line(bx, cy - 210 * S, bx, by - R, 5 * S, 1.2 * S, .4);
       for (let y = -R; y <= R; y += 7 * S) for (let x = -R; x <= R; x += 7 * S) { if (x * x + y * y > R * R) continue; const h = hash1(Math.round((x + T * 30 * S) / (7 * S)) * 17 + Math.round(y / (7 * S)) * 5); dot(bx + x, by + y, 2.6 * S, .25 + (h > .85 ? .6 : 0)); }
       for (let i = 0; i < 14; i++) { const an = T * .3 + i * .45, r = 70 * S + hash1(i) * 130 * S; dot(cx + Math.cos(an) * r, cy + Math.sin(an) * r * .8, 2.4 * S, .25 + .45 * Math.max(0, Math.sin(T * 2 + i)), "#ffffff"); } }],
-    synth80: [() => {  // a VHS tracking band rolling down the plate
-      const p = (T / 6) % 1, y0 = cy - 220 * S + p * 440 * S;
-      for (let y = y0; y < y0 + 22 * S; y += 4 * S) { const off = (hash1(Math.floor(T * 20) + y) - .5) * 14 * S; for (let x = cx - 205 * S; x < cx + 205 * S; x += 5 * S) if (hash1(x * .37 + y + Math.floor(T * 24)) > .55) dot(x + off, y, 1.6 * S, .4, "#d8e8ff"); } }],
+    synth80: [() => {  // a VHS tape playing: the tracking band rolls down with a red/blue colour split and a skew, the deck's PLAY and counter in the corner (v0.181)
+      const p = (T / 7) % 1, y0 = cy - 220 * S + p * 440 * S, fr = Math.floor(T * 24);
+      for (let y = y0; y < y0 + 26 * S; y += 3.5 * S) { const f = (y - y0) / (26 * S), skew = Math.sin(f * Math.PI) * 10 * S, off = (hash1(fr + Math.round(y)) - .5) * 8 * S;
+        for (let x = cx - 205 * S; x < cx + 205 * S; x += 5 * S) { if (hash1(x * .37 + y + fr) < .5) continue; const X = x + off + skew;
+          flat(X - 2 * S, y, 1.5 * S, .35, "#ff4a5a"); flat(X + 2 * S, y, 1.5 * S, .35, "#4a8aff"); flat(X, y, 1.3 * S, .5, "#e8f0ff"); } }
+      const t = Math.floor(T), hh = Math.floor(t / 3600), mm = String(Math.floor(t / 60) % 60).padStart(2, "0"), ss = String(t % 60).padStart(2, "0");
+      g.globalAlpha = .75 + .1 * Math.sin(T * 20); g.fillStyle = "#e8f0ff"; g.font = `${Math.round(18 * S)}px "VT323", monospace`; g.textAlign = "left"; g.textBaseline = "middle";
+      g.fillText("PLAY \u25B6", cx - 92 * S, cy - 86 * S); g.textAlign = "right"; g.fillText(`${hh}:${mm}:${ss}`, cx + 92 * S, cy + 76 * S); g.globalAlpha = 1; }],
   };
+  function fanEmblem(e, x, y) {
+    if (e === "steelers") {  // three hypocycloids (astroids) in the logo's colours, each glinting in turn
+      [["#ffb612", 0, -18], ["#e0483a", -20, 13], ["#4f86e0", 20, 13]].forEach(([col, dx, dy], i) => {
+        const R = 15 * S, gl = Math.max(0, Math.sin(T * 1.4 - i * 2.1)) ** 4, ox = x + dx * S, oy = y + dy * S;
+        for (let a = -R; a <= R; a += 2.5 * S) for (let b = -R; b <= R; b += 2.5 * S) { if (Math.abs(a / R) ** .5 + Math.abs(b / R) ** .5 > 1) continue; dot(ox + a, oy + b, 1.3 * S, .65 + gl * .35, gl > .6 ? "#ffffff" : col); } });
+    } else if (e === "pens") {  // two short crossed sticks, a puck sliding between the blades
+      const L = 24 * S; line(x - L, y - L, x + L * .6, y + L, 4 * S, 1.5 * S, .6, CREAM); line(x + L * .6, y + L, x + L * 1.1, y + L, 3 * S, 1.7 * S, .6, CREAM);
+      line(x + L, y - L, x - L * .6, y + L, 4 * S, 1.5 * S, .6, CREAM); line(x - L * .6, y + L, x - L * 1.1, y + L, 3 * S, 1.7 * S, .6, CREAM);
+      const p = .5 - .5 * Math.cos(T * 1.6); for (let t2 = 0; t2 < 4; t2++) { const q = .5 - .5 * Math.cos(T * 1.6 - t2 * .12); dot(x - L + q * 2 * L, y + L + 8 * S, (2.6 - t2 * .4) * S, .8 * (1 - t2 / 4), "#ffffff"); } void p;
+    } else {  // a diamond: base paths, the bases, a runner going round and lighting each base he reaches
+      const R = 27 * S, B = [[0, R], [R, 0], [0, -R], [-R, 0]];
+      for (let i = 0; i < 4; i++) { const [ax, ay] = B[i], [bx, by] = B[(i + 1) % 4]; line(x + ax, y + ay, x + bx, y + by, 4 * S, 1.3 * S, .5, CREAM); }
+      const run = (T * .5) % 4, at = Math.floor(run), f = run - at;
+      B.forEach(([bx, by], i) => { const lit = i === (at + 1) % 4 && f > .85 || i === at && f < .3; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (Math.abs(a) + Math.abs(b) < 2) dot(x + bx + a * 2.6 * S, y + by + b * 2.6 * S, 1.5 * S, lit ? .95 : .5, lit ? "#ffffff" : CREAM); });
+      dot(x, y + 2 * S, 2 * S, .45, CREAM);
+      const [ax, ay] = B[at], [bx, by] = B[(at + 1) % 4]; dot(x + ax + (bx - ax) * f, y + ay + (by - ay) * f, 2.6 * S, .95, RED);
+    }
+  }
   function fanSport(s, x, y, k) {  // a sport in dots at (x, y), scale k: 1 fills behind the code, under 1 sits small on the ring
     const s2 = S * k, gold = "#ffffff", flash = .4 + .5 * Math.max(0, lv - .4) * 2;
     if (s === "football") {
@@ -1963,7 +2020,7 @@ function sigilSheet() {
   const c = document.createElement("canvas"); c.id = "sigilSheet"; Object.assign(c.style, { position: "fixed", inset: 0, zIndex: 99999, background: "#0b0b0b", width: "100vw", height: "100vh" });
   document.body.appendChild(c); c.onclick = () => { c.remove(); history.replaceState(null, "", location.pathname + location.search); };
   const tiles = []; SIGIL_MOTIF_KINDS.forEach(k => { const id = order.find(i => { const t = themeOf(i); return t && t.name === k && STN[i].kind === "radio"; }) || order[0];
-    const n = SIGIL_VARIANT[k] != null ? 2 : 1; for (let v = 0; v < n; v++) tiles.push({ k, v, n, id, model: sigilModel(NAMES[id] || id) }); });
+    const n = SIGIL_PENDING[k] || 1; for (let v = 0; v < n; v++) tiles.push({ k, v: n > 1 ? v : (SIGIL_VARIANT[k] || 0), n, id, model: sigilModel(NAMES[id] || id) }); });
   const FANPAL = { lit: "#ffb612", light: "#fff0b0", off: "#2a2108", edge: "#d9a017" };
   const frame = t => { if (!c.isConnected) return;
     const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1, cols = Math.max(1, Math.floor(W / 300)), size = Math.floor(W / cols), rows = Math.ceil(tiles.length / cols);
@@ -1972,7 +2029,7 @@ function sigilSheet() {
     tiles.forEach((tl, i) => { const x = (i % cols) * size, y = Math.floor(i / cols) * (size + 18);
       g.save(); g.translate(x, y + 18); const th = GENRE_THEMES[tl.k];
       drawSigilOn(g, size, tl.model, null, th && th.dot || null, t, tl.k, tl.k === "fan" ? FANPAL : null, 1, t / 3000, tl.v); g.restore();
-      g.fillStyle = "#c9a050"; g.font = "15px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "top"; g.fillText(tl.k.toUpperCase() + (tl.n > 1 ? " " + "AB"[tl.v] : ""), x + 6, y + 2); });
+      g.fillStyle = "#c9a050"; g.font = "15px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "top"; g.fillText(tl.k.toUpperCase() + (tl.n > 1 ? " " + "ABC"[tl.v] : "") + (SIGIL_LIVE.has(tl.k) ? "  LIVE" : ""), x + 6, y + 2); });
     requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
 }

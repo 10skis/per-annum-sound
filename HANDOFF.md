@@ -1,6 +1,6 @@
 # Per Annum Sound: Handoff
 
-Start here (a paste-in restart prompt is in `NEXT_SESSION.md`). What the app does is in `docs/FEATURES.md`; how the code fits together, and the review, in `docs/CODE.md`. Written 2026-11-03 at v0.34, updated at v0.101 so a new session can pick up without re-reading 34 update notes. History lives in `VERSION_CONTROL.md` and `updates/`; this file is the rules and the traps.
+Start here (a paste-in restart prompt is in `NEXT_SESSION.md`; its Up next is rewritten from `TODO.md` at every wrap-up). What the app does is in `docs/FEATURES.md`; how the code fits together, and the review, in `docs/CODE.md`. Written 2026-11-03 at v0.34, updated at v0.101 so a new session can pick up without re-reading 34 update notes. History lives in `VERSION_CONTROL.md` and `updates/`; this file is the rules and the traps.
 
 ## Snapshot
 

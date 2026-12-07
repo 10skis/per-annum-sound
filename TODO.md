@@ -3,15 +3,15 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Pick the sigil variants at https://10skis.github.io/per-annum-sound/#sigils (Jazz, Talk, Electronic, The Fan: A or B; the centre window for quieter motifs is in since v0.179). Then switch `SIGIL_MOTIFS_LIVE` on. Added 2026-12-07
-- [ ] Look over v0.173 on the Mac and iPhone: the genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, The Fan's stadiums (Mellon Arena since v0.174). Added 2026-12-05
+- [ ] On https://10skis.github.io/per-annum-sound/#sigils: pick Electronic (A sequencer, B speaker cone, C oscilloscope), Ambient (A breath, B aurora) and Indie (A cassette, B hand-drawn star); say whether the reworked Fan B, Yumi's palm and the 80s VHS band are right. Each goes live once settled. Added 2026-12-07
+- [ ] Look over v0.173 to v0.181 on the Mac and iPhone: the genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs. Added 2026-12-05
 
 ## Wishlist
 Light wants, not needs. Kept for later.
-- [ ] live Steelers, Penguins and Pirates scores on The Fan's ticker, through a small Cloudflare Worker that relays ESPN's scoreboard (browsers can't read it directly). About an hour; Robert sets up the free account. Chants stay as the fallback. Added 2026-12-04
-- [ ] Bogotá has holidays (Día de las Velitas, alumbrados) but no station since Radiónica failed; they show if a Bogotá station is added. Added 2026-12-03
+- (none; live scores and Bogotá's holidays dropped 2026-12-07)
 
 ## Done
+- [x] Sigil picks, first round: Jazz B, Talk B; ten motifs live. Done 2026-12-07 (v0.181)
 - [x] Next themes work: six dot styles, Irie, Christmas forest. Done 2026-12-05 (v0.173)
 - [x] Structure pass (docs/CODE.md). Done 2026-12-05 (v0.173)
 - [x] Extend `HOL_MOVING` to 2040. Done 2026-12-05 (v0.173)
