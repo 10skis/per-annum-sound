@@ -2050,6 +2050,7 @@ function sigilSheet() {
   requestAnimationFrame(frame);
 }
 addEventListener("load", () => { if (location.hash === "#sigils") setTimeout(sigilSheet, 800); });
+addEventListener("hashchange", () => { if (location.hash === "#sigils" && !document.getElementById("sigilSheet")) sigilSheet(); });  // also from a link while the app is open (v0.182)
 function sigil45(C, dot, line) {  // a 45 rpm single: wide centre hole and its three-armed adapter, spinning with a sheen
   const { S, cx, cy, T } = C, rot = T * 1.2;
   for (let R = 62 * S; R < 200 * S; R += 9 * S) { const n = Math.round(R * Math.PI * 2 / (8 * S)); for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2, sheen = Math.max(0, Math.cos(an - rot) ) ** 8;
