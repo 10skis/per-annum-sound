@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.179: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.180: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.180 | 2026-12-07 | AI protection: all-rights-reserved licence, noai meta tag, and a robots.txt blocking AI crawlers at the 10skis.github.io root | [update](updates/2026-12-07-ai-protection.md) |
 | v0.179 | 2026-12-07 | Sigil motifs get a centre window: inner rings clear a round area behind the code, so Irie, the 45s and Sleeping Pill now read | [update](updates/2026-12-07-sigil-window.md) |
 | v0.178 | 2026-12-07 | Sigil motifs for every genre and special station, A/B variants for Jazz, Talk, Electronic and The Fan, on a #sigils comparison sheet only until Robert picks | [update](updates/2026-12-07-sigil-motifs.md) |
 | v0.177 | 2026-12-07 | Fact card letters start flapping while the card is still opening, clipped to the open part | [update](updates/2026-12-07-fact-card-overlap.md) |

@@ -136,3 +136,6 @@ Still to do, from `mockups/theme-refinements.html` (Robert's verdicts of 2026-12
 - Dial glyphs: Robert accepted the text glyphs as centred under the caret (the residue is optics at his window's 0.77 fit); the tree was genuinely off and was fixed in v0.77. Don't reopen without a fresh screenshot.
 - The galaxy is small on phones (map panel about 300 x 125); zoom (tap) helps. No ask to change it yet.
 - MPD install and the hardware build: cancelled 2026-12-03 with the Pi. Data that would have lived on the Pi moves between devices by the sync link (`#sync2=`, v0.130).
+
+## AI protection (v0.180)
+The repo is all rights reserved (`LICENSE`), the page carries a `noai, noimageai` robots meta tag, and the AI-crawler robots.txt lives in a separate repo, `10skis/10skis.github.io`, because crawlers only read robots.txt at the domain root. Keep the meta tag when editing the head, and add new AI crawler names to that repo's robots.txt.

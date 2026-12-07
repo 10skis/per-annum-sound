@@ -14,3 +14,4 @@ Live at https://10skis.github.io/per-annum-sound/
 | `VERSION_CONTROL.md` | Version history, newest first, linking to `updates/` |
 | `TODO.md` | Open items |
 | `mockups/` | Design explorations |
+| `LICENSE` | All rights reserved; no reuse or AI training without permission |
