@@ -936,6 +936,12 @@ const DISPLAY = (() => {
     border: 1px solid var(--warn-edge); padding: 6px 10px; display: none; text-shadow: 0 0 6px var(--warn-glow);
   }
   .note.show { display: block; }
+  /* Bigger tap areas on touch screens (v0.183, UX audit): the look stays, the hit area grows toward Apple's 44 px */
+  @media (pointer: coarse) {
+    .ph-temp, .mode, .help-head, .vis-name, .seg > button, .rp { position: relative; }
+    .ph-temp::after, .mode::after, .help-head::after, .vis-name::after, .seg > button::after, .rp::after { content: ""; position: absolute; inset: -11px -4px; }
+  }
+  .note-next { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-shadow: inherit; }
   .blink { animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 
@@ -1429,6 +1435,8 @@ const DISPLAY = (() => {
       <dt>HOLD</dt><dd>Art or name to hold its motion; again to resume</dd>
       <dt>TAP</dt><dd>A landmark in the city for a fact</dd>
       <dt>HOLD</dt><dd>A preset key to save to it</dd>
+      <dt>HOLD</dt><dd>A station on the board for its sheet</dd>
+      <dt>ZZ</dt><dd>Sleep timer, in the header while playing</dd>
       <dt>TAP</dt><dd>A city on the map for its stations</dd>
       <dt>+CAL</dt><dd>Add an NTS show to your calendar</dd>
     </dl>
@@ -1964,10 +1972,21 @@ function sigilMotif(C, m, kind, v) {
       const hz = cy + 40 * S, sc = (T * (.4 + lv * .8)) % 1;
       for (let k = 0; k < 10; k++) { const q = (k + sc) / 10, y = hz + q * q * 170 * S; for (let x = cx - 205 * S; x < cx + 205 * S; x += 7 * S) dot(x, y, 1.5 * S, .12 + q * .35, "#ff4fd8"); }
       for (let k = -8; k <= 8; k++) line(cx + k * 6 * S, hz, cx + k * 60 * S, cy + 210 * S, 8 * S, 1.4 * S, .25, "#ff4fd8"); }],
-    sleeping: [() => {  // a crescent moon and a few slowly blinking stars
-      const mx = cx + 66 * S, my = cy - 86 * S;  // inside the window (v0.179)
-      for (let y = -32; y <= 32; y += 5) for (let x = -32; x <= 32; x += 5) { if (x * x + y * y > 1024) continue; if ((x - 13) ** 2 + (y + 8) ** 2 < 800) continue; dot(mx + x * S, my + y * S, 2.2 * S, .6, CREAM); }
-      for (let i = 0; i < 12; i++) dot(cx + (hash1(i * 5.3) - .5) * 360 * S, cy + (hash1(i * 2.9) - .5) * 360 * S, 2.2 * S, .2 + .5 * Math.max(0, Math.sin(T * .4 + i * 2.1)), CREAM); }],
+    sleeping: [() => {  // v0.182, filled out like Yumi: a night scene in one print. The crescent with a soft glow, cloud wisps
+      // drifting across it, a sky of twinkling stars, a shooting star now and then, and rolling hills with a cabin's lit window
+      const NIGHT = "#cfe0ff", HILL = "#3a4f8a", WARM = "#ffcf7a", mx = cx + 58 * S, my = cy - 78 * S;
+      for (let r = 34; r <= 52; r += 6) { const n = Math.round(r * 2 * Math.PI / 6); for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2; flat(mx + Math.cos(an) * r * S, my + Math.sin(an) * r * S, 1.2 * S, .08 * (1 - (r - 34) / 22) * (.8 + .2 * Math.sin(T * .5)), NIGHT); } }
+      for (let y = -30; y <= 30; y += 4) for (let x = -30; x <= 30; x += 4) { if (x * x + y * y > 900) continue; if ((x - 12) ** 2 + (y + 7) ** 2 < 700) continue; flat(mx + x * S, my + y * S, 1.6 * S, .9, CREAM); }
+      for (let i = 0; i < 26; i++) { const x = (hash1(i * 5.3) - .5) * 230, y = -110 + hash1(i * 2.9) * 120; if ((x - 58) ** 2 + (y + 78) ** 2 < 1600 || x * x + y * y > 125 * 125) continue;
+        flat(cx + x * S, cy + y * S, (1 + (i % 3) * .4) * S, .2 + .6 * Math.max(0, Math.sin(T * (.3 + (i % 4) * .1) + i * 2.1)), NIGHT); }
+      for (let k = 0; k < 3; k++) { const cxk = cx + ((T * (2.5 + k) + k * 110) % 300 - 150) * S, cyk = cy - (92 - k * 22) * S;
+        for (let x = -34; x <= 34; x += 4) for (let y = -6; y <= 6; y += 4) { const f = 1 - Math.abs(x) / 34 - Math.abs(y) / 10; if (f > 0) flat(cxk + x * S, cyk + (y + Math.sin(x * .1 + k) * 2) * S, 1.5 * S, .22 * f, "#8fa6d8"); } }
+      const sp = (T / 11) % 1; if (sp < .12) { const q = sp / .12, x0 = cx - 100 * S + q * 120 * S, y0 = cy - 110 * S + q * 50 * S; for (let k = 0; k < 10; k++) flat(x0 - k * 4 * S, y0 - k * 1.7 * S, (1.8 - k * .15) * S, (1 - k / 10) * (1 - q), "#ffffff"); }
+      for (let x = -124; x <= 124; x += 4) { const h1 = 64 + Math.sin(x * .03 + 1) * 10 + Math.sin(x * .011) * 8, h2 = 84 + Math.sin(x * .045 + 3) * 8;
+        for (let y = h1; y < 128; y += 4) { if (x * x + y * y > 128 * 128) continue; flat(cx + x * S, cy + y * S, 1.5 * S, y > h2 ? .55 : .35, HILL); } }
+      const hx = cx - 54 * S, hy = cy + 66 * S; for (let x = -8; x <= 8; x += 4) for (let y = -8; y <= 4; y += 4) flat(hx + x * S, hy + y * S, 1.6 * S, .7, "#1f2a4a");
+      for (let i = -3; i <= 3; i++) flat(hx + i * 3 * S, hy - 10 * S - (3 - Math.abs(i)) * 2.5 * S, 1.5 * S, .7, "#1f2a4a");
+      flat(hx + 2 * S, hy - 2 * S, 2 * S, .75 + .25 * Math.sin(T * 2.3) * Math.sin(T * 1.1), WARM); }],
     yeye: [() => sigil45(C, dot, line)], riviera: [() => sigil45(C, dot, line)],
     disco70: [() => {  // a mirror ball at the top, glints wandering across the plate
       const bx = cx, by = cy - 118 * S, R = 40 * S;
@@ -2206,9 +2225,12 @@ function startTuning(id) {
 }
 function noSignal(id) {
   if (!tuning || tuning.id !== id) return;
+  if (drop.tries && drop.tries < 4 && local.playing) { stopTuning(); return reconnect(); }  // a reconnect that didn't take: try again
   tuning.off = true;
+  setNote("<button class='note-next' type='button'>NEXT STATION \u25B6</button>");  // v0.183: one tap on, instead of waiting
   phoneRender();
 }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".note-next"); if (b && !b.matches(".note-backup, .note-later")) { setNote(""); stepPlay(1); } });
 function stopTuning() { tuning = null; clearTimeout(tuneTimer); }
 // iPhones only allow the hardware buttons to set volume; detect that so the bar can say so.
 const canSetVolume = (() => { if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return false;  // iOS reads the value back but the speaker ignores it (v0.168)
@@ -2238,13 +2260,14 @@ async function phoneDescribe() {
   if (d && d.station.id === local.id) { local.desc = d; phoneRender(); }
 }
 
-async function phonePlay(id) {
-  if (id === local.id && local.playing && !audio.paused && !tuning) return;  // already playing: a second tap doesn't restart it (v0.160)
+async function phonePlay(id, force = false) {
+  if (!force && id === local.id && local.playing && !audio.paused && !tuning) return;  // already playing: a second tap doesn't restart it (v0.160)
+  if (!force) drop.tries = 0;
   clearTimeout(phoneIdle);
   if (hls) { hls.destroy(); hls = null; }
   local.id = id;
   startTuning(id);
-  setNote("");  // a failure note from the last station doesn't carry over
+  if (!force) setNote("");  // a failure note from the last station doesn't carry over; RECONNECTING stays while it retries
   store.set("piRadioLast", id);
   const url = URLS[id];
   // Start playback inside the tap: iPhones block audio that starts later.
@@ -2256,7 +2279,7 @@ async function phonePlay(id) {
       if (!d.fatal) return;
       if (tuning) return noSignal(id);
       if (d.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad(); else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
-      else { local.playing = false; setNote("STREAM FAILED ON THIS DEVICE. TRY ANOTHER STATION."); phoneRender(); }
+      else reconnect();  // v0.183: start over rather than give up
     });
     hls.loadSource(url);
     hls.attachMedia(audio);
@@ -2293,14 +2316,47 @@ function releaseStream() {
 }
 
 audio.addEventListener("pause", () => { if (local.playing && !tuning) { local.playing = false; phoneRender(); } });  // paused by the system: show stopped, so play works first time (v0.160)
-audio.addEventListener("playing", () => { setNote(""); if (tuning) { stopTuning(); phoneRender(); } });
+audio.addEventListener("playing", () => { keepData(); backupNudge(); if (!/note-backup/.test($("note").innerHTML)) setNote(""); drop.tries = 0; drop.heard = performance.now(); if (tuning) { stopTuning(); phoneRender(); } });
 audio.addEventListener("error", () => {
   if (!local.playing || (audio.error && audio.error.code === 1)) return;  // 1: aborted by the next station
   if (tuning && tuning.id === local.id) return noSignal(local.id);  // never started: off air or refused, shown under the title
-  local.playing = false;
-  setNote("STREAM FAILED ON THIS DEVICE. TRY ANOTHER STATION.");
-  phoneRender();
+  reconnect();  // v0.183: it played and then dropped: get it back
 });
+/* Reconnect (v0.183, from the UX audit). A stream that drops after it started comes back on its own: an error, or no
+   new audio for 10 s while it should be playing (a stall that never errors), starts it again after 1, 3, 6 and 12 s,
+   with RECONNECTING under the title meanwhile; the network coming back retries at once. After four tries it stops
+   honestly. Stations that never start keep the NO SIGNAL path */
+const drop = { tries: 0, timer: null, heard: 0 };
+/* Keeping your data (v0.183, UX audit): ask the browser once to keep this site's storage, so hearts, presets, the crate
+   and listening aren't cleared to save space; and about once a month, if there's something to lose and no backup in 30
+   days, offer COPY LINK under the title (LATER asks again in a week) */
+let keptAsked = false, nudged = false;
+function keepData() { if (keptAsked) return; keptAsked = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (_) {} }
+function backupNudge() {
+  if (nudged) return; nudged = true;
+  const first = store.get("piRadioFirstSeen", 0) || (store.set("piRadioFirstSeen", Date.now()), Date.now()), last = store.get("piRadioBackedUp", 0), day = 864e5;
+  if (Date.now() - first < 7 * day || Date.now() - last < 30 * day || !(ui.favs.size || crate.length)) return;
+  syncLink().catch(() => {});  // ready before the tap, so the share sheet can open inside it
+  setTimeout(() => setNote("BACK UP YOUR HEARTS, PRESETS AND CRATE? <button class='note-next note-backup' type='button'>COPY LINK</button> \u00B7 <button class='note-next note-later' type='button'>LATER</button>"), 4000);
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".note-backup, .note-later"); if (!b) return;
+  if (b.classList.contains("note-backup")) $("syncCopy").click(); else store.set("piRadioBackedUp", Date.now() - 23 * 864e5);
+  setNote(""); });
+audio.addEventListener("timeupdate", () => { drop.heard = performance.now(); });
+function reconnect(now = false) {
+  if (!local.playing || tuning || !local.id) return;
+  clearTimeout(drop.timer);
+  if (drop.tries >= 4) { local.playing = false; setNote("LOST THE SIGNAL. TAP PLAY TO TRY AGAIN"); phoneRender(); return; }
+  const wait = now ? 0 : [1, 3, 6, 12][drop.tries] * 1000, id = local.id;
+  drop.tries++;
+  setNote("SIGNAL LOST · RECONNECTING<span class='blink'>_</span>");
+  drop.timer = setTimeout(() => { drop.timer = null; if (local.playing && local.id === id) { drop.heard = performance.now(); phonePlay(id, true); } }, wait);
+}
+setInterval(() => {  // the stall watchdog
+  if (!STATIC && outputMode !== "phone") return;
+  if (local.playing && !tuning && !audio.paused && drop.heard && performance.now() - drop.heard > 10000 && !drop.timer) reconnect();
+}, 3000);
+addEventListener("online", () => { if (local.playing && !tuning && (drop.tries || performance.now() - drop.heard > 5000)) { drop.tries = 0; reconnect(true); } });
 
 // Lock-screen and headphone controls.
 if ("mediaSession" in navigator) {
@@ -3281,6 +3337,7 @@ function flashKey(b, text) {
   clearTimeout(b._flash); b._flash = setTimeout(() => b.textContent = was, 1400);
 }
 $("syncCopy").addEventListener("click", async () => {
+  store.set("piRadioBackedUp", Date.now());  // for the monthly backup nudge (v0.183)
   const url = syncCached || await syncLink(), b = $("syncCopy");  // made when the panel opens, so the share sheet opens inside the tap
   // Phones and Macs get the share sheet (AirDrop, Messages); elsewhere it's copied
   if (navigator.share && matchMedia("(pointer: coarse), (hover: none)").matches) {

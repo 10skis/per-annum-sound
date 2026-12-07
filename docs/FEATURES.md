@@ -20,7 +20,7 @@ Everything the app does, from the listener's side. Written at v0.139 (2026-12-03
 | Volume | Drag the bar, or two-finger swipe right for louder | The phone's own volume buttons (pages can't set it on iPhone) |
 | Lock screen and headphones | — | Play, pause, next and previous, with title and artwork |
 
-While a station connects, the line under the title blinks TUNING. A stream that hasn't started in 15 s says NO SIGNAL · OFF AIR OR UNREACHABLE. Phones tick under your thumb as the tuner passes each station.
+While a station connects, the line under the title blinks TUNING. A stream that hasn't started in 15 s says NO SIGNAL · OFF AIR OR UNREACHABLE, with NEXT STATION ▶ to move on in one tap. A stream that drops or goes silent while playing reconnects by itself (SIGNAL LOST · RECONNECTING, up to four tries, at once when the network comes back), then says LOST THE SIGNAL if it can't. Phones tick under your thumb as the tuner passes each station.
 
 Stopping powers the console down: the panels dim smoothly and PLAY breathes on standby. Starting warms everything back up in a sweep.
 
@@ -86,6 +86,8 @@ Click the brand (or Y): time listened, stations, cities and days this year; your
 ### Moving your data between devices
 
 COPY LINK (in the filter panel) packs your hearts, presets, crate and listening into one link; PASTE LINK, or opening the link on the other device, asks before loading it.
+
+The app asks the browser to keep its storage, so your data isn't cleared to save space. About once a month, if you have hearts or a crate and haven't backed up in 30 days, a line under the title offers COPY LINK (LATER asks again in a week).
 
 ## The look
 

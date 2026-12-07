@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.182: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.183: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.183 | 2026-12-07 | UX audit fixes: auto-reconnect, NEXT on NO SIGNAL, Mutant Radio's new stream, persistent storage and a monthly backup reminder, bigger tap areas, help lines; Sleeping Pill's sigil filled out | [update](updates/2026-12-07-ux-fixes.md) |
 | v0.182 | 2026-12-07 | Sigil picks round two: Electronic C with the kick pulse, Fan in black and gold, Indie A with a boiling outline, Ambient B livelier; all live except the 80s, whose VHS motif got a fuller animation | [update](updates/2026-12-07-sigil-picks-2.md) |
 | v0.181 | 2026-12-07 | Sigil picks: Jazz B and Talk B, ten motifs live on stations; new Electronic (3), Ambient (2) and Indie (2) variants; Fan B as three fixed emblems; Yumi's palm in the sunset's print; VHS band refined; Up next now rewritten every wrap-up | [update](updates/2026-12-07-sigil-picks.md) |
 | v0.180 | 2026-12-07 | AI protection: all-rights-reserved licence, noai meta tag, and a robots.txt blocking AI crawlers at the 10skis.github.io root | [update](updates/2026-12-07-ai-protection.md) |

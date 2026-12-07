@@ -3,13 +3,14 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Look over v0.173 to v0.181 on the Mac and iPhone: the genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs. Added 2026-12-05
+- [ ] Look over v0.173 to v0.183 on the Mac and iPhone: the genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs. On the phone, also try the reconnect: airplane mode for a few seconds mid-play. Added 2026-12-05
 
 ## Wishlist
 Light wants, not needs. Kept for later.
 - (none; live scores and Bogotá's holidays dropped 2026-12-07)
 
 ## Done
+- [x] UX audit and its six fixes. Done 2026-12-07 (v0.183)
 - [x] Sigils: every motif live, Yumi filled out. Done 2026-12-07 (v0.182)
 - [x] Sigil picks, second round: Electronic C, Fan B, Indie A, Ambient B, Yumi live. Done 2026-12-07 (v0.182)
 - [x] Sigil picks, first round: Jazz B, Talk B; ten motifs live. Done 2026-12-07 (v0.181)

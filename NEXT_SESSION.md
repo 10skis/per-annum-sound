@@ -5,7 +5,7 @@ Paste the block below into a new Claude Code chat (working directory `~/Document
 ```
 Picking up Per Annum Sound, my internet-radio web app, in ~/Documents/per-annum-sound. Read HANDOFF.md, the top of VERSION_CONTROL.md and NEXT_SESSION.md "Up next". Don't read every update file, and don't read all of app/static/index.html: grep for what you need (CITY_PLANS, SKY_SHAPES, CITY_LIFE, SHAPE_LIFE, MOTION, HOLIDAYS, HOL_FX, FX.city, buildCity).
 
-Where it stands: v0.182 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
+Where it stands: v0.183 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
 
 How I want to work: build straight into the app, check it in the browser, push and revise. Retro-analog, tactile, alive: things should move with real time, weather and the music, never feel like an overlay. Keep replies short and save credits: targeted greps, no full-file reads, one browser check per change.
 
@@ -15,14 +15,14 @@ First: whatever I say; otherwise "Up next" in order.
 ## Up next
 Rewritten from `TODO.md` at every wrap-up (since v0.181), so it never lags behind.
 
-1. **UX audit results:** pick which fixes to build from the audit in this session's log (`updates/2026-12-07-ux-audit.md` once written).
-2. **Look over v0.173 to v0.182 on the Mac and iPhone:** genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs (Jazz, Talk, Classical, Christmas, Irie, Nightride, Sleeping Pill, the 60s stations, Disco, Electronic, The Fan, Indie, Ambient, Yumi, the 80s).
+1. **Try the reconnect on the phone:** play a station, switch to airplane mode for a few seconds and back; it should say SIGNAL LOST · RECONNECTING and come back by itself.
+2. **Look over v0.173 to v0.183 on the Mac and iPhone:** genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, Mellon Arena and The Fan's band, the faster fact card, and the live sigil motifs (Jazz, Talk, Classical, Christmas, Irie, Nightride, Sleeping Pill, the 60s stations, Disco, Electronic, The Fan, Indie, Ambient, Yumi, the 80s), the larger tap areas.
 
 ## Where things are
 
 | Field | Value |
 |---|---|
-| Version | v0.182 (2026-12-07) |
+| Version | v0.183 (2026-12-07) |
 | Live site | https://10skis.github.io/per-annum-sound/, deployed on every push to `main` |
 | Rules and traps | `HANDOFF.md` |
 | History | `VERSION_CONTROL.md`, `updates/` |
@@ -31,7 +31,7 @@ Rewritten from `TODO.md` at every wrap-up (since v0.181), so it never lags behin
 | Self-test | copy `app/dev/selftest.js` to `app/web/_selftest.js`, load it in the page, run `selfTest.core()`; delete the copy before committing |
 | City gallery | in the page: build each city with `buildCity({W, H, u: {left: W/2 - 4, right: W/2 + 4, top: 0}, outside: () => true}, name, H - 6, .85)` and draw `C.cells` side by side to review skylines |
 
-## Last run (v0.173 to v0.182, 2026-12-05 to 07)
+## Last run (v0.173 to v0.183, 2026-12-05 to 07)
 
 | Version | Change |
 |---|---|
@@ -43,6 +43,7 @@ Rewritten from `TODO.md` at every wrap-up (since v0.181), so it never lags behin
 | v0.180 | AI protection: licence, noai tag, crawler block at 10skis.github.io |
 | v0.181 | Jazz B and Talk B picked, ten motifs live; new Electronic, Ambient and Indie variants; Fan B, Yumi palm and VHS band reworked |
 | v0.182 | Electronic C, Fan B, Indie A, Ambient B live; 80s VHS reworked |
+| v0.183 | UX audit fixes: reconnect, NEXT on NO SIGNAL, storage kept, backup reminder, tap areas; Sleeping Pill filled out |
 
 ## Worth doing next (Robert's call)
 
