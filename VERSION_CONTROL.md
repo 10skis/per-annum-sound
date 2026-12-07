@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.187: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.188: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.188 | 2026-12-07 | Lissajous back to perforated dots, keeping the turn in depth | [update](updates/2026-12-07-no-pulse.md) |
 | v0.187 | 2026-12-07 | Visualisers stop pulsing on the beat; Spectrum finer and less bright; Starfield edges filled; Tunnel glitch fixed; Classical's wand removed; North Pole's black box replaced with open water | [update](updates/2026-12-07-no-pulse.md) |
 | v0.186 | 2026-12-07 | Christmas sigil: village with a smaller garland and baubles above (Robert's pick); Classical's baton with the stick, beat rings and a stave of notes | [update](updates/2026-12-07-christmas-classical.md) |
 | v0.185 | 2026-12-07 | Eight visualiser displays reworked on a shared groove model (Spectrogram, Waterfall, VU, Ridges kept); Indie's cassette inside the window and behind the rings | [update](updates/2026-12-07-visualisers.md) |

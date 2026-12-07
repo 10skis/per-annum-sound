@@ -5838,24 +5838,21 @@ function drawRain(g, w, h, t, slot) {
   g.globalAlpha = 1;
 }
 function drawLissajous(g, w, h, t, slot) {
-  // v0.185: a phosphor figure that turns in depth. The ratio steps through 2, 4, 5 and 7 against 3 as before, but the
-  // figure is a continuous beam: it tilts as if on a turning axis (near parts brighter and wider), the bass sizes it,
-  // the kick flares it, and the last moments fade behind it
-  const st = visState[slot], dt = tickState(st, t), k = 1 - Math.exp(-dt * 5), b = phosphor(st, w, h, .2), cx = w / 2, cy = h / 2;
+  // v0.188: back to a series of perforated dots (Robert), keeping v0.185's turn in depth: 240 separate square dots
+  // along the figure, near ones brighter and a touch larger, no beam, trail or glow. The ratio still steps through 2,
+  // 4, 5 and 7 against 3, each melting into the next; the bass sizes it, slowly
+  const st = visState[slot], dt = tickState(st, t), k = 1 - Math.exp(-dt * 3), cx = w / 2, cy = h / 2;
   st.lo = (st.lo ?? 0) + (avgOf(visSmooth.slice(0, 8)) - (st.lo ?? 0)) * k; st.hi = (st.hi ?? 0) + (avgOf(visSmooth.slice(16)) - (st.hi ?? 0)) * k;
-  const ax = (w / 2 - 10) * (.4 + st.lo * .5), ay = (h / 2 - 8) * (.4 + st.hi * .45);  // no beat pulse (Robert, v0.187)
+  const ax = (w / 2 - 10) * (.4 + st.lo * .5), ay = (h / 2 - 8) * (.4 + st.hi * .45);
   const RATIOS = [2, 4, 5, 7], ph = t / 7000, i0 = Math.floor(ph) % RATIOS.length, f = ph % 1, m = f < .67 ? 0 : (f - .67) / .33, mix = m * m * (3 - 2 * m);
-  const ra = RATIOS[i0], rb = RATIOS[(i0 + 1) % RATIOS.length], spin = t / 2600, N = 700;
+  const ra = RATIOS[i0], rb = RATIOS[(i0 + 1) % RATIOS.length], spin = t / 2600, N = 240;
+  g.fillStyle = "#241907"; for (let x = 0; x < w; x += 6) g.fillRect(x, Math.round(cy), 2, 1); for (let y = 0; y < h; y += 6) g.fillRect(Math.round(cx), y, 1, 2);
   for (let i = 0; i < N; i++) {
     const th = i / N * Math.PI * 2, X = Math.sin(3 * th + t / 1300), Y = Math.sin(ra * th) * (1 - mix) + Math.sin(rb * th) * mix, Z = Math.cos(3 * th + t / 1300);
-    const xr = X * Math.cos(spin) - Z * Math.sin(spin), zr = X * Math.sin(spin) + Z * Math.cos(spin), depth = (zr + 1) / 2, sc = .85 + depth * .3;
-    b.globalAlpha = .25 + depth * .6; b.fillStyle = depth > .75 ? "#ffd27a" : "#ffb02e"; const s = 1.4 + depth * 1.2;
-    b.fillRect(cx + xr * ax * sc - s / 2, cy + Y * ay * sc - s / 2, s, s);
+    const xr = X * Math.cos(spin) - Z * Math.sin(spin), zr = X * Math.sin(spin) + Z * Math.cos(spin), depth = (zr + 1) / 2, sc = .88 + depth * .24, sz = depth > .6 ? 3 : 2;
+    g.fillStyle = depth > .8 ? "#ffd27a" : depth > .45 ? "#ffb02e" : depth > .2 ? "#d0922a" : "#a8741f";
+    g.fillRect(Math.round(cx + xr * ax * sc - sz / 2), Math.round(cy + Y * ay * sc - sz / 2), sz, sz);
   }
-  b.globalAlpha = 1;
-  g.fillStyle = "#241907"; for (let x = 0; x < w; x += 6) g.fillRect(x, Math.round(cy), 2, 1); for (let y = 0; y < h; y += 6) g.fillRect(Math.round(cx), y, 1, 2);
-  g.drawImage(st.buf, 0, 0, w, h);
-  g.globalAlpha = .35; g.globalCompositeOperation = "lighter"; g.filter = "blur(2px)"; g.drawImage(st.buf, 0, 0, w, h); g.filter = "none"; g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
 }
 function drawStars(g, w, h, t, slot) {
   // v0.185: warp. Stars stream past as streaks whose length is their speed; the music sets the cruise and every drop
