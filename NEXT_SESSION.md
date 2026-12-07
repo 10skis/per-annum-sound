@@ -41,8 +41,8 @@ Rewritten from `TODO.md` at every wrap-up (since v0.181), so it never lags behin
 | v0.178 | Sigil motifs for every genre and special station, on the #sigils sheet |
 | v0.179 | Centre window so the quieter motifs read |
 | v0.180 | AI protection: licence, noai tag, crawler block at 10skis.github.io |
-| v0.182 | Electronic C, Fan B, Indie A, Ambient B live; 80s VHS reworked |
 | v0.181 | Jazz B and Talk B picked, ten motifs live; new Electronic, Ambient and Indie variants; Fan B, Yumi palm and VHS band reworked |
+| v0.182 | Electronic C, Fan B, Indie A, Ambient B live; 80s VHS reworked |
 
 ## Worth doing next (Robert's call)
 
