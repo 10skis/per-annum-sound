@@ -3,7 +3,7 @@
 Open items first. When an item is done, check it off and move it to Done with the date.
 
 ## Open
-- [ ] Pick the sigil variants at https://10skis.github.io/per-annum-sound/#sigils (Jazz, Talk, Electronic, The Fan: A or B), and decide how the rings make room for the quieter motifs. Then switch `SIGIL_MOTIFS_LIVE` on. Added 2026-12-07
+- [ ] Pick the sigil variants at https://10skis.github.io/per-annum-sound/#sigils (Jazz, Talk, Electronic, The Fan: A or B; the centre window for quieter motifs is in since v0.179). Then switch `SIGIL_MOTIFS_LIVE` on. Added 2026-12-07
 - [ ] Look over v0.173 on the Mac and iPhone: the genre dot styles (WWOZ, KEXP, WQXR, LBC), Irie's sea, the Christmas forest, The Fan's stadiums (Mellon Arena since v0.174). Added 2026-12-05
 
 ## Wishlist
