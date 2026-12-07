@@ -7028,7 +7028,7 @@ const cityMouse = { x: -1, y: -1 };
    the letters flap through glyphs and settle word by word */
 const FACT_GLYPHS = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789#%&*+=/<>";
 function factCard(g, e, P, sh, txt) {
-  const m = sh.m, age = e.still ? 99 : e.now - sh.at, out = sh.out === null ? 0 : e.still ? 1 : clamp01((e.now - sh.out) / .32);
+  const m = sh.m, age = e.still ? 99 : e.now - sh.at, out = sh.out === null ? 0 : e.still ? 1 : clamp01((e.now - sh.out) / .2);
   const left = m.x + m.w / 2 < (e.u.left + e.u.right) / 2;
   // In the band (short, under the panel's lettering) the card takes the other half, from the top, so it is never above the
   // band's edge and never over the landmark's name (v0.170); in the margins it sits above the landmark
@@ -7051,31 +7051,31 @@ function factCard(g, e, P, sh, txt) {
   {  // FUSE, the one reveal kept (v0.173; TRACE, BEAM and FLAP retired)
     // FUSE (v0.171), all three at once: the beam climbs from the landmark, the card opens from a line where it lands,
     // the letters flap through glyphs and settle word by word, each with a flash
-    const mx = m.x + m.w / 2, rise = EASE.out(clamp01(age / .3)), colTop = m.top - 4 - rise * (m.top - 4 - (by + bH)), cw = Math.max(4, Math.min(14, m.w * .4));
+    const mx = m.x + m.w / 2, rise = EASE.out(clamp01(age / .14)), colTop = m.top - 4 - rise * (m.top - 4 - (by + bH)), cw = Math.max(4, Math.min(14, m.w * .4));
     if (!e.band || Math.abs(mx - cx) < bW / 2) {  // in the band the card sits in the other half: no column across the city
       const grd = g.createLinearGradient(0, m.top, 0, colTop); grd.addColorStop(0, P.lit); grd.addColorStop(1, "rgba(0,0,0,0)");
-      g.globalAlpha = .2 * fadeOut * (1 - .7 * clamp01((age - .3) / 1)); g.fillStyle = grd; g.fillRect(mx - cw / 2, colTop, cw, m.top - colTop);
+      g.globalAlpha = .2 * fadeOut * (1 - .7 * clamp01((age - .14) / .8)); g.fillStyle = grd; g.fillRect(mx - cw / 2, colTop, cw, m.top - colTop);
     }
-    const wOpen = EASE.out(clamp01((age - .18) / .16)), hOpen = EASE.out(clamp01((age - .32) / .16));
+    const wOpen = EASE.out(clamp01((age - .06) / .1)), hOpen = EASE.out(clamp01((age - .14) / .1));  // the card is open by .24 s (v0.176; was .48)
     const ow = bW * wOpen, oh = Math.max(1, bH * hOpen * (out ? 1 - EASE.out(out) : 1));
     if (wOpen > 0) {
       g.globalAlpha = .86 * (out ? 1 - out * .5 : 1); g.fillStyle = P.bg; g.fillRect(cx - ow / 2, cy - oh / 2, ow, oh);
-      glow(10, (age < .5 ? 1 : .45) * fadeOut); g.fillStyle = P.lit; g.fillRect(cx - ow / 2, cy - oh / 2, ow, 1); g.fillRect(cx - ow / 2, cy + oh / 2 - 1, ow, 1);
+      glow(10, (age < .26 ? 1 : .45) * fadeOut); g.fillStyle = P.lit; g.fillRect(cx - ow / 2, cy - oh / 2, ow, 1); g.fillRect(cx - ow / 2, cy + oh / 2 - 1, ow, 1);
     }
     if (hOpen >= 1) {
       g.save(); g.beginPath(); g.rect(bx, by, bW, bH); g.clip();
-      const sweep = by + bH * clamp01((age - .48) / .3); if (age > .48 && age < .78) { g.globalAlpha = .45 * fadeOut; g.fillStyle = P.lit; g.fillRect(bx, sweep, bW, 1); }
+      const sweep = by + bH * clamp01((age - .24) / .3); if (age > .24 && age < .54) { g.globalAlpha = .45 * fadeOut; g.fillStyle = P.lit; g.fillRect(bx, sweep, bW, 1); }
       let wi = 0, prevSpace = true;
       chars.forEach(ch => { if (ch.c === " ") { prevSpace = true; return; } if (prevSpace) { wi++; prevSpace = false; }
-        const land = .5 + wi * .03 + ch.k / 600, k = age - land, a = clamp01((age - .48 - ch.k / 1000) / .06) * fadeOut;  // quicker since v0.173
+        const land = .26 + wi * .03 + ch.k / 600, k = age - land, a = clamp01((age - .24 - ch.k / 1000) / .06) * fadeOut;  // quicker since v0.173
         if (k < 0) { if (a > 0) { glow(0, .4 * a); g.fillStyle = P.edge; g.fillText(FACT_GLYPHS[(Math.floor(age * 30) + ch.k * 7) % FACT_GLYPHS.length], ch.x, ch.y); } }
         else { const hot = Math.exp(-k * 6); glow(14 * hot + 3, a); g.fillStyle = hot > .3 ? P.lit : P.edge; g.fillText(ch.c, ch.x, ch.y + (1 - EASE.out(clamp01(k / .2))) * 2); } });
       g.shadowBlur = 0; g.globalAlpha = .07 * fadeOut; g.fillStyle = P.bg; for (let y = by; y < by + bH; y += 2) g.fillRect(bx, y, bW, 1);
       g.restore();
     }
   }
-  if (sh.title && !(out || age < .5)) {  // the name line: dim, steady, no typing
-    g.shadowBlur = 0; g.globalAlpha = .6 * fadeOut * clamp01((age - .2) / .3); g.fillStyle = P.edge; g.fillText(lines[0], lx, top + lh + 1);
+  if (sh.title && !(out || age < .26)) {  // the name line: dim, steady, no typing
+    g.shadowBlur = 0; g.globalAlpha = .6 * fadeOut * clamp01((age - .1) / .2); g.fillStyle = P.edge; g.fillText(lines[0], lx, top + lh + 1);
   }
   g.restore();
 }
@@ -7108,7 +7108,7 @@ function sceneFacts(e, id, blocked, city) {  // city: a city station, whose sky 
     else if (sf.shown && sf.shown.out === null) sf.shown.out = e.now;
   }
   if (sf.shown && sf.shown.out === null && e.now - sf.shown.at > 15) sf.shown.out = e.now;
-  if (sf.shown && sf.shown.out !== null && (e.still || e.now - sf.shown.out > .32)) sf.shown = null;
+  if (sf.shown && sf.shown.out !== null && (e.still || e.now - sf.shown.out > .2)) sf.shown = null;
   if (sf.shown) markFactSeen();
   else if (factHint() && !e.band && !city) { const P = SCENE_INK[id] || {}; e.g.globalAlpha = .55 + .25 * Math.sin(e.now * 2); e.g.fillStyle = P.edge || e.hot; e.g.font = "15px VT323, monospace"; e.g.textAlign = "left"; e.g.textBaseline = "bottom"; e.g.fillText("CLICK THE SCENE FOR A FACT", 12, e.H - 6); e.g.globalAlpha = 1; }
   if (sf.shown) { const sh = sf.shown, card = () => factCard(e.g, e, SCENE_INK[id] || { lit: e.hot, edge: e.hot, bg: "#000" }, sh, sh.m.text.toUpperCase()); if (e.defer) e.defer.push(card); else card(); }
@@ -7228,7 +7228,7 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   if (st.pick) markFactSeen();
   if (st.pick) st.shown = { m: st.pick, at: st.pickAt, out: null, title: "· " + st.pick.name.toUpperCase() };
   else if (st.shown && st.shown.out === null) st.shown.out = e.now;  // put away: the card plays its exit
-  if (st.shown && st.shown.out !== null && (e.still || e.now - st.shown.out > .32 || !C.marks.includes(st.shown.m))) st.shown = null;
+  if (st.shown && st.shown.out !== null && (e.still || e.now - st.shown.out > .2 || !C.marks.includes(st.shown.m))) st.shown = null;
   if (st.shown) { const sh = st.shown, card = () => factCard(g, e, P, sh, fact(sh.m).toUpperCase()); if (e.defer) e.defer.push(card); else card(); }  // in the band: after its soft ends and reflection (v0.171)
   g.globalAlpha = 1;
 };
