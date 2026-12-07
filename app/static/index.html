@@ -2039,13 +2039,13 @@ function sigilSheet() {
     const n = SIGIL_PENDING[k] || 1; for (let v = 0; v < n; v++) tiles.push({ k, v: n > 1 ? v : (SIGIL_VARIANT[k] || 0), n, id, model: sigilModel(NAMES[id] || id) }); });
   const FANPAL = { lit: "#ffb612", light: "#fff0b0", off: "#2a2108", edge: "#d9a017" };
   const frame = t => { if (!c.isConnected) return;
-    const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1, cols = Math.max(1, Math.floor(W / 300)), size = Math.floor(W / cols), rows = Math.ceil(tiles.length / cols);
+    const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1, cols = Math.max(2, Math.floor(W / 230))  // a matrix at every width: two across on a phone (v0.182), size = Math.floor(W / cols), rows = Math.ceil(tiles.length / cols);
     const fullH = rows * (size + 18); if (c.width !== W * dpr || c.height !== fullH * dpr) { c.width = W * dpr; c.height = fullH * dpr; c.style.height = fullH + "px"; c.style.position = "absolute"; c.style.top = scrollY + "px"; }
     const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#0b0b0b"; g.fillRect(0, 0, W, fullH);
     tiles.forEach((tl, i) => { const x = (i % cols) * size, y = Math.floor(i / cols) * (size + 18);
       g.save(); g.translate(x, y + 18); const th = GENRE_THEMES[tl.k];
       drawSigilOn(g, size, tl.model, null, th && th.dot || null, t, tl.k, tl.k === "fan" ? FANPAL : null, 1, t / 3000, tl.v); g.restore();
-      g.fillStyle = "#c9a050"; g.font = "15px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "top"; g.fillText(tl.k.toUpperCase() + (tl.n > 1 ? " " + "ABC"[tl.v] : "") + (SIGIL_LIVE.has(tl.k) ? "  LIVE" : ""), x + 6, y + 2); });
+      g.fillStyle = "#c9a050"; g.font = "15px VT323, monospace"; g.textAlign = "left"; g.textBaseline = "top"; g.fillText(tl.k.toUpperCase() + (tl.n > 1 ? " " + "ABC"[tl.v] : "") + (SIGIL_LIVE.has(tl.k) ? "  LIVE" : "  TO CHECK"), x + 6, y + 2); });
     requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
 }
