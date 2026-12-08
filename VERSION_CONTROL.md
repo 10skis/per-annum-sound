@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.190: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.191: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.191 | 2026-12-08 | Electronic (no kick pulse) and Ambient motifs in cream like the rest; Classical's baton no longer jumps with the music level | [update](updates/2026-12-08-sigil-colour-classical.md) |
 | v0.190 | 2026-12-07 | Visualisers nudged onto the approved four's blueprint (map-grid pass removed); North Pole style maps behind ?maps=np to try in practice | [update](updates/2026-12-07-blueprint-np-maps.md) |
 | v0.189 | 2026-12-07 | Displays on the map's dot grid, as a trial (off; ?pitch=5 or 3); maps in the North Pole style mocked up; North Pole's open-water patch removed | [update](updates/2026-12-07-map-grid-trial.md) |
 | v0.188 | 2026-12-07 | Lissajous back to perforated dots, keeping the turn in depth | [update](updates/2026-12-07-no-pulse.md) |
