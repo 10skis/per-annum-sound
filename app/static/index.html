@@ -352,6 +352,14 @@ const DISPLAY = (() => {
   .next .fitrow .ticker-run { animation: none; }
   .next .fitrow:not(.scroll) { -webkit-mask-image: none; mask-image: none; }
   .next .fitrow.scroll .ticker-run { animation: tick var(--dur, 30s) linear infinite; }
+  .next .trklist { display: grid; gap: 3px; }  /* v0.193: the floor's track list */
+  .next .trklist .trk { grid-template-columns: 5ch minmax(0, 1fr) 2ch; padding: 0; text-align: left; cursor: pointer; }
+  .next .trklist .trk:first-child span:nth-child(2) { color: var(--amber); }
+  .next .trklist .trk:hover span:nth-child(2), .next .trklist .trk:focus-visible span:nth-child(2) { color: var(--amber); text-decoration: underline dotted; }
+  .next .trklist .trk span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .next .trklist .trk[hidden] { display: none; }
+  .next .trklist .trk-kept { color: var(--amber); text-align: right; }
+  .next .sky-strip { display: block; width: 100%; height: 48px; margin-bottom: -4px; }
   .next .trkrow .half { gap: 28px; padding-right: 28px; }
   .next .fitrow .chips { flex-wrap: nowrap; gap: 6px; padding-right: 6px; align-items: stretch; }
   .next .fitrow .chips button { white-space: nowrap; }
@@ -5197,7 +5205,7 @@ function drawNext() {
   // Every station gets the same stack, so the panel is never empty: what's on (NTS schedule or
   // recent tracks, where known), day or night where it broadcasts, nearby & similar stations,
   // and your own listening there.
-  const parts = [];
+  const parts = [], wide = floorFree(); drawNext.wide = wide;
   if (st.kind === "nts_live" && (schedule[st.name] || []).length) {
     const shows = schedule[st.name].slice(0, 4), t0 = new Date(shows[0].start).getTime();
     const last = shows[shows.length - 1], t1 = new Date(last.end || last.start).getTime(), span = Math.max(1, t1 - t0);
@@ -5212,12 +5220,16 @@ function drawNext() {
     }).join("");
     parts.push(`<div class="label">Coming up on ${esc(st.name)}</div><div class="ruler">${ruler}</div>` +
       `<div class="blocks">${blocks}<div class="nowline" style="left:${pct(Date.now())}%"></div></div>`);
+  } else if (st.kind === "radio" && (trackLog[id] || []).some(x => !fileLike(x.title)) && wide) {
+    // v0.193: with the scene out in the margins the panel has a floor to spare: the tracks as a list, newest first
+    const rows = trackLog[id].filter(x => !fileLike(x.title)).slice(0, 5).map(x => `<button class="trk" data-trk="${esc(x.title)}" title="Look it up or keep it"><span>${hhmm(x.at)}</span><span>${esc(x.title.toUpperCase())}</span><span class="trk-kept">${inCrate(x.title) ? "♥" : ""}</span></button>`).join("");
+    parts.push(`<div class="label">Recently on ${esc(st.name)}</div><div class="trklist">${rows}</div>`);
   } else if (st.kind === "radio" && (trackLog[id] || []).some(x => !fileLike(x.title))) {
     // v0.122: one row that runs sideways when it's wider than the panel, so the city below gets the height
     const row = trackLog[id].filter(x => !fileLike(x.title)).slice(0, 6).map(x => `<button class="trk" data-trk="${esc(x.title)}" title="Look it up or keep it"><span>${hhmm(x.at)}</span><span>${inCrate(x.title) ? "♥ " : ""}${esc(x.title.toUpperCase())}</span></button>`).join("");
     parts.push(`<div class="label">Recently on ${esc(st.name)}</div><div class="ticker-win fitrow trkrow"><div class="ticker-run"><div class="half">${row}</div></div></div>`);
   }
-  if (st.geo) parts.push(dayNight(st));
+  if (st.geo) parts.push(dayNight(st, wide));
   if (st.kind !== "nts_live") parts.push(nearbyChips(id, st));
   parts.push(`<div class="stats">${listenSummary(id)}</div>`);  // no heading: the stats name themselves
   // Replace only the sections that changed (v0.143): rebuilding all of them every 15 s restarted the running rows
@@ -5296,6 +5308,8 @@ function fitTrkRow(all = true) {  // one-line rows (recent tracks, nearby & simi
 function fitNext() {
   const strip = $("strip"), secs = [...$("next").querySelectorAll(".nsec")];
   secs.forEach(x => x.hidden = false);
+  const trks = [...$("next").querySelectorAll(".trklist .trk")]; trks.forEach(x => x.hidden = false);  // v0.193: the track list gives up rows (down to three) before a section drops
+  for (let i = trks.length - 1; i > 2 && strip.scrollHeight > strip.clientHeight + 1; i--) trks[i].hidden = true;
   for (let i = secs.length - 1; i > 0 && strip.scrollHeight > strip.clientHeight + 1; i--) secs[i].hidden = true;
 }
 window.addEventListener("resize", () => { if (!$("next").hidden) fitNext(); });
@@ -5354,7 +5368,7 @@ function localHours(date, st) {
   const lon = st.geo ? st.geo[1] : 0;  // no time zone: go by longitude; no position either: UTC
   return ((date.getUTCHours() + date.getUTCMinutes() / 60 + lon / 15) % 24 + 24) % 24;
 }
-function dayNight(st) {
+function dayNight(st, sky = false) {
   const now = new Date(), [lat, lon] = st.geo, sun = sunTimes(lat, lon, now), h = localHours(now, st);
   const city = (st.city || st.place || "").toUpperCase();
   let rise = null, set = null, status;
@@ -5370,8 +5384,61 @@ function dayNight(st) {
     const x = k / 2;
     return `<i class="${lit(x + .25) ? "day" : ""}${Math.floor(h * 2) === k ? " now" : ""}"></i>`;
   }).join("");
-  return `<div class="dn-status">${status}</div><div class="dn">${cells}</div>` +
+  const cur = sky && weatherAt(null, st), wx = cur && cur.weather_code != null ? ` · ${SKY_WORDS[skyOf(cur.weather_code)]} ${fmtTemp(cur.temperature_2m)}` : "";
+  return `<div class="dn-status">${status}${wx}</div>` + (sky ? `<canvas class="sky-strip" aria-hidden="true"></canvas>` : "") + `<div class="dn">${cells}</div>` +
     `<div class="dn-scale"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+}
+
+/* The station panel's floor (v0.193). On a wide screen the city scene moves out to the margins and the band under the
+   panel goes, which left the panel half empty. There the recent tracks become a list, and a strip of the station's sky
+   right now sits over the 24-hour bar: the sun's real height at each hour of the local day, so it stands over its own
+   hour; stars, the moon's phase and, far north or south, an aurora at night; the live weather (cloud, rain, snow, fog,
+   storm) drifting with the wind. Map blueprint: 3 px square cells, the five TIERS steps, no glow or fades. */
+const floorFree = () => !phoneLayout.matches && !!$("cityBand") && $("cityBand").hidden;
+function sunElev(lat, lon, d) {  // degrees above the horizon (a short solar formula; good to a degree or so)
+  const r = Math.PI / 180, n = (d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5, decl = -23.44 * Math.cos(2 * Math.PI / 365 * (n + 10));
+  const ha = ((d.getUTCHours() + d.getUTCMinutes() / 60) + lon / 15 - 12) * 15;
+  return Math.asin(Math.sin(lat * r) * Math.sin(decl * r) + Math.cos(lat * r) * Math.cos(decl * r) * Math.cos(ha * r)) / r;
+}
+const moonAge = d => (((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % 29.53059 + 29.53059) % 29.53059;  // days since new moon
+function drawSkyStrip(t) {
+  if (floorFree() !== !!drawNext.wide) { drawNext.wide = floorFree(); drawNext(); return; }  // the band came or went: rebuild the panel's floor
+  const c = document.querySelector("#next .sky-strip"); if (!c || c.closest("[hidden]")) return;
+  const fit = fitCanvas(c); if (!fit) return;
+  const [g, w, h] = fit, st = STN[selectedId()] || {}; if (!st.geo) return;
+  const P = 3, cols = Math.floor(w / P), rows = Math.floor(h / P), T = reduceMotion ? 0 : t / 1000, [lat, lon] = st.geo;
+  const now = new Date(), hNow = localHours(now, st), at = x => new Date(now.getTime() + (x - hNow) * 3600e3);
+  const horizon = Math.round(rows * .62), yOf = el => Math.round(el >= 0 ? horizon - el / 70 * (horizon - 2) : horizon - el / 30 * (rows - 1 - horizon));  // 70 deg at the top, -30 at the foot
+  const grid = new Uint8Array(cols * rows), put = (x, y, v) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < cols && y >= 0 && y < rows && grid[y * cols + x] < v) grid[y * cols + x] = v; };
+  const el = sunElev(lat, lon, now), dark = el < -6, cur = weatherAt(null, st), wx = cur ? skyOf(cur.weather_code) : null, wind = cur ? Math.min(40, cur.wind_speed_10m || 0) : 6;
+  const glow = el > -6 && el < 8 ? Math.round(horizon * .35) : 0;  // dawn and dusk light the sky low down
+  for (let y = 0; y < horizon; y++) for (let x = 0; x < cols; x++) put(x, y, horizon - y <= glow ? 2 : dark ? 0 : 1);  // day sky lit, night sky dark
+  for (let x = 0; x < cols; x++) put(x, horizon, 2);  // the horizon; the ground under it stays dark
+  for (let x = 0; x < cols; x += 2) { const y = yOf(sunElev(lat, lon, at(x / cols * 24))); put(x, y, y < horizon ? (dark ? 1 : 2) : 1); }  // the sun's path through today
+  if (dark) {
+    for (let i = 0; i < cols * .35; i++) { const x = Math.floor(hash1(i * 3.1) * cols), y = Math.floor(hash1(i * 7.7) * (horizon - 1)); put(x, y, hash1(i + Math.floor(T * .5 + hash1(i) * 5)) > .8 ? 4 : 2); }
+    if (Math.abs(lat) >= 55) for (let x = 0; x < cols; x += 2) {  // aurora: hanging curtains in streaks, the lower hem brightest, rippling
+      const a = Math.sin(x * .07 + T * .35) + Math.sin(x * .023 - T * .21) * .9 - .4; if (a < 0) continue;
+      const hem = Math.round(horizon * .55 + Math.sin(x * .09 + T * .6) * 2), len = Math.round(2 + a * horizon * .45);
+      for (let y = Math.max(0, hem - len); y <= hem; y++) put(x, y, y >= hem - 1 ? 3 : (hash1(x * 3 + y + Math.floor(T * 2)) > .25 ? 2 : 1));
+    }
+    const age = moonAge(now), mx = cols * .82, my = Math.max(3, horizon * .3), R = 3.2, k = Math.cos(age / 29.53 * 2 * Math.PI);  // the moon: its real phase
+    for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { if (x * x + y * y > R * R) continue; const lim = Math.sqrt(Math.max(0, R * R - y * y)), tx = x / (lim || 1);
+      put(mx + x, my + y, (age < 14.77 ? tx > k : tx < -k) ? 4 : 1); }
+  }
+  const sx = hNow / 24 * cols, sy = yOf(el);  // the sun now, over its hour on the bar; under the horizon it shows dim
+  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y <= 5) { const yy = sy + y; put(sx + x, yy, yy < horizon ? 4 : 2); }
+  if (wx && wx !== "clear") {  // the weather, carried by the wind
+    const drift = T * (.6 + wind * .08), heavy = wx === "cloud" || wx === "fog" ? 5 : 8, cloudY = Math.max(2, Math.round(horizon * .25));
+    if (wx !== "fog") for (let k = 0; k < Math.ceil(cols / 26) + 1; k++) { const cx0 = ((k * 26 + hash1(k * 5.3) * 14 + drift) % (cols + 26)) - 13;
+      const flash = wx === "storm" && Math.floor(T * 1.3 + k) % 7 === 0 && (T * 8) % 1 < .3;  // a cloud: two puffs on a flat base
+      for (let y = 0; y < 4; y++) for (let x = -heavy; x <= heavy; x++) { const a = (x + heavy * .35) / (heavy * .55), b = (x - heavy * .4) / (heavy * .5), top = Math.min(a * a * 3, b * b * 2.4 + 1); if (3 - y <= 3 - top) put(cx0 + x, cloudY + y, flash ? 4 : 3); }
+      if (wx === "rain" || wx === "drizzle" || wx === "storm" || wx === "snow") { const snow = wx === "snow", n = wx === "drizzle" ? 3 : 6;
+        for (let x = -6; x <= 6; x += 12 / n) for (let q = 0; q < 2; q++) { const p = ((T * (snow ? .35 : 1.6) + hash1(k * 9 + x + q * 3)) % 1), yy = cloudY + 4 + p * (horizon - cloudY - 4);
+          const dx = cx0 + x + (snow ? Math.sin(T * 1.5 + x) * 1.2 : -p * 2); put(dx, yy, snow ? 4 : 2); if (!snow) put(dx, yy + 1, 2); } } }
+    else for (let y = horizon - 6; y < horizon; y += 2) for (let x = 0; x < cols; x++) if (((x + Math.floor(drift * (y % 4 ? 1 : .6))) % 9) < 6) put(x, y, 2);
+  }
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const v = grid[y * cols + x]; g.fillStyle = TIERS[v]; g.fillRect(x * P, y * P, P - 1, P - 1); }
 }
 
 /* Listening history per station, kept on this device: total time, sessions, last visit. */
@@ -5948,7 +6015,7 @@ const frameFailed = new Set();
 const FRAME_LAYERS = [
   ["Spectrum screen 1", t => drawVisScreen($("vis"), 0, t)], ["Spectrum screen 2", t => drawVisScreen($("fall"), 1, t)],
   ["Level", drawLevel], ["Sigil", drawSigil], ["Art dots", drawArtDots], ["Map", t => { drawMap(t); mapBlinkStep(t); }],
-  ["Backdrop", drawBackdrop], ["Station theme", drawStationTheme], ["City band", drawCityBand],
+  ["Backdrop", drawBackdrop], ["Station theme", drawStationTheme], ["City band", drawCityBand], ["Sky strip", drawSkyStrip],
 ];
 
 /* Backdrop (v0.107): on a wide screen, the space either side of the console. A dense, faint
