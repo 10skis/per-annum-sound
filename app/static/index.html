@@ -359,6 +359,7 @@ const DISPLAY = (() => {
   .next .trklist .trk span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .next .trklist .trk[hidden] { display: none; }
   .next .trklist .trk-kept { color: var(--amber); text-align: right; }
+  .next .tty { display: block; width: 100%; height: calc(3 * 1.05em); overflow: hidden; padding: 0; text-align: left; color: var(--amber); font: 19px/1.05 var(--dot); cursor: pointer; overflow-wrap: anywhere; }  /* v0.194: three lines held open so the panel doesn't jump as it types */
   .next .sky-strip { display: block; width: 100%; height: 48px; margin-bottom: -4px; }
   .next .trkrow .half { gap: 28px; padding-right: 28px; }
   .next .fitrow .chips { flex-wrap: nowrap; gap: 6px; padding-right: 6px; align-items: stretch; }
@@ -5232,6 +5233,8 @@ function drawNext() {
   if (st.geo) parts.push(dayNight(st, wide));
   if (st.kind !== "nts_live") parts.push(nearbyChips(id, st));
   parts.push(`<div class="stats">${listenSummary(id)}</div>`);  // no heading: the stats name themselves
+  // v0.194: no track list, so the floor runs the station's facts; last, so it's the first to go when the panel is short
+  if (wide && !parts.some(x => x && x.includes("trklist")) && !(st.kind === "nts_live" && (schedule[st.name] || []).length) && factDeck(id, st).length) parts.push(`<div class="label">Facts</div><button class="tty" title="Next fact"></button>`);
   // Replace only the sections that changed (v0.143): rebuilding all of them every 15 s restarted the running rows
   const html = parts.filter(Boolean).map(x => `<div class="nsec">${x}</div>`);
   if (box.children.length !== html.length) { box.innerHTML = html.join(""); [...box.children].forEach((k, i) => k._src = html[i]); }
@@ -5401,6 +5404,24 @@ function sunElev(lat, lon, d) {  // degrees above the horizon (a short solar for
   return Math.asin(Math.sin(lat * r) * Math.sin(decl * r) + Math.cos(lat * r) * Math.cos(decl * r) * Math.cos(ha * r)) / r;
 }
 const moonAge = d => (((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % 29.53059 + 29.53059) % 29.53059;  // days since new moon
+/* v0.194: the fact teleprinter. On a wide screen with no track names, the panel's floor types out the
+   station's checked facts (its own deck, else its city's landmarks) one at a time; click for the next. */
+function factDeck(id, st) {
+  const own = (window.SCENE_FACTS || {})[id]; if (own && own.length) return own;
+  const city = (window.CITY_FACTS || {})[st.city] || {};
+  return Object.entries(city).map(([k, v]) => `${k}: ${v}`);
+}
+function drawTeleprinter(t) {
+  const el = document.querySelector("#next .tty"); if (!el || el.closest("[hidden]")) return;
+  const id = selectedId(), deck = factDeck(id, STN[id] || {}); if (!deck.length) return;
+  let s = drawTeleprinter.s;
+  if (!s || s.id !== id) s = drawTeleprinter.s = { id, i: Math.floor(Math.random() * deck.length), at: t };
+  if (!el.onclick) el.onclick = () => { const q = drawTeleprinter.s; if (q) { q.i++; q.at = performance.now(); } };
+  const text = deck[s.i % deck.length].toUpperCase(), cps = 32, typed = reduceMotion ? text.length : Math.floor((t - s.at) / 1000 * cps);
+  if (typed > text.length + cps * 12) { s.i++; s.at = t; return; }  // hold a finished fact about 12 s, then the next
+  const shown = text.slice(0, typed), cur = typed < text.length || Math.floor(t / 530) % 2 ? "▌" : "\u00a0";
+  const out = shown + cur; if (el.textContent !== out) el.textContent = out;
+}
 function drawSkyStrip(t) {
   if (floorFree() !== !!drawNext.wide) { drawNext.wide = floorFree(); drawNext(); return; }  // the band came or went: rebuild the panel's floor
   const c = document.querySelector("#next .sky-strip"); if (!c || c.closest("[hidden]")) return;
@@ -5412,7 +5433,7 @@ function drawSkyStrip(t) {
   const grid = new Uint8Array(cols * rows), put = (x, y, v) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < cols && y >= 0 && y < rows && grid[y * cols + x] < v) grid[y * cols + x] = v; };
   const el = sunElev(lat, lon, now), dark = el < -6, cur = weatherAt(null, st), wx = cur ? skyOf(cur.weather_code) : null, wind = cur ? Math.min(40, cur.wind_speed_10m || 0) : 6;
   const glow = el > -6 && el < 8 ? Math.round(horizon * .35) : 0;  // dawn and dusk light the sky low down
-  for (let y = 0; y < horizon; y++) for (let x = 0; x < cols; x++) put(x, y, horizon - y <= glow ? 2 : dark ? 0 : 1);  // day sky lit, night sky dark
+  for (let y = 0; y < horizon; y++) for (let x = 0; x < cols; x++) put(x, y, horizon - y <= glow ? 2 : 0);  // v0.194: the sky stays unlit, like the maps' empty cells; only dawn and dusk glow low down
   for (let x = 0; x < cols; x++) put(x, horizon, 2);  // the horizon; the ground under it stays dark
   for (let x = 0; x < cols; x += 2) { const y = yOf(sunElev(lat, lon, at(x / cols * 24))); put(x, y, y < horizon ? (dark ? 1 : 2) : 1); }  // the sun's path through today
   if (dark) {
@@ -6015,7 +6036,7 @@ const frameFailed = new Set();
 const FRAME_LAYERS = [
   ["Spectrum screen 1", t => drawVisScreen($("vis"), 0, t)], ["Spectrum screen 2", t => drawVisScreen($("fall"), 1, t)],
   ["Level", drawLevel], ["Sigil", drawSigil], ["Art dots", drawArtDots], ["Map", t => { drawMap(t); mapBlinkStep(t); }],
-  ["Backdrop", drawBackdrop], ["Station theme", drawStationTheme], ["City band", drawCityBand], ["Sky strip", drawSkyStrip],
+  ["Backdrop", drawBackdrop], ["Station theme", drawStationTheme], ["City band", drawCityBand], ["Sky strip", drawSkyStrip], ["Teleprinter", drawTeleprinter],
 ];
 
 /* Backdrop (v0.107): on a wide screen, the space either side of the console. A dense, faint
