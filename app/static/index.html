@@ -7578,13 +7578,15 @@ const SCENE_INK = {
 };
 function sceneFacts(e, id, blocked, city) {  // city: a city station, whose sky gives the station's facts and whose landmarks keep their own (v0.171)
   const deck = (window.SCENE_FACTS || {})[id]; if (!deck || !deck.length) return;
-  const sf = sceneFacts.s && sceneFacts.s.id === id ? sceneFacts.s : (sceneFacts.s = { id, n: cityClick.n, i: Math.floor(Math.random() * deck.length), shown: null });
+  const sf = sceneFacts.s && sceneFacts.s.id === id ? sceneFacts.s : (sceneFacts.s = { id, n: cityClick.n, any: cityClick.any, i: Math.floor(Math.random() * deck.length), shown: null });
   const mx = e.band ? e.mx : cityMouse.x, my = e.band ? e.my : cityMouse.y, inScene = !blocked && (e.band ? mx >= 0 && mx <= e.W && my >= -10 && my <= e.H : mx >= 0 && e.outside(mx, my));
   if (!e.band && !city) { const want = inScene ? "pointer" : ""; if (cityClick.cursor !== want) { cityClick.cursor = want; document.body.style.cursor = want; } }
-  if (cityClick.n !== sf.n) {
-    sf.n = cityClick.n;
-    if (inScene) { sf.i = (sf.i + 1) % deck.length; sf.shown = { m: { x: mx - 1, w: 2, top: Math.min(e.H - 4, my + 34), text: deck[sf.i] }, at: e.now, out: null, title: "· " + (NAMES[id] || id).toUpperCase() }; }
-    else if (sf.shown && sf.shown.out === null) sf.shown.out = e.now;
+  // v0.192: a toggle. Any click while a fact is up closes it (clicks in the console never reached here, so a card in
+  // the margins could only time out); the next click on the scene opens the next fact
+  const clicked = cityClick.any !== sf.any, onScene = cityClick.n !== sf.n; sf.any = cityClick.any; sf.n = cityClick.n;
+  if (clicked) {
+    if (sf.shown && sf.shown.out === null) sf.shown.out = e.now;
+    else if (onScene && inScene) { sf.i = (sf.i + 1) % deck.length; sf.shown = { m: { x: mx - 1, w: 2, top: Math.min(e.H - 4, my + 34), text: deck[sf.i] }, at: e.now, out: null, title: "· " + (NAMES[id] || id).toUpperCase() }; }
   }
   if (sf.shown && sf.shown.out === null && e.now - sf.shown.at > 15) sf.shown.out = e.now;
   if (sf.shown && sf.shown.out !== null && (e.still || e.now - sf.shown.out > .2)) sf.shown = null;
@@ -7592,11 +7594,12 @@ function sceneFacts(e, id, blocked, city) {  // city: a city station, whose sky 
   else if (factHint() && !e.band && !city) { const P = SCENE_INK[id] || {}; e.g.globalAlpha = .55 + .25 * Math.sin(e.now * 2); e.g.fillStyle = P.edge || e.hot; e.g.font = "15px VT323, monospace"; e.g.textAlign = "left"; e.g.textBaseline = "bottom"; e.g.fillText("CLICK THE SCENE FOR A FACT", 12, e.H - 6); e.g.globalAlpha = 1; }
   if (sf.shown) { const sh = sf.shown, card = () => factCard(e.g, e, SCENE_INK[id] || { lit: e.hot, edge: e.hot, bg: "#000" }, sh, sh.m.text.toUpperCase()); if (e.defer) e.defer.push(card); else card(); }
 }
-const cityClick = { n: 0, cursor: "" };
+const cityClick = { n: 0, any: 0, cursor: "" };  // n: clicks on a scene; any: every click (v0.192)
 let factSeen = !!store.get("piRadioFactSeen", false);
 const factHint = () => !factSeen;
 function markFactSeen() { if (!factSeen) { factSeen = true; store.set("piRadioFactSeen", true); } }  // each click or tap on the scene, for the landmark facts (v0.166)
 addEventListener("click", ev => {
+  cityClick.any++;
   const inMargin = ev.target === document.body || ev.target === document.documentElement, c = $("cityBand"), r = c && !c.hidden ? c.getBoundingClientRect() : null;
   if (inMargin || (r && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top - 10 && ev.clientY <= r.bottom)) { cityMouse.x = ev.clientX; cityMouse.y = ev.clientY; cityClick.n++; }
 });
@@ -7699,7 +7702,8 @@ FX.city = function (e, st, hz = e.H - 16, scale = .42) {
   // Click a named landmark for a fact about it (v0.166): typed out above its name like a teleprinter, it stays a while
   // after the pointer moves on; another click on it, a click elsewhere, or 15 s puts it away
   const facts = (window.CITY_FACTS || {})[name] || {}, fact = m => m && facts[m.name];
-  if (cityClick.n !== st.clickN) { st.clickN = cityClick.n; if (over && fact(over)) { st.pick = st.pick === over ? null : over; st.pickAt = e.now; } else st.pick = null; }
+  if (cityClick.any !== st.clickAny) { const onScene = cityClick.n !== st.clickN; st.clickAny = cityClick.any; st.clickN = cityClick.n;  // v0.192: a click in the console closes it too
+    if (onScene && over && fact(over)) { st.pick = st.pick === over ? null : over; st.pickAt = e.now; } else st.pick = null; }
   if (st.pick && (e.now - st.pickAt > 15 || !C.marks.includes(st.pick))) st.pick = null;
   if (!e.band) { const want = over && fact(over) ? "pointer" : ""; if (cityClick.cursor !== want) { cityClick.cursor = want; document.body.style.cursor = want; } }
   if (st.pick && st.pick !== over) label(st.pick, 1, 1);

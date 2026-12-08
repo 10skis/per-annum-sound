@@ -5,7 +5,7 @@ Paste the block below into a new Claude Code chat (working directory `~/Document
 ```
 Picking up Per Annum Sound, my internet-radio web app, in ~/Documents/per-annum-sound. Read HANDOFF.md, the top of VERSION_CONTROL.md and NEXT_SESSION.md "Up next". Don't read every update file, and don't read all of app/static/index.html: grep for what you need (CITY_PLANS, SKY_SHAPES, CITY_LIFE, SHAPE_LIFE, MOTION, HOLIDAYS, HOL_FX, FX.city, buildCity).
 
-Where it stands: v0.191 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
+Where it stands: v0.192 is live at https://10skis.github.io/per-annum-sound/ with 129 stations. Every push to main publishes it. The Raspberry Pi is cancelled; the web app is the product.
 
 How I want to work: build straight into the app, check it in the browser, push and revise. Retro-analog, tactile, alive: things should move with real time, weather and the music, never feel like an overlay. Keep replies short and save credits: targeted greps, no full-file reads, one browser check per change.
 
@@ -15,16 +15,17 @@ First: whatever I say; otherwise "Up next" in order.
 ## Up next
 Rewritten from `TODO.md` at every wrap-up (since v0.181), so it never lags behind.
 
-1. **Try the North Pole style maps in practice** with `?maps=np` (remembered on the device; `?maps=` to go back); keep, tune or drop. Then the visualisers' look follows the maps.
-2. **Look at the reworked visualisers** (1, 3, 5, 6, 8, 9, 10, 11) on the Mac and phone; click a visualiser to step through them.
-3. **Try the reconnect on the phone:** airplane mode for a few seconds mid-play; it should say RECONNECTING and come back.
-4. **Look over v0.173 to v0.191 on the Mac and iPhone,** including the off-the-map LOCAL charts and Santa's new team.
+1. **Pick what fills the station panel's empty floor on wide screens** (the scene moves to the margins there).
+2. **Try the North Pole style maps in practice** with `?maps=np` (remembered on the device; `?maps=` to go back); keep, tune or drop. Then the visualisers' look follows the maps.
+3. **Look at the reworked visualisers** (1, 3, 5, 6, 8, 9, 10, 11) on the Mac and phone; click a visualiser to step through them.
+4. **Try the reconnect on the phone:** airplane mode for a few seconds mid-play; it should say RECONNECTING and come back.
+5. **Look over v0.173 to v0.192 on the Mac and iPhone,** including the off-the-map LOCAL charts and Santa's new team.
 
 ## Where things are
 
 | Field | Value |
 |---|---|
-| Version | v0.191 (2026-12-08) |
+| Version | v0.192 (2026-12-08) |
 | Live site | https://10skis.github.io/per-annum-sound/, deployed on every push to `main` |
 | Rules and traps | `HANDOFF.md` |
 | History | `VERSION_CONTROL.md`, `updates/` |
@@ -33,7 +34,7 @@ Rewritten from `TODO.md` at every wrap-up (since v0.181), so it never lags behin
 | Self-test | copy `app/dev/selftest.js` to `app/web/_selftest.js`, load it in the page, run `selfTest.core()`; delete the copy before committing |
 | City gallery | in the page: build each city with `buildCity({W, H, u: {left: W/2 - 4, right: W/2 + 4, top: 0}, outside: () => true}, name, H - 6, .85)` and draw `C.cells` side by side to review skylines |
 
-## Last run (v0.173 to v0.191, 2026-12-05 to 08)
+## Last run (v0.173 to v0.192, 2026-12-05 to 08)
 
 | Version | Change |
 |---|---|
@@ -54,6 +55,7 @@ Rewritten from `TODO.md` at every wrap-up (since v0.181), so it never lags behin
 | v0.189 | Displays on the map's grid (trial, off); North Pole-style maps mocked up; pole patch removed |
 | v0.190 | Visualisers on the approved blueprint; North Pole maps behind ?maps=np |
 | v0.191 | Electronic and Ambient motifs in cream, no Electronic pulse; Classical's baton glitch fixed |
+| v0.192 | Margin facts close on any click |
 
 ## Worth doing next (Robert's call)
 
