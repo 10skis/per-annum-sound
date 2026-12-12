@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.195: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 129 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.196: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 135 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.196 | 2026-12-12 | Six house stations: FG Disco House, Ibiza Global Radio, Classic House Music, Vocal Booth Radio, Deep Link Radio, Deeper Shades Of House; Ibiza, Birmingham and Toronto on the map | [update](updates/2026-12-12-house-stations.md) |
 | v0.195 | 2026-12-12 | NTS swapped The Pit for its seasonal Xmas Crackers: new station on mixtape34 with Christmas Vinyl's scene; The Pit parked; mixtape profiles refreshed from NTS | [update](updates/2026-12-12-xmas-crackers.md) |
 | v0.194 | 2026-12-08 | Day sky strip left unlit so it stops reading as a slab; fact teleprinter on the panel's floor for stations without tracks | [update](updates/2026-12-08-floor-tune.md) |
 | v0.193 | 2026-12-08 | Wide screens: recent tracks as a list and a live sky strip (sun height, stars, moon, aurora, weather) fill the station panel's floor | [update](updates/2026-12-08-panel-floor.md) |

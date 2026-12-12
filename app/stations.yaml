@@ -38,6 +38,10 @@ places:
   Milan: [45.46, 9.19]
   North Pole: [90.0, 0.0]
   Pittsburgh: [40.44, -80.00]
+  Ibiza: [38.91, 1.43]
+  Birmingham: [52.48, -1.89]
+  Toronto: [43.65, -79.38]
+  Redondo Beach: [33.85, -118.39, Los Angeles]
   Vancouver: [49.28, -123.12]
   Dublin: [53.35, -6.26]
   Melbourne: [-37.81, 144.96]
@@ -108,6 +112,9 @@ codes:
   Bethlehem: BTH
   New York: NYC
   Los Angeles: LAX
+  Ibiza: IBZ
+  Birmingham: BHX
+  Toronto: YYZ
   Seattle: SEA
   Bologna: BLQ
   Sydney: SYD
@@ -212,6 +219,10 @@ timezones:
   Warsaw: Europe/Warsaw
   Tokyo: Asia/Tokyo
   Los Angeles: America/Los_Angeles
+  Redondo Beach: America/Los_Angeles
+  Ibiza: Europe/Madrid
+  Birmingham: Europe/London
+  Toronto: America/Toronto
   Seattle: America/Los_Angeles
   Bologna: Europe/Rome
   Sydney: Australia/Sydney
@@ -1142,6 +1153,65 @@ groups:
         url: "https://whpk-stream.uchicago.edu/stream"
         about: "The University of Chicago's student station on the South Side. House, juke, blues, jazz and hip-hop shows."
         site: "https://whpk.org"
+      # House (v0.196): bouncy, vocal and melodic house rather than techno. Streams and homes checked 2026-12-12.
+      - id: fg-disco-house
+        name: "FG Disco House"
+        kind: radio
+        genre: "Disco house"
+        place: Paris
+        url: "https://stream.rcs.revma.com/ffn7zkskca3vv"
+        about: "Radio FG's disco house channel: filtered disco loops, French touch and Glitterbox-style mixes, around the clock."
+        site: "https://www.radiofg.com"
+        founded: 1981
+        profile: "Radio FG began in Paris in 1981 as a community station rooted in the city's gay scene, and turned to house and electronic music in the early 1990s, among the first stations anywhere to do so. Commercial since 2001, on 98.2 FM. This is one of its themed web channels."
+      - id: ibiza-global
+        name: "Ibiza Global Radio"
+        kind: radio
+        genre: "House"
+        place: Ibiza
+        url: "https://listenssl.ibizaglobalradio.com:8024/ibizaglobalradio.mp3"
+        about: "The island's house station: DJ shows and sets from Ibiza's clubs, on the air since 2004."
+        site: "https://www.ibizaglobalradio.com"
+        founded: 2004
+        profile: "Launched on Ibiza in 2004 by a collective of DJs answering islanders who wanted a better local station; Anna Tur, daughter of its founder, now runs it. Owned by the island's Grupo Prensa Pitiusa, it grew to FM in Ibiza and Mallorca and added Ibiza Global Classics for its 20th year."
+      - id: classic-house-music
+        name: "Classic House Music"
+        kind: radio
+        genre: "Classic house and disco"
+        place: Toronto
+        url: "https://classichousemusic.ca/listen/classic_house_music/radio.mp3"
+        about: "Classic vocal house and disco, non-stop, in 320k."
+        site: "https://classichousemusic.ca"
+        profile: "A small independent stream of classic house and disco records at 320k, run on Toronto time. No DJs, no talk: Chicago and New York house cuts next to the disco and boogie they came from."
+      - id: vocal-booth
+        name: "Vocal Booth Radio"
+        kind: radio
+        genre: "Soulful house"
+        place: Birmingham
+        url: "https://c22.radioboss.fm:8785/stream"
+        about: "Soulful house and club classics with live DJs and a busy chatroom, from 5am daily."
+        site: "https://vocalboothradio.com"
+        founded: 2025
+        profile: "Started by Birmingham DJ Andy Ward, a mix DJ on the city's Choice FM in the 90s, and on air since 1 January 2025. Around 90 DJs worldwide play music with soul, soulful house first, with a chatroom running alongside."
+      - id: deep-link
+        name: "Deep Link Radio"
+        kind: radio
+        genre: "Soulful house"
+        place: New York
+        url: "https://deeperlink.com:8052/soulful"
+        about: "A New York station for soulful and deep house DJ mixes. This is its Old Soulful House channel, in 320k."
+        site: "https://www.deeplink.stream"
+        profile: "An independent New York internet station playing soulful, jazzy and deep house DJ mixes from around the world, with sister channels for jazzier and deeper sets. This channel keeps to older soulful house."
+      - id: deeper-shades
+        name: "Deeper Shades Of House"
+        kind: radio
+        genre: "Deep house"
+        place: Redondo Beach
+        url: "https://andromeda.housejunkie.ca:8000/radio.mp3"
+        about: "Lars Behrenroth's deep house station, home of his weekly Deeper Shades Of House show and its guest mixes."
+        site: "https://www.deepershades.net"
+        founded: 2002
+        profile: "Lars Behrenroth's weekly two-hour show began in 2002 and has run past 950 episodes, syndicated on some 20 stations; it won Best Radio Show at the 2021 Bembe Music Awards. He records it at his studio in Redondo Beach, California."
       - id: wdet
         name: "WDET"
         kind: radio

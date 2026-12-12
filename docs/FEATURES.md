@@ -5,7 +5,7 @@ Everything the app does, from the listener's side. Written at v0.139 (2026-12-03
 | Field | Value |
 |---|---|
 | Live site | https://10skis.github.io/per-annum-sound/ |
-| Stations | 129: NTS's two live channels and its Infinite Mixtapes, plus radio from around the world |
+| Stations | 135: NTS's two live channels and its Infinite Mixtapes, plus radio from around the world |
 | Devices | Mac (desktop layout from 960 px), iPhone and other phones (installable to the Home Screen) |
 | Your data | Kept on each device; carried between devices by a sync link |
 
