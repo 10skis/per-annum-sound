@@ -488,6 +488,31 @@ window.CITY_FACTS = {
   "St Michael's Monastery": "Soviet authorities demolished it in 1936, and it was rebuilt in 1997 and 1998.",
   "Kyiv TV Tower": "Built in 1973, it stands 385 metres tall.",
   "Paton Bridge": "Opened in 1953, it was among the first large all-welded bridges in the world."
+ },
+ "Ibiza": {
+  "Dalt Vila": "Since 1999 it has shared UNESCO World Heritage status with the island's offshore seagrass meadows.",
+  "Botafoc Lighthouse": "Lit in 1861, it was built on a small islet that is now joined to the mainland by a causeway.",
+  "Es Vedrà": "It has been a protected nature reserve since 2002, along with neighbouring Es Vedranell."
+ },
+ "Toronto": {
+  "Casa Loma": "Sir Henry Pellatt lived in its 98 rooms for less than a decade before debts forced him out in 1923.",
+  "Old City Hall": "Refused a plaque, architect E.J. Lennox had his name carved under the eaves on all four sides.",
+  "Fairmont Royal York": "When it opened in 1929, it was briefly the tallest building in the British Empire.",
+  "CN Tower": "At 553.33 metres, it was the world's tallest free-standing structure from 1975 until 2007.",
+  "Rogers Centre": "Opened in 1989 as SkyDome, it was the first stadium with a fully retractable motorised roof.",
+  "First Canadian Place": "Its original skin of about 45,000 Carrara marble panels was swapped for glass in the 2010s.",
+  "Scotia Plaza": "Its red granite was quarried in Sweden, then cut and polished in Italy before shipping to Canada.",
+  "TD Centre": "Its first tower, finished in 1967 at 222.8 metres, was the tallest building in Canada."
+ },
+ "Birmingham": {
+  "Old Joe": "Completed in 1908, it is often cited as the world's tallest free-standing clock tower.",
+  "St Martin in the Bull Ring": "Its Burne-Jones window was taken down before a 1941 bomb blast destroyed the church's other glass.",
+  "Library of Birmingham": "Malala Yousafzai formally opened it on 3 September 2013.",
+  "Selfridges": "Opened in 2003, its curved facade is covered in 15,000 anodised aluminium discs.",
+  "The Rotunda": "Completed in 1965, the 81-metre tower was converted into flats between 2004 and 2008.",
+  "BT Tower": "A refurbishment finished in 2022 removed old equipment and cut its height from 152 to 140 metres.",
+  "103 Colmore Row": "It stands on the site of the 1975 NatWest Tower, which was demolished to make way for it.",
+  "Council House": "Its clock tower, nicknamed Big Brum after Big Ben, was added in 1885 as a gift from Follett Osler."
  }
 };
 

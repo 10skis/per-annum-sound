@@ -6746,6 +6746,30 @@ const SKY_SHAPES = {
     g.rect(x + w * .52, f - h, w * .04, h * .2); g.moveTo(x + w * .44, f - h * .6); g.arc(x + w * .36, f - h * .6, w * .1, 0, Math.PI * 2); },
   watertower: (g, x, w, f, h) => { g.rect(x + w * .25, f - h, w * .5, h * .35); g.moveTo(x + w * .25, f - h); g.lineTo(x + w * .5, f - h * 1.08); g.lineTo(x + w * .75, f - h); for (const o of [.28, .66]) g.rect(x + w * o, f - h * .65, Math.max(1.5, w * .05), h * .65); },
   ship: (g, x, w, f, h) => { g.moveTo(x, f - h * .35); g.lineTo(x + w, f - h * .35); g.lineTo(x + w * .92, f); g.lineTo(x + w * .06, f); g.closePath(); g.rect(x + w * .12, f - h * .6, w * .76, h * .25); g.rect(x + w * .2, f - h * .8, w * .55, h * .2); g.rect(x + w * .6, f - h, w * .08, h * .22); },
+  // v0.197: Ibiza, Toronto and Birmingham
+  daltvila: (g, x, w, f, h) => {  // Ibiza's old town: Renaissance walls with bastions at the foot, uneven white houses up the hill, and on the broad top the cathedral's squat square bell tower beside the castle
+    g.moveTo(x, f); g.lineTo(x + w * .02, f - h * .26); g.lineTo(x + w * .1, f - h * .26); g.lineTo(x + w * .13, f - h * .31); g.lineTo(x + w * .2, f - h * .31); g.lineTo(x + w * .22, f - h * .26);
+    g.lineTo(x + w * .7, f - h * .26); g.lineTo(x + w * .73, f - h * .32); g.lineTo(x + w * .8, f - h * .32); g.lineTo(x + w * .82, f - h * .26); g.lineTo(x + w * .98, f - h * .24); g.lineTo(x + w, f); g.closePath();
+    [[.04, .38, .06], [.1, .43, .05], [.15, .47, .07], [.22, .53, .05], [.27, .57, .06], [.33, .6, .05], [.38, .62, .06], [.62, .6, .05],
+     [.67, .55, .06], [.73, .5, .05], [.78, .46, .06], [.84, .41, .05], [.89, .36, .06]].forEach(([a, t, b]) => g.rect(x + w * a, f - h * t, w * b, h * (t - .24)));
+    g.rect(x + w * .44, f - h * .7, w * .2, h * .46); for (let k = 0; k < 5; k++) g.rect(x + w * (.445 + k * .042), f - h * .74, w * .022, h * .04);  // the castle
+    g.rect(x + w * .3, f - h * .9, w * .1, h * .3); g.rect(x + w * .29, f - h * .92, w * .12, h * .03); g.moveTo(x + w * .3, f - h * .92); g.lineTo(x + w * .35, f - h); g.lineTo(x + w * .4, f - h * .92); },
+  cntower: (g, x, w, f, h) => {  // the CN Tower: a tapering shaft, the main pod, the SkyPod above it and the antenna
+    g.moveTo(x + w * .34, f); g.lineTo(x + w * .46, f - h * .66); g.lineTo(x + w * .54, f - h * .66); g.lineTo(x + w * .66, f); g.closePath();
+    g.moveTo(x + w * .2, f - h * .62); g.lineTo(x + w * .8, f - h * .62); g.lineTo(x + w * .7, f - h * .7); g.lineTo(x + w * .3, f - h * .7); g.closePath();
+    g.rect(x + w * .46, f - h * .8, w * .08, h * .12); g.rect(x + w * .42, f - h * .8, w * .16, h * .03); g.rect(x + w * .485, f - h, w * .03, h * .2); },
+  casaloma: (g, x, w, f, h) => {  // Casa Loma: the long house, a square battlemented tower and a round tower with its cone
+    g.rect(x, f - h * .5, w, h * .5); g.rect(x + w * .14, f - h * .78, w * .16, h * .28); for (let i = 0; i < 4; i++) g.rect(x + w * (.14 + i * .045), f - h * .84, w * .025, h * .06);
+    g.rect(x + w * .66, f - h * .74, w * .14, h * .24); g.moveTo(x + w * .64, f - h * .74); g.lineTo(x + w * .73, f - h); g.lineTo(x + w * .82, f - h * .74);
+    g.moveTo(x + w * .36, f - h * .5); g.lineTo(x + w * .46, f - h * .62); g.lineTo(x + w * .56, f - h * .5); },
+  selfridges: (g, x, w, f, h) => {  // Selfridges at the Bullring: the curved blob, its discs punched through (drawn the other way round, so they cut holes)
+    g.moveTo(x, f); g.bezierCurveTo(x - w * .04, f - h * .9, x + w * .3, f - h * 1.04, x + w * .52, f - h); g.bezierCurveTo(x + w * .8, f - h * .96, x + w * 1.06, f - h * .7, x + w, f); g.closePath();
+    const r = Math.max(1.6, w * .03);
+    for (let j = 0; j < 6; j++) for (let i = 0; i < 9; i++) { const cx = x + w * (.1 + i * .1 + (j % 2) * .05), cy = f - h * (.12 + j * .14);
+      const ex = (cx - (x + w * .5)) / (w * .48), ey = (f - cy) / (h * .98); if (ex * ex + ey * ey > .8) continue; g.moveTo(cx + r, cy); g.arc(cx, cy, r, 0, Math.PI * 2, true); } },
+  bhamlib: (g, x, w, f, h) => {  // the Library of Birmingham: stacked boxes, the middle ones overhanging, and the gold rotunda on the roof
+    g.rect(x + w * .1, f - h * .3, w * .8, h * .3); g.rect(x, f - h * .58, w, h * .28); g.rect(x + w * .06, f - h * .8, w * .84, h * .22);
+    g.rect(x + w * .66, f - h * .94, w * .16, h * .14); g.moveTo(x + w * .82, f - h * .94); g.arc(x + w * .74, f - h * .94, w * .08, 0, Math.PI, true); },
   palm: (g, x, w, f, h) => {  // v0.135: a trunk at least a dot wide and broad fronds, so a palm reads at margin size
     const t = Math.max(1.8, w * .07), cx = x + w * .57, cy = f - h * .82;
     g.moveTo(x + w * .5 - t, f); g.quadraticCurveTo(x + w * .4 - t, f - h * .5, cx - t * .6, cy); g.lineTo(cx + t * .6, cy); g.quadraticCurveTo(x + w * .4 + t, f - h * .5, x + w * .5 + t, f); g.closePath();
@@ -6803,6 +6827,13 @@ const CITY_PLANS = {
             R: [["tvtower", .04, .22, 1, 0, "Olympiaturm"], ["hill", .28, .4, .25, 0, ""], ["slab", .6, .14, .55, 1, "BMW Tower"], ["stepped", .78, .16, .6, 1, "Highlight Towers"]] },
   Milan: { L: [["duomo", .04, .5, .62, 0, "Duomo"], ["arch", .6, .16, .4, 0, "Arco della Pace"], ["slab", .78, .16, .55, 1, "Bosco Verticale"]],
            R: [["slab", .04, .14, .75, 1, "Pirelli Tower"], ["slab", .22, .12, .7, 1, "Allianz Tower"], ["spire", .38, .16, 1, 1, "UniCredit Tower"], ["stepped", .6, .14, .7, 1, "Torre Velasca"], ["stepped", .8, .14, .55, 1, "Generali Tower"]] },
+  // v0.197, with the house stations
+  Ibiza: { L: [["daltvila", .0, .74, .7, 1, "Dalt Vila"], SKY_B(.74, .1, .26), ["palm", .86, .1, .42, 0, ""]],
+           R: [["lighthouse", .04, .08, .42, 0, "Botafoc Lighthouse"], ["sailboat", .18, .14, .3, 0, ""], ["peak", .4, .44, .42, 0, "Es Vedrà"], ["palm", .88, .1, .4, 0, ""]] },
+  Toronto: { L: [["casaloma", .02, .34, .5, 1, "Casa Loma"], ["clocktower", .42, .16, .66, 0, "Old City Hall"], ["stepped", .64, .2, .55, 1, "Fairmont Royal York"], SKY_B(.86, .1, .4)],
+             R: [["cntower", .04, .16, 1, 0, "CN Tower"], ["superdome", .17, .28, .2, 0, "Rogers Centre"], ["slab", .5, .14, .56, 1, "First Canadian Place"], ["slab", .66, .12, .5, 1, "Scotia Plaza"], ["slab", .81, .14, .42, 1, "TD Centre"]] },
+  Birmingham: { L: [["clocktower", .0, .2, .75, 0, "Old Joe"], ["spire", .22, .1, .58, 0, "St Martin in the Bull Ring"], ["bhamlib", .38, .26, .6, 1, "Library of Birmingham"], ["selfridges", .7, .28, .34, 0, "Selfridges"]],
+                R: [["rect", .04, .14, .62, 1, "The Rotunda"], ["bttower", .24, .14, 1, 0, "BT Tower"], ["slab", .44, .14, .78, 1, "103 Colmore Row"], ["stpauls", .66, .3, .5, 0, "Council House"]] },
   Pittsburgh: { L: [["mtwash", -.02, .8, .6, 0, "Mount Washington"], ["rect", .84, .12, .02, 0, "Point State Park fountain"]],
                 R: [["cathedral", .02, .18, .62, 1, "PPG Place", { lift: .08 }], ["slab", .2, .14, .92, 1, "U.S. Steel Tower", { lift: .08 }], ["mast", .36, .12, .72, 1, "Fifth Avenue Place", { lift: .08 }],
                     SKY_B(.5, .12, .55).concat(["", { lift: .08 }]), ["spire", .64, .1, .82, 0, "Cathedral of Learning", { lift: .08 }], SKY_B(.78, .18, .42).concat(["", { lift: .08 }]),

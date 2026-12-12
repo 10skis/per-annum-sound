@@ -150,7 +150,7 @@ Every station with a real place gets its city on the horizon (the CITY key turns
 
 | Part | What it does |
 |---|---|
-| Skyline | 78 drawn cities with their real landmarks, from the Eiffel Tower to Pittsburgh's Three Sisters, with hills and mountains drawn as terrain. A city with no plan grows a skyline from its name |
+| Skyline | 81 drawn cities with their real landmarks, from the Eiffel Tower to Pittsburgh's Three Sisters, with hills and mountains drawn as terrain. A city with no plan grows a skyline from its name |
 | Landmark names | Hover a landmark, or tap the band on a phone |
 | Time of day | Windows light with local time, a few blinking to the music; aviation lights after dark; a plane now and then |
 | Moving things | Trams roll between stops and spark at night, boats bob and drift, Havana's classic car drives in and parks, palms lean with the live wind |

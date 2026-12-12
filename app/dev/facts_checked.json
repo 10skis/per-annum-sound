@@ -770,5 +770,106 @@
    "text": "Built in 1824, it is the oldest working lighthouse in South Africa.",
    "note": "First lit April 1824, oldest operational in SA; wikipedia.org, sahistory.org.za"
   }
+ },
+ "Ibiza": {
+  "Dalt Vila": {
+   "verdict": "ok",
+   "text": "Since 1999 it has shared UNESCO World Heritage status with the island's offshore seagrass meadows.",
+   "note": "UNESCO's 'Ibiza, Biodiversity and Culture' listing (1999) covers Dalt Vila and the Posidonia meadows; whc.unesco.org, illesbalears.travel. Wall start date skipped: 1554 vs 1555 conflict."
+  },
+  "Botafoc Lighthouse": {
+   "verdict": "ok",
+   "text": "Lit in 1861, it was built on a small islet that is now joined to the mainland by a causeway.",
+   "note": "1861 and engineer Emili Pou from ibiblio.org/lighthouse and tourism.eivissa.es; islet now linked by causeway from ibiblio.org and periodicodeibiza.es"
+  },
+  "Es Vedrà": {
+   "verdict": "ok",
+   "text": "It has been a protected nature reserve since 2002, along with neighbouring Es Vedranell.",
+   "note": "Decree 24/2002 on caib.es (Balearic government), santjosep.net. Height skipped: 382 m (official) vs 413 m (Wikipedia)."
+  }
+ },
+ "Toronto": {
+  "Casa Loma": {
+   "verdict": "ok",
+   "text": "Sir Henry Pellatt lived in its 98 rooms for less than a decade before debts forced him out in 1923.",
+   "note": "Built 1911 to 1914, 98 rooms, left 1923 over debts; thecanadianencyclopedia.ca, en.wikipedia.org"
+  },
+  "Old City Hall": {
+   "verdict": "ok",
+   "text": "Refused a plaque, architect E.J. Lennox had his name carved under the eaves on all four sides.",
+   "note": "Council refused the plaque and Lennox had his name carved in the corbels; en.wikipedia.org, torontotoday.ca, thecanadianencyclopedia.ca"
+  },
+  "Fairmont Royal York": {
+   "verdict": "ok",
+   "text": "When it opened in 1929, it was briefly the tallest building in the British Empire.",
+   "note": "Opened 11 June 1929; en.wikipedia.org, thecanadianencyclopedia.ca, scmp.com. The year it lost the title (1930 or 1931) is left out because sources conflict."
+  },
+  "CN Tower": {
+   "verdict": "ok",
+   "text": "At 553.33 metres, it was the world's tallest free-standing structure from 1975 until 2007.",
+   "note": "en.wikipedia.org, thecanadianencyclopedia.ca (surpassed by Burj Dubai in September 2007)"
+  },
+  "Rogers Centre": {
+   "verdict": "ok",
+   "text": "Opened in 1989 as SkyDome, it was the first stadium with a fully retractable motorised roof.",
+   "note": "en.wikipedia.org, sabr.org"
+  },
+  "First Canadian Place": {
+   "verdict": "ok",
+   "text": "Its original skin of about 45,000 Carrara marble panels was swapped for glass in the 2010s.",
+   "note": "en.wikipedia.org, blogto.com, ellisdon.com, torontolife.com. The exact finish year and glass panel count are left out because sources differ."
+  },
+  "Scotia Plaza": {
+   "verdict": "ok",
+   "text": "Its red granite was quarried in Sweden, then cut and polished in Italy before shipping to Canada.",
+   "note": "Red Napoleon granite; en.wikipedia.org, manchesterhistory.net"
+  },
+  "TD Centre": {
+   "verdict": "ok",
+   "text": "Its first tower, finished in 1967 at 222.8 metres, was the tallest building in Canada.",
+   "note": "en.wikipedia.org, td.com 150th timeline, heritagetrust.on.ca"
+  }
+ },
+ "Birmingham": {
+  "Old Joe": {
+   "verdict": "ok",
+   "text": "Completed in 1908, it is often cited as the world's tallest free-standing clock tower.",
+   "note": "Superlative from birmingham.ac.uk (2026 news) and en.wikipedia.org. Height skipped: the university has given 99 m, 100 m and 110 m."
+  },
+  "St Martin in the Bull Ring": {
+   "verdict": "ok",
+   "text": "Its Burne-Jones window was taken down before a 1941 bomb blast destroyed the church's other glass.",
+   "note": "en.wikipedia.org, historicengland.org.uk (list entry 1075690), lookingatbuildings.org.uk"
+  },
+  "Library of Birmingham": {
+   "verdict": "ok",
+   "text": "Malala Yousafzai formally opened it on 3 September 2013.",
+   "note": "en.wikipedia.org, itv.com, aljazeera.com. Cost skipped: figures range from £188m to almost £190m."
+  },
+  "Selfridges": {
+   "verdict": "ok",
+   "text": "Opened in 2003, its curved facade is covered in 15,000 anodised aluminium discs.",
+   "note": "en.wikipedia.org, building.co.uk, architecture.com (RIBApix), e-architect.com"
+  },
+  "The Rotunda": {
+   "verdict": "ok",
+   "text": "Completed in 1965, the 81-metre tower was converted into flats between 2004 and 2008.",
+   "note": "en.wikipedia.org, historicengland.org.uk, howells.uk (Urban Splash and Glenn Howells). The flat count is left out because sources differ."
+  },
+  "BT Tower": {
+   "verdict": "ok",
+   "text": "A refurbishment finished in 2022 removed old equipment and cut its height from 152 to 140 metres.",
+   "note": "en.wikipedia.org (BT Tower, Birmingham); ice.org.uk for the original 152 m. It no longer holds the city's tallest title (Octagon and One Eastside, 2024)."
+  },
+  "103 Colmore Row": {
+   "verdict": "ok",
+   "text": "It stands on the site of the 1975 NatWest Tower, which was demolished to make way for it.",
+   "note": "en.wikipedia.org, expressandstar.com, thebusinessdesk.com. Height skipped: 108 m (Wikipedia) vs 102.5 m (skyscrapercenter.com)."
+  },
+  "Council House": {
+   "verdict": "ok",
+   "text": "Its clock tower, nicknamed Big Brum after Big Ben, was added in 1885 as a gift from Follett Osler.",
+   "note": "en.wikipedia.org (Council House and Big Brum articles), victorianweb.org. Main building 1874 to 1879, tower from the 1881 to 1885 extension."
+  }
  }
 }
