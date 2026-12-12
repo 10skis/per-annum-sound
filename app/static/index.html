@@ -4157,14 +4157,14 @@ const LOCAL_DATA = {}, LOCAL_PITCH = 3;
    the workshop at the pole, Santa circling); Sleeping Pill open ocean at night (swells, a seamount's contours, a buoy
    blinking, the moon's glint); Yumi a night coast road (the shore, the highway with tail lights, the sunset's glint on
    the sea); Nightride a neon street grid with cars of light. A one-line caption sits where the OSM credit goes */
-const OFF_MAP_CAPTION = { "christmas-vinyl": "NORTH POLE · 90°00'N", "sleeping-pill": "MID-PACIFIC · NO LAND FOR 2,000 KM", "yumi-co": "NORTH PACIFIC · COAST ROAD, AFTER SUNSET", nightride: "NIGHTRIDE · THE GRID" };
+const OFF_MAP_CAPTION = { "christmas-vinyl": "NORTH POLE · 90°00'N", "christmas-crackers": "NORTH POLE · 90°00'N", "sleeping-pill": "MID-PACIFIC · NO LAND FOR 2,000 KM", "yumi-co": "NORTH PACIFIC · COAST ROAD, AFTER SUNSET", nightride: "NIGHTRIDE · THE GRID" };
 function drawOffMap(g, w, h, t) {
   const id = (localState().st || {}).id, T = reduceMotion ? 0 : t / 1000, P = LOCAL_PITCH, cx = w / 2, cy = h / 2;
   const px = (x, y, c, z = 1.2) => { g.fillStyle = c; g.fillRect(x - z / 2, y - z / 2, z, z); };
   const cell = f => { for (let y = P / 2; y < h; y += P) for (let x = P / 2; x < w; x += P) { const c = f(x, y, Math.round(x / P), Math.round(y / P)); if (c) px(x, y, c[0], c[1] || 1.2); } };
   const sea = (i, j) => (i + j) % 3 === 0 ? ["#2a1d0a"] : null;
   g.save();
-  if (id === "christmas-vinyl") {
+  if (id === "christmas-vinyl" || id === "christmas-crackers") {
     // From above the pole: latitude rings and meridians, sea ice in slow drift, open leads between the floes
     cell((x, y, i, j) => { const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy), an = Math.atan2(dy, dx) + T * .01;
       const ice = Math.sin(dx * .03 + T * .05) + Math.sin(dy * .045 - T * .04) + Math.sin((dx + dy) * .02 + 1.3) + hash2(i >> 2, j >> 2) * .8;
@@ -7661,6 +7661,7 @@ const SCENE_INK = {
   sweat: { lit: "#ffe0ea", edge: "#ff2d6f", bg: "#12050a" }, "100-percent-hip-hop": { lit: "#fff0dc", edge: "#d8b48a", bg: "#0e0a08" },
   "rap-house": { lit: "#fff4c4", edge: "#f4c542", bg: "#0c0b06" }, "the-tube": { lit: "#ffffff", edge: "#b4bcc8", bg: "#0a0a0c" },
   poolside: { lit: "#e0fffd", edge: "#4fd6d0", bg: "#061010" }, "the-pit": { lit: "#ffffff", edge: "#d8322c", bg: "#0a0a0a" },
+  "christmas-crackers": { lit: "#fff1c4", edge: "#f4c542", bg: "#0b140e" },
   "island-time": { lit: "#fff4c4", edge: "#f4c542", bg: "#06100a" }, irie: { lit: "#fff4c4", edge: "#f4c542", bg: "#06100a" },
   otaku: { lit: "#ffe6f0", edge: "#ff6c8a", bg: "#100810" }, "yumi-co": { lit: "#ffe6f0", edge: "#ff6c8a", bg: "#100810" },
 };
@@ -8401,7 +8402,8 @@ const MIXTAPE_THEMES = {
   "100-percent-hip-hop": () => GENRE_THEMES["Hip-hop and grime"], "rap-house": () => GENRE_THEMES["Hip-hop and grime"],
   "the-tube": () => GENRE_THEMES["Indie and folk"], "sheet-music": () => GENRE_THEMES["Classical"],
   "island-time": () => SPECIAL_THEMES.irie, otaku: () => SPECIAL_THEMES["yumi-co"],
-  poolside: () => POOLSIDE, "the-pit": () => THE_PIT,
+  poolside: () => POOLSIDE, "the-pit": () => THE_PIT,  // The Pit is parked while NTS runs Xmas Crackers on its stream
+  "christmas-crackers": () => SPECIAL_THEMES["christmas-vinyl"],  // v0.195: NTS's seasonal Xmas Crackers takes Christmas Vinyl's scene
 };
 // Poolside: Irie's sun and palms, with a pool along the floor catching the light
 const POOLSIDE = { name: "poolside", draw(e, st) {
@@ -8615,7 +8617,7 @@ const SCENES_V171 = {
 // Mixtapes with an existing scene keep it, now in the band too and with their facts
 // Poolside in the band: the sun going into the sea, two umbrellas (Irie's palms are drawn for the margins)
 POOLSIDE.band = vignette({ name: "poolside", back: seaSun, floor: "#4fd6d0", props: [{ s: VS.umbrellaB, x: .3 }, { s: VS.umbrellaR, side: 1, x: .7 }] }).band;
-Object.assign(SPECIAL_THEMES, SCENES_V171, { "island-time": SPECIAL_THEMES.irie, otaku: SPECIAL_THEMES["yumi-co"], poolside: POOLSIDE, "the-pit": THE_PIT });
+Object.assign(SPECIAL_THEMES, SCENES_V171, { "island-time": SPECIAL_THEMES.irie, otaku: SPECIAL_THEMES["yumi-co"], poolside: POOLSIDE, "the-pit": THE_PIT, "christmas-crackers": SPECIAL_THEMES["christmas-vinyl"] });
 
 /* Genre over the city (v0.172): a city station keeps its skyline, and its genre writes faintly across the sky above it.
    Drawn before the city, so towers stand in front; kept to the upper sky, never over a landmark's name */

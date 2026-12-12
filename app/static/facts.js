@@ -810,3 +810,5 @@ window.SCENE_FACTS = {
   "Irv Teibel's 1969 LP The Psychologically Ultimate Seashore smoothed ocean waves on an IBM computer."
  ]
 };
+// Xmas Crackers (v0.195) shares Christmas Vinyl's scene, so it reads the same checked deck
+window.SCENE_FACTS["christmas-crackers"] = window.SCENE_FACTS["christmas-vinyl"];
