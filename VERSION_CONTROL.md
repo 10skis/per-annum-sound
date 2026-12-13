@@ -7,13 +7,14 @@
 **Goal:** An internet radio for NTS and stations from around the world, as a web app for the Mac and iPhone. Personal project. (Began as a DIY Raspberry Pi radio; the hardware was cancelled 2026-12-03.)
 
 ## Current version
-v0.197: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 135 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
+v0.198: Per Annum Sound web app, live at https://10skis.github.io/per-annum-sound/: 135 stations with station themes, city scenes with moving landmarks, holidays and seasons, maps, halftone art, schedule, spectrum, favorites, presets, a track crate and a year card, synced between devices by link. The Pi hardware is cancelled.
 
 ## History
 Newest first. Each entry links to its update file.
 
 | Version | Date | Summary | Update |
 |---|---|---|---|
+| v0.198 | 2026-12-12 | Holidays for every drawn city: Toronto (Caribbean Carnival, Nuit Blanche, Cavalcade of Lights), Birmingham (Bonfire Night, Diwali, Frankfurt market), Ibiza (Sant Joan, Sant Ciriac), and the US set for five small towns | [update](updates/2026-12-12-city-holidays.md) |
 | v0.197 | 2026-12-12 | Ibiza (Dalt Vila, Es Vedrà), Toronto (CN Tower, Casa Loma) and Birmingham (Selfridges, Old Joe, BT Tower) skylines, five new shapes, 19 checked landmark facts | [update](updates/2026-12-12-house-city-skylines.md) |
 | v0.196 | 2026-12-12 | Six house stations: FG Disco House, Ibiza Global Radio, Classic House Music, Vocal Booth Radio, Deep Link Radio, Deeper Shades Of House; Ibiza, Birmingham and Toronto on the map | [update](updates/2026-12-12-house-stations.md) |
 | v0.195 | 2026-12-12 | NTS swapped The Pit for its seasonal Xmas Crackers: new station on mixtape34 with Christmas Vinyl's scene; The Pit parked; mixtape profiles refreshed from NTS | [update](updates/2026-12-12-xmas-crackers.md) |

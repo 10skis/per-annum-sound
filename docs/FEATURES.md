@@ -167,8 +167,8 @@ Each city keeps its own holidays, by its own local date and time.
 | New Year | Fireworks at each city's own midnight, from its landmarks (Sydney's Harbour Bridge, the London Eye, the Space Needle). Tokyo rings temple bells instead; Bologna burns the Vecchione; Kyiv has none under martial law |
 | Christmas | Lights along the rooflines, strings over the streets, trees (Rockefeller Center, Prague's Old Town, Rio's floating tree); Bethlehem a modest tree and star; New Orleans' levee bonfires |
 | US holidays | July 4th fireworks, Halloween jack-o'-lanterns, Thanksgiving's lit windows, Macy's balloons in New York, Detroit's parade, Pittsburgh's Light Up Night |
-| Lunar New Year | Lanterns and fireworks; biggest in Hong Kong and Hanoi (Tết), medium in Bangkok, Sydney, Melbourne, Vancouver and Auckland, a small showing in New York, LA, Berkeley, Seattle, Honolulu and London |
-| Regional | Mardi Gras and the Courir, Carnival in Rio, Día de Muertos, Día de las Velitas, Diwali, Loy Krathong, Songkran, Ramadan lights between Istanbul's minarets, Oktoberfest's wheel, Bonfire Night, Bastille Day, the Fête des Lumières, Berlin's Festival of Lights, Vivid Sydney, Matariki, Nauryz, national days, Havana's 9 pm cannon |
+| Lunar New Year | Lanterns and fireworks; biggest in Hong Kong and Hanoi (Tết), medium in Bangkok, Sydney, Melbourne, Vancouver and Auckland, a small showing in New York, LA, Berkeley, Seattle, Honolulu, London, Toronto and Birmingham |
+| Regional | Toronto's Caribbean Carnival, Nuit Blanche and Cavalcade of Lights, Ibiza's Sant Joan bonfires and Sant Ciriac fireworks, Birmingham's Frankfurt Christmas Market, Mardi Gras and the Courir, Carnival in Rio, Día de Muertos, Día de las Velitas, Diwali, Loy Krathong, Songkran, Ramadan lights between Istanbul's minarets, Oktoberfest's wheel, Bonfire Night, Bastille Day, the Fête des Lumières, Berlin's Festival of Lights, Vivid Sydney, Matariki, Nauryz, national days, Havana's 9 pm cannon |
 | Seasons | Tokyo's cherry blossom, the aurora over Anchorage and Sitka |
 
 ## Keys

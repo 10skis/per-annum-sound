@@ -7600,6 +7600,15 @@ const HOLIDAYS = {
   Havana: [["Cañonazo", "01-01..12-31", "fireworks", { cannon: 1, from: "Castillo del Morro", at: [21, 21.02] }], NYE(.4)],  // the 9 pm cannon, every night
   "Ocho Rios": [["Independence Day", "08-06", "fireworks", {}], XMAS(), NYE(.6)],
   "Pointe-à-Pitre": [["Carnival", { easter: -47, span: [-3, 0] }, "parade", { at: [11, 20] }], XMAS(), NYE(.6)],
+  // v0.198: the cities that came with the house stations, and the small US towns that had none
+  Toronto: [["Victoria Day", { before: ["05-24", 1] }, "fireworks", { k: .6 }], ["Canada Day", "07-01", "fireworks", { from: "CN Tower", k: .8 }],
+    ["Caribbean Carnival", { nth: [8, 1, 1], off: -2 }, "parade", { floats: 1, at: [10, 19] }], ["Nuit Blanche", { nth: [10, 6, 1] }, "projection", { on: "Old City Hall" }],
+    ["Cavalcade of Lights", { nth: [11, 6, -1], span: [0, 39] }, "tree", { on: "Old City Hall" }], ...LNY(.35), XMAS(), NYE(.7, { from: "CN Tower" })],
+  Birmingham: [["Bonfire Night", "11-05", "fireworks", { scattered: 1 }], ["Bonfire Night", "11-05", "bonfire", {}], ["Diwali", { table: "diwali", span: [-1, 1] }, "lamps", { diyas: 1, fireworks: 1, k: .5 }],
+    ["Frankfurt Christmas Market", "11-13..12-23", "lamps", { torches: 1, k: .4 }], ...LNY(.3), XMAS({ strands: 1 }), NYE(.6, { from: "BT Tower" })],
+  Ibiza: [["Three Kings", "01-05", "parade", { at: [17, 21] }], ["Sant Joan", "06-23", "bonfire", { row: 1 }], ["Sant Ciriac", "08-08", "fireworks", { midnight: 1, from: "Dalt Vila", k: .9 }],
+    XMAS(), NYE(.6, { from: "Dalt Vila" })],
+  "Kent, Ohio": [...US], Murfreesboro: [...US], Spindale: [...US], Whitesburg: [...US], Ignacio: [...US],
 };
 function mastLights(e, C, P, s, name, from, to) {  // a pulse of light climbs a tower's centre line, with a soft tail
   const m = markNamed(C, name); if (!m || s.night < .3) return;
